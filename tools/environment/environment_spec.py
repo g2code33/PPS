@@ -357,7 +357,7 @@ LIGHTS = [
 
 #: Ambient/world. GL Compatibility has no SSAO or GI, so ambient is what stops
 #: the ceiling shadows reading as black holes.
-WORLD = {"ambient_color": (0.62, 0.66, 0.70), "ambient_energy": 0.55,
+WORLD = {"ambient_color": (0.62, 0.66, 0.70), "ambient_energy": 0.85,
          "tonemap": "filmic", "exposure": 1.0, "fog": False}
 
 
