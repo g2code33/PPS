@@ -1,0 +1,34 @@
+{
+  "prompt": "P16 - Learning Modes, Scenario Management & Student Assessment",
+  "date": "2026-12-06",
+  "branch": "arena/e4d6821e-pps",
+  "results": {
+    "tools/learning/validate_learning.py": "PASS (0 error(s), 0 warning(s))",
+    "tools/learning/test_learning.py": "PASS (163 checks, 0 failure(s))",
+    "tools/clinical/validate_clinical.py": "PASS (0 error(s), 0 warning(s))",
+    "tools/clinical/test_clinical.py": "PASS (372 checks, 0 failure(s))",
+    "tools/medicine/validate_medicine_data.py": "PASS (0 error(s))",
+    "tools/medicine/test_medicine_data.py": "PASS (0 failure(s))",
+    "tools/interaction/validate_interaction.py": "PASS (0 error(s))",
+    "tools/patient/validate_scenarios.py": "PASS (0 error(s))",
+    "tools/patient/test_dialogue.py": "PASS (170 checks, 0 failure(s))",
+    "tools/dispensing/validate_dispensing.py": "PASS (0 error(s))",
+    "tools/dispensing/test_dispensing.py": "PASS (178 checks, 0 failure(s))",
+    "tools/player/check_gdscript_refs.py": "PASS (0 error(s))",
+    "tools/architecture/check_assembly.py": "PASS (0 error(s))",
+    "tools/validate_assets.py": "PASS (0 error(s), 220 warning(s))",
+    "gdlint scripts/learning/assessment_gate.gd tests/learning_assessment_test.gd": "PASS (clean)"
+  },
+  "not_run": [
+    "Godot runtime — no engine binary exists; scripts/learning/assessment_gate.gd and tests/learning_assessment_test.gd are lint-only",
+    "npm run dev — no dev server required by this prompt"
+  ],
+  "honesty_notes": [
+    "No clinical claim in this package has been reviewed by a named clinician; learning files carry needs_review: true and reviewed_by: null",
+    "Ghana STG 7th ed. (2017) is toc_verified only; its chapter content was not read",
+    "No dosing guidance exists anywhere in the package; rubric WF-09 is not_checked by design",
+    "Learning content may cite, never strengthen, clinical claims made in P15",
+    "The simulation is not a diagnostic, triage or prescribing service and offers no accreditation, qualification or certification",
+    "Persisted progress is pseudonymous local-file only; no accounts, server or telemetry exist"
+  ]
+}

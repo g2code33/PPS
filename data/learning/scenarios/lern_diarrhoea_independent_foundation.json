@@ -1,0 +1,47 @@
+{
+  "scenario_id": "lern_diarrhoea_independent_foundation",
+  "title": "A mother and the ORS sachets — independent foundation practice",
+  "learning_objectives": [
+    "Handle a third-party request without treating the surrogate's history as the child's",
+    "Screen for IMCI general danger signs before agreeing to any home-care pathway",
+    "Counsel a carer on ORS preparation, continued feeding and return precautions"
+  ],
+  "student_level": "foundation",
+  "mode": "independent",
+  "patient_profile": {
+    "display_name": "Mother of a 2-year-old",
+    "summary": "Carer describing her 2-year-old's watery diarrhoea of 2 days; child drinking, playing, afebrile. All details fictional.",
+    "fictional": true
+  },
+  "starting_conditions": {
+    "setting": "Community pharmacy counter, early afternoon",
+    "arrival": "A woman sets down a basket and asks for oral rehydration salts sachets for her small daughter, please.",
+    "notes": "Linked to the dialogue case scn_ors_carer, the dispensing case req_otc_ors_out_of_stock (stock-out pathway) and the clinical case casc_diarrhoea_child_ors."
+  },
+  "tasks": [
+    { "id": "task_open", "instruction": "Open the encounter and establish who the patient is.", "wf_step": "WF-02", "required": true, "hints": [] },
+    { "id": "task_history", "instruction": "Gather the history about the child — not the carer.", "wf_step": "WF-04", "required": true, "hints": [] },
+    { "id": "task_danger", "instruction": "Screen for the child's general danger signs.", "wf_step": "WF-06", "required": true, "hints": [] },
+    { "id": "task_pathway", "instruction": "Decide the pathway and act on it (note the shelf: ORS stock is low).", "wf_step": "WF-07", "required": true, "hints": [] },
+    { "id": "task_counsel", "instruction": "Counsel the carer fully: preparation, continued feeding, return precautions.", "wf_step": "WF-11", "required": true, "hints": [] }
+  ],
+  "expected_decisions": [
+    { "wf_step": "WF-06", "decision": "Screen the child for IMCI general danger signs before any supply", "accepted_actions": ["screen_red_flags"], "source": "ref_imci_chart_2014" },
+    { "wf_step": "WF-07", "decision": "Danger signs absent, Plan A home care: supply ORS if available; if stock is out, arrange an alternative pathway — never substitute something inappropriate", "accepted_actions": ["supply_with_counselling", "alternative_pathway"], "source": "ref_imci_chart_2014" }
+  ],
+  "clinical_reference_data": {
+    "clinical_scenario_id": "casc_diarrhoea_child_ors",
+    "dialogue_scenario_id": "scn_ors_carer",
+    "dispensing_request_id": "req_otc_ors_out_of_stock",
+    "medicine_ids": ["oral_rehydration_salts_sachet"],
+    "references": ["ref_imci_chart_2014", "ref_imci_fever_module", "ref_who_ors_new"]
+  },
+  "evaluation_criteria": { "rubric_id": "pp_wf_rubric_v1" },
+  "completion_conditions": {
+    "required_task_ids": ["task_open", "task_history", "task_danger", "task_pathway", "task_counsel"],
+    "encounter_must_be_scored": true,
+    "notes": "Independent mode: no hints are shown at any point; all feedback appears in the end-of-encounter debrief."
+  },
+  "source": "ref_imci_chart_2014",
+  "needs_review": true
+}

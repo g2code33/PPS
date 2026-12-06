@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "milestones": [
+    {
+      "id": "ms_first_encounter",
+      "label": "First encounter completed",
+      "description": "Complete any encounter in either mode.",
+      "rule": { "type": "completed_count_at_least", "count": 1 }
+    },
+    {
+      "id": "ms_five_completed",
+      "label": "Five encounters completed",
+      "description": "Complete five encounters in either mode.",
+      "rule": { "type": "completed_count_at_least", "count": 5 }
+    },
+    {
+      "id": "ms_safe_streak_5",
+      "label": "Five encounters without a safety issue",
+      "description": "Five consecutive completed encounters with no critical-criterion failure (no missed red flag screened out, no unsafe decision, nothing dispensed on a non-supply pathway).",
+      "rule": { "type": "max_consecutive_without_critical", "count": 5 }
+    },
+    {
+      "id": "ms_full_workflow",
+      "label": "Full dispensing workflow completed once",
+      "description": "Complete a dispensing encounter end-to-end with the workflow's required steps done (DS pathway closed cleanly).",
+      "rule": { "type": "dispensing_pathway_completed", "count": 1 }
+    },
+    {
+      "id": "ms_counselling_strong",
+      "label": "Counselling competency sustained",
+      "description": "Average counselling competency of at least 80 across the last 3 encounters where counselling was assessed.",
+      "rule": { "type": "competency_at_least_over_attempts", "area": "counselling", "threshold": 80, "attempts": 3 }
+    },
+    {
+      "id": "ms_referral_sound",
+      "label": "Referral decisions sound",
+      "description": "Average referral-decisions competency of at least 80 across the last 2 encounters where a referral-type decision was assessed.",
+      "rule": { "type": "competency_at_least_over_attempts", "area": "referral_decisions", "threshold": 80, "attempts": 2 }
+    },
+    {
+      "id": "ms_intermediate_ready",
+      "label": "Ready for intermediate practice",
+      "description": "Complete 3 foundation-level encounters with no critical failure and an average score of at least 70.",
+      "rule": { "type": "average_score_at_least", "level": "foundation", "attempts": 3, "threshold": 70, "require_no_critical": true }
+    },
+    {
+      "id": "ms_advanced_ready",
+      "label": "Ready for advanced practice",
+      "description": "Complete 3 intermediate-level encounters with no critical failure and an average score of at least 70.",
+      "rule": { "type": "average_score_at_least", "level": "intermediate", "attempts": 3, "threshold": 70, "require_no_critical": true }
+    }
+  ]
+}

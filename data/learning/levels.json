@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "levels": [
+    {
+      "id": "foundation",
+      "label": "Foundation (year 1–2)",
+      "description": "First exposure to counter practice: single self-limiting presentations, cooperative patients, structured support. Learning-focused rather than audit-focused.",
+      "order": 1,
+      "maps_to_academic_levels": [100],
+      "difficulty": {
+        "case_complexity": "single_self_limiting",
+        "patient_communication": ["cooperative_adult"],
+        "information_density": "guided_disclosure",
+        "medicine_selection_scope": "otc_single_item",
+        "workflow_strictness": "learning",
+        "expected_independence": "low",
+        "hint_allowance": 6
+      },
+      "notes": "Hint allowance applies only in Guided mode. Academic mapping is advisory: a student at any level may select this profile; it is never enforced as a gate."
+    },
+    {
+      "id": "intermediate",
+      "label": "Intermediate (year 3–4)",
+      "description": "Consolidating practice: multi-finding presentations, third-party and vague-history consultations, prescription review and referral traps under supervision.",
+      "order": 2,
+      "maps_to_academic_levels": [200, 300],
+      "difficulty": {
+        "case_complexity": "multi_finding_or_threshold",
+        "patient_communication": ["cooperative_adult", "vague_history", "third_party_carer", "anxious"],
+        "information_density": "standard_disclosure",
+        "medicine_selection_scope": "prescription_review",
+        "workflow_strictness": "standard",
+        "expected_independence": "moderate",
+        "hint_allowance": 3
+      },
+      "notes": "The default profile for most counter-practice encounters in this build. Hint allowance applies only in Guided mode."
+    },
+    {
+      "id": "advanced",
+      "label": "Advanced (year 4+)",
+      "description": "Independent-ready: comorbidity, red-flag interplay and emergency tempo. Information must still be asked for, never guessed; the challenge is integration and tempo, not withheld facts.",
+      "order": 3,
+      "maps_to_academic_levels": [400],
+      "difficulty": {
+        "case_complexity": "comorbidity_or_emergency",
+        "patient_communication": ["cooperative_adult", "anxious", "limited_literacy", "elderly_polypharmacy"],
+        "information_density": "subtle_disclosure",
+        "medicine_selection_scope": "prescription_review",
+        "workflow_strictness": "strict",
+        "expected_independence": "high",
+        "hint_allowance": 1
+      },
+      "notes": "Advanced difficulty comes from breadth, tempo and comorbidity — never from refusing to answer an asked question. Hint allowance of 1 applies only in Guided mode; Independent mode always has zero hints."
+    }
+  ]
+}

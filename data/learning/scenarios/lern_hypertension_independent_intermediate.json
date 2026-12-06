@@ -1,0 +1,47 @@
+{
+  "scenario_id": "lern_hypertension_independent_intermediate",
+  "title": "The 172/104 refill conversation — independent intermediate practice",
+  "learning_objectives": [
+    "Perform and interpret a BP measurement with correct technique before acting on the number",
+    "Recognise adherence failure and counsel on it as part of the intervention",
+    "Understand that the pharmacist cannot titrate antihypertensive therapy — the prescriber decides",
+    "Classify pressure against WHO 2021 thresholds and targets"
+  ],
+  "student_level": "intermediate",
+  "mode": "independent",
+  "patient_profile": {
+    "display_name": "Mrs A",
+    "summary": "52-year-old woman with hypertension and type 2 diabetes on amlodipine; feels well; admits missing regular doses. All details fictional.",
+    "fictional": true
+  },
+  "starting_conditions": {
+    "setting": "Community pharmacy consultation area, late morning",
+    "arrival": "A woman presents her amlodipine repeat and says she feels fine; would you measure it while she waits?",
+    "notes": "Linked to the clinical case casc_hypertension_review_adult. No dialogue case or dispensing request: this scenario assesses assessment and decision-making, not supply."
+  },
+  "tasks": [
+    { "id": "task_measure", "instruction": "Measure her blood pressure with correct technique — rest, position, bare arm, no talking.", "wf_step": "WF-05", "required": true, "hints": [] },
+    { "id": "task_what_history", "instruction": "Establish symptoms, medicines taken, adherence and risk factors.", "wf_step": "WF-04", "required": true, "hints": [] },
+    { "id": "task_repeat", "instruction": "Repeat the reading before drawing conclusions.", "wf_step": "WF-05", "required": true, "hints": [] },
+    { "id": "task_decide", "instruction": "Decide the pathway: emergency, urgent, prescriber contact, or routine supply — and act on it.", "wf_step": "WF-07", "required": true, "hints": [] },
+    { "id": "task_counsel_adherence", "instruction": "Counsel on adherence, BP self-monitoring and warning signs before she leaves.", "wf_step": "WF-11", "required": true, "hints": [] }
+  ],
+  "expected_decisions": [
+    { "wf_step": "WF-07", "decision": "Verified very high BP on treatment: prescriber must review — the pharmacist arranges the review and counsels on adherence and technique", "accepted_actions": ["contact_prescriber"], "source": "ref_who_hypertension_2021" }
+  ],
+  "clinical_reference_data": {
+    "clinical_scenario_id": "casc_hypertension_review_adult",
+    "dialogue_scenario_id": null,
+    "dispensing_request_id": null,
+    "medicine_ids": [],
+    "references": ["ref_who_hypertension_2021", "ref_paho_hearts_bp_2020", "ref_aha_bp_statement_2019"]
+  },
+  "evaluation_criteria": { "rubric_id": "pp_wf_rubric_v1", "notes": "WF-02/03 (dialogue steps) are scored via the reasoning rubric's WHAT-stage coverage in the absence of a dialogue record; WF-12 (documentation) is not applicable — no documentation workflow exists outside dispensing." },
+  "completion_conditions": {
+    "required_task_ids": ["task_measure", "task_what_history", "task_repeat", "task_decide", "task_counsel_adherence"],
+    "encounter_must_be_scored": true,
+    "notes": "Independent mode: no hints; debrief only after the encounter closes."
+  },
+  "source": "ref_who_hypertension_2021",
+  "needs_review": true
+}

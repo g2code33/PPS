@@ -1,0 +1,101 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pp://data/learning/schema/learning_scenario.schema.json",
+  "title": "PPS learning scenario (P16)",
+  "description": "An educational wrapper around existing case data. It REFERENCES clinical scenarios, dialogue scenarios, dispensing requests and medicine records by id — it duplicates none of their content. Clinical facts stay in data/clinical, data/scenarios and data/dispensing with their own sources and review status.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["scenario_id", "title", "learning_objectives", "student_level", "mode", "patient_profile", "starting_conditions", "tasks", "expected_decisions", "clinical_reference_data", "evaluation_criteria", "completion_conditions", "needs_review"],
+  "properties": {
+    "scenario_id": { "type": "string", "pattern": "^lern_[a-z0-9_]+$" },
+    "title": { "type": "string", "minLength": 8 },
+    "learning_objectives": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 8 } },
+    "student_level": { "enum": ["foundation", "intermediate", "advanced"] },
+    "mode": { "enum": ["guided", "independent"] },
+    "patient_profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["display_name", "summary"],
+      "properties": {
+        "display_name": { "type": "string", "minLength": 2 },
+        "summary": { "type": "string", "minLength": 8 },
+        "fictional": { "const": true }
+      }
+    },
+    "starting_conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["setting", "arrival"],
+      "properties": {
+        "setting": { "type": "string", "minLength": 4 },
+        "arrival": { "type": "string", "minLength": 8 },
+        "notes": { "type": "string" }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "instruction", "wf_step", "required", "hints"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^task_[a-z0-9_]+$" },
+          "instruction": { "type": "string", "minLength": 8 },
+          "wf_step": { "type": "string", "pattern": "^WF-(0[1-9]|1[0-3])$" },
+          "required": { "type": "boolean" },
+          "hints": { "type": "array", "items": { "type": "string", "minLength": 8 } },
+          "demonstration": { "type": "string", "minLength": 8 }
+        }
+      }
+    },
+    "expected_decisions": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["wf_step", "decision", "accepted_actions", "source"],
+        "properties": {
+          "wf_step": { "type": "string", "pattern": "^WF-(0[1-9]|1[0-3])$" },
+          "decision": { "type": "string", "minLength": 8 },
+          "accepted_actions": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z_]+$" } },
+          "source": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" }
+        }
+      }
+    },
+    "clinical_reference_data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["references"],
+      "properties": {
+        "clinical_scenario_id": { "type": ["string", "null"], "pattern": "^casc_[a-z0-9_]+$" },
+        "dialogue_scenario_id": { "type": ["string", "null"], "pattern": "^scn_[a-z0-9_]+$" },
+        "dispensing_request_id": { "type": ["string", "null"], "pattern": "^req_[a-z0-9_]+$" },
+        "medicine_ids": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9_]+$" } },
+        "references": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" } }
+      }
+    },
+    "evaluation_criteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rubric_id"],
+      "properties": {
+        "rubric_id": { "const": "pp_wf_rubric_v1" },
+        "notes": { "type": "string" }
+      }
+    },
+    "completion_conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required_task_ids", "encounter_must_be_scored"],
+      "properties": {
+        "required_task_ids": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^task_[a-z0-9_]+$" } },
+        "encounter_must_be_scored": { "const": true },
+        "notes": { "type": "string" }
+      }
+    },
+    "source": { "type": "string", "minLength": 4 },
+    "needs_review": { "const": true }
+  }
+}

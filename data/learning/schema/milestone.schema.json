@@ -1,0 +1,40 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pp://data/learning/schema/milestone.schema.json",
+  "title": "PPS learning milestones (P16)",
+  "description": "Machine-checkable milestone definitions evaluated against the progress record. Milestones are recognition of behaviour (safe practice, completeness, referral soundness), never accreditation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "milestones"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "milestones": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "description", "rule"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^ms_[a-z0-9_]+$" },
+          "label": { "type": "string", "minLength": 4 },
+          "description": { "type": "string", "minLength": 12 },
+          "rule": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type"],
+            "properties": {
+              "type": { "enum": ["completed_count_at_least", "max_consecutive_without_critical", "competency_at_least_over_attempts", "dispensing_pathway_completed", "average_score_at_least"] },
+              "count": { "type": "integer", "minimum": 1 },
+              "area": { "enum": ["information_gathering", "communication", "clinical_reasoning", "medicine_knowledge", "prescription_assessment", "dispensing_accuracy", "counselling", "referral_decisions", "professional_behaviour", "patient_safety"] },
+              "threshold": { "type": "number", "minimum": 0, "maximum": 100 },
+              "attempts": { "type": "integer", "minimum": 1 },
+              "level": { "enum": ["foundation", "intermediate", "advanced"] },
+              "require_no_critical": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

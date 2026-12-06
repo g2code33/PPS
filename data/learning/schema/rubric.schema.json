@@ -1,0 +1,70 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pp://data/learning/schema/rubric.schema.json",
+  "title": "PPS assessment rubric (P16)",
+  "description": "Weighted WF-step rubric implementing CLINICAL_CONTENT_SPEC §6.1-6.4. Scores per criterion, normalises over applicable criteria, applies the §6.3 safety gate for critical failures. Feedback always names the missed criterion — never a bare percentage (§6.4).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["rubric_id", "title", "safety_gate", "criteria"],
+  "properties": {
+    "rubric_id": { "const": "pp_wf_rubric_v1" },
+    "title": { "type": "string", "minLength": 8 },
+    "safety_gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["cap_score", "critical_criteria", "notice"],
+      "properties": {
+        "cap_score": { "const": 50 },
+        "critical_criteria": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^crit_[a-z0-9_]+$" } },
+        "notice": { "type": "string", "minLength": 20 }
+      }
+    },
+    "criteria": {
+      "type": "array",
+      "minItems": 13,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "step_id", "criterion", "weight", "critical", "competency", "derives", "feedback_pass", "feedback_fail", "why_it_matters", "correct_approach", "references", "needs_review"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^crit_[a-z0-9_]+$" },
+          "step_id": { "type": "string", "pattern": "^WF-(0[1-9]|1[0-3])$" },
+          "criterion": { "type": "string", "minLength": 12 },
+          "weight": { "type": "number", "minimum": 0, "maximum": 30 },
+          "critical": { "type": "boolean" },
+          "competency": {
+            "type": "array",
+            "minItems": 1,
+            "items": { "enum": [
+              "information_gathering", "communication", "clinical_reasoning",
+              "medicine_knowledge", "prescription_assessment", "dispensing_accuracy",
+              "counselling", "referral_decisions", "professional_behaviour",
+              "patient_safety"
+            ] }
+          },
+          "derives": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["rule"],
+            "properties": {
+              "rule": { "enum": [
+                "dialogue_turns", "dialogue_greeted", "complaint_elicited",
+                "dialogue_required_facts", "measurement_protocol",
+                "danger_sign_screen", "outcome_verdict", "medicine_selection",
+                "dose_check", "dispensing_complete", "counselling_complete",
+                "documentation", "follow_up"
+              ] }
+            }
+          },
+          "evidence": { "type": "string", "minLength": 8 },
+          "feedback_pass": { "type": "string", "minLength": 8 },
+          "feedback_fail": { "type": "string", "minLength": 12 },
+          "why_it_matters": { "type": "string", "minLength": 20 },
+          "correct_approach": { "type": "string", "minLength": 20 },
+          "references": { "type": "array", "items": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" } },
+          "needs_review": { "const": true }
+        }
+      }
+    }
+  }
+}

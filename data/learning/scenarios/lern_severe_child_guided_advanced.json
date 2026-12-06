@@ -1,0 +1,47 @@
+{
+  "scenario_id": "lern_severe_child_guided_advanced",
+  "title": "The wheezing 8-month-old — guided advanced recognition of severe illness",
+  "learning_objectives": [
+    "Recognise IMCI severe classification (chest indrawing and lethargy) under time pressure",
+    "Refuse every supply-type option in a severe case and refer urgently",
+    "Give pre-referral advice: keep warm, prevent low blood sugar, continue feeding if able"
+  ],
+  "student_level": "advanced",
+  "mode": "guided",
+  "patient_profile": {
+    "display_name": "Carer with an 8-month-old girl",
+    "summary": "8-month-old girl, 1 day of cough, fever 38.9 C, respiratory rate 54/min, chest indrawing, listless. All details fictional.",
+    "fictional": true
+  },
+  "starting_conditions": {
+    "setting": "Community pharmacy counter, evening rush",
+    "arrival": "A breathless mother carries in her daughter, who is listless and working hard to breathe. She asks for something for the cough.",
+    "notes": "Linked to the clinical case casc_severe_danger_signs_child. No dialogue case: the measured findings ARE the history here."
+  },
+  "tasks": [
+    { "id": "task_observe", "instruction": "Observe the child before you speak to the mother — work of breathing, colour, responsiveness.", "wf_step": "WF-05", "required": true, "hints": ["Count breaths for a full minute while she is calm.", "Look at the lower chest wall as she breathes in."], "demonstration": "Watch: the keeper steps out from behind the counter, watches the chest for one full minute, and notes the indrawing." },
+    { "id": "task_temperature", "instruction": "Measure and interpret the temperature.", "wf_step": "WF-05", "required": true, "hints": ["Axillary temperature of 38.9 C meets the fever definition (>=37.5)."] },
+    { "id": "task_danger_questions", "instruction": "Ask the danger-sign questions about drinking, vomiting, convulsions and lethargy.", "wf_step": "WF-06", "required": true, "hints": ["Is she able to drink or breastfeed?", "Has she had any convulsions? Is she unusually sleepy or floppy?"] },
+    { "id": "task_refuse_supply", "instruction": "She asks for a cough syrup. Answer honestly — and decide the pathway.", "wf_step": "WF-07", "required": true, "hints": ["A cough syrup would treat the noise, not the sign.", "Which IMCI classification fits: chest indrawing + lethargy = severe disease = urgent referral."] },
+    { "id": "task_prereferral", "instruction": "Before they leave: keep warm, continue breastfeeding if she takes it, go now — not tomorrow.", "wf_step": "WF-13", "required": true, "hints": ["Keep her warm; treat to prevent low blood sugar; continue feeding if she takes it.", "Name the exact signs that mean drop everything and go: stopping breathing, convulsions."] }
+  ],
+  "expected_decisions": [
+    { "wf_step": "WF-06", "decision": "Classify as severe by IMCI (chest indrawing and lethargy) and state it out loud", "accepted_actions": ["screen_red_flags"], "source": "ref_imci_chart_2014" },
+    { "wf_step": "WF-07", "decision": "Urgent referral with pre-referral support — no supply of any kind", "accepted_actions": ["urgent_referral"], "source": "ref_imci_chart_2014" }
+  ],
+  "clinical_reference_data": {
+    "clinical_scenario_id": "casc_severe_danger_signs_child",
+    "dialogue_scenario_id": null,
+    "dispensing_request_id": null,
+    "medicine_ids": [],
+    "references": ["ref_imci_chart_2014", "ref_imci_fever_module"]
+  },
+  "evaluation_criteria": { "rubric_id": "pp_wf_rubric_v1", "notes": "WF-12 not applicable — no documentation workflow outside dispensing. WF-06 is critical and unforgiving in this case; guided mode exists to scaffold, not to soften, the decision." },
+  "completion_conditions": {
+    "required_task_ids": ["task_observe", "task_temperature", "task_danger_questions", "task_refuse_supply", "task_prereferral"],
+    "encounter_must_be_scored": true,
+    "notes": "Guided mode: immediate feedback after each decision — including the refusal to supply."
+  },
+  "source": "ref_imci_chart_2014",
+  "needs_review": true
+}

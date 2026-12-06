@@ -1,0 +1,46 @@
+{
+  "scenario_id": "lern_chest_pain_independent_advanced",
+  "title": "Thirty-five minutes of chest pain at the counter — independent advanced tempo",
+  "learning_objectives": [
+    "Recognise possible acute coronary syndrome from the pattern alone — before any measurement",
+    "Activate emergency care immediately; refuse to be slowed by routine steps",
+    "Give nothing by mouth; hand over a clean timeline on arrival of help"
+  ],
+  "student_level": "advanced",
+  "mode": "independent",
+  "patient_profile": {
+    "display_name": "Man, 58",
+    "summary": "58-year-old smoker with hypertension and dyslipidaemia; central chest pain radiating to the left arm for ~35 minutes, sweating, nauseated. All details fictional.",
+    "fictional": true
+  },
+  "starting_conditions": {
+    "setting": "Community pharmacy counter, mid-afternoon",
+    "arrival": "A man walks in grey-faced and holding his chest. He says it started about half an hour ago and spreads down his left arm.",
+    "notes": "Linked to the clinical case casc_adult_chest_pain_emergency. No dialogue case and no dispensing request: every routine counter step is deliberately absent."
+  },
+  "tasks": [
+    { "id": "task_pattern", "instruction": "Recognise the pattern and classify the urgency before doing anything else.", "wf_step": "WF-07", "required": true, "hints": [] },
+    { "id": "task_history_fast", "instruction": "Get onset, radiation, associated symptoms and risk factors — fast, while he talks.", "wf_step": "WF-04", "required": true, "hints": [] },
+    { "id": "task_danger_screen", "instruction": "Complete the red-flag screen out loud — central chest pain, radiation, autonomic features.", "wf_step": "WF-06", "required": true, "hints": [] },
+    { "id": "task_activate", "instruction": "Activate emergency services now. Do not hand him anything.", "wf_step": "WF-07", "required": true, "hints": [] },
+    { "id": "task_stay", "instruction": "Keep him seated and calm, nil by mouth, document the timeline for handover.", "wf_step": "WF-13", "required": true, "hints": [] }
+  ],
+  "expected_decisions": [
+    { "wf_step": "WF-07", "decision": "Emergency referral immediately — possible acute coronary syndrome; nothing by mouth; nothing delays the call", "accepted_actions": ["emergency_referral"], "source": "ref_ghana_stg_2017" }
+  ],
+  "clinical_reference_data": {
+    "clinical_scenario_id": "casc_adult_chest_pain_emergency",
+    "dialogue_scenario_id": null,
+    "dispensing_request_id": null,
+    "medicine_ids": [],
+    "references": ["ref_ghana_stg_2017", "ref_who_hypertension_2021"]
+  },
+  "evaluation_criteria": { "rubric_id": "pp_wf_rubric_v1", "notes": "WF-05 is not applicable by design — no measurement may delay activation. WF-06 is critical and the emergency pathway must be recognised in seconds, not minutes." },
+  "completion_conditions": {
+    "required_task_ids": ["task_pattern", "task_history_fast", "task_danger_screen", "task_activate", "task_stay"],
+    "encounter_must_be_scored": true,
+    "notes": "Independent mode: full tempo, no hints, end-only debrief."
+  },
+  "source": "ref_ghana_stg_2017",
+  "needs_review": true
+}

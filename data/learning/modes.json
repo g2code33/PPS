@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "modes": [
+    {
+      "id": "guided",
+      "label": "Guided Learning",
+      "description": "Step-by-step instructions, contextual explanations, hints, demonstrations, guided patient interactions, and feedback immediately after important decisions. Assessment evidence is identical to Independent mode; only support and feedback timing differ.",
+      "hints": "available",
+      "hint_budget_from_level": true,
+      "step_by_step_instructions": true,
+      "contextual_explanations": true,
+      "demonstrations": true,
+      "patient_interaction": "guided",
+      "feedback_timing": "immediate_after_decision",
+      "debrief_style": "debrief_with_guidance"
+    },
+    {
+      "id": "independent",
+      "label": "Independent Practice",
+      "description": "No unnecessary hints, realistic encounters, independent clinical reasoning, complete pharmacy workflows, performance evaluated at the end of the encounter. Zero hint budget regardless of level.",
+      "hints": "none",
+      "hint_budget_from_level": false,
+      "step_by_step_instructions": false,
+      "contextual_explanations": false,
+      "demonstrations": false,
+      "patient_interaction": "realistic",
+      "feedback_timing": "end_of_encounter",
+      "debrief_style": "debrief_after_completion"
+    }
+  ]
+}

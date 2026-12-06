@@ -132,3 +132,30 @@ Counselling exists for exactly the two real medicine records (`paracetamol_500_t
 stay out of counselling. Nothing here carries dosing guidance, nothing is clinically reviewed
 (`needs_review: true`, `reviewed_by: null` everywhere), and the whole package is explicitly not a
 diagnostic, triage or prescribing service. See `docs/technical/CLINICAL_PRACTICE_FOUNDATION.md`.
+
+---
+
+## `learning/` — P16 learning modes, scenario management & student assessment (2026-12-06)
+
+`schema/` holds the contracts for the learning layer: `level` (competency profiles — foundation,
+intermediate, advanced — with six difficulty axes plus a Guided-mode hint allowance; academic levels
+appear only in `maps_to_academic_levels` for reporting and are never used by gameplay), `modes`
+(Guided Learning vs Independent Practice definitions), `learning_scenario` (`lern_*` records),
+`rubric` (`pp_wf_rubric_v1` — one criterion per WF step, weights summing to 100, three critical
+criteria and the CLINICAL_CONTENT_SPEC §6.3 safety gate that caps an encounter at 50 on any critical
+failure), `progress` (pseudonymous persistence, `additionalProperties: false` at every level, UTC
+timestamps, schema version 1) and `milestone` (recognition rules only).
+
+`levels.json`, `modes.json`, `milestones.json` and `rubric.json` are data, not code — adding a
+level or a milestone means adding a record. `scenarios/` carries six sample cases covering both
+modes at all three levels; each wraps existing dialogue (`scn_*`), clinical (`casc_*`) and
+dispensing (`req_*`) records **by id only** and contributes nothing clinical itself.
+
+`tools/learning/validate_learning.py` checks schemas, weight sums, WF coverage, gate configuration,
+register resolution for every reference and cross-record consistency;
+`tools/learning/test_learning.py` runs 163 checks including ten validator mutations and a clean
+end-to-end proceed pathway through the real dispensing engine. Feedback names what was earned, what
+was missed, why it matters, the correct approach and a `ref_*` reference — never blame. Persisted
+progress is pseudonymous (`stu_*` ids), locally stored, schema-enforced to reject PII and unknown
+keys. Milestones recognise practice; they confer no accreditation, qualification or certification,
+and nothing here has been reviewed by a clinician. See `docs/technical/LEARNING_MODES_AND_ASSESSMENT.md`.

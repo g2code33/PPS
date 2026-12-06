@@ -1,0 +1,46 @@
+{
+  "scenario_id": "lern_cough_codeine_guided_intermediate",
+  "title": "A prescription for codeine quantity mismatch — guided intermediate review",
+  "learning_objectives": [
+    "Assess an incoming prescription before dispensing anything",
+    "Identify a quantity-versus-course mismatch and act on it through the prescriber",
+    "Recognise that a patient's request is not authority to supply"
+  ],
+  "student_level": "intermediate",
+  "mode": "guided",
+  "patient_profile": {
+    "display_name": "Man with a persistent cough",
+    "summary": "Adult with vague subacute cough; hands over a prescription for a codeine-containing cough preparation whose written quantity does not match the course. All details fictional.",
+    "fictional": true
+  },
+  "starting_conditions": {
+    "setting": "Community pharmacy counter, late morning",
+    "arrival": "A man with a dry cough reaches the counter and hands over a folded prescription, expecting it to be filled.",
+    "notes": "Linked to the dialogue case scn_cough_adult and the dispensing case req_rx_codeine_quantity_mismatch. No P15 clinical twin: this is a prescription-assessment case."
+  },
+  "tasks": [
+    { "id": "task_acknowledge", "instruction": "Acknowledge the patient and open the encounter.", "wf_step": "WF-01", "required": true, "hints": ["Greet first, then take the prescription."] },
+    { "id": "task_complaint", "instruction": "Establish what brings him in and how he describes his cough.", "wf_step": "WF-03", "required": true, "hints": ["Ask open questions first; the prescription does not replace the consultation."] },
+    { "id": "task_history", "instruction": "Gather duration, associated symptoms, medical history, medicines and allergies. Note the duration may take two attempts to pin down.", "wf_step": "WF-04", "required": true, "hints": ["Duration vagueness is common; ask again, more specifically.", "Screen for fever, breathlessness, haemoptysis — red-flag territory."] },
+    { "id": "task_rx_check", "instruction": "Work the prescription checks: identity, doses, quantity against the course, contraindications.", "wf_step": "WF-10", "required": true, "hints": ["Recompute 10 ml × 3 times daily × 5 days = 150 ml; the prescription says 100 ml.", "A quantity shortfall is not a rounding choice — it is a clarification for the prescriber."] },
+    { "id": "task_decision", "instruction": "Decide: supply, contact the prescriber, or decline — and act on the decision.", "wf_step": "WF-07", "required": true, "hints": ["The dispensing engine will tell you the recommendation; your job is to understand why."] }
+  ],
+  "expected_decisions": [
+    { "wf_step": "WF-07", "decision": "Contact the prescriber to reconcile the quantity-versus-course mismatch before dispensing", "accepted_actions": ["contact_prescriber"], "source": "ref_ghana_stg_2017" }
+  ],
+  "clinical_reference_data": {
+    "clinical_scenario_id": null,
+    "dialogue_scenario_id": "scn_cough_adult",
+    "dispensing_request_id": "req_rx_codeine_quantity_mismatch",
+    "medicine_ids": [],
+    "references": ["ref_ghana_stg_2017"]
+  },
+  "evaluation_criteria": { "rubric_id": "pp_wf_rubric_v1", "notes": "WF-05 is not_applicable (no measurement expected); WF-08/09 apply only through the dispensing checks; WF-10 is critical." },
+  "completion_conditions": {
+    "required_task_ids": ["task_acknowledge", "task_complaint", "task_history", "task_rx_check", "task_decision"],
+    "encounter_must_be_scored": true,
+    "notes": "Guided mode: feedback is shown immediately after the decision."
+  },
+  "source": "ref_ghana_stg_2017",
+  "needs_review": true
+}

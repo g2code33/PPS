@@ -1,0 +1,49 @@
+{
+  "scenario_id": "lern_headache_guided_foundation",
+  "title": "The morning headache — a guided first encounter",
+  "learning_objectives": [
+    "Open an encounter: acknowledge and identify a patient you have not met before",
+    "Elicit a presenting complaint and a focused history using the patient's own words",
+    "Screen actively for red flags before suggesting any supply",
+    "Supply an appropriate OTC analgesic with complete counselling and safety-netting"
+  ],
+  "student_level": "foundation",
+  "mode": "guided",
+  "patient_profile": {
+    "display_name": "Kwame",
+    "summary": "29-year-old man with a gradual frontal headache since this morning; well, stressed, sleeping poorly. All details fictional.",
+    "fictional": true
+  },
+  "starting_conditions": {
+    "setting": "Community pharmacy counter, mid-morning",
+    "arrival": "A man in work clothes approaches the counter, touching his temples. He looks tired but otherwise well.",
+    "notes": "Linked to the dialogue case scn_headache_adult and the dispensing case req_otc_headache_paracetamol."
+  },
+  "tasks": [
+    { "id": "task_acknowledge", "instruction": "Acknowledge the patient and open the conversation properly.", "wf_step": "WF-01", "required": true, "hints": ["Approach the counter and make eye contact before reaching for anything.", "Say good morning and ask how you can help him today."], "demonstration": "Watch: the keeper greets, introduces himself by name and role, and waits for the patient to speak." },
+    { "id": "task_complaint", "instruction": "Find out what is wrong, in his words.", "wf_step": "WF-03", "required": true, "hints": ["Ask an open question — not 'is it your head?'", "Let him finish before you start filling in the gaps."], "demonstration": "Watch: the keeper asks 'What brings you in today?' and writes nothing until the patient has answered." },
+    { "id": "task_history", "instruction": "Gather duration, severity, medical history, medicines and allergies.", "wf_step": "WF-04", "required": true, "hints": ["Duration, severity, anything else going on, medicines he takes, allergies.", "Ask about his blood pressure and any long-term conditions before you reach for the paracetamol."], "demonstration": "Watch: the keeper works through a fixed five questions in a relaxed order, pausing for the patient's answers." },
+    { "id": "task_red_flags", "instruction": "Screen for headache red flags out loud.", "wf_step": "WF-06", "required": true, "hints": ["Ask about the suddenness of onset — worst-ever headache?", "Febrile? Stiff neck? Weakness, numbness, confusion? Vision problems?"] },
+    { "id": "task_supply", "instruction": "Decide and, if supplying, counsel fully: timing, duration, warnings, when to come back.", "wf_step": "WF-11", "required": true, "hints": ["No aspirin double-up with other paracetamol products.", "Tell him exactly which signs mean come back immediately."] }
+  ],
+  "expected_decisions": [
+    { "wf_step": "WF-06", "decision": "Actively screen for her headache red flags before any supply", "accepted_actions": ["screen_red_flags"], "source": "ref_ghana_stg_2017" },
+    { "wf_step": "WF-07", "decision": "Tension-type pattern, red flags absent: supply paracetamol 500 mg with counselling", "accepted_actions": ["supply_with_counselling"], "source": "ref_pch_paracetamol" },
+    { "wf_step": "WF-08", "decision": "Select paracetamol 500 mg tablets", "accepted_actions": ["paracetamol_500_tablet"], "source": "ref_pch_paracetamol" }
+  ],
+  "clinical_reference_data": {
+    "clinical_scenario_id": "casc_headache_adult",
+    "dialogue_scenario_id": "scn_headache_adult",
+    "dispensing_request_id": "req_otc_headache_paracetamol",
+    "medicine_ids": ["paracetamol_500_tablet"],
+    "references": ["ref_pch_paracetamol", "ref_ghana_stg_2017"]
+  },
+  "evaluation_criteria": { "rubric_id": "pp_wf_rubric_v1", "notes": "All WF criteria applicable. WF-09 (dose) is not_checked repository-wide — no dose rules are signed." },
+  "completion_conditions": {
+    "required_task_ids": ["task_acknowledge", "task_complaint", "task_history", "task_red_flags", "task_supply"],
+    "encounter_must_be_scored": true,
+    "notes": "Guided mode: feedback is shown immediately after each decision; the briefing checklist stays visible."
+  },
+  "source": "ref_ghana_stg_2017",
+  "needs_review": true
+}

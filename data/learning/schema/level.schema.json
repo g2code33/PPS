@@ -1,0 +1,43 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pp://data/learning/schema/level.schema.json",
+  "title": "PPS competency level profile (P16)",
+  "description": "Configurable competency levels. A student's level is a selectable profile, never hardcoded into gameplay; the engine reads these parameters and applies them. Difficulty influences case complexity, patient communication, clinical information, medicine selection, workflow requirements and expected independence — all six are fields here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "levels"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "levels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "description", "order", "maps_to_academic_levels", "difficulty", "notes"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+          "label": { "type": "string", "minLength": 3 },
+          "description": { "type": "string", "minLength": 20 },
+          "order": { "type": "integer", "minimum": 1 },
+          "maps_to_academic_levels": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 100, "maximum": 400 } },
+          "difficulty": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["case_complexity", "patient_communication", "information_density", "medicine_selection_scope", "workflow_strictness", "expected_independence", "hint_allowance"],
+            "properties": {
+              "case_complexity": { "enum": ["single_self_limiting", "multi_finding_or_threshold", "comorbidity_or_emergency"] },
+              "patient_communication": { "type": "array", "minItems": 1, "items": { "enum": ["cooperative_adult", "vague_history", "third_party_carer", "anxious", "limited_literacy", "elderly_polypharmacy", "paediatric"] } },
+              "information_density": { "enum": ["guided_disclosure", "standard_disclosure", "subtle_disclosure"] },
+              "medicine_selection_scope": { "enum": ["otc_single_item", "otc_plus_referral_trap", "prescription_review"] },
+              "workflow_strictness": { "enum": ["learning", "standard", "strict"] },
+              "expected_independence": { "enum": ["low", "moderate", "high"] },
+              "hint_allowance": { "type": "integer", "minimum": 0, "maximum": 20 }
+            }
+          },
+          "notes": { "type": "string", "minLength": 10 }
+        }
+      }
+    }
+  }
+}
