@@ -1,0 +1,37 @@
+{
+  "generated": "tools/products/verify_products.py",
+  "assets": 32,
+  "total_triangles": 9828,
+  "checks": {
+    "STRUCTURE": 32,
+    "ENVELOPE": 32,
+    "MATERIALS": 32,
+    "PROVENANCE": 32,
+    "NAMING": 32,
+    "CLINICAL": 32,
+    "DISTINCT": 32,
+    "FIT": 32,
+    "REGISTER": 32,
+    "PIVOTS": 31
+  },
+  "errors": [],
+  "warnings": [],
+  "notes": [
+    "[FIT] PPS_EQUIP_BARCODE_SCANNER: stands on the F07 top surface at 6.850,3.500",
+    "[ENVELOPE] PPS_EQUIP_BP_MONITOR: origin 0.1875 on X is offset from the geometric centre of the declared footprint (0.1085) \u2014 measured centre, not a symmetric bbox",
+    "[ENVELOPE] PPS_EQUIP_BP_MONITOR: origin 0.0703 on Y is offset from the geometric centre of the declared footprint (0.0597) \u2014 measured centre, not a symmetric bbox",
+    "[FIT] PPS_EQUIP_BP_MONITOR: 0.217 x 0.119 sits inside the 0.300 x 0.400 footprint F15 reserves",
+    "[ENVELOPE] PPS_EQUIP_COLD_BOX: origin 0.1240 on Y is offset from the geometric centre of the declared footprint (0.1260) \u2014 measured centre, not a symmetric bbox",
+    "[ENVELOPE] PPS_EQUIP_GLUCOMETER: origin 0.0097 on Y is offset from the geometric centre of the declared footprint (0.0135) \u2014 measured centre, not a symmetric bbox",
+    "[ENVELOPE] PPS_EQUIP_HAND_SANITISER: origin 0.0420 on X is offset from the geometric centre of the declared footprint (0.0340) \u2014 measured centre, not a symmetric bbox",
+    "[ENVELOPE] PPS_EQUIP_HAND_SANITISER: origin 0.0410 on Y is offset from the geometric centre of the declared footprint (0.0390) \u2014 measured centre, not a symmetric bbox",
+    "[FIT] PPS_EQUIP_LABEL_PRINTER: stands on the F07 top surface at 7.300,3.500",
+    "[ENVELOPE] PPS_EQUIP_MONITOR: origin 0.2750 on X is offset from the geometric centre of the declared footprint (0.2200) \u2014 measured centre, not a symmetric bbox",
+    "[ENVELOPE] PPS_EQUIP_MONITOR: origin 0.1130 on Y is offset from the geometric centre of the declared footprint (0.0830) \u2014 measured centre, not a symmetric bbox",
+    "[ENVELOPE] PPS_EQUIP_PC_TOWER: origin 0.1968 on Y is offset from the geometric centre of the declared footprint (0.2032) \u2014 measured centre, not a symmetric bbox",
+    "[ENVELOPE] PPS_EQUIP_STETHOSCOPE: origin 0.1555 on X is offset from the geometric centre of the declared footprint (0.1445) \u2014 measured centre, not a symmetric bbox",
+    "[FIT] PPS_EQUIP_STETHOSCOPE: 0.289 x 0.202 sits inside the 1.000 x 0.700 footprint F09 reserves",
+    "[ENVELOPE] PPS_PROD_INHALER: origin 0.0375 on X is offset from the geometric centre of the declared footprint (0.0175) \u2014 measured centre, not a symmetric bbox"
+  ],
+  "result": "PASS"
+}

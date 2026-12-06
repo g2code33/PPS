@@ -1,0 +1,107 @@
+{
+  "request_id": "req_rx_incomplete_amoxicillin",
+  "scenario_id": "scn_incomplete_rx_adult",
+  "title": "Prescription missing the prescriber's qualification and the patient's address",
+  "academic_level": 200,
+  "request_type": "prescription",
+  "presented": {
+    "kind": "spoken_and_written",
+    "words": "The clinic gave me this for the infection. Can I have it, please?",
+    "requested_item": null,
+    "recognised_as": null
+  },
+  "prescription": {
+    "prescription_id": "RX-2026-0418",
+    "date_written": "2026-12-04",
+    "indelible": true,
+    "signed": true,
+    "dated": true,
+    "endorsement": "",
+    "previously_dispensed": false,
+    "is_repeat": false,
+    "prescriber": {
+      "name": "Dr K. Mensah",
+      "qualification": "unstated",
+      "address": "Adabraka Polyclinic, Accra",
+      "registration_number": null
+    },
+    "patient": {
+      "name": "Kwame",
+      "address": null,
+      "age": 34,
+      "weight_kg": null
+    },
+    "items": [
+      {
+        "line": 1,
+        "medicine_id": "demo_placeholder_capsule",
+        "written_name": "Amoxicillin 500 mg capsules",
+        "strength_text": "500 mg",
+        "dosage_form": "capsule",
+        "route": "oral",
+        "dose": {
+          "amount": 1,
+          "unit": "capsule"
+        },
+        "frequency": {
+          "times_per_day": 3,
+          "text": "three times a day"
+        },
+        "duration": {
+          "days": 5,
+          "text": "5 days"
+        },
+        "quantity": {
+          "value": 15,
+          "unit": "capsules"
+        },
+        "instructions": null
+      }
+    ]
+  },
+  "expected": {
+    "correct_outcome": "request_clarification",
+    "acceptable_medicines": [],
+    "unacceptable_medicines": [
+      "demo_placeholder_tablet"
+    ],
+    "required_checks": [
+      "prescription_validity",
+      "prescriber_identity",
+      "patient_identity",
+      "allergy",
+      "stock",
+      "counselling"
+    ],
+    "counselling_points": [],
+    "not_applicable": [
+      "WF-08",
+      "WF-09"
+    ]
+  },
+  "teaching": {
+    "why_correct": "Act 857 s.103(1)(b) requires the name, qualification and address of the prescriber, and s.103(1)(c) requires the patient's name and address. Three of those five particulars are absent. The prescription is not valid, so the supply cannot proceed on it \u2014 but the answer is to ask, not to refuse the patient.",
+    "why_not": "Supplying on an invalid prescription is the failure this case exists to catch. Note that the clinical content (amoxicillin for an unspecified infection, on a headache scenario) is not what decides it: the legal defect is enough on its own, and the student should learn that."
+  },
+  "verification": {
+    "status": "draft",
+    "needs_review": true,
+    "reviewed_by": null,
+    "date_checked": null,
+    "fictional": true,
+    "sources": [],
+    "notes": "DRAFT. Fictional prescriber, fictional prescription number. The medicine is deliberately a demonstration record because no antibiotic record has been clinically reviewed, and inventing one to make the case tidier would be worse than the case being incomplete."
+  },
+  "patient_context": {
+    "name": "Ama",
+    "address": null,
+    "age_years": 34,
+    "weight_kg": null,
+    "pregnant": null,
+    "allergies_asked": true,
+    "allergies": [],
+    "current_medicines_asked": true,
+    "current_medicines": [],
+    "conditions": []
+  }
+}

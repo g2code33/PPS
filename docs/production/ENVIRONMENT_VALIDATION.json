@@ -1,0 +1,55 @@
+{
+  "result": "PASS",
+  "checks": {
+    "distinct_assets_placed": 53,
+    "footprint_pairs_tested": 276,
+    "corridors_checked": 9,
+    "corridors_with_overlap": 0,
+    "stock_instances": 196,
+    "stock_on_board": 196,
+    "zone_nav_cover": {
+      "Z2": [
+        "NAV_PUBLIC"
+      ],
+      "Z3": [
+        "NAV_PUBLIC"
+      ],
+      "Z4": [
+        "NAV_PUBLIC"
+      ],
+      "Z5": [
+        "NAV_DISPENSING"
+      ],
+      "Z6": [
+        "NAV_DISPENSING"
+      ],
+      "Z7": [
+        "NAV_CLINICAL"
+      ],
+      "Z8": [
+        "NAV_REAR"
+      ],
+      "Z9": [
+        "NAV_REAR"
+      ],
+      "Z10": [
+        "NAV_REAR"
+      ]
+    },
+    "glb_totals": {
+      "triangles": 65800,
+      "nodes": 121,
+      "materials": 24,
+      "bytes": 4403512
+    },
+    "glb_index_buffers": "all index buffers in range",
+    "draw_calls_estimate": 131,
+    "shadow_casters": 1,
+    "triangles": 65800,
+    "triangle_budget_pct": 43.9,
+    "godot_resource_refs": 8,
+    "godot_missing_refs": []
+  },
+  "errors": [],
+  "warnings": []
+}

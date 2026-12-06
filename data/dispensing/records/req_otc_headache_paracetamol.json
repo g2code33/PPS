@@ -1,0 +1,67 @@
+{
+  "request_id": "req_otc_headache_paracetamol",
+  "scenario_id": "scn_headache_adult",
+  "title": "Over-the-counter request for paracetamol for a headache",
+  "academic_level": 100,
+  "request_type": "otc_request",
+  "presented": {
+    "kind": "spoken",
+    "words": "I need something for this headache. The ones at home aren't working.",
+    "requested_item": "paracetamol 500 mg tablets",
+    "recognised_as": "paracetamol_500_tablet"
+  },
+  "prescription": null,
+  "expected": {
+    "correct_outcome": "proceed",
+    "acceptable_medicines": [
+      "paracetamol_500_tablet"
+    ],
+    "unacceptable_medicines": [],
+    "required_checks": [
+      "patient_identity",
+      "allergy",
+      "current_medicines",
+      "indication",
+      "dose",
+      "quantity",
+      "contraindication",
+      "expiry",
+      "stock",
+      "counselling",
+      "referral_considered"
+    ],
+    "counselling_points": [
+      "Do not take this with any other product that also contains paracetamol"
+    ],
+    "not_applicable": [
+      "WF-12"
+    ]
+  },
+  "teaching": {
+    "why_correct": "A negative danger-sign screen, no allergy and no interacting medicine make an OTC analgesic appropriate. The total daily paracetamol dose still has to be counted across every product the patient is taking, which is why current_medicines is a required check rather than a courtesy.",
+    "notes": "This is the control case: the workflow must be able to reach 'proceed' without a statutory obstacle, or every other result is meaningless."
+  },
+  "verification": {
+    "status": "draft",
+    "needs_review": true,
+    "reviewed_by": null,
+    "date_checked": null,
+    "fictional": true,
+    "sources": [],
+    "notes": "DRAFT. Fictional patient. The medicine record is source_checked but needs_review=true; this request inherits that and must not be shown to students as verified clinical content."
+  },
+  "patient_context": {
+    "name": "Kwame",
+    "address": "Mamprobi, Accra",
+    "age_years": 34,
+    "weight_kg": null,
+    "pregnant": null,
+    "allergies_asked": true,
+    "allergies": [],
+    "current_medicines_asked": true,
+    "current_medicines": [
+      "paracetamol 500 mg tablets"
+    ],
+    "conditions": []
+  }
+}

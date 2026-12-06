@@ -1,0 +1,361 @@
+{
+  "$comment": "Legal reference data for Ghanaian community pharmacy practice. NOT legal advice and NOT a compliance certification. Every requirement below is a verbatim quote from a primary source whose URL is recorded; the quote is the rule, and the engine evaluates the structured `requirement` field. A rule with no verbatim quote is not permitted in this file \u2014 validate_dispensing.py rejects it. Read docs/technical/DISPENSING_WORKFLOW.md \u00a75 before editing.",
+  "schema_version": 1,
+  "jurisdiction": "Ghana",
+  "last_source_check": "2026-12-06",
+  "sources": [
+    {
+      "source_id": "SRC_ACT857_2013",
+      "citation": "Health Professions Regulatory Bodies Act, 2013 (Act 857), Part Four (Pharmacy Council)",
+      "type": "primary_legislation",
+      "status": "in_force",
+      "note": "Assented 4 January 2013. Part Four consolidated and replaced the pharmacy-practice provisions of the Pharmacy Act, 1994 (Act 489).",
+      "urls": [
+        "https://bcp.gov.gh/acc/registry/docs/HEALTH%20PROFESSIONS%20REGULATORY%20BODIES%20ACT,%202013%20(ACT%20857)%20(4).pdf",
+        "https://gsmpghana.org/wp-content/uploads/2022/04/Health-Profession-Regulatory-Bodies-Act-2013.pdf.pdf"
+      ],
+      "verified_sections": [
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103
+      ]
+    },
+    {
+      "source_id": "SRC_FDA_CONTROLLED_2021",
+      "citation": "Food and Drugs Authority, Guidelines for the Sale, Supply and Use of Controlled Substances, FDA/DRI/TSA/GL-SSCS/2020/07, effective 1 January 2021, \u00a73.1",
+      "type": "regulator_guideline",
+      "status": "in_force",
+      "note": "Quotes Act 857 s.103 as the definition of a valid prescription and adds controlled-drug-specific requirements in \u00a74.",
+      "urls": [
+        "https://fdaghana.gov.gh/wp-content/uploads/2024/09/FINAL-GUIDELINES-FOR-THE-SALE-SUPPLY-AND-USE-OF-CONTROLLED-DRUGS.pdf"
+      ],
+      "verified_sections": [
+        "3.1",
+        "4.1",
+        "4.3"
+      ]
+    },
+    {
+      "source_id": "SRC_PCG_GUIDELINES_2025",
+      "citation": "Pharmacy Council of Ghana, Pharmacy Business Application Guidelines and Forms, PCG/GL/01, version 3, issued 10 March 2025",
+      "type": "regulator_guideline",
+      "status": "in_force",
+      "note": "States the medicine classification model used here: Class A prescription-only, Class B pharmacist's list, Class C over-the-counter.",
+      "urls": [
+        "https://pcghana.org/wp-content/uploads/2025/08/GUIDELINES-ON-PHARMACY-APPLICATIONS-V3-Pharmacy.pdf"
+      ],
+      "verified_sections": [
+        "medicine classification",
+        "pharmacist duties"
+      ]
+    },
+    {
+      "source_id": "SRC_ACT489_1994",
+      "citation": "Pharmacy Act, 1994 (Act 489)",
+      "type": "primary_legislation",
+      "status": "superseded_in_part",
+      "note": "Sections 32-37 on supply of restricted and dangerous drugs were carried into Act 857 Part Four (ss.96-103). Recorded for history only; the engine evaluates Act 857 and does NOT double-apply both.",
+      "urls": [
+        "https://www.moh.gov.gh/wp-content/uploads/2016/02/Pharmacy-Act-1994-Act-489.pdf"
+      ],
+      "verified_sections": [
+        32,
+        33,
+        36,
+        37
+      ]
+    }
+  ],
+  "classifications": [
+    {
+      "classification_id": "otc",
+      "label": "Over-the-counter (Class C)",
+      "prescription_required": false,
+      "citation": "Act 857 s.857 interpretation, 'restricted medicine'; PCG/GL/01 v3 \u00a7medicine classification"
+    },
+    {
+      "classification_id": "pharmacy_only",
+      "label": "Pharmacist's list (Class B)",
+      "prescription_required": false,
+      "citation": "Act 857 s.857 interpretation; PCG/GL/01 v3 \u00a7medicine classification",
+      "note": "Supplied on the pharmacist's professional judgement of the person, not under a prescription. This is a LEGAL permission, not a clinical one: the clinical checks below still apply."
+    },
+    {
+      "classification_id": "prescription_only",
+      "label": "Prescription-only medicine (Class A, POM)",
+      "prescription_required": true,
+      "citation": "Act 857 s.99; PCG/GL/01 v3 \u00a7medicine classification"
+    }
+  ],
+  "rules": [
+    {
+      "rule_id": "LEG_RX_INDELIBLE_SIGNED_DATED",
+      "requirement": "rx_signed_and_dated",
+      "applies_to_classifications": [
+        "prescription_only"
+      ],
+      "severity": "blocking",
+      "summary": "A prescription must be in indelible writing, signed and dated by the prescriber.",
+      "citation": "Act 857, s.103(1)(a)",
+      "quote": "is in indelible writing signed and dated by a medical practitioner, dentist or veterinary surgeon, or approved prescriber",
+      "quote_source": "SRC_ACT857_2013",
+      "evaluates": [
+        "prescription.signed",
+        "prescription.dated",
+        "prescription.indelible"
+      ]
+    },
+    {
+      "rule_id": "LEG_RX_PRESCRIBER_IDENTIFIED",
+      "requirement": "rx_prescriber_identified",
+      "applies_to_classifications": [
+        "prescription_only"
+      ],
+      "severity": "blocking",
+      "summary": "A prescription must state the name, qualification and address of the person signing it.",
+      "citation": "Act 857, s.103(1)(b)",
+      "quote": "states the name, qualification and address of the person signing it",
+      "quote_source": "SRC_ACT857_2013",
+      "evaluates": [
+        "prescription.prescriber_name",
+        "prescription.prescriber_qualification",
+        "prescription.prescriber_address"
+      ]
+    },
+    {
+      "rule_id": "LEG_RX_PATIENT_IDENTIFIED",
+      "requirement": "rx_patient_identified",
+      "applies_to_classifications": [
+        "prescription_only"
+      ],
+      "severity": "blocking",
+      "summary": "A prescription must state the name and address of the person being treated.",
+      "citation": "Act 857, s.103(1)(c)",
+      "quote": "states the name and address of the person for whom the treatment is given or the name of the person to whom the medicine is to be delivered if for veterinary purposes",
+      "quote_source": "SRC_ACT857_2013",
+      "evaluates": [
+        "prescription.patient_name",
+        "prescription.patient_address"
+      ]
+    },
+    {
+      "rule_id": "LEG_RX_AMOUNT_AND_DOSE",
+      "requirement": "rx_amount_and_dose",
+      "applies_to_classifications": [
+        "prescription_only"
+      ],
+      "severity": "blocking",
+      "summary": "A prescription must indicate the total amount to be supplied and the dose to be taken, except for an ointment.",
+      "citation": "Act 857, s.103(1)(d)",
+      "quote": "indicates the total amount of the medicine to be supplied and the dose of the medicine to be taken except in the case of an ointment",
+      "quote_source": "SRC_ACT857_2013",
+      "evaluates": [
+        "prescription.quantity",
+        "prescription.dose",
+        "medicine.dosage_form"
+      ],
+      "exemption": "ointment",
+      "exemption_citation": "Act 857, s.103(1)(d), the words 'except in the case of an ointment'"
+    },
+    {
+      "rule_id": "LEG_RX_NOT_ALREADY_DISPENSED",
+      "requirement": "rx_not_previously_dispensed",
+      "applies_to_classifications": [
+        "prescription_only"
+      ],
+      "severity": "blocking",
+      "summary": "A prescription that has already been fully dispensed is not valid for a further supply.",
+      "citation": "Act 857, s.103(1)(e)",
+      "quote": "has not previously been fully dispensed",
+      "quote_source": "SRC_ACT857_2013",
+      "evaluates": [
+        "prescription.previously_dispensed"
+      ]
+    },
+    {
+      "rule_id": "LEG_RX_DENTAL_ENDORSEMENT",
+      "requirement": "rx_dental_endorsement",
+      "applies_to_classifications": [
+        "prescription_only"
+      ],
+      "severity": "blocking",
+      "summary": "A prescription signed by a dentist must bear the words 'for dental treatment only'.",
+      "citation": "Act 857, s.103(2)(a)",
+      "quote": "A valid prescription signed by a dentist shall bear the words \"for dental treatment only\"",
+      "quote_source": "SRC_ACT857_2013",
+      "evaluates": [
+        "prescription.prescriber_qualification",
+        "prescription.endorsement"
+      ],
+      "conditional_on": "prescriber_qualification == dentist"
+    },
+    {
+      "rule_id": "LEG_RX_VETERINARY_ENDORSEMENT",
+      "requirement": "rx_veterinary_endorsement",
+      "applies_to_classifications": [
+        "prescription_only"
+      ],
+      "severity": "blocking",
+      "summary": "A prescription signed by a veterinary surgeon must bear the words 'for animal treatment only'.",
+      "citation": "Act 857, s.103(2)(b)",
+      "quote": "A valid prescription signed by a veterinary surgeon shall bear the words \"for animal treatment only\"",
+      "quote_source": "SRC_ACT857_2013",
+      "evaluates": [
+        "prescription.prescriber_qualification",
+        "prescription.endorsement"
+      ],
+      "conditional_on": "prescriber_qualification == veterinary_surgeon"
+    },
+    {
+      "rule_id": "LEG_POM_REQUIRES_PRESCRIPTION",
+      "requirement": "pom_requires_valid_prescription",
+      "applies_to_classifications": [
+        "prescription_only"
+      ],
+      "severity": "blocking",
+      "summary": "A prescription-only medicine may not be supplied except under a valid prescription.",
+      "citation": "Act 857, s.99",
+      "quote": "A pharmacist or licensed company shall not sell or supply prescription only medicine except under a valid prescription issued by a medical practitioner, a dentist or a veterinary practitioner or any person authorised or approved by the Minister",
+      "quote_source": "SRC_ACT857_2013",
+      "evaluates": [
+        "prescription.present",
+        "medicine.prescription_classification"
+      ]
+    },
+    {
+      "rule_id": "LEG_CONTAINER_AND_LABEL",
+      "requirement": "supplied_in_labelled_container",
+      "applies_to_classifications": [
+        "otc",
+        "pharmacy_only",
+        "prescription_only"
+      ],
+      "severity": "blocking",
+      "summary": "A prescription medicine must be supplied in a container of the prescribed description bearing a label with the prescribed particulars.",
+      "citation": "Act 857, s.97(b) and s.97(c)",
+      "quote": "the medicine is in a container of the prescribed description, and the container bears a label indicating the prescribed particulars of its contents",
+      "quote_source": "SRC_ACT857_2013",
+      "evaluates": [
+        "label.issued",
+        "label.patient_name",
+        "label.medicine_name",
+        "label.directions"
+      ],
+      "limitation": "The Act delegates the 'prescribed particulars' to the Board and does not list them in s.97. The label fields this simulation requires are an educational subset, sourced from the NHIS Medicines List 2025 \u00a77.0 prescribing requirements, NOT a statutory list. See label_fields in this file and DISPENSING_WORKFLOW.md \u00a75.3.",
+      "completeness": "partial"
+    },
+    {
+      "rule_id": "LEG_ENDORSE_AND_RETAIN",
+      "requirement": "endorse_and_retain_prescription",
+      "applies_to_classifications": [
+        "prescription_only"
+      ],
+      "severity": "blocking",
+      "summary": "On supply, annotate the prescription with the date and the supplier's name and address; retain it for two years on the premises if fully dispensed.",
+      "citation": "Act 857, s.96(a) and s.96(b)",
+      "quote": "enter on the valid prescription in indelible writing, the date on which the medicine is supplied and the name and address of the supplier",
+      "quote_secondary": "if the medicine is fully dispensed, retain the valid prescription for two years on the premises at which the medicine is dispensed so that the prescription is readily available for inspection",
+      "quote_source": "SRC_ACT857_2013",
+      "evaluates": [
+        "audit.endorsed",
+        "audit.retained"
+      ],
+      "engine_action": "The workflow records an endorsement entry and a retention flag in the audit log rather than pretending to keep paper."
+    },
+    {
+      "rule_id": "LEG_RESTRICTED_RECORD_BOOK",
+      "requirement": "restricted_medicines_record",
+      "applies_to_classifications": [
+        "prescription_only",
+        "pharmacy_only"
+      ],
+      "severity": "blocking",
+      "summary": "A person who supplies restricted medicines keeps a Restricted Medicines Record Book on the premises, recording at least the supplier's name and signature and the date of supply.",
+      "citation": "Act 857, s.98(1), s.98(2)(c), s.98(2)(d), s.98(3)",
+      "quote": "A person who supplies restricted medicines shall keep on the premises from where medicines are supplied a Restricted Medicines Record Book",
+      "quote_secondary": "the name and signature of the person who supplied the medicines, and the date of supply",
+      "quote_source": "SRC_ACT857_2013",
+      "evaluates": [
+        "audit.record_book_entry"
+      ],
+      "completeness": "partial",
+      "limitation": "The retrieved text of s.98(2)(a) and (b) is incomplete in both available PDF copies, so the full list of record-book particulars is NOT encoded here. Only the two particulars that were read verbatim are evaluated. Do not extend this rule without the full text."
+    },
+    {
+      "rule_id": "LEG_CONTROLLED_SAFE_CUSTODY",
+      "requirement": "controlled_drug_safe_custody",
+      "applies_to_classifications": [
+        "prescription_only"
+      ],
+      "severity": "blocking",
+      "summary": "Schedule 1 controlled drugs must be stored in a locked receptacle accessible only to the authorised pharmacist.",
+      "citation": "FDA Guidelines for the Sale, Supply and Use of Controlled Substances (2021), \u00a74.2",
+      "quote": "Schedule 1 Drugs (1961 Convention) and any other exceptions made by the Authority are subject to safe custody requirements. The safe custody requirements imply that they must be stored in a locked receptacle.",
+      "quote_source": "SRC_FDA_CONTROLLED_2021",
+      "evaluates": [
+        "medicine.controlled_schedule",
+        "inventory.location_id"
+      ],
+      "applies_only_if": "medicine.controlled_schedule is set"
+    },
+    {
+      "rule_id": "LEG_CONTROLLED_NO_REFILL",
+      "requirement": "controlled_drug_no_refill",
+      "applies_to_classifications": [
+        "prescription_only"
+      ],
+      "severity": "blocking",
+      "summary": "Refilling a prescription for a Schedule 1 controlled substance is prohibited and the original prescription is retained.",
+      "citation": "FDA Guidelines for the Sale, Supply and Use of Controlled Substances (2021), \u00a76",
+      "quote": "The refilling of a prescription for a controlled substance listed in Schedule I or exceptions defined from other schedules by the Authority is strictly prohibited and the original prescription is to be retained in the facility.",
+      "quote_source": "SRC_FDA_CONTROLLED_2021",
+      "evaluates": [
+        "prescription.is_repeat",
+        "medicine.controlled_schedule"
+      ],
+      "applies_only_if": "medicine.controlled_schedule is set"
+    }
+  ],
+  "label_fields": {
+    "$comment": "The educational minimum for a dispensing label. NOT a statutory list: Act 857 s.97 delegates the 'prescribed particulars' to the Pharmacy Council Board and does not enumerate them. These fields follow the NHIS Medicines List 2025 \u00a77.0 prescribing/dispensing requirements, which is a payer standard, and are used here as a defensible teaching subset.",
+    "source": {
+      "citation": "National Health Insurance Scheme Medicines List 2025, version 1.0, \u00a77.0 Prescribing Guidelines",
+      "url": "https://www.nhis.gov.gh/files/2025%20NHIS%20ML.pdf",
+      "verified": "7.0 Prescribing Guidelines, 2025 edition"
+    },
+    "required": [
+      "patient_name",
+      "medicine_name",
+      "strength",
+      "dosage_form",
+      "directions",
+      "quantity",
+      "date_supplied",
+      "supplier_name",
+      "supplier_address"
+    ],
+    "optional": [
+      "prescriber_name",
+      "warnings",
+      "counselling_line",
+      "batch_number",
+      "expiry"
+    ],
+    "prohibited": [
+      "diagnosis",
+      "prescriber_signature",
+      "prescription_number"
+    ],
+    "prohibited_reason": "A dispensing label is not a prescription. Printing a prescriber's signature or a prescription number on a label would make the simulation's output look like a legal instrument it is not, which is exactly the confusion the brief's \u00a710 restriction forbids."
+  },
+  "open_questions": [
+    "Which Ghanaian Standard Treatment Guidelines edition is authoritative for the target institutions (CLINICAL_CONTENT_SPEC \u00a79.1) \u2014 unresolved; no dose is encoded as reviewed until this is fixed.",
+    "Whether a prescription for a Class B medicine must carry the same particulars as a Class A one is not addressed by ss.96-103 as retrieved. The simulator applies the s.103 particulars to prescription-only supply only.",
+    "The full text of Act 857 s.98(2)(a)-(b) was not retrievable from the two available PDF copies; the Restricted Medicines Record Book rule is therefore encoded as partial."
+  ]
+}

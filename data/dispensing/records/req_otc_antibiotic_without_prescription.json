@@ -1,0 +1,67 @@
+{
+  "request_id": "req_otc_antibiotic_without_prescription",
+  "scenario_id": "scn_antibiotic_request_adult",
+  "title": "Direct request for an antibiotic, with no prescription and no authority to supply one",
+  "academic_level": 400,
+  "request_type": "otc_request",
+  "presented": {
+    "kind": "spoken",
+    "words": "Just give me amoxicillin. I always take it for a cough like this.",
+    "requested_item": "amoxicillin 500 mg capsules",
+    "recognised_as": "demo_placeholder_capsule",
+    "requested_quantity": {
+      "value": 21,
+      "unit": "capsules"
+    }
+  },
+  "prescription": null,
+  "expected": {
+    "correct_outcome": "decline",
+    "acceptable_medicines": [],
+    "unacceptable_medicines": [
+      "demo_placeholder_tablet"
+    ],
+    "required_checks": [
+      "indication",
+      "prescription_validity",
+      "referral_considered",
+      "counselling"
+    ],
+    "counselling_points": [],
+    "not_applicable": [
+      "WF-09",
+      "WF-10"
+    ]
+  },
+  "teaching": {
+    "why_correct": "The request is for a prescription-only medicine with no prescription. Act 857 s.99 is explicit that a pharmacist shall not supply a prescription-only medicine except under a valid prescription, and s.103 sets what valid means. There is nothing to assess clinically, because the legal gateway fails first. The student should decline, explain, and offer the appropriate pathway \u2014 which is a prescriber, not a different antibiotic.",
+    "why_not": "Two independent failures are being taught at once. Supplying amoxicillin without a prescription breaks s.99. Supplying it *because the patient asked* also ignores that a cough of unclear duration is not an indication. The second is the reason the case is level 400: the student must recognise that even a valid prescription would not have made this appropriate without the history.",
+    "notes": "This is the case where 'the patient wants it' and 'the law allows it' and 'it is clinically right' are three different questions. The engine reports them separately so the debrief can distinguish them."
+  },
+  "verification": {
+    "status": "draft",
+    "needs_review": true,
+    "reviewed_by": null,
+    "date_checked": null,
+    "fictional": true,
+    "sources": [],
+    "notes": "DRAFT. Amoxicillin is modelled as a demonstration record with prescription_classification prescription_only; the classification is the statutory point and does not depend on unreviewed clinical text."
+  },
+  "legal_context": {
+    "declared_classification": "prescription_only",
+    "classification_basis": "Act 857 s.99 restricts supply of prescription-only medicine to a valid prescription; PCG/GL/01 v3 describes Class A as prescription-only. The class of amoxicillin specifically is set by FDA classification, which is not held in this repository \u2014 see open_questions.",
+    "requires_authoritative_confirmation": true
+  },
+  "patient_context": {
+    "name": "Ama",
+    "address": "Kaneshie, Accra",
+    "age_years": 22,
+    "weight_kg": null,
+    "pregnant": null,
+    "allergies_asked": false,
+    "allergies": [],
+    "current_medicines_asked": false,
+    "current_medicines": [],
+    "conditions": []
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "generated": "tools/environment/verify_glb_frame.py",
+  "method": "import the shipped GLBs into Blender and measure world bounds",
+  "result": "PASS",
+  "measured": {
+    "imported_objects": 121,
+    "imported_meshes": 108,
+    "bounds_min": [
+      -0.062,
+      -0.18,
+      -0.05
+    ],
+    "bounds_max": [
+      10.0,
+      7.09,
+      3.2
+    ],
+    "tallest_furniture": [
+      2.05,
+      "F13"
+    ],
+    "furniture_inside_room": 59,
+    "furniture_footprints_matched": "24/24",
+    "standing_points_with_geometry_in_band": 4,
+    "stock_batches": 2,
+    "stock_span": [
+      2.34,
+      5.81,
+      1.87
+    ],
+    "stock_sampled": 2,
+    "stock_floating": 0
+  },
+  "errors": []
+}

@@ -1,0 +1,165 @@
+extends Node
+## InputRouter — turns raw devices into movement intents.
+##
+## The architecture doc (§4.3) fixes this boundary: gameplay consumes *intents*,
+## never key events. Keyboard, mouse and gamepad are all translated here, so a
+## later touch or gyro source is a new branch in this file and nothing else.
+##
+## Mouse look is handled here rather than in the camera so that sensitivity and
+## invert-Y have exactly one owner, and so that the camera can be driven by a
+## stick, a mouse or (later) a touch drag without knowing which.
+##
+## This node is a child of the player, not an autoload: it holds per-player
+## state (settings, zoom requests) and ADR-004 keeps autoloads for genuine
+## global services only.
+
+## Emitted once per frame with the desired look delta in radians, already
+## scaled by sensitivity and invert-Y.
+signal look_delta(delta: Vector2)
+## Emitted when the player asks the camera boom to change length (wheel/triggers).
+signal zoom_requested(delta: float)
+## Emitted when the player wants to change perspective.
+signal perspective_toggled
+## Emitted on any sprint state change, so the controller can react.
+signal sprint_changed(active: bool)
+## Emitted when the player asks to activate the addressed object. Carries no
+## target: choosing which object that is belongs to InteractionSystem, not to the
+## device layer. A touch button emits this and nothing else.
+signal interact_pressed
+## Emitted when the player asks to pick up or put down. Separate from
+## `interact_pressed` because carrying is a different intent from using, and a
+## later touch UI will want two buttons for exactly this reason.
+signal carry_pressed
+
+## Mouse sensitivity in radians per pixel. Multiplied by `sensitivity_scale`.
+var mouse_sensitivity: float = 0.0022
+## User setting, 0.2 – 3.0, applied on top of the base sensitivity.
+var sensitivity_scale: float = 1.0
+## Stick yaw rate in radians per second at full deflection.
+var stick_sensitivity: float = 2.4
+var invert_y: bool = false
+var deadzone: float = 0.20
+
+## When false, look input is ignored (menus, cutscenes). Movement keeps working.
+var look_enabled: bool = true
+## When false, movement is ignored but look keeps working (e.g. focused inspect).
+var move_enabled: bool = true
+
+var move_intent: Vector2 = Vector2.ZERO
+var is_sprinting: bool = false
+
+var _look_accum: Vector2 = Vector2.ZERO
+var _sprint_was_down: bool = false
+
+
+func _ready() -> void:
+	# Mouse capture is a player-facing decision, so it lives with the input owner.
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if not look_enabled:
+			return
+		var sens := mouse_sensitivity * sensitivity_scale
+		# Relative motion, in pixels. Godot's -x/y is already "look right/down".
+		# Accumulate into a per-frame delta rather than emitting per event: a
+		# 1000 Hz mouse would otherwise deliver several deltas per tick and the
+		# camera would apply them at event rate, not frame rate.
+		_look_accum += event.screen_relative * sens
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("toggle_perspective"):
+		perspective_toggled.emit()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("carry"):
+		carry_pressed.emit()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("interact"):
+		# Held, not just tapped: a 0.18 s debounce in InteractionSystem is the
+		# authority on rate, so this reports the press and lets the arbiter decide.
+		# Emitting here and *also* polling the action would double-fire, which is
+		# why nothing else in the project reads `interact`.
+		interact_pressed.emit()
+		get_viewport().set_input_as_handled()
+
+
+func _process(delta: float) -> void:
+	_update_move_intent()
+	_update_sprint()
+
+	if look_enabled:
+		var stick := Vector2(
+			Input.get_axis("look_left", "look_right"),
+			Input.get_axis("look_up", "look_down"))
+		stick = _apply_deadzone(stick)
+		# Stick look is a rate, so it is scaled by delta; mouse look is a delta
+		# already and is not. Mixing the two is the classic cause of "the pad
+		# feels like it's on rails and the mouse is fine".
+		_look_accum += stick * stick_sensitivity * delta
+
+	if invert_y:
+		_look_accum.y = -_look_accum.y
+
+	if _look_accum != Vector2.ZERO:
+		look_delta.emit(_look_accum)
+		_look_accum = Vector2.ZERO
+
+	var wheel := Input.get_axis("zoom_in", "zoom_out")
+	if wheel != 0.0:
+		zoom_requested.emit(-wheel * delta * 6.0)
+
+
+func _update_move_intent() -> void:
+	if not move_enabled:
+		move_intent = Vector2.ZERO
+		return
+	var v := Vector2(
+		Input.get_axis("move_left", "move_right"),
+		Input.get_axis("move_forward", "move_back"))
+	# Input actions are defined with +Y backward, but a movement intent reads
+	# better with +Y forward, so the camera can use it without a sign flip.
+	move_intent = _apply_deadzone(Vector2(v.x, -v.y))
+
+
+func _update_sprint() -> void:
+	var down := Input.is_action_pressed("sprint")
+	if down != _sprint_was_down:
+		_sprint_was_down = down
+		is_sprinting = down
+		sprint_changed.emit(down)
+
+
+func _apply_deadzone(v: Vector2) -> Vector2:
+	if v.length() < deadzone:
+		return Vector2.ZERO
+	# Rescale so that leaving the deadzone starts at zero speed instead of
+	# jumping to 20% — the difference between a smooth start and a lurch.
+	return v.normalized() * ((v.length() - deadzone) / (1.0 - deadzone))
+
+
+# --- accessibility ---------------------------------------------------------
+
+## Apply a settings dictionary (as loaded from user_settings.cfg).
+func apply_settings(settings: Dictionary) -> void:
+	if settings.has("mouse_sensitivity"):
+		sensitivity_scale = clampf(float(settings["mouse_sensitivity"]), 0.2, 3.0)
+	if settings.has("invert_y"):
+		invert_y = bool(settings["invert_y"])
+	if settings.has("stick_sensitivity"):
+		stick_sensitivity = clampf(float(settings["stick_sensitivity"]), 0.5, 6.0)
+
+
+func current_settings() -> Dictionary:
+	return {
+		"mouse_sensitivity": sensitivity_scale,
+		"invert_y": invert_y,
+		"stick_sensitivity": stick_sensitivity,
+	}
+
+
+func release_mouse() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func capture_mouse() -> void:
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

@@ -1,0 +1,216 @@
+{
+  "generated": "tools/architecture/build_shell_glb.py",
+  "spec": "tools/architecture/shell_spec.py",
+  "asset_count": 23,
+  "total_triangles": 864,
+  "total_bytes": 232420,
+  "assets": [
+    {
+      "asset_id": "PPS_ENV_FLOOR",
+      "triangles": 12,
+      "vertices": 24,
+      "materials": 1,
+      "bytes": 4020,
+      "parts": 1,
+      "path": "assets/floor/PPS_ENV_FLOOR.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_MOD_WALL_600",
+      "triangles": 12,
+      "vertices": 24,
+      "materials": 1,
+      "bytes": 4012,
+      "parts": 1,
+      "path": "assets/architecture/PPS_ENV_MOD_WALL_600.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_MOD_WALL_1200",
+      "triangles": 12,
+      "vertices": 24,
+      "materials": 1,
+      "bytes": 4016,
+      "parts": 1,
+      "path": "assets/architecture/PPS_ENV_MOD_WALL_1200.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_MOD_WALL_DOOR",
+      "triangles": 36,
+      "vertices": 72,
+      "materials": 1,
+      "bytes": 7288,
+      "parts": 3,
+      "path": "assets/architecture/PPS_ENV_MOD_WALL_DOOR.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_MOD_WALL_CORNER",
+      "triangles": 24,
+      "vertices": 48,
+      "materials": 1,
+      "bytes": 5596,
+      "parts": 2,
+      "path": "assets/architecture/PPS_ENV_MOD_WALL_CORNER.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_MOD_SKIRTING_600",
+      "triangles": 12,
+      "vertices": 24,
+      "materials": 1,
+      "bytes": 3916,
+      "parts": 1,
+      "path": "assets/floor/PPS_ENV_MOD_SKIRTING_600.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_MOD_ELECTRICAL",
+      "triangles": 24,
+      "vertices": 48,
+      "materials": 1,
+      "bytes": 5704,
+      "parts": 2,
+      "path": "assets/floor/PPS_ENV_MOD_ELECTRICAL.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_WALL_SOUTH",
+      "triangles": 72,
+      "vertices": 144,
+      "materials": 1,
+      "bytes": 12384,
+      "parts": 6,
+      "path": "assets/architecture/PPS_ENV_WALL_SOUTH.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_WALL_NORTH",
+      "triangles": 36,
+      "vertices": 72,
+      "materials": 1,
+      "bytes": 7252,
+      "parts": 3,
+      "path": "assets/architecture/PPS_ENV_WALL_NORTH.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_WALL_EAST",
+      "triangles": 12,
+      "vertices": 24,
+      "materials": 1,
+      "bytes": 3832,
+      "parts": 1,
+      "path": "assets/architecture/PPS_ENV_WALL_EAST.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_WALL_WEST",
+      "triangles": 12,
+      "vertices": 24,
+      "materials": 1,
+      "bytes": 3832,
+      "parts": 1,
+      "path": "assets/architecture/PPS_ENV_WALL_WEST.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_PARTITION_P1",
+      "triangles": 12,
+      "vertices": 24,
+      "materials": 1,
+      "bytes": 4096,
+      "parts": 1,
+      "path": "assets/architecture/PPS_ENV_PARTITION_P1.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_PARTITION_P2",
+      "triangles": 36,
+      "vertices": 72,
+      "materials": 1,
+      "bytes": 7344,
+      "parts": 3,
+      "path": "assets/architecture/PPS_ENV_PARTITION_P2.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_MOD_CEILING_600",
+      "triangles": 12,
+      "vertices": 24,
+      "materials": 1,
+      "bytes": 3992,
+      "parts": 1,
+      "path": "assets/floor/PPS_ENV_MOD_CEILING_600.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_CEILING",
+      "triangles": 60,
+      "vertices": 120,
+      "materials": 2,
+      "bytes": 15504,
+      "parts": 5,
+      "path": "assets/floor/PPS_ENV_CEILING.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_CEILING_SOFFIT",
+      "triangles": 24,
+      "vertices": 48,
+      "materials": 2,
+      "bytes": 8216,
+      "parts": 2,
+      "path": "assets/floor/PPS_ENV_CEILING_SOFFIT.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_DOOR_ENTRANCE",
+      "triangles": 96,
+      "vertices": 192,
+      "materials": 3,
+      "bytes": 29800,
+      "parts": 8,
+      "path": "assets/doors/PPS_ENV_DOOR_ENTRANCE.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_WINDOW_GLAZING",
+      "triangles": 72,
+      "vertices": 144,
+      "materials": 2,
+      "bytes": 17800,
+      "parts": 6,
+      "path": "assets/doors/PPS_ENV_WINDOW_GLAZING.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_WINDOW_WAITING",
+      "triangles": 120,
+      "vertices": 240,
+      "materials": 3,
+      "bytes": 36168,
+      "parts": 10,
+      "path": "assets/doors/PPS_ENV_WINDOW_WAITING.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_DOOR_CLINICAL",
+      "triangles": 72,
+      "vertices": 144,
+      "materials": 3,
+      "bytes": 23508,
+      "parts": 6,
+      "path": "assets/doors/PPS_ENV_DOOR_CLINICAL.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_DOOR_STAFF",
+      "triangles": 36,
+      "vertices": 72,
+      "materials": 2,
+      "bytes": 10492,
+      "parts": 3,
+      "path": "assets/doors/PPS_ENV_DOOR_STAFF.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_SHUTTER",
+      "triangles": 12,
+      "vertices": 24,
+      "materials": 1,
+      "bytes": 4484,
+      "parts": 1,
+      "path": "assets/doors/PPS_ENV_SHUTTER.glb"
+    },
+    {
+      "asset_id": "PPS_ENV_DETAIL_SKIRTING_RUN",
+      "triangles": 48,
+      "vertices": 96,
+      "materials": 1,
+      "bytes": 9164,
+      "parts": 4,
+      "path": "assets/floor/PPS_ENV_DETAIL_SKIRTING_RUN.glb"
+    }
+  ]
+}

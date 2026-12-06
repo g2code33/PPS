@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="SpawnPointSet" format=3]
+
+[resource]
+points = [{
+"id": "SP01",
+"name": "entrance",
+"position": Vector3(0.4, 0, 2.15),
+"yaw_deg": 0,
+"default": true,
+"note": "just inside the shopfront; the default start"
+},{
+"id": "SP02",
+"name": "counter queue",
+"position": Vector3(0.4, 0, 0.9),
+"yaw_deg": 0,
+"default": false,
+"note": "at the counter, for counter-only scenarios"
+},{
+"id": "SP03",
+"name": "behind counter",
+"position": Vector3(0, 0, -1.15),
+"yaw_deg": 180,
+"default": false,
+"note": "staff side, for dispensing scenarios"
+},{
+"id": "SP04",
+"name": "clinical room",
+"position": Vector3(-2.8, 0, -0.55),
+"yaw_deg": 0,
+"default": false,
+"note": "inside the consultation room"
+}]

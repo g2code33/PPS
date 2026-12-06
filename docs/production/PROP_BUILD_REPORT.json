@@ -1,0 +1,280 @@
+{
+  "generated": "tools/environment/build_props_glb.py",
+  "asset_count": 16,
+  "total_triangles": 1452,
+  "total_bytes": 143640,
+  "assets": [
+    {
+      "asset_id": "PPS_PROP_POSTER_FRAME",
+      "triangles": 72,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 2,
+      "bytes": 8112,
+      "parts": 6,
+      "path": "assets/prop/PPS_PROP_POSTER_FRAME.glb",
+      "size_m": [
+        0.42,
+        0.015,
+        0.6
+      ],
+      "mount": "wall",
+      "interactive": true
+    },
+    {
+      "asset_id": "PPS_PROP_NOTICE_BOARD",
+      "triangles": 84,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 3,
+      "bytes": 9584,
+      "parts": 7,
+      "path": "assets/prop/PPS_PROP_NOTICE_BOARD.glb",
+      "size_m": [
+        0.6,
+        0.03,
+        0.45
+      ],
+      "mount": "wall",
+      "interactive": true
+    },
+    {
+      "asset_id": "PPS_PROP_QUEUE_POST",
+      "triangles": 172,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 4,
+      "bytes": 14900,
+      "parts": 5,
+      "path": "assets/prop/PPS_PROP_QUEUE_POST.glb",
+      "size_m": [
+        0.35,
+        0.3,
+        0.95
+      ],
+      "mount": "floor",
+      "interactive": false
+    },
+    {
+      "asset_id": "PPS_PROP_MAGAZINE_RACK",
+      "triangles": 192,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 2,
+      "bytes": 16324,
+      "parts": 16,
+      "path": "assets/prop/PPS_PROP_MAGAZINE_RACK.glb",
+      "size_m": [
+        0.4,
+        0.3,
+        0.6
+      ],
+      "mount": "floor",
+      "interactive": false
+    },
+    {
+      "asset_id": "PPS_PROP_BIN_GENERAL",
+      "triangles": 184,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 2,
+      "bytes": 13668,
+      "parts": 4,
+      "path": "assets/prop/PPS_PROP_BIN_GENERAL.glb",
+      "size_m": [
+        0.28,
+        0.285,
+        0.47
+      ],
+      "mount": "floor",
+      "interactive": false
+    },
+    {
+      "asset_id": "PPS_PROP_BIN_SHARPS",
+      "triangles": 36,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 3,
+      "bytes": 6180,
+      "parts": 3,
+      "path": "assets/prop/PPS_PROP_BIN_SHARPS.glb",
+      "size_m": [
+        0.205,
+        0.205,
+        0.25
+      ],
+      "mount": "floor",
+      "interactive": true
+    },
+    {
+      "asset_id": "PPS_PROP_DISPENSING_TRAY",
+      "triangles": 72,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 2,
+      "bytes": 7936,
+      "parts": 6,
+      "path": "assets/prop/PPS_PROP_DISPENSING_TRAY.glb",
+      "size_m": [
+        0.345,
+        0.2,
+        0.04
+      ],
+      "mount": "floor",
+      "interactive": true
+    },
+    {
+      "asset_id": "PPS_PROP_CASH_TRAY",
+      "triangles": 72,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 1,
+      "bytes": 7056,
+      "parts": 6,
+      "path": "assets/prop/PPS_PROP_CASH_TRAY.glb",
+      "size_m": [
+        0.25,
+        0.18,
+        0.03
+      ],
+      "mount": "floor",
+      "interactive": false
+    },
+    {
+      "asset_id": "PPS_PROP_PRESCRIPTION_PAD",
+      "triangles": 24,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 1,
+      "bytes": 3904,
+      "parts": 2,
+      "path": "assets/prop/PPS_PROP_PRESCRIPTION_PAD.glb",
+      "size_m": [
+        0.297,
+        0.21,
+        0.008
+      ],
+      "mount": "floor",
+      "interactive": true
+    },
+    {
+      "asset_id": "PPS_PROP_REFERENCE_BOOK",
+      "triangles": 24,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 2,
+      "bytes": 4604,
+      "parts": 2,
+      "path": "assets/prop/PPS_PROP_REFERENCE_BOOK.glb",
+      "size_m": [
+        0.19,
+        0.254,
+        0.05
+      ],
+      "mount": "floor",
+      "interactive": true
+    },
+    {
+      "asset_id": "PPS_PROP_CASE_NOTES",
+      "triangles": 36,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 2,
+      "bytes": 5308,
+      "parts": 3,
+      "path": "assets/prop/PPS_PROP_CASE_NOTES.glb",
+      "size_m": [
+        0.22,
+        0.3,
+        0.033
+      ],
+      "mount": "floor",
+      "interactive": true
+    },
+    {
+      "asset_id": "PPS_PROP_LEAFLET",
+      "triangles": 24,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 1,
+      "bytes": 3764,
+      "parts": 2,
+      "path": "assets/prop/PPS_PROP_LEAFLET.glb",
+      "size_m": [
+        0.105,
+        0.148,
+        0.004
+      ],
+      "mount": "floor",
+      "interactive": true
+    },
+    {
+      "asset_id": "PPS_PROP_CLOCK",
+      "triangles": 252,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 4,
+      "bytes": 19160,
+      "parts": 5,
+      "path": "assets/prop/PPS_PROP_CLOCK.glb",
+      "size_m": [
+        0.3,
+        0.3,
+        0.075
+      ],
+      "mount": "wall",
+      "interactive": false
+    },
+    {
+      "asset_id": "PPS_PROP_STATIONERY",
+      "triangles": 148,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 3,
+      "bytes": 13120,
+      "parts": 7,
+      "path": "assets/prop/PPS_PROP_STATIONERY.glb",
+      "size_m": [
+        0.24,
+        0.17,
+        0.2
+      ],
+      "mount": "floor",
+      "interactive": false
+    },
+    {
+      "asset_id": "PPS_PROP_STOCK_BOX",
+      "triangles": 24,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 1,
+      "bytes": 3760,
+      "parts": 2,
+      "path": "assets/prop/PPS_PROP_STOCK_BOX.glb",
+      "size_m": [
+        0.4,
+        0.3,
+        0.28
+      ],
+      "mount": "floor",
+      "interactive": true
+    },
+    {
+      "asset_id": "PPS_PROP_TEMP_LOG",
+      "triangles": 36,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 3,
+      "bytes": 6260,
+      "parts": 3,
+      "path": "assets/prop/PPS_PROP_TEMP_LOG.glb",
+      "size_m": [
+        0.21,
+        0.297,
+        0.012
+      ],
+      "mount": "floor",
+      "interactive": true
+    }
+  ]
+}

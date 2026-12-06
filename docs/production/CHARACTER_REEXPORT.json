@@ -1,0 +1,19 @@
+{
+  "generated": "tools/characters/reexport_characters.py",
+  "reason": "ACTIONS + optimize_animation_size emitted STEP samplers; walk cycle reduced to 2 keys",
+  "min_walk_keys": 24,
+  "expected_interpolation": "LINEAR",
+  "assets": [
+    {
+      "name": "PPS_CHAR_PATIENT_ADULT_M.glb",
+      "bytes": 968252,
+      "animations": 14,
+      "interpolations": [
+        "LINEAR"
+      ],
+      "walk_keys": 32,
+      "meshes": 1,
+      "skins": 1
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "medicine_id": "demo_placeholder_capsule",
+  "record_type": "demonstration",
+  "generic_name": "Demonstration Capsule (fictional)",
+  "brand_names": [
+    "\u2014"
+  ],
+  "dosage_form": "capsule",
+  "strength": {
+    "value": 250,
+    "unit": "mg",
+    "per": "unit"
+  },
+  "route": [
+    "oral"
+  ],
+  "pack_size": {
+    "count": 21,
+    "unit": "capsules"
+  },
+  "storage": {
+    "description": "Below 25 \u00b0C, dry. Fictional record for system testing.",
+    "cold_chain": false
+  },
+  "category": "demonstration",
+  "prescription_classification": "otc",
+  "verification": {
+    "status": "draft",
+    "needs_review": true,
+    "sources": [],
+    "date_checked": null,
+    "notes": "Exists so a dispensing case can name a capsule-form prescription line without borrowing a tablet record and calling a capsule a tablet. Makes no clinical claim. Must stay clinically empty."
+  },
+  "asset_forms": [
+    "PPS_PROD_BLISTER"
+  ],
+  "controlled_schedule": null,
+  "dose_rules": []
+}

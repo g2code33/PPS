@@ -1,0 +1,39 @@
+# ---------------------------------------------------------------------------
+# PPS — The Practice — Git ignore rules
+# ---------------------------------------------------------------------------
+
+# Godot 4 engine cache / imported resources (regenerated on open)
+.godot/
+*.tmp
+*.translation
+
+# Godot export output (never commit builds)
+build/
+dist/
+export/
+*.pck
+*.zip
+
+# Blender autosaves and backup files
+*.blend1
+*.blend2
+*.blend@
+*.blend~
+
+# Blender/AI generation scratch output that should never be committed
+renders/
+scratch/
+_unverified_assets/
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+
+# Python tooling (asset pipeline helper scripts only; not runtime code)
+__pycache__/
+*.pyc
+.venv/

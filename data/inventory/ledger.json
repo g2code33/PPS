@@ -1,0 +1,197 @@
+{
+  "schema_version": 1,
+  "generated": "tools/medicine/seed_inventory.py",
+  "today": "2026-12-06",
+  "storage_locations": [
+    {
+      "location_id": "LOC_GONDOLA_A",
+      "label": "OTC gondola, tier 2",
+      "anchor_id": "IX_SHELF_GONDOLA",
+      "cold_chain": false
+    },
+    {
+      "location_id": "LOC_GONDOLA_B",
+      "label": "OTC gondola, tier 3",
+      "anchor_id": "IX_SHELF_GONDOLA",
+      "cold_chain": false
+    },
+    {
+      "location_id": "LOC_WALL_SHELF",
+      "label": "Wall shelving, tier 1",
+      "anchor_id": "IX_SHELF_WALL",
+      "cold_chain": false
+    },
+    {
+      "location_id": "LOC_FRIDGE",
+      "label": "Refrigerator",
+      "anchor_id": "IX_FRIDGE",
+      "cold_chain": true
+    },
+    {
+      "location_id": "LOC_BACKSTOCK",
+      "label": "Back-stock shelving",
+      "anchor_id": "IX_SHELF_BACKSTOCK",
+      "cold_chain": false
+    },
+    {
+      "location_id": "LOC_COUNTER_DRAWER",
+      "label": "Dispensing counter, top drawer",
+      "anchor_id": "IX_COUNTER_DRAWER_1",
+      "cold_chain": false
+    }
+  ],
+  "batches": [
+    {
+      "batch_id": "BAT_paracetamol_500_tablet_001",
+      "medicine_id": "paracetamol_500_tablet",
+      "batch_number": "PC24117",
+      "expiry": "2027-04",
+      "received": "2026-09-14",
+      "location_id": "LOC_GONDOLA_A",
+      "reorder_threshold": 20,
+      "reorder_quantity": 100
+    },
+    {
+      "batch_id": "BAT_paracetamol_500_tablet_002",
+      "medicine_id": "paracetamol_500_tablet",
+      "batch_number": "PC25032",
+      "expiry": "2028-01",
+      "received": "2026-11-03",
+      "location_id": "LOC_GONDOLA_B",
+      "reorder_threshold": 20,
+      "reorder_quantity": 100
+    },
+    {
+      "batch_id": "BAT_oral_rehydration_salts_sachet_001",
+      "medicine_id": "oral_rehydration_salts_sachet",
+      "batch_number": "ORS2478/3",
+      "expiry": "2027-09",
+      "received": "2026-08-22",
+      "location_id": "LOC_WALL_SHELF",
+      "reorder_threshold": 30,
+      "reorder_quantity": 150,
+      "fixture": true
+    },
+    {
+      "batch_id": "BAT_demo_placeholder_tablet_001",
+      "medicine_id": "demo_placeholder_tablet",
+      "batch_number": "DM24001",
+      "expiry": "2027-06",
+      "received": "2026-07-01",
+      "location_id": "LOC_GONDOLA_A",
+      "reorder_threshold": 10,
+      "reorder_quantity": 40
+    },
+    {
+      "batch_id": "BAT_demo_placeholder_syrup_001",
+      "medicine_id": "demo_placeholder_syrup",
+      "batch_number": "DM23455",
+      "expiry": "2026-03",
+      "received": "2025-11-02",
+      "location_id": "LOC_GONDOLA_A",
+      "reorder_threshold": 5,
+      "reorder_quantity": 20,
+      "fixture": true
+    },
+    {
+      "batch_id": "BAT_demo_placeholder_syrup_002",
+      "medicine_id": "demo_placeholder_syrup",
+      "batch_number": "DM25022",
+      "expiry": "2028-02",
+      "received": "2026-10-11",
+      "location_id": "LOC_BACKSTOCK",
+      "reorder_threshold": 20,
+      "reorder_quantity": 100
+    }
+  ],
+  "movements": [
+    {
+      "movement_id": "MOV_00001",
+      "batch_id": "BAT_paracetamol_500_tablet_001",
+      "delta": 64,
+      "reason": "seed",
+      "at": "2026-09-14",
+      "note": "Opening stock, batch PC24117"
+    },
+    {
+      "movement_id": "MOV_00002",
+      "batch_id": "BAT_paracetamol_500_tablet_002",
+      "delta": 120,
+      "reason": "seed",
+      "at": "2026-11-03",
+      "note": "Opening stock, batch PC25032"
+    },
+    {
+      "movement_id": "MOV_00003",
+      "batch_id": "BAT_oral_rehydration_salts_sachet_001",
+      "delta": 18,
+      "reason": "seed",
+      "at": "2026-08-22",
+      "note": "Opening stock, batch ORS2478/3"
+    },
+    {
+      "movement_id": "MOV_00004",
+      "batch_id": "BAT_demo_placeholder_tablet_001",
+      "delta": 40,
+      "reason": "seed",
+      "at": "2026-07-01",
+      "note": "Opening stock, batch DM24001"
+    },
+    {
+      "movement_id": "MOV_00005",
+      "batch_id": "BAT_demo_placeholder_syrup_001",
+      "delta": 12,
+      "reason": "seed",
+      "at": "2025-11-02",
+      "note": "Opening stock, batch DM23455"
+    },
+    {
+      "movement_id": "MOV_00006",
+      "batch_id": "BAT_paracetamol_500_tablet_001",
+      "delta": -6,
+      "reason": "dispensed",
+      "at": "2026-11-18",
+      "note": "Dispensed 6 tablets"
+    },
+    {
+      "movement_id": "MOV_00007",
+      "batch_id": "BAT_paracetamol_500_tablet_001",
+      "delta": -8,
+      "reason": "dispensed",
+      "at": "2026-11-27",
+      "note": "Dispensed 8 tablets"
+    },
+    {
+      "movement_id": "MOV_00008",
+      "batch_id": "BAT_paracetamol_500_tablet_001",
+      "delta": -4,
+      "reason": "damaged",
+      "at": "2026-12-01",
+      "note": "Blister crushed in transit"
+    },
+    {
+      "movement_id": "MOV_00009",
+      "batch_id": "BAT_oral_rehydration_salts_sachet_001",
+      "delta": -12,
+      "reason": "dispensed",
+      "at": "2026-11-30",
+      "note": "Dispensed 12 sachets"
+    },
+    {
+      "movement_id": "MOV_00010",
+      "batch_id": "BAT_demo_placeholder_syrup_001",
+      "delta": -3,
+      "reason": "dispensed",
+      "at": "2026-02-10",
+      "note": "Last dispensing before expiry"
+    },
+    {
+      "movement_id": "MOV_00011",
+      "batch_id": "BAT_demo_placeholder_syrup_002",
+      "delta": 120,
+      "reason": "received",
+      "at": "2026-10-11",
+      "note": "In-date demonstration syrup so the quantity case is not decided by expiry."
+    }
+  ]
+}

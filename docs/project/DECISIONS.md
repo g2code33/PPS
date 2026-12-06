@@ -1,0 +1,254 @@
+# Decision Register
+
+An ADR-lite log. Each entry records a decision that constrains future work, so it
+is not silently revisited. **Status values:** `Accepted`, `Proposed`, `Open`,
+`Superseded`.
+
+Add new entries at the bottom. Never rewrite the reasoning of an accepted decision
+— supersede it with a new entry instead.
+
+---
+
+## ADR-001 — Godot 4.7.x, GL Compatibility renderer
+**Status:** Accepted · Phase 1
+
+**Decision.** Target Godot 4.7.x (pinned `4.7.2-stable`) and use the
+**GL Compatibility** rendering backend, not Forward+ or Mobile.
+
+**Why.** The mandated development machine is an HP EliteBook 840 G3 with Intel HD
+520 integrated graphics and no dedicated GPU. Forward+ requires compute shaders
+and modern GPU features that this class of hardware handles poorly or not at all.
+GL Compatibility targets OpenGL 3.3 / GLES 3.0, which the HD 520 supports, and is
+also the path of least resistance for the eventual Android/iOS targets.
+
+**Consequences.**
+- No volumetric fog, no SDFGI, no advanced screen-space effects.
+- Lighting is largely baked / static, with few real-time shadow casters.
+- Visual quality must come from modelling, material craft, texture discipline and
+  lighting composition — which is the plan anyway.
+- `project.godot` asserts `rendering/renderer/rendering_method="gl_compatibility"`
+  and the foundation self-test fails if it is changed.
+
+**Revisit if:** a measured test on target hardware shows Forward+ is viable and
+the visual gain is judged worth the risk.
+
+---
+
+## ADR-002 — Windows as well as Linux, but Linux-first tooling
+**Status:** Accepted · Phase 1
+
+**Decision.** All tooling and scripts must run on Ubuntu Linux first; Windows
+support is a shipping requirement for the game, not for the toolchain.
+
+**Why.** The owner develops on Ubuntu. Cross-platform export is a Godot checkbox;
+cross-platform *tooling* is real work with no payoff today.
+
+---
+
+## ADR-003 — Data-driven clinical content in typed Resources
+**Status:** Accepted · Phase 1
+
+**Decision.** Clinical content (medicines, scenarios, dialogue criteria, assessment
+rubrics) is stored in `.tres` Resources with a typed `class_name` per record, or in
+versioned JSON/CSV under `data/` where a Resource is a poor fit (large tables,
+external review). It is never hard-coded in gameplay scripts, and never authored by
+an image or text generator unsupervised.
+
+**Why.** Clinical correctness must be reviewable by a pharmacist without reading
+GDScript, diffable in git, and replaceable without touching art or code. It also
+keeps the licence/provenance story clean: clinical facts are ours, models are not.
+
+**Consequences.**
+- Every clinical record needs a `source` field naming the reference it derives from.
+- Anything unverified ships behind an explicit `needs_review` flag and is excluded
+  from scored assessment until cleared.
+
+---
+
+## ADR-004 — Autoloads only for genuine global services
+**Status:** Accepted · Phase 1
+
+**Decision.** Do not pre-create an autoload for every future system. Introduce one
+only when a second independent consumer needs it. Communication defaults to
+signals and direct references; a global singleton is a last resort.
+
+**Why.** Empty singletons ("GameManager", "EventBus", "UIManager" written on day one)
+are the most common source of unmaintainable Godot projects. Phase 1 deliberately
+ships **zero** autoloads.
+
+---
+
+## ADR-005 — No placeholder asset folders
+**Status:** Accepted · Phase 1
+
+**Decision.** Create asset directories only when a real asset lands in them
+(`.gitkeep` files are created for the top-level roots so structure is visible, but
+no empty category trees are committed "for later").
+
+**Why.** Empty folder trees rot and mislead. The category list lives in
+`ASSET_REGISTER.md` as *documentation*, which is where a plan belongs.
+
+---
+
+## ADR-006 — Git LFS deferred
+**Status:** Open · Phase 1 · **Owner decision required before Phase 3**
+
+**Issue.** Realistic 3D production will generate binary files (`.blend`, `.glb`,
+PNG/WebP textures, OGG audio). A `.blend` per object plus PBR textures can reach
+tens of megabytes. Plain git handles this badly.
+
+**Options.**
+1. **Enable Git LFS** for the listed binary extensions — best for asset-heavy repos,
+   but requires the owner to have `git-lfs` installed and adds a hosting quota
+   consideration on GitHub.
+2. **Plain git with strict discipline** — keep textures small (≤ 1K, WebP), pack
+   `.glb` files, never commit `.blend1` backups, keep `.blend` sources only for
+   objects that need editing.
+3. **Hybrid** — LFS for `.blend`/`.glb`/`.wav` only; PNG/WebP stay in plain git.
+
+**Recommendation.** Option 3, adopted at the start of Phase 3. `.gitattributes` is
+already structured to make the switch a two-line change.
+
+**Status note.** Not urgent today — the repository currently contains no binary
+assets. Decide before the first import.
+
+---
+
+## ADR-007 — The foundation self-test is not gameplay
+**Status:** Accepted · Phase 1
+
+**Decision.** `scenes/boot/foundation_check.tscn` is the `run/main_scene` for now.
+It prints and displays a PASS/FAIL report on engine version, renderer, input
+bindings, design tokens and physics layer names.
+
+**Why.** A new Godot project can be broken in ways that only appear at run time
+(missed input action, wrong renderer, theme that won't parse). One scene that
+proves the foundation is coherent is worth more than four empty gameplay scenes,
+and it gives future CI a fast smoke test.
+
+**Retirement.** It is removed from `run/main_scene` at Milestone M1 and kept in the
+tree as a regression check.
+
+---
+
+## ADR-008 — Parametric Blender scripting as the primary environment method
+**Status:** **Proposed** · Phase 2 · **Owner approval required**
+
+**Decision (proposed).** Build the pharmacy's architecture, furniture and product
+packaging primarily with **parametric Blender Python scripts**, using AI generation only
+for organic/irregular props and CC0 libraries for textures.
+
+**Why.** Two independent lines of evidence converged:
+
+1. *Licensing.* Free-tier Tripo explicitly does not grant commercial rights and keeps
+   IP; free-tier Meshy output is CC BY 4.0, public, and limited to untextured downloads.
+   Neither provides textured, privately-owned, commercially-clean output at GHS 0.
+   (Full analysis: `production/TOOL_LICENSING_REGISTER.md`.)
+2. *Fitness.* Pharmacy furniture is dimensioned, hard-edged and grid-aligned. Text-to-3D
+   generators are weakest exactly there, and strongest on organic forms. A generated
+   counter would need more Blender correction than authoring it from a script.
+
+**Consequences.**
+- Environment components are defined as script parameters (dimensions, tier counts,
+  variant), so a layout revision is a parameter change, not a remodel.
+- The shell and furniture become *regenerable*, which is unusual and valuable this early.
+- Character production (Phase 4) is unaffected and still uses mesh + Mixamo/Mesh2Motion
+  animation.
+
+**Alternative if rejected:** AI generation (Meshy free) for everything, accepting
+attribution obligations, public outputs, untextured downloads and high correction cost.
+
+---
+
+## ADR-009 — Documentation organised into four subfolders
+**Status:** Accepted · Phase 2
+
+**Decision.** `docs/` is split into `project/`, `design/`, `technical/` and
+`production/`, per the Phase 2 structural directive. `ENVIRONMENT_LAYOUT.md` was renamed
+`design/PHARMACY_ENVIRONMENT_SPECIFICATION.md` to match the required document set and
+consolidate, not duplicate, the earlier file.
+
+**Why.** Twelve flat files was already at the limit of navigability; the four categories
+map onto who reads what (owner / designers / engineers / producers).
+
+**Consequences.** All cross-references were updated and verified. `docs/README.md` is
+the index and must be updated whenever a document is added or moved.
+
+---
+
+## ADR-010 — Asset ID standard: `PPS_<CATEGORY>_<NAME>`
+**Status:** Accepted · Phase 2
+
+**Decision.** Adopt the `PPS_<CATEGORY>_<NAME>[_<VARIANT>]` ID scheme for all assets,
+with a fixed category code set (`ENV`, `FURN`, `EQUIP`, `PROD`, `CHAR`, `PROP`, `TEX`,
+`MAT`). Godot scene files keep Godot's `snake_case.tscn` convention, and the mapping
+between asset ID and scene path is recorded in the asset register.
+
+**Why.** Stable, searchable IDs are what make an asset register, a validation script and
+a build manifest possible. Forcing engine filenames into the same scheme would fight
+GDScript conventions for no benefit.
+
+**Full standard:** `production/ASSET_STANDARD.md`.
+
+---
+
+## ADR-011 — Root layout: `production_assets/` replaces `source_assets/`
+**Status:** Accepted · Phase 2
+
+**Decision.** Move editable sources out of `source_assets/` and `reference/` into
+`production_assets/source_files/{blender,ai_generated,references}/`. Per-category
+*shipped* folders (`production_assets/furniture/` etc.) are **not** created yet, because
+an empty category tree rots (ADR-005); category ownership is documented in
+`ASSET_REGISTER.md` and created when the first asset of that category lands.
+
+**Why.** Matches the structure the owner specified while keeping exactly one source of
+truth for where a file lives (see `ASSET_STANDARD.md` §9). Two parallel copies of the
+asset tree would guarantee drift.
+
+**Consequences.** The Godot project root is unchanged — paths inside `res://` are
+unaffected, so nothing broke. `.gitignore` updated for the new locations.
+
+---
+
+## ADR-012 — Two coordinate systems: design (DCS) and engine (Godot)
+**Status:** **Proposed** · architectural design · **Owner approval required**
+
+**Decision.** Architectural documentation and Blender authoring use a design coordinate
+system (X length 0–10, Y depth 0–7 south→north, Z height 0–3.2, origin at the south-west
+interior corner). The Godot scene applies one documented conversion at the scene root:
+`x = DCS_X − 5.0`, `y = DCS_Z`, `z = 3.5 − DCS_Y`.
+
+**Why.** A floor plan written in Godot's Y-up, floor-centred coordinates is unreadable to a
+human and does not match how buildings are described. A plan written in DCS cannot be
+dropped into Godot without conversion. Documenting both, with exactly one conversion
+table, is safer than silently using one and hoping.
+
+**Consequences.**
+- Blend files are authored at 1:1 in DCS and can be checked against the blueprint with a
+  ruler.
+- The conversion lives in `PHARMACY_ARCHITECTURAL_BLUEPRINT.md` §3.2 and must be repeated
+  in the Godot scene root when the shell is built.
+- **Never mix conventions within one scene.** This is the failure mode this ADR exists to
+  prevent — a room rotated 90° is easy to create and hard to notice.
+
+**Alternative if rejected:** author directly in Godot coordinates, and accept that the
+architectural drawings no longer correspond to what a builder would read.
+
+---
+
+## ADR-013 — Plan geometry is machine-validated from a single data source
+**Status:** Accepted · architectural design
+
+**Decision.** Every coordinate in the architectural documents is generated from
+`tools/floorplan/plan_data.py`, and `tools/floorplan/generate_floorplan.py` validates the
+geometry (zones inside the shell and non-overlapping, furniture inside its zone, corridors
+clear of furniture, interaction points approachable) before writing the drawings.
+
+**Why.** The first pass of this design had five real defects that only became visible when
+the geometry was checked numerically: two overlapping zones, an under-width corridor, a
+corridor measured on the wrong axis, a desk blocking a clear-floor requirement, and a
+missing patient chair in the measurement area. Hand-written tables would have shipped all
+six into production.
+
+**Consequences.** A design change is a data change plus a regeneration. A failing
+validation is a stop condition, not a warning to ignore.

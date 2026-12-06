@@ -1,0 +1,11 @@
+<svg width="128" height="128" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+  <rect width="128" height="128" rx="26" fill="#0F6B4F"/>
+  <!-- mortar -->
+  <path d="M40 52 h48 v10 a24 24 0 0 1 -24 24 h0 a24 24 0 0 1 -24 -24 z" fill="#FFFFFF"/>
+  <rect x="34" y="46" width="60" height="9" rx="4.5" fill="#FFFFFF"/>
+  <!-- pestle -->
+  <rect x="88" y="24" width="9" height="46" rx="4.5" transform="rotate(-22 92.5 47)" fill="#F2C94C"/>
+  <!-- cross accent -->
+  <rect x="60" y="92" width="8" height="20" rx="4" fill="#F2C94C"/>
+  <rect x="54" y="98" width="20" height="8" rx="4" fill="#F2C94C"/>
+</svg>

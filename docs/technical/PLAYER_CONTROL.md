@@ -1,0 +1,218 @@
+# Player Control — movement, camera and character integration
+
+**Phase:** PROMPT 10 · **Status:** implemented, statically validated, **not playtested**
+**Scope:** walking, running, both camera perspectives, collision, bounds, settings, animation sync.
+**Out of scope by instruction:** patient AI, dispensing logic, clinical interaction.
+**Constraint observed:** mobile touch controls are *architected for* but **not implemented and not claimed to work**.
+
+> **Verification honesty.** No Godot binary could be obtained in this environment
+> (see `docs/production/PLAYER_PRODUCTION_REPORT.md` §6). Everything below was
+> validated by static analysis, geometric checks against the exported assets,
+> and renders produced outside the engine. Nothing here has been driven by a
+> real input device on a real frame. Read every "works" below as "is built this
+> way and passes the checks that can be run without the engine".
+
+---
+
+## 1. Scene graph
+
+```
+Player (Node3D)                        scripts/player/player.gd
+└── Body (CharacterBody3D)             scripts/player/player_controller.gd
+    ├── CollisionShape3D               capsule r 0.30, h 1.70
+    ├── CameraRig (Node3D)             scripts/player/camera_rig.gd
+    │   └── PitchPivot (Node3D)
+    │       └── Camera3D
+    ├── Visual (Node3D)                scripts/player/character_visual.gd
+    │   └── ModelSlot (Node3D)         ← swap the character here, one instance edit
+    │       └── Model                  approved cast model, 180° yaw
+    └── InputRouter (Node)             scripts/player/input_router.gd
+```
+
+Two rules the layout encodes:
+
+1. **The player root never rotates.** `CameraRig` and `Visual` are siblings, so
+   camera yaw and body yaw are independent. Parenting a camera under a body that
+   turns to face travel is the standard way to get a camera that spins at twice
+   the mouse rate — the body turns *and* the camera turn compounds.
+2. **`ModelSlot` exists so the model is replaceable in one place.** The approved
+   cast model is referenced there and nowhere else; a different character is an
+   edit to one instance, not a hunt through five scripts.
+
+## 2. Movement
+
+`PlayerController` is a `CharacterBody3D`: collision resolution is physics, the
+decision to move is the script's.
+
+| Quantity | Value | Why |
+|---|---|---|
+| Walk speed | 1.15 m/s | relaxed indoor pace; 3 m/s reads as a racetrack in a 10 × 7 m shop |
+| Run speed | 2.25 m/s | brisk walk to cross the room, not a jog |
+| Acceleration | 9.0 m/s² | reaches walk speed in ~0.13 s — responsive without snapping |
+| Deceleration | 12.0 m/s² | stops faster than it starts, which is what feet do |
+| Turn rate | 10.0 | fast enough to feel direct, slow enough not to snap-pivot in third person |
+| Gravity | 9.8 m/s² | |
+| Step height | 0.30 m | tallest walkable lip; applied by `_apply_step_up`, since Godot's CharacterBody3D has no built-in step |
+| Floor max angle | 45° | nothing in the pharmacy is a ramp; this rejects the odd bevelled edge |
+| Floor snap | 0.25 m | keeps the capsule glued over the 5 mm floor seams |
+
+**Damping is exponential, not a constant lerp.** Camera smoothing and velocity
+smoothing both use `1 - exp(-rate * delta)`, so behaviour is identical at 30 and
+at 144 fps. A raw `lerp(a, b, 0.2)` per frame does not have that property, and
+"feels different on the other machine" is one of the hardest bugs to argue about
+after the fact.
+
+**Bounds.** `bounds_x`/`bounds_z` clamp the capsule to the walkable envelope
+(x ±4.69, z ±3.49 in Godot space). These are a safety net for a physics glitch,
+not a gameplay wall: the room's own collision stops the player more than a metre
+before any of them.
+
+## 3. Camera
+
+### 3.1 First person
+
+| Setting | Value |
+|---|---|
+| FOV | 75° vertical |
+| Near / far | 0.05 / 60 m |
+| Eye height | 1.62 m |
+| Pitch range | −85° … +80° |
+
+75° is at the top of the comfortable band for a 16:9 display and is the usual
+compromise for a small interior: wide enough to see a counter edge and a door
+together, not so wide that the shelving visibly stretches toward the corners.
+The asymmetry in pitch is deliberate — people look down at a counter far more
+often than they look straight up at a 3.2 m ceiling, and the clamp stops short of
+the poles so yaw never gimbal-flips.
+
+The body mesh is hidden in first person but **kept animated**. Unhiding a model
+that stopped sampling clips shows a one-frame T-pose on every switch back, which
+is a very visible bug for a two-line fix.
+
+### 3.2 Third person
+
+| Setting | Value |
+|---|---|
+| FOV | 68° vertical (narrower: a boom frame crops more) |
+| Pivot height | 1.50 m (just below the eyes) |
+| Shoulder offset | 0.35 m |
+| Boom length | 2.60 m default, 1.20–3.60 m adjustable |
+| Collision probe | 0.20 m sphere, layer 1 only |
+| Probe margin | 0.20 m |
+| Minimum boom | 0.35 m (never collapses to zero) |
+
+The pivot sits *below* eye level and the camera looks slightly down over the
+shoulder. That is what makes a 1.7 m body readable in a 3.2 m room without
+tilting the horizon — a tilted horizon is a common and avoidable source of
+motion discomfort.
+
+**The probe casts along the pivot's +Z**, i.e. behind the view direction, from
+the pivot out to the desired eye position, and the boom is shortened to the hit
+fraction minus the margin. Two details that were wrong first and are worth
+recording:
+
+- Casting along −Z points the probe out through the player's face and finds
+  nothing; the camera then sits inside the wall behind them.
+- The boom is **never** allowed to collapse to zero. A camera at the pivot is
+  inside the character's head; a slightly clipped wall is strictly better.
+
+The boom **pulls in fast (rate 6) and extends slowly (rate 2.5)**. A camera that
+snaps back out the instant a chair clears will pop; one that lingers a moment
+inside a wall will not.
+
+The player capsule is on collision layer 2 and the probe mask is layer 1 only,
+so the boom can never collide with the player it is following.
+
+**Renders.** `tools/player/render_player_views.py` reproduces the rig geometry
+outside the engine and writes five views to `docs/design/diagrams/player/`:
+`fp_entrance`, `fp_counter`, `tp_behind`, `tp_wall`, `tp_aisle`. The third-person
+views apply the same shoulder offset and the same ray probe as the script, so the
+`tp_wall` frame is evidence about the real boom behaviour rather than an
+idealised orbiting camera.
+
+## 4. Input architecture
+
+`InputRouter` is the only place a device is read. Everything downstream consumes
+*intents*:
+
+| Intent | Producer (today) | Producer (later, no downstream change) |
+|---|---|---|
+| `move_intent` (Vector2) | WASD / arrows via `Input.get_vector` | left touch stick, controller left stick |
+| `look_delta` (Vector2, radians) | mouse motion, or right stick × Δt | touch drag, gyro |
+| `zoom` (float) | mouse wheel, triggers | pinch |
+| `toggle_perspective` | key | on-screen button |
+| `sprint` | key | on-screen toggle |
+
+Sensitivity and invert-Y are applied **here and only here**. One owner means the
+camera never has to know whether it is being driven by a mouse, a stick or a
+finger.
+
+Existing project input mappings were extended, not replaced: `jump`, `zoom_in`,
+`zoom_out` and `camera_reset` were added; every pre-existing action is untouched.
+
+### 4.1 Settings
+
+`scripts/ui/player_settings.gd` binds three controls — mouse sensitivity
+(0.2–3.0×), stick sensitivity, invert Y — to `InputRouter.apply_settings()`, and
+persists to `user://player_settings.cfg` (schema 1, section `[camera]`). Invert X
+is supported by the router and the schema but has no control in the panel yet;
+saying otherwise would be describing a UI that does not exist. Applying a
+setting is idempotent; nothing is written until the player presses Save.
+
+## 5. Jumping: deliberately absent
+
+`jump_velocity` is 0 by default and `_physics_process` refuses to jump while it
+is zero. A pharmacy is a flat, furniture-dense interior with 3.2 m ceilings and
+0.9 m aisles; a jump adds a way to get on top of the shelving and a way to get
+stuck under the meet-and-greet canopy, and buys nothing. The code path exists so
+that a later scene which *does* want a jump is a value change, not a rewrite.
+
+## 6. Animation
+
+`CharacterVisual` drives the approved cast clips from locomotion state:
+
+- **Idle** below 0.10 m/s, **walk** above 0.25 m/s, with hysteresis between —
+  a single threshold at exactly walk speed makes the cycle chatter between idle
+  and walk whenever the player nudges the stick.
+- **Playback rate is tied to real speed** against the clip's reference speed, so
+  the feet do not skate when the player walks slower than the reference. This is
+  the cheapest honest substitute for root-motion foot IK.
+- Clips resolve against both the authored name and the imported `AnimationPlayer`
+  prefix, and a genuinely missing clip is reported loudly: a silently missing
+  walk cycle is a T-pose sliding across the floor.
+
+## 7. Test coverage
+
+Two layers, both runnable without the engine.
+
+**Geometric (`tools/player/validate_player_rig.py`, 22 check groups).** Asserts
+the scene's exported values, node hierarchy, collision shape, the eight walkable
+routes and the third-person boom's maximum reach against the room's own
+dimensions. 42 collision boxes are cross-checked against the plan.
+
+**Behavioural (`tests/player_walk_test.gd`).** A Godot test scene that drives the
+real capsule with `move_and_collide` in 5 cm steps: the eight passages, counter
+clearance to capsule radius, camera collision, perspective switch, and spawn
+resolution. **It has not been run** — no engine binary was available.
+
+**Static.** `tools/player/check_gdscript_refs.py` (7 player-side scripts, 0 errors) catches
+`call()`/`has()` targets and settings keys that do not exist on the node they are
+sent to. It was itself mutation-tested: renaming `toggle_perspective`,
+`apply_settings` and `invert_y` each produced a failure, including one case where
+the checker originally passed and had to be tightened.
+
+**What is *not* covered, and must be before this phase can be called done:**
+frame-rate stability, input feel, animation blend quality, and every claim above
+that needs a running game.
+
+## 8. Known limitations
+
+1. **Not playtested.** No engine binary. See the production report §6.
+2. **Mobile touch is not implemented.** The intent boundary is in place and a
+   touch source would be a new branch in `InputRouter`; nothing more is claimed.
+3. **Controller support is partial** — sticks are read, button prompts are not.
+4. **No foot IK.** Stride is speed-matched, which is not the same thing, and
+   walking into a wall at an angle will show it.
+5. **`tests/player_walk_test.gd` has never executed.** Its route table now
+   derives from the same DCS→Godot formula as `world_spec`, but a table that is
+   *conceptually* right and a test that *passes* are different claims.

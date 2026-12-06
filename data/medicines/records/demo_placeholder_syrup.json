@@ -1,0 +1,24 @@
+{
+  "medicine_id": "demo_placeholder_syrup",
+  "record_type": "demonstration",
+  "generic_name": "Demonstration Syrup (fictional)",
+  "brand_names": [],
+  "dosage_form": "syrup",
+  "strength": {"value": 50, "unit": "mg", "per": "5ml"},
+  "route": ["oral"],
+  "pack_size": {"count": 100, "unit": "ml"},
+  "storage": {
+    "description": "Below 25 °C, dry. Fictional record for system testing.",
+    "cold_chain": false
+  },
+  "category": "demonstration",
+  "prescription_classification": "pharmacy_only",
+  "verification": {
+    "status": "draft",
+    "needs_review": true,
+    "sources": [],
+    "date_checked": null,
+    "notes": "Second demonstration record so multi-batch and multi-form behaviour can be tested without touching educational data."
+  },
+  "asset_forms": ["PPS_PROD_SYRUP_BOTTLE"]
+}

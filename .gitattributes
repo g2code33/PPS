@@ -1,0 +1,29 @@
+# Normalise text files so the project behaves identically on Ubuntu and Windows.
+* text=auto eol=lf
+
+# Godot project files
+*.gd   text
+*.tscn text
+*.tres text
+*.godot text
+*.cfg  text
+*.md   text
+
+# Binary assets — never diff or merge these
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.exr  binary
+*.hdr  binary
+*.tga  binary
+*.wav  binary
+*.ogg  binary
+*.mp3  binary
+*.glb  binary
+*.gltf text
+*.blend binary
+*.res  binary
+
+# NOTE: Git LFS is not enabled yet. Before Phase 3 imports the first binary 3D
+# assets, decide whether LFS is required (see docs/DECISIONS.md, open decision D-1).

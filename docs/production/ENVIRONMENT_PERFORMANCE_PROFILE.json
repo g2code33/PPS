@@ -1,0 +1,55 @@
+{
+  "generated": "tools/environment/profile_environment.py",
+  "method": "frustum cull of exported GLBs; no engine available, so these are structural costs, not measured frame times",
+  "scene_totals": {
+    "triangles": 65800,
+    "nodes": 108,
+    "draw_calls": 263
+  },
+  "views": {
+    "overview": {
+      "visible_nodes": 108,
+      "visible_triangles": 65800,
+      "draw_calls": 263
+    },
+    "overview_ne": {
+      "visible_nodes": 108,
+      "visible_triangles": 65800,
+      "draw_calls": 263
+    },
+    "entrance": {
+      "visible_nodes": 8,
+      "visible_triangles": 384,
+      "draw_calls": 12
+    },
+    "counter": {
+      "visible_nodes": 7,
+      "visible_triangles": 288,
+      "draw_calls": 9
+    },
+    "otc": {
+      "visible_nodes": 11,
+      "visible_triangles": 684,
+      "draw_calls": 21
+    },
+    "clinical": {
+      "visible_nodes": 2,
+      "visible_triangles": 132,
+      "draw_calls": 3
+    },
+    "staff": {
+      "visible_nodes": 5,
+      "visible_triangles": 204,
+      "draw_calls": 6
+    },
+    "seated": {
+      "visible_nodes": 8,
+      "visible_triangles": 384,
+      "draw_calls": 12
+    }
+  },
+  "budget": {
+    "triangles": 150000,
+    "draw_calls_per_view": 40
+  }
+}

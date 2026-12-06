@@ -1,0 +1,1572 @@
+[gd_resource type="Resource" script_class="StockPlacementSet" format=3]
+
+[resource]
+placements = [{
+"id": "STK_F05_0_00r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(2.47, 0.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F05_0_00r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(2.47, 0.12, 2.4916),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F05_0_01r0",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(2.5967, 0.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F05_0_01r1",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(2.5967, 0.12, 2.505),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F05_0_02r0",
+"asset_id": "PPS_PROD_BLISTER",
+"position": Vector3(2.7233, 0.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F05_0_02r1",
+"asset_id": "PPS_PROD_BLISTER",
+"position": Vector3(2.7233, 0.12, 2.515),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F05_0_03r0",
+"asset_id": "PPS_PROD_SYRUP_BOTTLE",
+"position": Vector3(2.85, 0.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F05_0_03r1",
+"asset_id": "PPS_PROD_SYRUP_BOTTLE",
+"position": Vector3(2.85, 0.12, 2.5152),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F05_0_04r0",
+"asset_id": "PPS_PROD_CREAM_TUBE",
+"position": Vector3(2.9767, 0.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F05_0_04r1",
+"asset_id": "PPS_PROD_CREAM_TUBE",
+"position": Vector3(2.9767, 0.12, 2.4898),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F05_0_05r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(3.1033, 0.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F05_0_05r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(3.1033, 0.12, 2.4916),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F05_0_06r0",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(3.23, 0.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F05_0_06r1",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(3.23, 0.12, 2.505),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F05_1_00r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(2.47, 0.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F05_1_00r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(2.47, 0.12, 1.5084),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F05_1_01r0",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(2.5967, 0.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F05_1_01r1",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(2.5967, 0.12, 1.495),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F05_1_02r0",
+"asset_id": "PPS_PROD_BLISTER",
+"position": Vector3(2.7233, 0.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F05_1_02r1",
+"asset_id": "PPS_PROD_BLISTER",
+"position": Vector3(2.7233, 0.12, 1.485),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F05_1_03r0",
+"asset_id": "PPS_PROD_SYRUP_BOTTLE",
+"position": Vector3(2.85, 0.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F05_1_03r1",
+"asset_id": "PPS_PROD_SYRUP_BOTTLE",
+"position": Vector3(2.85, 0.12, 1.4848),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F05_1_04r0",
+"asset_id": "PPS_PROD_CREAM_TUBE",
+"position": Vector3(2.9767, 0.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F05_1_04r1",
+"asset_id": "PPS_PROD_CREAM_TUBE",
+"position": Vector3(2.9767, 0.12, 1.5102),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F05_1_05r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(3.1033, 0.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F05_1_05r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(3.1033, 0.12, 1.5084),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F05_1_06r0",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(3.23, 0.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F05_1_06r1",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(3.23, 0.12, 1.495),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F05_2_00r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(2.47, 0.62, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F05_2_00r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(2.47, 0.62, 2.4916),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F05_2_01r0",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(2.5967, 0.62, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F05_2_01r1",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(2.5967, 0.62, 2.505),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F05_2_02r0",
+"asset_id": "PPS_PROD_BLISTER",
+"position": Vector3(2.7233, 0.62, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F05_2_02r1",
+"asset_id": "PPS_PROD_BLISTER",
+"position": Vector3(2.7233, 0.62, 2.515),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F05_2_03r0",
+"asset_id": "PPS_PROD_SYRUP_BOTTLE",
+"position": Vector3(2.85, 0.62, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F05_2_03r1",
+"asset_id": "PPS_PROD_SYRUP_BOTTLE",
+"position": Vector3(2.85, 0.62, 2.5152),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F05_2_04r0",
+"asset_id": "PPS_PROD_CREAM_TUBE",
+"position": Vector3(2.9767, 0.62, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F05_2_04r1",
+"asset_id": "PPS_PROD_CREAM_TUBE",
+"position": Vector3(2.9767, 0.62, 2.4898),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F05_2_05r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(3.1033, 0.62, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F05_2_05r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(3.1033, 0.62, 2.4916),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F05_2_06r0",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(3.23, 0.62, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F05_2_06r1",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(3.23, 0.62, 2.505),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F05_3_00r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(2.47, 0.62, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F05_3_00r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(2.47, 0.62, 1.5084),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F05_3_01r0",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(2.5967, 0.62, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F05_3_01r1",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(2.5967, 0.62, 1.495),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F05_3_02r0",
+"asset_id": "PPS_PROD_BLISTER",
+"position": Vector3(2.7233, 0.62, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F05_3_02r1",
+"asset_id": "PPS_PROD_BLISTER",
+"position": Vector3(2.7233, 0.62, 1.485),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F05_3_03r0",
+"asset_id": "PPS_PROD_SYRUP_BOTTLE",
+"position": Vector3(2.85, 0.62, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F05_3_03r1",
+"asset_id": "PPS_PROD_SYRUP_BOTTLE",
+"position": Vector3(2.85, 0.62, 1.4848),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F05_3_04r0",
+"asset_id": "PPS_PROD_CREAM_TUBE",
+"position": Vector3(2.9767, 0.62, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F05_3_04r1",
+"asset_id": "PPS_PROD_CREAM_TUBE",
+"position": Vector3(2.9767, 0.62, 1.5102),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F05_3_05r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(3.1033, 0.62, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F05_3_05r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(3.1033, 0.62, 1.5084),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F05_3_06r0",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(3.23, 0.62, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F05_3_06r1",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(3.23, 0.62, 1.495),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F05_4_00r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(2.47, 1.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 0
+},{
+"id": "STK_F05_4_00r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(2.47, 1.12, 2.4916),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 1
+},{
+"id": "STK_F05_4_01r0",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(2.5967, 1.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 0
+},{
+"id": "STK_F05_4_01r1",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(2.5967, 1.12, 2.505),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 1
+},{
+"id": "STK_F05_4_02r0",
+"asset_id": "PPS_PROD_BLISTER",
+"position": Vector3(2.7233, 1.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 0
+},{
+"id": "STK_F05_4_02r1",
+"asset_id": "PPS_PROD_BLISTER",
+"position": Vector3(2.7233, 1.12, 2.515),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 1
+},{
+"id": "STK_F05_4_03r0",
+"asset_id": "PPS_PROD_SYRUP_BOTTLE",
+"position": Vector3(2.85, 1.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 0
+},{
+"id": "STK_F05_4_03r1",
+"asset_id": "PPS_PROD_SYRUP_BOTTLE",
+"position": Vector3(2.85, 1.12, 2.5152),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 1
+},{
+"id": "STK_F05_4_04r0",
+"asset_id": "PPS_PROD_CREAM_TUBE",
+"position": Vector3(2.9767, 1.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 0
+},{
+"id": "STK_F05_4_04r1",
+"asset_id": "PPS_PROD_CREAM_TUBE",
+"position": Vector3(2.9767, 1.12, 2.4898),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 1
+},{
+"id": "STK_F05_4_05r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(3.1033, 1.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 0
+},{
+"id": "STK_F05_4_05r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(3.1033, 1.12, 2.4916),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 1
+},{
+"id": "STK_F05_4_06r0",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(3.23, 1.12, 2.44),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 0
+},{
+"id": "STK_F05_4_06r1",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(3.23, 1.12, 2.505),
+"yaw_deg": 180,
+"unit": "F05",
+"tier": 4,
+"row": 1
+},{
+"id": "STK_F05_5_00r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(2.47, 1.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 0
+},{
+"id": "STK_F05_5_00r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(2.47, 1.12, 1.5084),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 1
+},{
+"id": "STK_F05_5_01r0",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(2.5967, 1.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 0
+},{
+"id": "STK_F05_5_01r1",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(2.5967, 1.12, 1.495),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 1
+},{
+"id": "STK_F05_5_02r0",
+"asset_id": "PPS_PROD_BLISTER",
+"position": Vector3(2.7233, 1.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 0
+},{
+"id": "STK_F05_5_02r1",
+"asset_id": "PPS_PROD_BLISTER",
+"position": Vector3(2.7233, 1.12, 1.485),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 1
+},{
+"id": "STK_F05_5_03r0",
+"asset_id": "PPS_PROD_SYRUP_BOTTLE",
+"position": Vector3(2.85, 1.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 0
+},{
+"id": "STK_F05_5_03r1",
+"asset_id": "PPS_PROD_SYRUP_BOTTLE",
+"position": Vector3(2.85, 1.12, 1.4848),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 1
+},{
+"id": "STK_F05_5_04r0",
+"asset_id": "PPS_PROD_CREAM_TUBE",
+"position": Vector3(2.9767, 1.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 0
+},{
+"id": "STK_F05_5_04r1",
+"asset_id": "PPS_PROD_CREAM_TUBE",
+"position": Vector3(2.9767, 1.12, 1.5102),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 1
+},{
+"id": "STK_F05_5_05r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(3.1033, 1.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 0
+},{
+"id": "STK_F05_5_05r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(3.1033, 1.12, 1.5084),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 1
+},{
+"id": "STK_F05_5_06r0",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(3.23, 1.12, 1.56),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 0
+},{
+"id": "STK_F05_5_06r1",
+"asset_id": "PPS_PROD_BOTTLE_A",
+"position": Vector3(3.23, 1.12, 1.495),
+"yaw_deg": 0,
+"unit": "F05",
+"tier": 5,
+"row": 1
+},{
+"id": "STK_F06_0_00r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.685, 0.405, 2.715),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F06_0_00r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6234, 0.405, 2.715),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F06_0_01r0",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.685, 0.405, 2.4613),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F06_0_01r1",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.6098, 0.405, 2.4613),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F06_0_02r0",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.685, 0.405, 2.2075),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F06_0_02r1",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.655, 0.405, 2.2075),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F06_0_03r0",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.685, 0.405, 1.9538),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F06_0_03r1",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.6426, 0.405, 1.9538),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F06_0_04r0",
+"asset_id": "PPS_PROD_INHALER",
+"position": Vector3(4.685, 0.405, 1.7),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F06_0_04r1",
+"asset_id": "PPS_PROD_INHALER",
+"position": Vector3(4.6328, 0.405, 1.7),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F06_0_05r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.685, 0.405, 1.4463),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F06_0_05r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6234, 0.405, 1.4463),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F06_0_06r0",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.685, 0.405, 1.1925),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F06_0_06r1",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.6098, 0.405, 1.1925),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F06_0_07r0",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.685, 0.405, 0.9388),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F06_0_07r1",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.655, 0.405, 0.9388),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F06_0_08r0",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.685, 0.405, 0.685),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F06_0_08r1",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.6426, 0.405, 0.685),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F06_1_00r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.685, 0.855, 2.715),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F06_1_00r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6234, 0.855, 2.715),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F06_1_01r0",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.685, 0.855, 2.4613),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F06_1_01r1",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.6098, 0.855, 2.4613),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F06_1_02r0",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.685, 0.855, 2.2075),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F06_1_02r1",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.655, 0.855, 2.2075),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F06_1_03r0",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.685, 0.855, 1.9538),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F06_1_03r1",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.6426, 0.855, 1.9538),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F06_1_04r0",
+"asset_id": "PPS_PROD_INHALER",
+"position": Vector3(4.685, 0.855, 1.7),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F06_1_04r1",
+"asset_id": "PPS_PROD_INHALER",
+"position": Vector3(4.6328, 0.855, 1.7),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F06_1_05r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.685, 0.855, 1.4463),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F06_1_05r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6234, 0.855, 1.4463),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F06_1_06r0",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.685, 0.855, 1.1925),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F06_1_06r1",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.6098, 0.855, 1.1925),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F06_1_07r0",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.685, 0.855, 0.9388),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F06_1_07r1",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.655, 0.855, 0.9388),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F06_1_08r0",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.685, 0.855, 0.685),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F06_1_08r1",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.6426, 0.855, 0.685),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F06_2_00r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.685, 1.305, 2.715),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F06_2_00r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6234, 1.305, 2.715),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F06_2_01r0",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.685, 1.305, 2.4613),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F06_2_01r1",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.6098, 1.305, 2.4613),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F06_2_02r0",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.685, 1.305, 2.2075),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F06_2_02r1",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.655, 1.305, 2.2075),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F06_2_03r0",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.685, 1.305, 1.9538),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F06_2_03r1",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.6426, 1.305, 1.9538),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F06_2_04r0",
+"asset_id": "PPS_PROD_INHALER",
+"position": Vector3(4.685, 1.305, 1.7),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F06_2_04r1",
+"asset_id": "PPS_PROD_INHALER",
+"position": Vector3(4.6328, 1.305, 1.7),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F06_2_05r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.685, 1.305, 1.4463),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F06_2_05r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6234, 1.305, 1.4463),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F06_2_06r0",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.685, 1.305, 1.1925),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F06_2_06r1",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.6098, 1.305, 1.1925),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F06_2_07r0",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.685, 1.305, 0.9388),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F06_2_07r1",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.655, 1.305, 0.9388),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F06_2_08r0",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.685, 1.305, 0.685),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F06_2_08r1",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.6426, 1.305, 0.685),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F06_3_00r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.685, 1.755, 2.715),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F06_3_00r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6234, 1.755, 2.715),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F06_3_01r0",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.685, 1.755, 2.4613),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F06_3_01r1",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.6098, 1.755, 2.4613),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F06_3_02r0",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.685, 1.755, 2.2075),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F06_3_02r1",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.655, 1.755, 2.2075),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F06_3_03r0",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.685, 1.755, 1.9538),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F06_3_03r1",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.6426, 1.755, 1.9538),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F06_3_04r0",
+"asset_id": "PPS_PROD_INHALER",
+"position": Vector3(4.685, 1.755, 1.7),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F06_3_04r1",
+"asset_id": "PPS_PROD_INHALER",
+"position": Vector3(4.6328, 1.755, 1.7),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F06_3_05r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.685, 1.755, 1.4463),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F06_3_05r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6234, 1.755, 1.4463),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F06_3_06r0",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.685, 1.755, 1.1925),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F06_3_06r1",
+"asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+"position": Vector3(4.6098, 1.755, 1.1925),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F06_3_07r0",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.685, 1.755, 0.9388),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F06_3_07r1",
+"asset_id": "PPS_PROD_SACHET",
+"position": Vector3(4.655, 1.755, 0.9388),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F06_3_08r0",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.685, 1.755, 0.685),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F06_3_08r1",
+"asset_id": "PPS_PROD_EYEDROP",
+"position": Vector3(4.6426, 1.755, 0.685),
+"yaw_deg": 90,
+"unit": "F06",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F22_0_00r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(4.67, 0.185, -1.96),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F22_0_00r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(4.6184, 0.185, -1.96),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F22_0_01r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.67, 0.185, -2.205),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F22_0_01r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6084, 0.185, -2.205),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F22_0_02r0",
+"asset_id": "PPS_PROD_SUSPENSION_BOTTLE",
+"position": Vector3(4.67, 0.185, -2.45),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F22_0_02r1",
+"asset_id": "PPS_PROD_SUSPENSION_BOTTLE",
+"position": Vector3(4.5848, 0.185, -2.45),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F22_0_03r0",
+"asset_id": "PPS_PROD_STORAGE_CONTAINER",
+"position": Vector3(4.67, 0.185, -2.695),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F22_0_03r1",
+"asset_id": "PPS_PROD_STORAGE_CONTAINER",
+"position": Vector3(4.5292, 0.185, -2.695),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F22_0_04r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(4.67, 0.185, -2.94),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 0,
+"row": 0
+},{
+"id": "STK_F22_0_04r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(4.6184, 0.185, -2.94),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 0,
+"row": 1
+},{
+"id": "STK_F22_1_00r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.67, 0.745, -1.96),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F22_1_00r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6084, 0.745, -1.96),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F22_1_01r0",
+"asset_id": "PPS_PROD_SUSPENSION_BOTTLE",
+"position": Vector3(4.67, 0.745, -2.205),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F22_1_01r1",
+"asset_id": "PPS_PROD_SUSPENSION_BOTTLE",
+"position": Vector3(4.5848, 0.745, -2.205),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F22_1_02r0",
+"asset_id": "PPS_PROD_STORAGE_CONTAINER",
+"position": Vector3(4.67, 0.745, -2.45),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F22_1_02r1",
+"asset_id": "PPS_PROD_STORAGE_CONTAINER",
+"position": Vector3(4.5292, 0.745, -2.45),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F22_1_03r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(4.67, 0.745, -2.695),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F22_1_03r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(4.6184, 0.745, -2.695),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F22_1_04r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.67, 0.745, -2.94),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 1,
+"row": 0
+},{
+"id": "STK_F22_1_04r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6084, 0.745, -2.94),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 1,
+"row": 1
+},{
+"id": "STK_F22_2_00r0",
+"asset_id": "PPS_PROD_SUSPENSION_BOTTLE",
+"position": Vector3(4.67, 1.305, -1.96),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F22_2_00r1",
+"asset_id": "PPS_PROD_SUSPENSION_BOTTLE",
+"position": Vector3(4.5848, 1.305, -1.96),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F22_2_01r0",
+"asset_id": "PPS_PROD_STORAGE_CONTAINER",
+"position": Vector3(4.67, 1.305, -2.205),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F22_2_01r1",
+"asset_id": "PPS_PROD_STORAGE_CONTAINER",
+"position": Vector3(4.5292, 1.305, -2.205),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F22_2_02r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(4.67, 1.305, -2.45),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F22_2_02r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(4.6184, 1.305, -2.45),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F22_2_03r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.67, 1.305, -2.695),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F22_2_03r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6084, 1.305, -2.695),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F22_2_04r0",
+"asset_id": "PPS_PROD_SUSPENSION_BOTTLE",
+"position": Vector3(4.67, 1.305, -2.94),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 2,
+"row": 0
+},{
+"id": "STK_F22_2_04r1",
+"asset_id": "PPS_PROD_SUSPENSION_BOTTLE",
+"position": Vector3(4.5848, 1.305, -2.94),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 2,
+"row": 1
+},{
+"id": "STK_F22_3_00r0",
+"asset_id": "PPS_PROD_STORAGE_CONTAINER",
+"position": Vector3(4.67, 1.865, -1.96),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F22_3_00r1",
+"asset_id": "PPS_PROD_STORAGE_CONTAINER",
+"position": Vector3(4.5292, 1.865, -1.96),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F22_3_01r0",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(4.67, 1.865, -2.205),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F22_3_01r1",
+"asset_id": "PPS_PROD_CARTON_A",
+"position": Vector3(4.6184, 1.865, -2.205),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F22_3_02r0",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.67, 1.865, -2.45),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F22_3_02r1",
+"asset_id": "PPS_PROD_CARTON_B",
+"position": Vector3(4.6084, 1.865, -2.45),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F22_3_03r0",
+"asset_id": "PPS_PROD_SUSPENSION_BOTTLE",
+"position": Vector3(4.67, 1.865, -2.695),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F22_3_03r1",
+"asset_id": "PPS_PROD_SUSPENSION_BOTTLE",
+"position": Vector3(4.5848, 1.865, -2.695),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 3,
+"row": 1
+},{
+"id": "STK_F22_3_04r0",
+"asset_id": "PPS_PROD_STORAGE_CONTAINER",
+"position": Vector3(4.67, 1.865, -2.94),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 3,
+"row": 0
+},{
+"id": "STK_F22_3_04r1",
+"asset_id": "PPS_PROD_STORAGE_CONTAINER",
+"position": Vector3(4.5292, 1.865, -2.94),
+"yaw_deg": 90,
+"unit": "F22",
+"tier": 3,
+"row": 1
+}]

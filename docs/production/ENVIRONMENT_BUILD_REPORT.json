@@ -1,0 +1,45 @@
+{
+  "generated": "tools/environment/build_environment_glb.py",
+  "spec": "tools/environment/environment_spec.py",
+  "files": [
+    {
+      "triangles": 732,
+      "nodes": 20,
+      "materials": 11,
+      "bytes": 74852,
+      "path": "assets/environment/PPS_ENV_PHARMACY_STATIC.glb",
+      "asset_id": "PPS_ENV_PHARMACY_STATIC",
+      "contents": "Architecture: floor, ceiling, walls, partitions, openings, skirting, soffit"
+    },
+    {
+      "triangles": 8028,
+      "nodes": 66,
+      "materials": 24,
+      "bytes": 672860,
+      "path": "assets/environment/PPS_ENV_PHARMACY_FURNITURE.glb",
+      "asset_id": "PPS_ENV_PHARMACY_FURNITURE",
+      "contents": "Every approved furniture and equipment row, each part on its own node with its pivot"
+    },
+    {
+      "triangles": 2400,
+      "nodes": 32,
+      "materials": 14,
+      "bytes": 207264,
+      "path": "assets/environment/PPS_ENV_PHARMACY_PROPS.glb",
+      "asset_id": "PPS_ENV_PHARMACY_PROPS",
+      "contents": "Environmental props placed on walls, counters and floors"
+    },
+    {
+      "triangles": 54640,
+      "nodes": 3,
+      "materials": 17,
+      "bytes": 3448536,
+      "path": "assets/environment/PPS_ENV_PHARMACY_STOCK.glb",
+      "asset_id": "PPS_ENV_PHARMACY_STOCK",
+      "contents": "Product packaging instances on the shelving"
+    }
+  ],
+  "total_triangles": 65800,
+  "stock_instances": 196,
+  "budget_triangles": 150000
+}

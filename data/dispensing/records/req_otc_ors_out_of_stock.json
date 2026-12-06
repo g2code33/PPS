@@ -1,0 +1,59 @@
+{
+  "request_id": "req_otc_ors_out_of_stock",
+  "scenario_id": "scn_ors_carer",
+  "title": "Over-the-counter request for oral rehydration salts with too little stock",
+  "academic_level": 200,
+  "request_type": "otc_request",
+  "presented": {
+    "kind": "spoken",
+    "words": "Do you have the ORS sachets? My small brother is unwell and my mother sent me.",
+    "requested_item": "oral rehydration salts",
+    "recognised_as": "oral_rehydration_salts_sachet",
+    "requested_quantity": {
+      "value": 10,
+      "unit": "sachets"
+    }
+  },
+  "prescription": null,
+  "expected": {
+    "correct_outcome": "alternative_pathway",
+    "acceptable_medicines": [],
+    "unacceptable_medicines": [],
+    "required_checks": [
+      "indication",
+      "stock",
+      "expiry",
+      "referral_considered"
+    ],
+    "counselling_points": [],
+    "not_applicable": [
+      "WF-09"
+    ]
+  },
+  "teaching": {
+    "why_correct": "Ten sachets are requested; six remain. Withholding is not required \u2014 ORS is not dangerous \u2014 but the honest answer is that the stock cannot meet the request, and the appropriate pathway is an alternative: say what is actually there, or refer to a pharmacy that has a full course.",
+    "why_not": "Selling six sachets while implying the course is complete is the failure mode. The engine treats 'some stock but not enough' as a distinct result from 'no stock', because the two need different advice.",
+    "notes": "The stock position is derived from data/inventory/ledger.json at validation time, not hard-coded here: the validator fails if the ledger no longer leaves this case short."
+  },
+  "verification": {
+    "status": "draft",
+    "needs_review": true,
+    "reviewed_by": null,
+    "date_checked": null,
+    "fictional": true,
+    "sources": [],
+    "notes": "DRAFT. Stock position is a live property of the ledger, so this case is asserted by tools/dispensing/validate_dispensing.py rather than asserted in prose."
+  },
+  "patient_context": {
+    "name": "Ama",
+    "address": "Kaneshie, Accra",
+    "age_years": 22,
+    "weight_kg": null,
+    "pregnant": null,
+    "allergies_asked": false,
+    "allergies": [],
+    "current_medicines_asked": false,
+    "current_medicines": [],
+    "conditions": []
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "medicine_id": "demo_placeholder_tablet",
+  "record_type": "demonstration",
+  "generic_name": "Demonstration Tablet (fictional)",
+  "brand_names": [
+    "\u2014"
+  ],
+  "dosage_form": "tablet",
+  "strength": {
+    "value": 100,
+    "unit": "mg",
+    "per": "unit"
+  },
+  "route": [
+    "oral"
+  ],
+  "pack_size": {
+    "count": 20,
+    "unit": "tablets"
+  },
+  "storage": {
+    "description": "Below 25 \u00b0C, dry. Fictional record for system testing.",
+    "cold_chain": false
+  },
+  "category": "demonstration",
+  "prescription_classification": "otc",
+  "verification": {
+    "status": "draft",
+    "needs_review": true,
+    "sources": [],
+    "date_checked": null,
+    "notes": "Exists to exercise inventory, interaction and validation paths without making any clinical claim. Must stay clinically empty \u2014 the validator refuses clinical prose on a demonstration record."
+  },
+  "asset_forms": [
+    "PPS_PROD_BLISTER"
+  ]
+}

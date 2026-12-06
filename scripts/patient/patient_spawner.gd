@@ -1,0 +1,316 @@
+extends Node3D
+## PatientSpawner — the staging controller for the pharmacy's patient slots.
+##
+## What it does
+## ------------
+## Reads the eight `CharSlot_*` markers from the shipped environment, matches each
+## one against the cast, and stages exactly the patients that can actually be
+## staged. Everything else is reported, not faked: a slot whose cast id has no
+## exported GLB is left visibly empty and named in `blocked_slots()`.
+##
+## It also owns the one piece of behaviour the brief asks for that neither the
+## actor nor the session can own by itself: **who is next**. Patients arrive, take
+## a place in the waiting area, wait their turn, are called, are served, and leave
+## — one at a time, in a fixed order, with no randomness.
+##
+## Why one at a time and in a fixed order
+## --------------------------------------
+## The brief forbids random actions that interrupt an educational scenario. A
+## waiting room where a different patient happens to be "next" each run makes the
+## teaching case un-repeatable and makes a bug report un-reproducible. So the queue
+## is the order patients were registered, and the next patient is only called when
+## the current one has left. A student can therefore finish one conversation before
+## another patient is even present at the counter.
+##
+## Scope
+## -----
+## No dispensing, no assessment, no scoring. When the queue empties, this reports
+## it and stops.
+
+signal patient_arrived(slot: String, character_id: String)
+signal patient_blocked(slot: String, character_id: String, reason: String)
+## The student may now talk to this session.
+signal ready_to_serve(session: Node)
+## Every registered patient has been served and has left.
+signal queue_finished()
+
+const VIEW_SCRIPT := "res://scripts/patient/patient_view.gd"
+const ACTOR_SCRIPT := "res://scripts/patient/patient_actor.gd"
+const SESSION_SCRIPT := "res://scripts/patient/patient_session.gd"
+const ENGINE_SCRIPT := "res://scripts/dialogue/dialogue_engine.gd"
+const SCN_DIR := "res://data/scenarios/records"
+
+## Node holding the `CharSlot_*` markers. Found automatically if left empty.
+@export var slots_root: NodePath = NodePath("../../Environment/Markers")
+## Where a patient waits before being called. The waiting-area marker.
+@export var waiting_slot: StringName = &"CharSlot_PATIENT_ADULT_M"
+## Where a patient stands to be served. The at-counter marker.
+@export var counter_slot: StringName = &"CharSlot_PATIENT_ADULT_F"
+## Where patients walk out to. The room's doorway marker.
+@export var exit_slot: StringName = &"PlayerSpawn_SP04"
+## Node3D the patient faces while at the counter. The player rig if empty.
+@export var counter_speaker_path: NodePath = NodePath("../../Player")
+## Call the next patient as soon as the current one leaves. Off lets the caller
+## drive `call_next()` from a UI ("Ready for the next patient").
+@export var auto_advance: bool = true
+## Seconds between a patient leaving and the next being called. Not a game timer;
+## the pause is so the doorway is not occupied by two people at once.
+@export var between_patients: float = 1.0
+## Scenario ids to stage, in service order. Read in `_ready()`; registering a
+## missing record is reported, never silently skipped.
+@export var scenarios: PackedStringArray = PackedStringArray([
+	"scn_headache_adult", "scn_cough_adult",
+])
+## Optional console to bind to. Found as a sibling if left empty.
+@export var console_path: NodePath = NodePath("../PatientConsole")
+
+var sessions: Array[Node] = []
+var _scenarios: Array[Dictionary] = []
+var _queue_index: int = -1
+var _current: Node = null
+var _cooldown: float = 0.0
+var _slots: Dictionary = {}
+var _counter_point: Vector3 = Vector3.ZERO
+var _exit_point: Vector3 = Vector3.ZERO
+var _speaker: Node3D = null
+
+
+func _ready() -> void:
+	_scan_slots()
+	_speaker = get_node_or_null(counter_speaker_path) as Node3D
+	if _speaker == null:
+		push_warning("PatientSpawner: no counter speaker; patients will not turn to face anyone")
+	_counter_point = _slot_position(counter_slot, Vector3.ZERO)
+	_exit_point = _slot_position(exit_slot, Vector3(0.0, 0.0, 4.0))
+	if _slots.is_empty():
+		push_warning("PatientSpawner: no CharSlot markers found under %s" % str(slots_root))
+	for sid in scenarios:
+		var err := register_scenario(str(sid))
+		if err != "":
+			push_error("PatientSpawner: cannot register '%s': %s" % [str(sid), err])
+	stage_all()
+	var console := get_node_or_null(console_path)
+	if console != null and console.has_method("bind"):
+		console.call("bind", self)
+	# The first patient is already standing in the waiting area; the student calls
+	# them over. Calling automatically would start a conversation the student has
+	# not walked up to.
+
+
+func _process(delta: float) -> void:
+	if _cooldown > 0.0:
+		_cooldown = maxf(0.0, _cooldown - delta)
+		if _cooldown == 0.0 and auto_advance:
+			call_next()
+	if _current != null and _current.has_method("is_done") and _current.call("is_done"):
+		# The patient has walked out; free the chair for the next one.
+		_current = null
+		if _queue_index + 1 >= _sessions.size():
+			queue_finished.emit()
+		elif auto_advance:
+			_cooldown = between_patients
+
+
+# --- slot discovery ---------------------------------------------------------
+
+func _scan_slots() -> void:
+	_slots.clear()
+	var root := get_node_or_null(slots_root)
+	if root == null:
+		push_warning("PatientSpawner: slots root '%s' not found; no patients staged"
+			% str(slots_root))
+		return
+	for child in root.get_children():
+		if child is Node3D and String(child.name).begins_with("CharSlot_"):
+			_slots[String(child.name)] = child
+
+
+func _slot_position(slot: StringName, fallback: Vector3) -> Vector3:
+	var node := _slots.get(String(slot), null) as Node3D
+	if node == null:
+		return fallback
+	return node.global_position
+
+
+## Slots whose cast id has no exported model. Empty is the honest, expected
+## result today: seven of eight cast members are unexported.
+func blocked_slots() -> Array[String]:
+	var out: Array[String] = []
+	var catalog := _catalog()
+	for slot_name in _slots:
+		var node: Node3D = _slots[slot_name]
+		var cid := str(node.get_meta("character", ""))
+		if cid == "" or not catalog.has(cid):
+			out.append("%s(%s)" % [slot_name, cid])
+	return out
+
+
+func slot_catalog() -> Dictionary:
+	var out := {}
+	for slot_name in _slots:
+		var node: Node3D = _slots[slot_name]
+		out[slot_name] = str(node.get_meta("character", ""))
+	return out
+
+
+func _catalog() -> Dictionary:
+	# Read from the view script's own default so there is one list, not two.
+	var probe := load(VIEW_SCRIPT)
+	if probe == null:
+		return {}
+	var inst: Object = probe.new()
+	var cat: Dictionary = inst.get("character_catalog")
+	inst.free()
+	return cat
+
+
+# --- registering patients ---------------------------------------------------
+
+## Load a scenario record and register it as a patient in the queue. Returns ""
+## on success or the reason it could not be registered.
+func register_scenario(scenario_id: String) -> String:
+	var path := "%s/%s.json" % [SCN_DIR, scenario_id]
+	if not FileAccess.file_exists(path):
+		return "no scenario record at %s" % path
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not doc is Dictionary:
+		return "%s did not parse to a Dictionary" % path
+	var d := doc as Dictionary
+	_scenarios.append(d)
+	return ""
+
+
+## Build every registered patient in the waiting area. Only the first is placed
+## visibly; the rest are staged off to the side and brought in when called, so the
+## room never fills with queue-standers.
+func stage_all() -> void:
+	for i in _scenarios.size():
+		var doc: Dictionary = _scenarios[i]
+		var session := _make_session(doc, i == 0)
+		if session == null:
+			continue
+		sessions.append(session)
+
+
+func _make_session(doc: Dictionary, visible_now: bool) -> Node:
+	var view := Node3D.new()
+	view.set_script(load(VIEW_SCRIPT))
+	view.name = "Patient_" + str(doc.get("patient", {}).get("patient_id", "unknown"))
+	add_child(view)
+	var bind_err: String = view.call("bind", str(doc.get("hero_character", "")))
+	if bind_err != "":
+		# Report and drop the slot. A placeholder body would be a lie about who is
+		# standing there, so there is no fallback model.
+		patient_blocked.emit(view.name, str(doc.get("hero_character", "")), bind_err)
+		view.queue_free()
+		return null
+
+	var actor := CharacterBody3D.new()
+	actor.set_script(load(ACTOR_SCRIPT))
+	actor.name = "Actor"
+	view.add_child(actor)
+	# Capsule sized from the shipped player so a patient occupies the same space as
+	# the student and cannot be walked through.
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.3
+	capsule.height = 1.7
+	shape.shape = capsule
+	shape.position.y = 0.85
+	actor.add_child(shape)
+	actor.set("walk_speed", 0.85)
+	actor.set("scenario_id", str(doc.get("scenario_id", "")))
+
+	var engine := Node.new()
+	engine.set_script(load(ENGINE_SCRIPT))
+	engine.name = "DialogueEngine"
+	add_child(engine)
+	var err: String = engine.call("load_scenario", doc)
+	if err != "":
+		push_error("PatientSpawner: scenario refused: %s" % err)
+		engine.queue_free()
+		actor.queue_free()
+		view.queue_free()
+		return null
+
+	var session := Node.new()
+	session.set_script(load(SESSION_SCRIPT))
+	session.name = view.name + "_Session"
+	add_child(session)
+	session.set("engine", engine)
+	session.set("actor", actor)
+	session.set("counter_speaker", _speaker)
+	session.set("counter_point", _counter_point)
+	session.set("exit_point", _exit_point)
+	session.set("wait_point", _slot_position(waiting_slot, Vector3.ZERO))
+	session.set("auto_leave_on_complete", true)
+	session.connect("phase_changed", _on_phase_changed.bind(session))
+
+	if visible_now:
+		session.call("place_waiting", session.get("wait_point"))
+	else:
+		# Off-stage: parked at the exit point and hidden. Placed there rather than
+		# deleted so the body, engine and transcript lifetime are uniform.
+		view.visible = false
+		view.global_position = _exit_point
+		session.call("place_waiting", _exit_point)
+	patient_arrived.emit(view.name, str(doc.get("hero_character", "")))
+	return session
+
+
+# --- queue ------------------------------------------------------------------
+
+## Bring the next waiting patient to the counter. Returns false when there is
+## nobody left, or when a consultation is already in progress.
+func call_next() -> bool:
+	if _current != null:
+		return false
+	_queue_index += 1
+	if _queue_index >= sessions.size():
+		queue_finished.emit()
+		return false
+	var session: Node = sessions[_queue_index]
+	var view: Node3D = session.get_parent() as Node3D
+	if view != null:
+		view.visible = true
+		view.global_position = _slot_position(waiting_slot, Vector3.ZERO)
+	session.set("wait_point", _slot_position(waiting_slot, Vector3.ZERO))
+	session.set("counter_point", _counter_point)
+	session.set("exit_point", _exit_point)
+	session.call("place_waiting", _slot_position(waiting_slot, Vector3.ZERO))
+	var ok: bool = session.call("call_to_counter")
+	if ok:
+		_current = session
+	return ok
+
+
+## Serve the patient at the counter: route a question through their session.
+func ask(intent_id: String, free_text: String = "") -> Dictionary:
+	if _current == null:
+		return {"spoken": false, "text": "", "reason": "nobody at the counter"}
+	return _current.call("ask", intent_id, free_text)
+
+
+func current_session() -> Node:
+	return _current
+
+
+func queue_status() -> Dictionary:
+	var names: Array[String] = []
+	for s in sessions:
+		var scen: Dictionary = (s.get("engine") as Node).get("scenario") as Dictionary
+		names.append(str(scen.get("scenario_id", "")))
+	return {
+		"registered": sessions.size(),
+		"index": _queue_index,
+		"current": "" if _current == null else str(_current.name),
+		"served": maxi(0, _queue_index),
+		"remaining": maxi(0, sessions.size() - _queue_index - 1),
+		"order": names,
+		"blocked_slots": blocked_slots(),
+	}
+
+
+func _on_phase_changed(phase: String, session: Node) -> void:
+	if phase == "CONSULTING" and session == _current:
+		ready_to_serve.emit(session)

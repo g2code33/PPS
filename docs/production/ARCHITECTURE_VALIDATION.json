@@ -1,0 +1,473 @@
+{
+  "assets": [
+    {
+      "asset": "PPS_ENV_CEILING",
+      "triangles": 60,
+      "primitives": 2,
+      "materials": 2,
+      "bytes": 15504,
+      "bbox_local": [
+        0.23000000417232513,
+        0.23000000417232513,
+        3.1500000953674316,
+        9.770000457763672,
+        6.769999980926514,
+        3.200000047683716
+      ],
+      "size_m": [
+        9.54,
+        6.54,
+        0.05
+      ]
+    },
+    {
+      "asset": "PPS_ENV_CEILING_SOFFIT",
+      "triangles": 24,
+      "primitives": 2,
+      "materials": 2,
+      "bytes": 8216,
+      "bbox_local": [
+        0.0,
+        -0.6000000238418579,
+        0.0,
+        5.769999980926514,
+        0.6000000238418579,
+        0.5799999833106995
+      ],
+      "size_m": [
+        5.77,
+        1.2,
+        0.58
+      ]
+    },
+    {
+      "asset": "PPS_ENV_DETAIL_SKIRTING_RUN",
+      "triangles": 48,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 9164,
+      "bbox_local": [
+        0.23000000417232513,
+        0.23000000417232513,
+        0.0,
+        9.770000457763672,
+        6.769999980926514,
+        0.10000000149011612
+      ],
+      "size_m": [
+        9.54,
+        6.54,
+        0.1
+      ]
+    },
+    {
+      "asset": "PPS_ENV_DOOR_CLINICAL",
+      "triangles": 72,
+      "primitives": 3,
+      "materials": 3,
+      "bytes": 23508,
+      "bbox_local": [
+        0.0,
+        0.004999999888241291,
+        0.0,
+        0.8999999761581421,
+        0.16500000655651093,
+        2.0999999046325684
+      ],
+      "size_m": [
+        0.9,
+        0.16,
+        2.1
+      ]
+    },
+    {
+      "asset": "PPS_ENV_DOOR_ENTRANCE",
+      "triangles": 96,
+      "primitives": 3,
+      "materials": 3,
+      "bytes": 29800,
+      "bbox_local": [
+        0.0,
+        0.0,
+        0.0,
+        0.8999999761581421,
+        0.07500000298023224,
+        2.4000000953674316
+      ],
+      "size_m": [
+        0.9,
+        0.075,
+        2.4
+      ]
+    },
+    {
+      "asset": "PPS_ENV_DOOR_STAFF",
+      "triangles": 36,
+      "primitives": 2,
+      "materials": 2,
+      "bytes": 10492,
+      "bbox_local": [
+        0.0,
+        -0.05000000074505806,
+        0.0,
+        0.8999999761581421,
+        0.09000000357627869,
+        2.0999999046325684
+      ],
+      "size_m": [
+        0.9,
+        0.14,
+        2.1
+      ]
+    },
+    {
+      "asset": "PPS_ENV_FLOOR",
+      "triangles": 12,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 4020,
+      "bbox_local": [
+        0.0,
+        0.0,
+        -0.05000000074505806,
+        10.0,
+        7.0,
+        0.0
+      ],
+      "size_m": [
+        10.0,
+        7.0,
+        0.05
+      ]
+    },
+    {
+      "asset": "PPS_ENV_MOD_CEILING_600",
+      "triangles": 12,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 3992,
+      "bbox_local": [
+        -0.30000001192092896,
+        -0.30000001192092896,
+        3.180000066757202,
+        0.2800000011920929,
+        0.2800000011920929,
+        3.200000047683716
+      ],
+      "size_m": [
+        0.58,
+        0.58,
+        0.02
+      ]
+    },
+    {
+      "asset": "PPS_ENV_MOD_ELECTRICAL",
+      "triangles": 24,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 5704,
+      "bbox_local": [
+        0.0,
+        0.0,
+        0.0,
+        0.16599999368190765,
+        0.009999999776482582,
+        0.0860000029206276
+      ],
+      "size_m": [
+        0.166,
+        0.01,
+        0.086
+      ]
+    },
+    {
+      "asset": "PPS_ENV_MOD_SKIRTING_600",
+      "triangles": 12,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 3916,
+      "bbox_local": [
+        -0.30000001192092896,
+        0.0,
+        0.0,
+        0.30000001192092896,
+        0.012000000104308128,
+        0.10000000149011612
+      ],
+      "size_m": [
+        0.6,
+        0.012,
+        0.1
+      ]
+    },
+    {
+      "asset": "PPS_ENV_MOD_WALL_1200",
+      "triangles": 12,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 4016,
+      "bbox_local": [
+        -0.6000000238418579,
+        0.0,
+        0.0,
+        0.6000000238418579,
+        0.11500000208616257,
+        3.200000047683716
+      ],
+      "size_m": [
+        1.2,
+        0.115,
+        3.2
+      ]
+    },
+    {
+      "asset": "PPS_ENV_MOD_WALL_600",
+      "triangles": 12,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 4012,
+      "bbox_local": [
+        -0.30000001192092896,
+        0.0,
+        0.0,
+        0.30000001192092896,
+        0.11500000208616257,
+        3.200000047683716
+      ],
+      "size_m": [
+        0.6,
+        0.115,
+        3.2
+      ]
+    },
+    {
+      "asset": "PPS_ENV_MOD_WALL_CORNER",
+      "triangles": 24,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 5596,
+      "bbox_local": [
+        0.0,
+        0.0,
+        0.0,
+        0.6000000238418579,
+        0.6000000238418579,
+        3.200000047683716
+      ],
+      "size_m": [
+        0.6,
+        0.6,
+        3.2
+      ]
+    },
+    {
+      "asset": "PPS_ENV_MOD_WALL_DOOR",
+      "triangles": 36,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 7288,
+      "bbox_local": [
+        -0.44999998807907104,
+        0.0,
+        0.0,
+        0.44999998807907104,
+        0.11500000208616257,
+        3.200000047683716
+      ],
+      "size_m": [
+        0.9,
+        0.115,
+        3.2
+      ]
+    },
+    {
+      "asset": "PPS_ENV_PARTITION_P1",
+      "triangles": 12,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 4096,
+      "bbox_local": [
+        0.0,
+        0.0,
+        0.0,
+        0.11500000208616257,
+        3.369999885559082,
+        3.180000066757202
+      ],
+      "size_m": [
+        0.115,
+        3.37,
+        3.18
+      ]
+    },
+    {
+      "asset": "PPS_ENV_PARTITION_P2",
+      "triangles": 36,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 7344,
+      "bbox_local": [
+        0.0,
+        0.0,
+        0.0,
+        3.734999895095825,
+        0.11500000208616257,
+        3.1500000953674316
+      ],
+      "size_m": [
+        3.735,
+        0.115,
+        3.15
+      ]
+    },
+    {
+      "asset": "PPS_ENV_SHUTTER",
+      "triangles": 12,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 4484,
+      "bbox_local": [
+        0.0,
+        -0.18000000715255737,
+        0.0,
+        3.0,
+        0.0,
+        0.30000001192092896
+      ],
+      "size_m": [
+        3.0,
+        0.18,
+        0.3
+      ]
+    },
+    {
+      "asset": "PPS_ENV_WALL_EAST",
+      "triangles": 12,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 3832,
+      "bbox_local": [
+        9.770000457763672,
+        0.0,
+        0.0,
+        10.0,
+        7.0,
+        3.180000066757202
+      ],
+      "size_m": [
+        0.23,
+        7.0,
+        3.18
+      ]
+    },
+    {
+      "asset": "PPS_ENV_WALL_NORTH",
+      "triangles": 36,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 7252,
+      "bbox_local": [
+        0.23000000417232513,
+        6.769999980926514,
+        0.0,
+        9.770000457763672,
+        7.0,
+        3.180000066757202
+      ],
+      "size_m": [
+        9.54,
+        0.23,
+        3.18
+      ]
+    },
+    {
+      "asset": "PPS_ENV_WALL_SOUTH",
+      "triangles": 72,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 12384,
+      "bbox_local": [
+        0.23000000417232513,
+        0.0,
+        0.0,
+        9.770000457763672,
+        0.23000000417232513,
+        3.180000066757202
+      ],
+      "size_m": [
+        9.54,
+        0.23,
+        3.18
+      ]
+    },
+    {
+      "asset": "PPS_ENV_WALL_WEST",
+      "triangles": 12,
+      "primitives": 1,
+      "materials": 1,
+      "bytes": 3832,
+      "bbox_local": [
+        0.0,
+        0.0,
+        0.0,
+        0.23000000417232513,
+        7.0,
+        3.180000066757202
+      ],
+      "size_m": [
+        0.23,
+        7.0,
+        3.18
+      ]
+    },
+    {
+      "asset": "PPS_ENV_WINDOW_GLAZING",
+      "triangles": 72,
+      "primitives": 2,
+      "materials": 2,
+      "bytes": 17800,
+      "bbox_local": [
+        0.0,
+        0.0,
+        0.0,
+        3.0,
+        0.05000000074505806,
+        2.4000000953674316
+      ],
+      "size_m": [
+        3.0,
+        0.05,
+        2.4
+      ]
+    },
+    {
+      "asset": "PPS_ENV_WINDOW_WAITING",
+      "triangles": 120,
+      "primitives": 3,
+      "materials": 3,
+      "bytes": 36168,
+      "bbox_local": [
+        0.0,
+        -0.029999999329447746,
+        0.0,
+        2.700000047683716,
+        0.05000000074505806,
+        1.5
+      ],
+      "size_m": [
+        2.7,
+        0.08,
+        1.5
+      ]
+    }
+  ],
+  "total_triangles": 864,
+  "total_draw_calls": 33,
+  "errors": [],
+  "warnings": [],
+  "notes": [
+    "shell triangle total 864 \u2014 well inside the 150k room budget"
+  ],
+  "verified_by": "tools/architecture/verify_shell.py",
+  "godot_import": "NOT PERFORMED \u2014 no Godot executable available"
+}

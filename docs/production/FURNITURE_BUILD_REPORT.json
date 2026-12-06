@@ -1,0 +1,1237 @@
+{
+  "generated": "tools/furniture/build_furniture_glb.py",
+  "spec": "tools/furniture/furniture_spec.py",
+  "asset_count": 27,
+  "total_triangles": 7540,
+  "total_bytes": 711996,
+  "total_nodes": 101,
+  "movable_nodes": 47,
+  "assets": [
+    {
+      "asset_id": "PPS_FURN_DISPENSING_COUNTER",
+      "triangles": 552,
+      "nodes": 7,
+      "movable_parts": 5,
+      "materials": 7,
+      "bytes": 55768,
+      "parts": 44,
+      "path": "assets/furn/PPS_FURN_DISPENSING_COUNTER.glb",
+      "category": "FURN",
+      "size_m": [
+        3.7,
+        0.7,
+        1.45
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 22,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "DRAWER_01",
+          "kind": "drawer",
+          "parts": 6,
+          "pivot": [
+            0.245,
+            0.66,
+            0.81
+          ]
+        },
+        {
+          "name": "DRAWER_02",
+          "kind": "drawer",
+          "parts": 6,
+          "pivot": [
+            0.695,
+            0.66,
+            0.81
+          ]
+        },
+        {
+          "name": "DRAWER_03",
+          "kind": "drawer",
+          "parts": 6,
+          "pivot": [
+            1.14,
+            0.66,
+            0.81
+          ]
+        },
+        {
+          "name": "CUPBOARD_DOOR_A",
+          "kind": "hinged_door",
+          "parts": 2,
+          "pivot": [
+            2.38,
+            0.662,
+            0.0
+          ]
+        },
+        {
+          "name": "CUPBOARD_DOOR_B",
+          "kind": "hinged_door",
+          "parts": 2,
+          "pivot": [
+            3.675,
+            0.662,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_COUNTER_END_RETURN",
+      "triangles": 156,
+      "nodes": 4,
+      "movable_parts": 2,
+      "materials": 4,
+      "bytes": 18996,
+      "parts": 13,
+      "path": "assets/furn/PPS_FURN_COUNTER_END_RETURN.glb",
+      "category": "FURN",
+      "size_m": [
+        1.17,
+        0.7,
+        1.05
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 9,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "CUPBOARD_DOOR_A",
+          "kind": "hinged_door",
+          "parts": 2,
+          "pivot": [
+            0.02,
+            0.662,
+            0.0
+          ]
+        },
+        {
+          "name": "CUPBOARD_DOOR_B",
+          "kind": "hinged_door",
+          "parts": 2,
+          "pivot": [
+            1.152,
+            0.662,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_MOD_COUNTER_1200_DRAWERS",
+      "triangles": 168,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 18280,
+      "parts": 14,
+      "path": "assets/furn/PPS_FURN_MOD_COUNTER_1200_DRAWERS.glb",
+      "category": "FURN",
+      "size_m": [
+        1.2,
+        0.7,
+        1.05
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 8,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "DRAWER_01",
+          "kind": "drawer",
+          "parts": 6,
+          "pivot": [
+            0.6,
+            0.66,
+            0.81
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_MOD_COUNTER_1200_OPEN",
+      "triangles": 108,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 4,
+      "bytes": 12316,
+      "parts": 9,
+      "path": "assets/furn/PPS_FURN_MOD_COUNTER_1200_OPEN.glb",
+      "category": "FURN",
+      "size_m": [
+        1.2,
+        0.7,
+        1.05
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 9,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_MOD_COUNTER_1200_CUPBOARD",
+      "triangles": 156,
+      "nodes": 4,
+      "movable_parts": 2,
+      "materials": 4,
+      "bytes": 19000,
+      "parts": 13,
+      "path": "assets/furn/PPS_FURN_MOD_COUNTER_1200_CUPBOARD.glb",
+      "category": "FURN",
+      "size_m": [
+        1.2,
+        0.7,
+        1.05
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 9,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "CUPBOARD_DOOR_A",
+          "kind": "hinged_door",
+          "parts": 2,
+          "pivot": [
+            0.022,
+            0.662,
+            0.0
+          ]
+        },
+        {
+          "name": "CUPBOARD_DOOR_B",
+          "kind": "hinged_door",
+          "parts": 2,
+          "pivot": [
+            1.178,
+            0.662,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_CONSULT_DESK",
+      "triangles": 380,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 7,
+      "bytes": 32180,
+      "parts": 21,
+      "path": "assets/furn/PPS_FURN_CONSULT_DESK.glb",
+      "category": "FURN",
+      "size_m": [
+        1.0,
+        0.7,
+        0.75
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 15,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "DRAWER_01",
+          "kind": "drawer",
+          "parts": 6,
+          "pivot": [
+            0.73,
+            0.655,
+            0.59
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_WORKSTATION_DESK",
+      "triangles": 524,
+      "nodes": 4,
+      "movable_parts": 2,
+      "materials": 7,
+      "bytes": 45364,
+      "parts": 33,
+      "path": "assets/furn/PPS_FURN_WORKSTATION_DESK.glb",
+      "category": "FURN",
+      "size_m": [
+        1.5,
+        0.65,
+        0.95
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 21,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "DRAWER_01",
+          "kind": "drawer",
+          "parts": 6,
+          "pivot": [
+            1.275,
+            0.632,
+            0.57
+          ]
+        },
+        {
+          "name": "DRAWER_02",
+          "kind": "drawer",
+          "parts": 6,
+          "pivot": [
+            1.275,
+            0.632,
+            0.3
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_MEASURE_TABLE",
+      "triangles": 296,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 3,
+      "bytes": 22660,
+      "parts": 14,
+      "path": "assets/furn/PPS_FURN_MEASURE_TABLE.glb",
+      "category": "FURN",
+      "size_m": [
+        0.85,
+        0.55,
+        0.78
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 14,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_PREP_BENCH",
+      "triangles": 380,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 5,
+      "bytes": 30424,
+      "parts": 21,
+      "path": "assets/furn/PPS_FURN_PREP_BENCH.glb",
+      "category": "FURN",
+      "size_m": [
+        1.45,
+        0.6,
+        1.2
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 16,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "TRAY_01",
+          "kind": "removable_tray",
+          "parts": 5,
+          "pivot": [
+            0.725,
+            0.3,
+            0.315
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_WAITING_BENCH",
+      "triangles": 144,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 2,
+      "bytes": 13124,
+      "parts": 12,
+      "path": "assets/furn/PPS_FURN_WAITING_BENCH.glb",
+      "category": "FURN",
+      "size_m": [
+        0.53,
+        1.9,
+        0.85
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 12,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_WAITING_CHAIR",
+      "triangles": 296,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 4,
+      "bytes": 23412,
+      "parts": 14,
+      "path": "assets/furn/PPS_FURN_WAITING_CHAIR.glb",
+      "category": "FURN",
+      "size_m": [
+        0.52,
+        0.5,
+        0.85
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 14,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_CONSULT_CHAIR",
+      "triangles": 356,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 4,
+      "bytes": 27704,
+      "parts": 19,
+      "path": "assets/furn/PPS_FURN_CONSULT_CHAIR.glb",
+      "category": "FURN",
+      "size_m": [
+        0.5,
+        0.54,
+        0.9
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 19,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_MEASURE_CHAIR",
+      "triangles": 308,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 3,
+      "bytes": 23536,
+      "parts": 15,
+      "path": "assets/furn/PPS_FURN_MEASURE_CHAIR.glb",
+      "category": "FURN",
+      "size_m": [
+        0.5,
+        0.5,
+        0.9
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 15,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_OFFICE_CHAIR",
+      "triangles": 432,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 33396,
+      "parts": 22,
+      "path": "assets/furn/PPS_FURN_OFFICE_CHAIR.glb",
+      "category": "FURN",
+      "size_m": [
+        0.6,
+        0.6,
+        1.0
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 13,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "SEAT",
+          "kind": "swivel_seat",
+          "parts": 9,
+          "pivot": [
+            0.3,
+            0.3,
+            0.45
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_STAFF_LOCKER",
+      "triangles": 300,
+      "nodes": 4,
+      "movable_parts": 2,
+      "materials": 5,
+      "bytes": 29688,
+      "parts": 25,
+      "path": "assets/furn/PPS_FURN_STAFF_LOCKER.glb",
+      "category": "FURN",
+      "size_m": [
+        0.55,
+        0.65,
+        1.8
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 11,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "DOOR_LEFT",
+          "kind": "hinged_door",
+          "parts": 7,
+          "pivot": [
+            0.0,
+            0.02,
+            0.0
+          ]
+        },
+        {
+          "name": "DOOR_RIGHT",
+          "kind": "hinged_door",
+          "parts": 7,
+          "pivot": [
+            0.0,
+            0.632,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_MEDICINE_SHELF",
+      "triangles": 348,
+      "nodes": 8,
+      "movable_parts": 6,
+      "materials": 6,
+      "bytes": 39916,
+      "parts": 29,
+      "path": "assets/shelf/PPS_FURN_MEDICINE_SHELF.glb",
+      "category": "SHELF",
+      "size_m": [
+        0.9,
+        1.6,
+        1.5
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 17,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "SHELF_S_T1",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.45,
+            0.42,
+            0.1
+          ]
+        },
+        {
+          "name": "SHELF_N_T1",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.45,
+            1.18,
+            0.1
+          ]
+        },
+        {
+          "name": "SHELF_S_T2",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.45,
+            0.42,
+            0.6
+          ]
+        },
+        {
+          "name": "SHELF_N_T2",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.45,
+            1.18,
+            0.6
+          ]
+        },
+        {
+          "name": "SHELF_S_T3",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.45,
+            0.42,
+            1.1
+          ]
+        },
+        {
+          "name": "SHELF_N_T3",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.45,
+            1.18,
+            1.1
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_SHELF_WALL",
+      "triangles": 228,
+      "nodes": 6,
+      "movable_parts": 4,
+      "materials": 4,
+      "bytes": 26524,
+      "parts": 19,
+      "path": "assets/shelf/PPS_FURN_SHELF_WALL.glb",
+      "category": "SHELF",
+      "size_m": [
+        0.352,
+        2.2,
+        1.8
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 11,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "SHELF_T1",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.175,
+            1.1,
+            0.375
+          ]
+        },
+        {
+          "name": "SHELF_T2",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.175,
+            1.1,
+            0.825
+          ]
+        },
+        {
+          "name": "SHELF_T3",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.175,
+            1.1,
+            1.275
+          ]
+        },
+        {
+          "name": "SHELF_T4",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.175,
+            1.1,
+            1.725
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_STORAGE_SHELF",
+      "triangles": 264,
+      "nodes": 6,
+      "movable_parts": 4,
+      "materials": 3,
+      "bytes": 28312,
+      "parts": 22,
+      "path": "assets/shelf/PPS_FURN_STORAGE_SHELF.glb",
+      "category": "SHELF",
+      "size_m": [
+        0.5,
+        1.2,
+        1.95
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 14,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "SHELF_T1",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.25,
+            0.6,
+            0.16
+          ]
+        },
+        {
+          "name": "SHELF_T2",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.25,
+            0.6,
+            0.72
+          ]
+        },
+        {
+          "name": "SHELF_T3",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.25,
+            0.6,
+            1.28
+          ]
+        },
+        {
+          "name": "SHELF_T4",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.25,
+            0.6,
+            1.84
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_MOD_SHELF_600_1500",
+      "triangles": 204,
+      "nodes": 5,
+      "movable_parts": 3,
+      "materials": 4,
+      "bytes": 22808,
+      "parts": 17,
+      "path": "assets/shelf/PPS_FURN_MOD_SHELF_600_1500.glb",
+      "category": "SHELF",
+      "size_m": [
+        0.6,
+        0.4,
+        1.5
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 11,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "SHELF_T1",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.3,
+            0.2,
+            0.38
+          ]
+        },
+        {
+          "name": "SHELF_T2",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.3,
+            0.2,
+            0.88
+          ]
+        },
+        {
+          "name": "SHELF_T3",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.3,
+            0.2,
+            1.48
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_MOD_SHELF_600_1800",
+      "triangles": 240,
+      "nodes": 6,
+      "movable_parts": 4,
+      "materials": 4,
+      "bytes": 26972,
+      "parts": 20,
+      "path": "assets/shelf/PPS_FURN_MOD_SHELF_600_1800.glb",
+      "category": "SHELF",
+      "size_m": [
+        0.6,
+        0.4,
+        1.8
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 12,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "SHELF_T1",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.3,
+            0.2,
+            0.38
+          ]
+        },
+        {
+          "name": "SHELF_T2",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.3,
+            0.2,
+            0.88
+          ]
+        },
+        {
+          "name": "SHELF_T3",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.3,
+            0.2,
+            1.48
+          ]
+        },
+        {
+          "name": "SHELF_T4",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.3,
+            0.2,
+            1.78
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_MOD_SHELF_600_1950",
+      "triangles": 240,
+      "nodes": 6,
+      "movable_parts": 4,
+      "materials": 4,
+      "bytes": 26980,
+      "parts": 20,
+      "path": "assets/shelf/PPS_FURN_MOD_SHELF_600_1950.glb",
+      "category": "SHELF",
+      "size_m": [
+        0.6,
+        0.4,
+        1.95
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 12,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "SHELF_T1",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.3,
+            0.2,
+            0.38
+          ]
+        },
+        {
+          "name": "SHELF_T2",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.3,
+            0.2,
+            0.88
+          ]
+        },
+        {
+          "name": "SHELF_T3",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.3,
+            0.2,
+            1.48
+          ]
+        },
+        {
+          "name": "SHELF_T4",
+          "kind": "removable_shelf",
+          "parts": 2,
+          "pivot": [
+            0.3,
+            0.2,
+            1.93
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_SHELF_UPRIGHT",
+      "triangles": 60,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 3,
+      "bytes": 8292,
+      "parts": 5,
+      "path": "assets/shelf/PPS_FURN_SHELF_UPRIGHT.glb",
+      "category": "SHELF",
+      "size_m": [
+        0.058,
+        0.082,
+        1.95
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 5,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_STORAGE_CABINET",
+      "triangles": 264,
+      "nodes": 4,
+      "movable_parts": 2,
+      "materials": 4,
+      "bytes": 26760,
+      "parts": 22,
+      "path": "assets/furn/PPS_FURN_STORAGE_CABINET.glb",
+      "category": "FURN",
+      "size_m": [
+        0.78,
+        0.45,
+        1.8
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 12,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "DOOR_LEFT",
+          "kind": "hinged_door",
+          "parts": 5,
+          "pivot": [
+            0.005,
+            0.018,
+            0.0
+          ]
+        },
+        {
+          "name": "DOOR_RIGHT",
+          "kind": "hinged_door",
+          "parts": 5,
+          "pivot": [
+            0.775,
+            0.018,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_WALL_CABINET",
+      "triangles": 240,
+      "nodes": 4,
+      "movable_parts": 2,
+      "materials": 5,
+      "bytes": 25672,
+      "parts": 20,
+      "path": "assets/furn/PPS_FURN_WALL_CABINET.glb",
+      "category": "FURN",
+      "size_m": [
+        1.2,
+        0.322,
+        0.8
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 8,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "DOOR_LEFT",
+          "kind": "hinged_door",
+          "parts": 6,
+          "pivot": [
+            0.0,
+            0.018,
+            0.0
+          ]
+        },
+        {
+          "name": "DOOR_RIGHT",
+          "kind": "hinged_door",
+          "parts": 6,
+          "pivot": [
+            1.2,
+            0.018,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_FRIDGE_HOUSING",
+      "triangles": 228,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 19972,
+      "parts": 11,
+      "path": "assets/furn/PPS_FURN_FRIDGE_HOUSING.glb",
+      "category": "FURN",
+      "size_m": [
+        0.7,
+        0.75,
+        1.44
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 9,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "LOG_CLEAT",
+          "kind": "wall_fixing",
+          "parts": 2,
+          "pivot": [
+            0.65,
+            0.734,
+            0.05
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROP_SINK",
+      "triangles": 348,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 5,
+      "bytes": 28876,
+      "parts": 23,
+      "path": "assets/prop/PPS_PROP_SINK.glb",
+      "category": "PROP",
+      "size_m": [
+        0.6,
+        0.55,
+        1.2
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 23,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_FURN_MOD_DESK_1200",
+      "triangles": 320,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 4,
+      "bytes": 25064,
+      "parts": 16,
+      "path": "assets/furn/PPS_FURN_MOD_DESK_1200.glb",
+      "category": "FURN",
+      "size_m": [
+        1.2,
+        0.65,
+        0.75
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 16,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  ]
+}

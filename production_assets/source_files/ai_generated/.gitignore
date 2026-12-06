@@ -1,0 +1,5 @@
+# Raw AI generation output (Meshy/Tripo exports, prompt logs, seeds).
+# NOT committed: unrefined generations have no cleared provenance yet and
+# would bloat the repository. Only the refined .glb lands in assets/.
+*
+!.gitignore

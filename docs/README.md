@@ -1,0 +1,90 @@
+# PPS Documentation Index
+
+Four categories, matching who reads what. Every document is a living specification —
+update it in the same change that alters the thing it describes.
+
+---
+
+## `project/` — orientation and governance
+
+| Document | Read it when |
+| --- | --- |
+| [`project/PROJECT_OVERVIEW.md`](project/PROJECT_OVERVIEW.md) | **First.** Identity, vision, users, scope, constraints, platforms |
+| [`project/DECISIONS.md`](project/DECISIONS.md) | Before proposing anything architectural. 11 ADRs, including open ones |
+| [`project/PRODUCTION_ROADMAP.md`](project/PRODUCTION_ROADMAP.md) | Planning a milestone; checking dependencies |
+| [`project/DEVELOPMENT_LOG.md`](project/DEVELOPMENT_LOG.md) | Knowing what was *actually* done and verified |
+
+## `design/` — what the game is
+
+| Document | Contents |
+| --- | --- |
+| [`design/GAME_DESIGN_DOCUMENT.md`](design/GAME_DESIGN_DOCUMENT.md) | Core loop, the 13-step workflow (`WF-01…13`), modes, patient model, assessment philosophy |
+| [`design/VISUAL_DESIGN_BIBLE.md`](design/VISUAL_DESIGN_BIBLE.md) | Visual thesis, palette, materials, lighting, realism rules, UI layout |
+| [`design/PHARMACY_ARCHITECTURAL_BLUEPRINT.md`](design/PHARMACY_ARCHITECTURAL_BLUEPRINT.md) | **Start here for the building.** Final dimensions, banding logic, sightlines, lighting, materials, open assumptions |
+| [`design/PHARMACY_FLOOR_PLAN.md`](design/PHARMACY_FLOOR_PLAN.md) | Coordinate tables (generated), zones, partitions, openings, circulation corridors |
+| [`design/PHARMACY_ZONE_SPECIFICATIONS.md`](design/PHARMACY_ZONE_SPECIFICATIONS.md) | Per-zone functional requirements, Z1–Z10 |
+| [`design/PHARMACY_FURNITURE_PLACEMENT.md`](design/PHARMACY_FURNITURE_PLACEMENT.md) | All 24 objects with extents, heights, budgets, collision flags |
+| [`design/PHARMACY_INTERACTION_POINT_MAP.md`](design/PHARMACY_INTERACTION_POINT_MAP.md) | 18 interaction points and their `WF-` dependencies |
+| [`design/PHARMACY_ARCHITECTURAL_MODULES.md`](design/PHARMACY_ARCHITECTURAL_MODULES.md) | Reusable kit pieces, connection contracts, material set |
+| [`design/PHARMACY_ENVIRONMENT_SPECIFICATION.md`](design/PHARMACY_ENVIRONMENT_SPECIFICATION.md) | Superseded first-pass spec — retained for history; superseded by the blueprint |
+| [`design/PRODUCT_INTERACTION_NOTES.md`](design/PRODUCT_INTERACTION_NOTES.md) | Per-asset notes for the 32 products and devices: movable part, action kind, axis, intent |
+| [`design/CLINICAL_CONTENT_SPEC.md`](design/CLINICAL_CONTENT_SPEC.md) | Clinical data schemas, sourcing standard, review workflow, rubric + safety gate |
+
+## `technical/` — how it is built
+
+| Document | Contents |
+| --- | --- |
+| [`technical/TECHNICAL_ARCHITECTURE.md`](technical/TECHNICAL_ARCHITECTURE.md) | System boundaries, directory layout, conventions, physics layers, input, testing |
+| [`technical/PLAYER_CONTROL.md`](technical/PLAYER_CONTROL.md) | **Player movement, camera rig, input intents, animation sync, settings — and what is not yet verified** |
+| [`technical/INTERACTION_SYSTEM.md`](technical/INTERACTION_SYSTEM.md) | **Interaction framework: detection, verbs, prompts, carrying, input separation, verification status** |
+| [`technical/MEDICINE_DATABASE.md`](technical/MEDICINE_DATABASE.md) | **Medicine records, stock ledger, verification gate, what is and is not validated** |
+| [`technical/PERFORMANCE_STRATEGY.md`](technical/PERFORMANCE_STRATEGY.md) | HD 520 budgets: geometry, draw calls, lighting, textures, measurement method |
+
+## `production/` — how content is made
+
+| Document | Contents |
+| --- | --- |
+| [`production/3D_ASSET_PIPELINE.md`](production/3D_ASSET_PIPELINE.md) | The 7-stage workflow: generation → Blender → validation → export → import → integration → testing |
+| [`production/ASSET_STANDARD.md`](production/ASSET_STANDARD.md) | **Normative.** Naming, orientation, budgets, UVs, collision, export settings, validation gate |
+| [`production/ENVIRONMENT_PRODUCTION_PLAN.md`](production/ENVIRONMENT_PRODUCTION_PLAN.md) | Work breakdown for Environment 01: every component, method, interactivity, build order |
+| [`production/TOOL_LICENSING_REGISTER.md`](production/TOOL_LICENSING_REGISTER.md) | Researched licence status of every production tool — **read before generating any asset** |
+| [`production/MASTER_ASSET_INVENTORY.md`](production/MASTER_ASSET_INVENTORY.md) | **All 106 assets** with dimensions, materials, interaction, collision, method, licence |
+| [`production/ASSET_PRODUCTION_ORDER.md`](production/ASSET_PRODUCTION_ORDER.md) | 10 batches in dependency order, each with a demonstrable gate |
+| [`production/ASSET_DEPENDENCY_MAP.md`](production/ASSET_DEPENDENCY_MAP.md) | What blocks what; critical path; external dependencies |
+| [`production/AI_ASSET_GENERATION_BRIEFS.md`](production/AI_ASSET_GENERATION_BRIEFS.md) | Per-asset briefs, and where AI generation is *not* appropriate |
+| [`production/ASSET_QUALITY_CHECKLIST.md`](production/ASSET_QUALITY_CHECKLIST.md) | The three-stage gate every asset must pass |
+| [`production/ARCHITECTURE_PRODUCTION_REPORT.md`](production/ARCHITECTURE_PRODUCTION_REPORT.md) | The architectural shell: what was built, validation results, limitations, next stage |
+| [`production/FURNITURE_PRODUCTION_REPORT.md`](production/FURNITURE_PRODUCTION_REPORT.md) | **The furniture collection: all 27 assets, dimensions, placement, validation, limitations** |
+| [`production/PRODUCT_PRODUCTION_REPORT.md`](production/PRODUCT_PRODUCTION_REPORT.md) | **Medicines, packaging and clinical equipment: all 32 assets, sizing decisions, blank-label policy, validation** |
+| [`production/ENVIRONMENT_PRODUCTION_REPORT.md`](production/ENVIRONMENT_PRODUCTION_REPORT.md) | **The assembled room: completeness, import status, performance findings, navigation readiness, outstanding work** |
+| [`production/PLAYER_PRODUCTION_REPORT.md`](production/PLAYER_PRODUCTION_REPORT.md) | **PROMPT 10 report: player system, four asset-export defects found and fixed, negative-test evidence, unverified claims** |
+| [`production/INTERACTION_PRODUCTION_REPORT.md`](production/INTERACTION_PRODUCTION_REPORT.md) | **PROMPT 11 report: 26 interactive objects, six negative tests, two real bugs found by validating** |
+| [`production/MEDICINE_PRODUCTION_REPORT.md`](production/MEDICINE_PRODUCTION_REPORT.md) | **PROMPT 12 report: medicine records, ledger-based stock, verification gate, five negative tests** |
+| [`technical/PATIENT_DIALOGUE.md`](technical/PATIENT_DIALOGUE.md) | **Patient simulation: fact-only dialogue, disclosure rules, arrival/consultation phases, character integration, what it cannot do** |
+| [`production/PATIENT_PRODUCTION_REPORT.md`](production/PATIENT_PRODUCTION_REPORT.md) | **PROMPT 13 report: deliverables vs brief, 9/9 validators, 32/32 lint, unexported cast, runtime gap** |
+| [`production/DISPENSING_PRODUCTION_REPORT.md`](production/DISPENSING_PRODUCTION_REPORT.md) | **PROMPT 14 report: dispensing workflow, 178 tests, 12 validators, 36/36 lint, no runtime** |
+| [`technical/DISPENSING_WORKFLOW.md`](technical/DISPENSING_WORKFLOW.md) | The dispensing engine: three-state checks, decision policy, sixteen steps, label, audit |
+| [`design/PHARMACY_ENVIRONMENT_AS_BUILT.md`](design/PHARMACY_ENVIRONMENT_AS_BUILT.md) | The room as built: zone table, lighting values, known limitations |
+| [`production/ASSET_REGISTER.md`](production/ASSET_REGISTER.md) | Per-asset provenance. Compulsory, and machine-checked |
+
+## Tooling
+
+| Path | Purpose |
+| --- | --- |
+| `tools/validate_assets.py` | Enforces `ASSET_STANDARD.md` §8.1 on every `.glb`; cross-checks the register |
+| `tools/floorplan/generate_floorplan.py` | Generates the floor-plan SVGs and **validates** zone/furniture/corridor geometry |
+| `tools/floorplan/plan_data.py` | Single source of truth for every coordinate in the design docs |
+| `tools/assets/asset_inventory_data.py` | Single source of truth for the 106-asset inventory |
+| `tools/assets/generate_asset_docs.py` | Regenerates the inventory, dependency and order documents |
+| `scenes/boot/foundation_check.tscn` | Project self-test: engine, renderer, inputs, theme, physics layers |
+
+---
+
+## Conventions, one line each
+
+- Clinical facts never live in scripts — they live in `data/` with a `source` field.
+- No autoload until a second consumer needs it.
+- No asset is committed without a row in `ASSET_REGISTER.md`.
+- No claim that something works without it having been run.
+- Measure performance; never estimate it into a report.
+- Match the existing system, or supersede it with an ADR — never duplicate it.

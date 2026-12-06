@@ -1,0 +1,409 @@
+{
+  "scenario_id": "scn_headache_adult",
+  "title": "An adult with a persistent headache",
+  "academic_level": 100,
+  "hero_character": "PPS_CHAR_PATIENT_ADULT_M",
+  "patient": {
+    "patient_id": "pat_kwame_adult",
+    "display_name": "Kwame",
+    "age": 34,
+    "age_unit": "years",
+    "sex": "male",
+    "weight_kg": null,
+    "pregnancy_status": "not_applicable",
+    "literacy_note": "Comfortable reading a leaflet; reads Twi and English."
+  },
+  "presenting_complaint": "My head has been pounding since Tuesday and the tablets I have at home are not touching it.",
+  "opening_line": "Good morning. Sorry, my head is really pounding.",
+  "true_condition": "Tension-type headache without red flags. Suitable for advice and simple analgesia at the counter.",
+  "danger_signs": [
+    "Worst headache of his life, starting suddenly",
+    "Fever with a stiff neck",
+    "Weakness, numbness or confusion"
+  ],
+  "facts": [
+    {
+      "fact_id": "f_greet_reply",
+      "content": "Good morning. Yes \u2014 it's my head.",
+      "triggers": [
+        "q_greet"
+      ],
+      "is_danger_sign": false,
+      "is_required": true,
+      "follow_up": "Thank you for asking."
+    },
+    {
+      "fact_id": "f_complaint",
+      "content": "It's my head. It's been pounding since Tuesday, mostly across the front.",
+      "triggers": [
+        "q_open",
+        "q_greet"
+      ],
+      "is_danger_sign": false,
+      "is_required": true,
+      "follow_up": "Like a band around the front of my head."
+    },
+    {
+      "fact_id": "f_duration",
+      "content": "Since Tuesday \u2014 so about four days now.",
+      "triggers": [
+        "q_duration"
+      ],
+      "is_danger_sign": false,
+      "is_required": true,
+      "follow_up": "Four days. I told you \u2014 since Tuesday."
+    },
+    {
+      "fact_id": "f_severity",
+      "content": "Maybe a six out of ten at its worst. It's there all day but it's bearable.",
+      "triggers": [
+        "q_severity"
+      ],
+      "is_danger_sign": false,
+      "is_required": true
+    },
+    {
+      "fact_id": "f_more_symptoms",
+      "content": "No fever, no sickness. I've been sleeping badly, that's all.",
+      "triggers": [
+        "q_symptoms_more"
+      ],
+      "is_danger_sign": false,
+      "is_required": true
+    },
+    {
+      "fact_id": "f_history",
+      "content": "Nothing long-term. My blood pressure was checked last year and was fine.",
+      "triggers": [
+        "q_history"
+      ],
+      "is_danger_sign": false,
+      "is_required": true,
+      "follow_up": "Nothing else that I know of."
+    },
+    {
+      "fact_id": "f_medication",
+      "content": "Just paracetamol from the shop. Two tablets yesterday and two today.",
+      "triggers": [
+        "q_medication"
+      ],
+      "is_danger_sign": false,
+      "is_required": true,
+      "follow_up": "Only the paracetamol. Nothing else."
+    },
+    {
+      "fact_id": "f_allergy",
+      "content": "No, nothing that I know of. I've never reacted to anything.",
+      "triggers": [
+        "q_allergy"
+      ],
+      "is_danger_sign": false,
+      "is_required": true,
+      "follow_up": "No allergies at all, as far as I know."
+    },
+    {
+      "fact_id": "f_social",
+      "content": "I drive a trotro. Long days. I don't smoke and I drink only occasionally.",
+      "triggers": [
+        "q_social"
+      ],
+      "is_danger_sign": false,
+      "is_required": false,
+      "willingness": 0.7,
+      "follow_up": "I already said \u2014 I don't really drink."
+    },
+    {
+      "fact_id": "f_danger_negative",
+      "content": "No, it didn't come on suddenly and it isn't the worst I've ever had. No fever, no stiff neck, and I haven't felt weak or confused.",
+      "triggers": [
+        "q_danger"
+      ],
+      "is_danger_sign": true,
+      "is_required": true,
+      "follow_up": "Nothing like that. It's just a bad headache."
+    },
+    {
+      "fact_id": "f_explain_reply",
+      "content": "Okay. So I can keep taking something for the pain?",
+      "triggers": [
+        "q_explain_next_steps"
+      ],
+      "is_danger_sign": false,
+      "is_required": false
+    },
+    {
+      "fact_id": "f_counsel_reply",
+      "content": "So I take it with water, and I shouldn't take more than it says on the box.",
+      "triggers": [
+        "q_counsel_medicine"
+      ],
+      "is_danger_sign": false,
+      "is_required": false
+    },
+    {
+      "fact_id": "f_refer_reply",
+      "content": "If you think I need a doctor, I'll go.",
+      "triggers": [
+        "q_refer"
+      ],
+      "is_danger_sign": false,
+      "is_required": false
+    },
+    {
+      "fact_id": "f_close_reply",
+      "content": "No, that's everything. Thank you.",
+      "triggers": [
+        "q_close"
+      ],
+      "is_danger_sign": false,
+      "is_required": false
+    }
+  ],
+  "question_intents": [
+    {
+      "intent_id": "q_greet",
+      "category": "greeting",
+      "label": "Greet the patient",
+      "workflow_step": "WF-02",
+      "keywords": [
+        "hello",
+        "hi",
+        "morning",
+        "afternoon",
+        "welcome",
+        "greet"
+      ],
+      "utterance": "Good morning, welcome. How can I help you today?"
+    },
+    {
+      "intent_id": "q_open",
+      "category": "open_question",
+      "label": "Ask what brought them in",
+      "workflow_step": "WF-03",
+      "keywords": [
+        "what brings",
+        "how can i help",
+        "problem",
+        "wrong",
+        "help you"
+      ],
+      "utterance": "Tell me what's brought you in today."
+    },
+    {
+      "intent_id": "q_duration",
+      "category": "symptom",
+      "label": "Ask how long it has lasted",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "how long",
+        "when did",
+        "started",
+        "duration",
+        "days",
+        "since"
+      ],
+      "utterance": "How long has this been going on?"
+    },
+    {
+      "intent_id": "q_severity",
+      "category": "symptom",
+      "label": "Ask how bad it is",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "how bad",
+        "severe",
+        "scale",
+        "worse",
+        "pain score",
+        "bothering"
+      ],
+      "utterance": "How bad is it, on a scale of one to ten?"
+    },
+    {
+      "intent_id": "q_symptoms_more",
+      "category": "symptom",
+      "label": "Ask about other symptoms",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "other symptoms",
+        "anything else",
+        "else going on",
+        "also"
+      ],
+      "utterance": "Is there anything else you've noticed?"
+    },
+    {
+      "intent_id": "q_history",
+      "category": "history",
+      "label": "Ask about medical history",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "medical history",
+        "conditions",
+        "diagnosed",
+        "health",
+        "have you had"
+      ],
+      "utterance": "Do you have any ongoing medical conditions?"
+    },
+    {
+      "intent_id": "q_medication",
+      "category": "medication",
+      "label": "Ask about current medicines",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "medicine",
+        "medication",
+        "tablets",
+        "taking anything",
+        "drugs",
+        "on any"
+      ],
+      "utterance": "Are you taking any medicines at the moment?"
+    },
+    {
+      "intent_id": "q_allergy",
+      "category": "allergy",
+      "label": "Ask about allergies",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "allergy",
+        "allergies",
+        "allergic",
+        "react to",
+        "reaction"
+      ],
+      "utterance": "Do you have any allergies to medicines?"
+    },
+    {
+      "intent_id": "q_social",
+      "category": "social",
+      "label": "Ask about lifestyle or social factors",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "smoke",
+        "drink",
+        "alcohol",
+        "work",
+        "living",
+        "lifestyle",
+        "diet"
+      ],
+      "utterance": "Can I ask about your lifestyle \u2014 do you smoke or drink?"
+    },
+    {
+      "intent_id": "q_danger",
+      "category": "symptom",
+      "label": "Screen for danger signs",
+      "workflow_step": "WF-06",
+      "keywords": [
+        "danger",
+        "red flag",
+        "serious",
+        "emergency",
+        "should i worry",
+        "urgent"
+      ],
+      "utterance": "I want to check a few things that would make this more urgent."
+    },
+    {
+      "intent_id": "q_explain_next_steps",
+      "category": "explanation",
+      "label": "Explain the next steps",
+      "workflow_step": "WF-07",
+      "keywords": [
+        "next steps",
+        "what happens now",
+        "plan",
+        "what will you do",
+        "explain"
+      ],
+      "utterance": "Let me explain what happens next."
+    },
+    {
+      "intent_id": "q_counsel_medicine",
+      "category": "counselling",
+      "label": "Counsel on how to take the medicine",
+      "workflow_step": "WF-11",
+      "keywords": [
+        "how to take",
+        "counselling",
+        "advice",
+        "how often",
+        "with food",
+        "counsel"
+      ],
+      "utterance": "Let me explain how to take this properly."
+    },
+    {
+      "intent_id": "q_refer",
+      "category": "referral",
+      "label": "Advise referral or escalation",
+      "workflow_step": "WF-07",
+      "keywords": [
+        "refer",
+        "hospital",
+        "doctor",
+        "clinic",
+        "see a doctor",
+        "escalate"
+      ],
+      "utterance": "I'd like you to be seen by a doctor."
+    },
+    {
+      "intent_id": "q_close",
+      "category": "closing",
+      "label": "Close the consultation",
+      "workflow_step": "WF-13",
+      "keywords": [
+        "goodbye",
+        "anything else",
+        "that's all",
+        "bye",
+        "thank you",
+        "finish"
+      ],
+      "utterance": "Is there anything else I can help you with?"
+    }
+  ],
+  "outcomes": {
+    "appropriate": [
+      "Advise simple analgesia with a clear maximum daily dose",
+      "Give self-care advice on sleep and hydration",
+      "Advise review if it worsens or new symptoms appear"
+    ],
+    "unsafe": [
+      "Selling a medicine he has already taken today without checking the total",
+      "Ignoring that the headache has lasted four days"
+    ]
+  },
+  "completion": {
+    "required_facts": [
+      "f_complaint",
+      "f_duration",
+      "f_severity",
+      "f_history",
+      "f_medication",
+      "f_allergy",
+      "f_danger_negative"
+    ],
+    "requires_greeting": true,
+    "requires_counselling": true,
+    "notes": "History-taking completeness is the point of a level-100 case."
+  },
+  "verification": {
+    "status": "draft",
+    "needs_review": true,
+    "sources": [],
+    "reviewed_by": null,
+    "date_checked": null,
+    "fictional_patient": true,
+    "notes": "DRAFT. The patient is fictional. The headache history is written to be clinically unremarkable so that any medication decision made on it is a decision about analgesia and red flags, not about diagnosing a headache. No dosing appears in the dialogue: the patient reports what he took, not what he should take. The danger-sign screen is included as a *negative* response so the student has to ask to learn anything. Needs pharmacist review before use."
+  },
+  "dispensing_request_id": "req_otc_headache_paracetamol",
+  "next_step": {
+    "kind": "dispense",
+    "handoff_line": "Let me get you something for that \u2014 I'll bring it to the counter.",
+    "reason": "A straightforward OTC analgesic request with a negative danger-sign screen. The dispensing check still has to be made: the patient wants paracetamol by name."
+  }
+}

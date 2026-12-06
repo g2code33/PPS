@@ -1,0 +1,16 @@
+{
+  "generated": "tools/patient/validate_scenarios.py",
+  "result": "PASS",
+  "checks": {
+    "scenario_files": 6,
+    "danger_signs_total": 6,
+    "exported_characters": 1,
+    "scenarios": 6,
+    "facts": 84,
+    "intents": 84,
+    "clinically_reviewed": 0,
+    "needs_review": 6
+  },
+  "warnings": [],
+  "errors": []
+}

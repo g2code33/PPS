@@ -1,0 +1,82 @@
+{
+  "generated": "tools/player/validate_player_rig.py",
+  "result": "PASS",
+  "checks": {
+    "input_actions": 15,
+    "legacy_actions_intact": true,
+    "scripts": [
+      "camera_rig",
+      "character_visual",
+      "input_router",
+      "player",
+      "player_controller"
+    ],
+    "signals_declared": 7,
+    "generated_numbers_checked": 12,
+    "capsule": {
+      "radius": 0.3,
+      "height": 1.7
+    },
+    "eye_height_m": 1.62,
+    "collision_bodies": 42,
+    "architecture_solids": 16,
+    "furniture_solids": 24,
+    "spawn_markers": 12,
+    "play_scene": {
+      "collision": 42,
+      "local_spawns": 0
+    },
+    "environment_spawn_markers_grouped": 4,
+    "standing_points_clear": 12,
+    "passages": {
+      "through the entrance": "clear",
+      "through D1 into clinical": "clear",
+      "counter gate into the staff aisle": "clear",
+      "along the staff aisle": "clear",
+      "through the rear door": "clear",
+      "along the OTC aisle": "clear",
+      "west of the gondola, south to north": "clear",
+      "waiting area to the door": "clear"
+    },
+    "passage_widths_m": {
+      "O1": 3.0,
+      "O3": 0.9,
+      "D1": 0.9
+    },
+    "clinical_reachable": true,
+    "clinical_door_centre_x": 3.05,
+    "bounds": {
+      "x0": 0.31,
+      "x1": 9.69,
+      "y0": 0.01,
+      "y1": 6.99,
+      "z_min": -0.6,
+      "z_max": 2.4
+    },
+    "clips": [
+      "PPS_CHAR_ANIM_BEND_DOWN",
+      "PPS_CHAR_ANIM_EXAMINE",
+      "PPS_CHAR_ANIM_GREETING",
+      "PPS_CHAR_ANIM_HAND_OVER",
+      "PPS_CHAR_ANIM_IDLE",
+      "PPS_CHAR_ANIM_IDLE_WEIGHT",
+      "PPS_CHAR_ANIM_LISTENING",
+      "PPS_CHAR_ANIM_POINT",
+      "PPS_CHAR_ANIM_RECEIVE",
+      "PPS_CHAR_ANIM_SITTING",
+      "PPS_CHAR_ANIM_STAND_UP",
+      "PPS_CHAR_ANIM_TALKING",
+      "PPS_CHAR_ANIM_TURN",
+      "PPS_CHAR_ANIM_WALK"
+    ],
+    "interpolation": [
+      "LINEAR"
+    ],
+    "walk_keys": 32,
+    "character_bytes": 968252,
+    "character_triangles": 3476
+  },
+  "errors": [],
+  "warnings": [],
+  "note": "Static validation. The engine was not available, so this proves internal consistency and geometric walkability, not frame rate or feel."
+}

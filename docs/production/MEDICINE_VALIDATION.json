@@ -1,0 +1,25 @@
+{
+  "generated": "tools/medicine/validate_medicine_data.py",
+  "result": "PASS",
+  "checks": {
+    "product_assets_known": 73,
+    "medicine_files": 5,
+    "medicines": 5,
+    "educational": 2,
+    "demonstration": 3,
+    "needs_review": 5,
+    "clinically_reviewed": 0,
+    "storage_locations": 6,
+    "anchors_checked": 26,
+    "fixture_batches": 2,
+    "batches": 6,
+    "medicines_with_batches": 4,
+    "movements": 11,
+    "batches_with_stock": 6,
+    "total_units": 341,
+    "medicines_without_stock": 1,
+    "batches_at_or_below_reorder": 1
+  },
+  "warnings": [],
+  "errors": []
+}

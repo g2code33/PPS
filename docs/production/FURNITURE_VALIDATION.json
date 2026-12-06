@@ -1,0 +1,17 @@
+{
+  "generated": "tools/furniture/verify_furniture.py",
+  "assets": 27,
+  "total_triangles": 7540,
+  "checks": {
+    "STRUCTURE": 27,
+    "GEOMETRY": 27,
+    "MATERIALS": 27,
+    "PROVENANCE": 27,
+    "NAMING": 27,
+    "REGISTER": 27,
+    "PIVOTS": 47
+  },
+  "errors": [],
+  "warnings": [],
+  "result": "PASS"
+}

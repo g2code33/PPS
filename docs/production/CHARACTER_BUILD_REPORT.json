@@ -1,0 +1,27 @@
+{
+ "assets": [
+  {
+   "asset_id": "PPS_CHAR_PATIENT_ADULT_M",
+   "height_m": 1.705,
+   "measured_height_m": 1.713,
+   "triangles": 3476,
+   "vertices": 1932,
+   "bones": 23,
+   "deform_bones": 20,
+   "actions": 14,
+   "materials": 8,
+   "bbox_min": [
+    -0.234,
+    -0.173,
+    0.0
+   ],
+   "bbox_max": [
+    0.234,
+    0.107,
+    1.713
+   ],
+   "blend_bytes": 200548,
+   "glb_bytes": 384656
+  }
+ ]
+}

@@ -1,0 +1,47 @@
+{
+  "generated": "tools/interaction/validate_interaction.py",
+  "result": "PASS",
+  "checks": {
+    "interactable_subclasses": 6,
+    "row_properties_checked": 130,
+    "glb_nodes": 121,
+    "instances_resolved": 25,
+    "parts_resolved": 12,
+    "anchors_in_scene": 26,
+    "anchor_values_verified": 26,
+    "detection_layers": {
+      "area_mask": 4,
+      "probe_layer": 4,
+      "sensor_export": 4,
+      "area_layer": 0
+    },
+    "detect_radius_vs_longest_range": [
+      2.6,
+      2.2
+    ],
+    "interact_input_consumers": [],
+    "probe_layer": 4,
+    "required_categories": 12,
+    "action_ids_defined": [
+      "browse",
+      "check_expiry",
+      "check_stock",
+      "close",
+      "deselect",
+      "inspect",
+      "open",
+      "pick_up",
+      "power",
+      "put_down",
+      "read",
+      "read_label",
+      "read_leaflet",
+      "sit",
+      "stand",
+      "use",
+      "view_contents"
+    ]
+  },
+  "warnings": [],
+  "errors": []
+}

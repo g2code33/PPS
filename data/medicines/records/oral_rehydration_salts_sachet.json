@@ -1,0 +1,58 @@
+{
+  "medicine_id": "oral_rehydration_salts_sachet",
+  "record_type": "educational",
+  "generic_name": "Oral rehydration salts",
+  "brand_names": [],
+  "dosage_form": "sachet",
+  "strength": {
+    "value": 20.5,
+    "unit": "g",
+    "per": "dose"
+  },
+  "route": [
+    "oral"
+  ],
+  "pack_size": {
+    "count": 1,
+    "unit": "sachets"
+  },
+  "storage": {
+    "description": "Below 30 \u00b0C, dry, in the sealed sachet",
+    "cold_chain": false,
+    "protect_from_light": true
+  },
+  "category": "rehydration",
+  "prescription_classification": "otc",
+  "clinical": {
+    "indications": [
+      "Rehydration and prevention of dehydration in diarrhoea"
+    ],
+    "contraindications": [],
+    "warnings": [
+      "Reconstitute in the stated volume of clean water; a stronger or weaker solution is not an improvement"
+    ],
+    "adverse_effects": [],
+    "counselling": [
+      "Dissolve one whole sachet in the volume of clean water printed on the sachet, not in less"
+    ],
+    "pregnancy_lactation": ""
+  },
+  "verification": {
+    "status": "source_checked",
+    "needs_review": true,
+    "sources": [
+      {
+        "citation": "WHO/UNICEF, Oral Rehydration Salts: Production of the new ORS (reduced osmolarity, 245 mOsmol/l)",
+        "type": "who",
+        "locator": "Table 1, composition of the new ORS formulation; total osmolarity 245 mOsmol/l",
+        "url": "https://iris.who.int/server/api/core/bitstreams/e52f1746-cf33-4a63-9f97-4c0bfaaeb230/content"
+      }
+    ],
+    "reviewed_by": null,
+    "date_checked": "2026-12-06",
+    "notes": "The 20.5 g strength is the sum of the four WHO ingredients per litre (2.6 + 13.5 + 1.5 + 2.9 g). Contraindications and adverse effects are left EMPTY rather than guessed: neither cited source lists any, and an invented contraindication is as harmful as a missing one. Reconstitution volume is deliberately not stated because sachet sizes vary by manufacturer."
+  },
+  "asset_forms": [
+    "PPS_PROD_SACHET"
+  ]
+}

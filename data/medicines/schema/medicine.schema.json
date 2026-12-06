@@ -1,0 +1,698 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pps.local/schemas/medicine.schema.json",
+  "title": "PPS Medicine Record",
+  "description": "A medicine *definition*: what the substance is. Deliberately contains no stock quantities, no batch numbers and no gameplay state \u2014 those live in data/inventory and are keyed by medicine_id. See docs/technical/MEDICINE_DATABASE.md \u00a72.",
+  "type": "object",
+  "required": [
+    "medicine_id",
+    "record_type",
+    "generic_name",
+    "dosage_form",
+    "strength",
+    "route",
+    "pack_size",
+    "storage",
+    "category",
+    "prescription_classification",
+    "verification"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "medicine_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]{2,48}$",
+      "description": "Stable slug. Immune to renaming: it is the foreign key every batch and every save file uses. snake_case, lowercase, 3-49 chars."
+    },
+    "record_type": {
+      "type": "string",
+      "enum": [
+        "educational",
+        "demonstration"
+      ],
+      "description": "The wall between real teaching content and filler. 'educational' records carry sourced clinical fields and are still needs_review=true until a pharmacist signs them off. 'demonstration' records exist to exercise the system and MUST NOT carry clinical claims."
+    },
+    "generic_name": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 80,
+      "description": "International Nonproprietary Name."
+    },
+    "brand_names": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 60
+      },
+      "description": "Plausible market names. Empty is allowed and honest; fabricated brand names must not be presented as real products.",
+      "default": []
+    },
+    "dosage_form": {
+      "type": "string",
+      "enum": [
+        "tablet",
+        "capsule",
+        "syrup",
+        "suspension",
+        "solution",
+        "cream",
+        "ointment",
+        "gel",
+        "eye_drops",
+        "ear_drops",
+        "inhaler",
+        "suppository",
+        "sachet",
+        "injection"
+      ]
+    },
+    "strength": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit",
+        "per"
+      ],
+      "additionalProperties": false,
+      "description": "Structured, not a free string: '500 mg' as text cannot be compared, cannot be range-checked, and is the field most likely to be wrong. Validated for unit/value plausibility.",
+      "properties": {
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100000
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "mg",
+            "g",
+            "mcg",
+            "ml",
+            "IU",
+            "%",
+            "mg/ml",
+            "mcg/ml",
+            "IU/ml"
+          ]
+        },
+        "per": {
+          "type": "string",
+          "enum": [
+            "unit",
+            "ml",
+            "dose",
+            "5ml",
+            "g",
+            "application"
+          ],
+          "description": "What the value is per: one tablet is 'unit', a syrup is often per 5 ml."
+        }
+      }
+    },
+    "route": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "enum": [
+          "oral",
+          "topical",
+          "inhaled",
+          "rectal",
+          "ophthalmic",
+          "otic",
+          "intramuscular",
+          "intravenous",
+          "subcutaneous",
+          "nasal"
+        ]
+      }
+    },
+    "pack_size": {
+      "type": "object",
+      "required": [
+        "count",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "tablets",
+            "capsules",
+            "ml",
+            "g",
+            "sachets",
+            "doses",
+            "tubes",
+            "bottles",
+            "vials"
+          ]
+        }
+      }
+    },
+    "storage": {
+      "type": "object",
+      "required": [
+        "description",
+        "cold_chain"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "cold_chain": {
+          "type": "boolean",
+          "description": "If true, the medicine must live in the refrigerator (F23) and the inventory validator requires its location to be a cold-zone bin."
+        },
+        "max_temp_c": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": -30,
+          "maximum": 40
+        },
+        "protect_from_light": {
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "analgesic",
+        "antipyretic",
+        "nsaid",
+        "antibiotic",
+        "antimalarial",
+        "antihistamine",
+        "rehydration",
+        "anthelmintic",
+        "cardiovascular",
+        "respiratory",
+        "gastrointestinal",
+        "dermatological",
+        "vitamin",
+        "demonstration"
+      ],
+      "description": "'demonstration' exists so a fictional record cannot claim a real therapeutic class."
+    },
+    "prescription_classification": {
+      "type": "string",
+      "enum": [
+        "otc",
+        "pharmacy_only",
+        "prescription"
+      ],
+      "description": "Ghanaian scheduling per CLINICAL_CONTENT_SPEC \u00a72.1 otc_status. Recorded, never enforced here: enforcement is the dispensing phase."
+    },
+    "clinical": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "All clinical prose lives under one key so that 'this record has clinical content' is answerable by looking at one place, and so a demonstration record can be proven to have none.",
+      "properties": {
+        "indications": {
+          "$ref": "#/definitions/stringList"
+        },
+        "contraindications": {
+          "$ref": "#/definitions/stringList"
+        },
+        "warnings": {
+          "$ref": "#/definitions/stringList"
+        },
+        "adverse_effects": {
+          "$ref": "#/definitions/stringList"
+        },
+        "counselling": {
+          "$ref": "#/definitions/stringList"
+        },
+        "pregnancy_lactation": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "interactions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Only for interactions verified against a named source. The engine never infers an interaction from a class; it looks one up. An empty array is the honest state for an unreviewed record.",
+            "required": [
+              "with_medicine",
+              "severity",
+              "effect",
+              "management",
+              "source"
+            ],
+            "properties": {
+              "interaction_id": {
+                "type": "string",
+                "pattern": "^ix_[a-z0-9_]{3,40}$"
+              },
+              "with_medicine": {
+                "type": "string",
+                "minLength": 3,
+                "maxLength": 80,
+                "description": "A medicine_id where the partner is in this database, otherwise the substance name. Both are accepted; the engine prefers an exact id match."
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "minor",
+                  "moderate",
+                  "major",
+                  "contraindicated"
+                ]
+              },
+              "effect": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 300
+              },
+              "management": {
+                "type": "string",
+                "minLength": 8,
+                "maxLength": 300
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "citation",
+                  "locator"
+                ],
+                "properties": {
+                  "citation": {
+                    "type": "string",
+                    "minLength": 8
+                  },
+                  "locator": {
+                    "type": "string",
+                    "minLength": 3
+                  },
+                  "url": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "default": [],
+          "description": "Verified drug interactions only. See docs/design/CLINICAL_CONTENT_SPEC.md \u00a72.1."
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": [
+        "status",
+        "needs_review",
+        "sources"
+      ],
+      "additionalProperties": false,
+      "description": "The provenance block. A record without a checkable source is not educational content, it is a draft, and the validator refuses to let it masquerade as anything else.",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "source_checked",
+            "clinically_reviewed"
+          ],
+          "description": "draft = structure only. source_checked = every clinical field cites a source that exists. clinically_reviewed = a named pharmacist signed it. No record in this repository is clinically_reviewed and none may claim to be without reviewed_by."
+        },
+        "needs_review": {
+          "type": "boolean",
+          "description": "Must be true unless status is clinically_reviewed. The validator enforces this; it is the one rule that stops AI-drafted text being treated as fact."
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/definitions/source"
+          }
+        },
+        "reviewed_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "date_checked": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "ISO date the source was last read. Not the date the file was written."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        }
+      }
+    },
+    "asset_forms": {
+      "type": "array",
+      "description": "Which shipped packaging GLBs this medicine is realised as in the room. Empty means the medicine exists in data but has no physical model yet, which is a legitimate state.",
+      "items": {
+        "type": "string",
+        "pattern": "^PPS_(PROD|PACK)_[A-Z0-9_]+$"
+      },
+      "default": []
+    },
+    "controlled_schedule": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "schedule_1_1961",
+        "schedule_2_1961",
+        "schedule_3_1971",
+        "schedule_4_1971",
+        null
+      ],
+      "description": "FDA controlled-substance schedule, when the medicine is controlled. Null for everything else. Drives the safe-custody and no-refill legal rules, so it must not be guessed: FDA's controlled-substances guideline lists the schedules."
+    },
+    "dose_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "A dose rule is clinical content and is only ever present on a clinically_reviewed record. validate_dispensing.py rejects a dose rule on anything else. That is not bureaucracy: a dose is the single most dangerous number in the file and an unreviewed one is a hazard with a citation attached.",
+        "required": [
+          "population",
+          "dose",
+          "frequency",
+          "route",
+          "source"
+        ],
+        "properties": {
+          "rule_id": {
+            "type": "string",
+            "pattern": "^dose_[a-z0-9_]{3,40}$"
+          },
+          "population": {
+            "type": "string",
+            "enum": [
+              "adult",
+              "child",
+              "elderly",
+              "renal_impairment",
+              "hepatic_impairment",
+              "pregnancy"
+            ]
+          },
+          "age_min": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 120
+          },
+          "age_max": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 120
+          },
+          "weight_based": {
+            "type": "boolean",
+            "default": false
+          },
+          "dose": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "properties": {
+              "amount": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 5000
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "mg",
+                  "g",
+                  "mcg",
+                  "ml",
+                  "tablet",
+                  "capsule",
+                  "sachet",
+                  "drop",
+                  "puff",
+                  "mg/kg"
+                ]
+              }
+            }
+          },
+          "frequency": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "times_per_day",
+              "text"
+            ],
+            "properties": {
+              "times_per_day": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 24
+              },
+              "text": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 60
+              }
+            }
+          },
+          "max_daily": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "amount": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 20000
+              },
+              "unit": {
+                "type": "string",
+                "enum": [
+                  "mg",
+                  "g",
+                  "mcg",
+                  "ml",
+                  "tablet",
+                  "sachet"
+                ]
+              }
+            }
+          },
+          "duration": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 60
+          },
+          "max_duration_days": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 365
+          },
+          "route": {
+            "type": "string",
+            "enum": [
+              "oral",
+              "topical",
+              "rectal",
+              "vaginal",
+              "inhaled",
+              "ophthalmic",
+              "otic",
+              "nasal",
+              "sublingual",
+              "parenteral"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "citation",
+              "locator"
+            ],
+            "properties": {
+              "citation": {
+                "type": "string",
+                "minLength": 8
+              },
+              "locator": {
+                "type": "string",
+                "minLength": 3
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 400
+          }
+        }
+      },
+      "default": [],
+      "description": "Structured dosing, per CLINICAL_CONTENT_SPEC \u00a72.2. Empty on every record in this repository: no dose has been clinically reviewed, and an unreviewed dose is not encoded at all. The dispensing engine refuses to *originate* a dose without a rule; it will still check a prescribed dose against an approved record when one exists."
+    }
+  },
+  "definitions": {
+    "stringList": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 400
+      }
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "citation",
+        "type",
+        "locator"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "citation": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 200,
+          "description": "Reference and edition. 'BNF' alone is not a source; CLINICAL_CONTENT_SPEC \u00a73 requires an edition and a locator."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "national_guideline",
+            "who",
+            "formulary",
+            "journal",
+            "manufacturer_label"
+          ]
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160,
+          "description": "Section, monograph or page, specific enough to check in under a minute."
+        },
+        "year": {
+          "type": "integer",
+          "minimum": 1950,
+          "maximum": 2100
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "description": "A clinically reviewed record must name its reviewer and a check date. Trust is not a boolean you can just set.",
+      "if": {
+        "properties": {
+          "verification": {
+            "properties": {
+              "status": {
+                "const": "clinically_reviewed"
+              }
+            }
+          }
+        },
+        "required": [
+          "verification"
+        ]
+      },
+      "then": {
+        "properties": {
+          "verification": {
+            "properties": {
+              "needs_review": {
+                "const": false
+              },
+              "reviewed_by": {
+                "type": "string",
+                "minLength": 2
+              },
+              "date_checked": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "reviewed_by",
+              "date_checked"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "description": "A demonstration record may not carry clinical prose, may not be any real therapeutic category, and may not claim a prescription classification that implies real regulation. This is the structural guarantee that filler cannot leak into teaching.",
+      "if": {
+        "properties": {
+          "record_type": {
+            "const": "demonstration"
+          }
+        },
+        "required": [
+          "record_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "demonstration"
+          },
+          "clinical": {
+            "maxProperties": 0
+          },
+          "verification": {
+            "properties": {
+              "status": {
+                "const": "draft"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

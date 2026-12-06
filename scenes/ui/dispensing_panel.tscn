@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+; The dispensing counter. Built as a CanvasLayer scene of its own so a gameplay
+; scene attaches it rather than owning it: the workflow is a conversation surface,
+; not part of the 3D world, and P13's patient console follows the same rule.
+;
+; Nothing here decides anything. Every control calls DispensingWorkflow, which
+; refuses steps out of order, and the refusals are shown to the student verbatim.
+
+[ext_resource type="Script" path="res://scripts/ui/dispensing_panel.gd" id="1_panel"]
+[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+
+[node name="DispensingPanel" type="CanvasLayer"]
+layer = 8
+script = ExtResource("1_panel")
+
+[node name="Margin" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")

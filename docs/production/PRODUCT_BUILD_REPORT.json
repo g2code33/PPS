@@ -1,0 +1,1227 @@
+{
+  "generated": "tools/products/build_products_glb.py",
+  "spec": "tools/products/product_spec.py",
+  "asset_count": 32,
+  "total_triangles": 9828,
+  "total_bytes": 830620,
+  "total_nodes": 96,
+  "movable_nodes": 32,
+  "assets": [
+    {
+      "asset_id": "PPS_PROD_BOTTLE_A",
+      "triangles": 488,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 35340,
+      "parts": 10,
+      "path": "assets/pack/PPS_PROD_BOTTLE_A.glb",
+      "category": "PROD",
+      "size_m": [
+        0.0442,
+        0.045,
+        0.11
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 7,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "CAP",
+          "kind": "screw_cap",
+          "parts": 3,
+          "pivot": [
+            0.0225,
+            0.0225,
+            0.11
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_BOTTLE_CAPSULE",
+      "triangles": 424,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 30668,
+      "parts": 8,
+      "path": "assets/pack/PPS_PROD_BOTTLE_CAPSULE.glb",
+      "category": "PROD",
+      "size_m": [
+        0.0542,
+        0.0552,
+        0.118
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 6,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "CAP",
+          "kind": "screw_cap",
+          "parts": 2,
+          "pivot": [
+            0.0275,
+            0.0275,
+            0.118
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_SYRUP_BOTTLE",
+      "triangles": 628,
+      "nodes": 4,
+      "movable_parts": 2,
+      "materials": 5,
+      "bytes": 45056,
+      "parts": 15,
+      "path": "assets/pack/PPS_PROD_SYRUP_BOTTLE.glb",
+      "category": "PROD",
+      "size_m": [
+        0.0542,
+        0.0552,
+        0.15
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 7,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "CAP",
+          "kind": "screw_cap",
+          "parts": 2,
+          "pivot": [
+            0.0275,
+            0.0275,
+            0.132
+          ]
+        },
+        {
+          "name": "MEASURING_CUP",
+          "kind": "lift_off_lid",
+          "parts": 6,
+          "pivot": [
+            0.0275,
+            0.0275,
+            0.15
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_SUSPENSION_BOTTLE",
+      "triangles": 424,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 30696,
+      "parts": 8,
+      "path": "assets/pack/PPS_PROD_SUSPENSION_BOTTLE.glb",
+      "category": "PROD",
+      "size_m": [
+        0.0642,
+        0.0652,
+        0.093
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 6,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "CAP",
+          "kind": "screw_cap",
+          "parts": 2,
+          "pivot": [
+            0.0325,
+            0.0325,
+            0.093
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_CREAM_TUBE",
+      "triangles": 264,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 22000,
+      "parts": 14,
+      "path": "assets/pack/PPS_PROD_CREAM_TUBE.glb",
+      "category": "PROD",
+      "size_m": [
+        0.045,
+        0.0298,
+        0.14
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 12,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "CAP",
+          "kind": "screw_cap",
+          "parts": 2,
+          "pivot": [
+            0.0225,
+            0.015,
+            0.14
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_BLISTER",
+      "triangles": 396,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 2,
+      "bytes": 27728,
+      "parts": 13,
+      "path": "assets/pack/PPS_PROD_BLISTER.glb",
+      "category": "PROD",
+      "size_m": [
+        0.09,
+        0.055,
+        0.0052
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 13,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_CARTON_A",
+      "triangles": 96,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 3,
+      "bytes": 10904,
+      "parts": 8,
+      "path": "assets/pack/PPS_PROD_CARTON_A.glb",
+      "category": "PROD",
+      "size_m": [
+        0.0758,
+        0.0316,
+        0.1104
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 8,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_CARTON_B",
+      "triangles": 96,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 3,
+      "bytes": 10632,
+      "parts": 8,
+      "path": "assets/pack/PPS_PROD_CARTON_B.glb",
+      "category": "PROD",
+      "size_m": [
+        0.1108,
+        0.0416,
+        0.0754
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 8,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_SACHET",
+      "triangles": 180,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 3,
+      "bytes": 16912,
+      "parts": 15,
+      "path": "assets/pack/PPS_PROD_SACHET.glb",
+      "category": "PROD",
+      "size_m": [
+        0.1,
+        0.01,
+        0.12
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 15,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_EYEDROP",
+      "triangles": 328,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 25540,
+      "parts": 8,
+      "path": "assets/pack/PPS_PROD_EYEDROP.glb",
+      "category": "PROD",
+      "size_m": [
+        0.0216,
+        0.0224,
+        0.06
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 6,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "CAP",
+          "kind": "screw_cap",
+          "parts": 2,
+          "pivot": [
+            0.011,
+            0.011,
+            0.06
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_INHALER",
+      "triangles": 200,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 18600,
+      "parts": 8,
+      "path": "assets/pack/PPS_PROD_INHALER.glb",
+      "category": "PROD",
+      "size_m": [
+        0.035,
+        0.0322,
+        0.1
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 7,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "MOUTHPIECE_CAP",
+          "kind": "lift_off_lid",
+          "parts": 1,
+          "pivot": [
+            0.0375,
+            0.0,
+            0.022
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_ORAL_SYRINGE",
+      "triangles": 360,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 27656,
+      "parts": 10,
+      "path": "assets/pack/PPS_PROD_ORAL_SYRINGE.glb",
+      "category": "PROD",
+      "size_m": [
+        0.03,
+        0.03,
+        0.095
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 7,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "PLUNGER",
+          "kind": "sliding_plunger",
+          "parts": 3,
+          "pivot": [
+            0.015,
+            0.015,
+            0.095
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_MEASURING_SPOON",
+      "triangles": 372,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 1,
+      "bytes": 28660,
+      "parts": 31,
+      "path": "assets/pack/PPS_PROD_MEASURING_SPOON.glb",
+      "category": "PROD",
+      "size_m": [
+        0.03,
+        0.13,
+        0.01
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 31,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_BP_MONITOR",
+      "triangles": 860,
+      "nodes": 4,
+      "movable_parts": 2,
+      "materials": 7,
+      "bytes": 69008,
+      "parts": 17,
+      "path": "assets/equip/PPS_EQUIP_BP_MONITOR.glb",
+      "category": "EQUIP",
+      "size_m": [
+        0.217,
+        0.1195,
+        0.109
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 15,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "SCREEN",
+          "kind": "screen_surface",
+          "parts": 1,
+          "pivot": [
+            0.145,
+            0.02,
+            0.059
+          ]
+        },
+        {
+          "name": "START_BUTTON",
+          "kind": "push_button",
+          "parts": 1,
+          "pivot": [
+            0.145,
+            0.02,
+            0.022
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_BP_MANUAL",
+      "triangles": 496,
+      "nodes": 4,
+      "movable_parts": 2,
+      "materials": 7,
+      "bytes": 37764,
+      "parts": 17,
+      "path": "assets/equip/PPS_EQUIP_BP_MANUAL.glb",
+      "category": "EQUIP",
+      "size_m": [
+        0.28,
+        0.1,
+        0.0812
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 13,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "NEEDLE",
+          "kind": "gauge_needle",
+          "parts": 2,
+          "pivot": [
+            0.033,
+            0.05,
+            0.0312
+          ]
+        },
+        {
+          "name": "VALVE_KNOB",
+          "kind": "rotary_valve",
+          "parts": 2,
+          "pivot": [
+            0.118,
+            0.014,
+            0.038
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_STETHOSCOPE",
+      "triangles": 808,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 4,
+      "bytes": 58348,
+      "parts": 13,
+      "path": "assets/equip/PPS_EQUIP_STETHOSCOPE.glb",
+      "category": "EQUIP",
+      "size_m": [
+        0.289,
+        0.202,
+        0.05
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 13,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_THERMOMETER",
+      "triangles": 152,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 6,
+      "bytes": 16380,
+      "parts": 6,
+      "path": "assets/equip/PPS_EQUIP_THERMOMETER.glb",
+      "category": "EQUIP",
+      "size_m": [
+        0.14,
+        0.0176,
+        0.018
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 5,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "PROBE_COVER",
+          "kind": "lift_off_lid",
+          "parts": 1,
+          "pivot": [
+            0.0,
+            0.009,
+            0.009
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_WEIGHING_SCALE",
+      "triangles": 180,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 6,
+      "bytes": 20308,
+      "parts": 15,
+      "path": "assets/equip/PPS_EQUIP_WEIGHING_SCALE.glb",
+      "category": "EQUIP",
+      "size_m": [
+        0.5,
+        0.6,
+        0.1202
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 14,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "DISPLAY_TILT",
+          "kind": "tilt_display",
+          "parts": 1,
+          "pivot": [
+            0.25,
+            0.598,
+            0.096
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_STADIOMETER",
+      "triangles": 300,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 3,
+      "bytes": 25672,
+      "parts": 25,
+      "path": "assets/equip/PPS_EQUIP_STADIOMETER.glb",
+      "category": "EQUIP",
+      "size_m": [
+        0.1,
+        0.1,
+        2.05
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 22,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "HEADPIECE",
+          "kind": "sliding_headpiece",
+          "parts": 3,
+          "pivot": [
+            0.05,
+            0.05,
+            1.2
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_GLUCOMETER",
+      "triangles": 368,
+      "nodes": 5,
+      "movable_parts": 3,
+      "materials": 8,
+      "bytes": 34436,
+      "parts": 14,
+      "path": "assets/equip/PPS_EQUIP_GLUCOMETER.glb",
+      "category": "EQUIP",
+      "size_m": [
+        0.0912,
+        0.027,
+        0.126
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 10,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "SCREEN",
+          "kind": "screen_surface",
+          "parts": 1,
+          "pivot": [
+            0.0275,
+            -0.0022,
+            0.073
+          ]
+        },
+        {
+          "name": "TEST_STRIP",
+          "kind": "inserted_consumable",
+          "parts": 2,
+          "pivot": [
+            0.0275,
+            0.01,
+            0.096
+          ]
+        },
+        {
+          "name": "STRIP_VIAL_CAP",
+          "kind": "screw_cap",
+          "parts": 1,
+          "pivot": [
+            0.078,
+            0.01,
+            0.056
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_PULSE_OXIMETER",
+      "triangles": 84,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 12872,
+      "parts": 7,
+      "path": "assets/equip/PPS_EQUIP_PULSE_OXIMETER.glb",
+      "category": "EQUIP",
+      "size_m": [
+        0.06,
+        0.035,
+        0.035
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 4,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "UPPER_JAW",
+          "kind": "spring_clip",
+          "parts": 3,
+          "pivot": [
+            0.0,
+            0.0175,
+            0.02
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_STORAGE_CONTAINER",
+      "triangles": 96,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 2,
+      "bytes": 10992,
+      "parts": 8,
+      "path": "assets/pack/PPS_PROD_STORAGE_CONTAINER.glb",
+      "category": "PROD",
+      "size_m": [
+        0.16,
+        0.1208,
+        0.1
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 7,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "FRONT_LIP",
+          "kind": "hinged_lid",
+          "parts": 1,
+          "pivot": [
+            0.004,
+            0.0,
+            0.03
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_PROD_DISPENSED_BAG",
+      "triangles": 168,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 2,
+      "bytes": 16304,
+      "parts": 14,
+      "path": "assets/pack/PPS_PROD_DISPENSED_BAG.glb",
+      "category": "PROD",
+      "size_m": [
+        0.18,
+        0.0908,
+        0.24
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 11,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "HANDLE_NEAR",
+          "kind": "flex_handle",
+          "parts": 3,
+          "pivot": [
+            0.036,
+            0.006,
+            0.2
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_REFRIGERATOR",
+      "triangles": 368,
+      "nodes": 4,
+      "movable_parts": 2,
+      "materials": 8,
+      "bytes": 36292,
+      "parts": 30,
+      "path": "assets/equip/PPS_EQUIP_REFRIGERATOR.glb",
+      "category": "EQUIP",
+      "size_m": [
+        0.65,
+        0.7,
+        1.7
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 20,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "DOOR",
+          "kind": "hinged_door",
+          "parts": 4,
+          "pivot": [
+            0.028,
+            0.008,
+            0.1
+          ]
+        },
+        {
+          "name": "FAN",
+          "kind": "rotary_fan",
+          "parts": 6,
+          "pivot": [
+            0.17,
+            0.065,
+            0.97
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_COLD_BOX",
+      "triangles": 204,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 21000,
+      "parts": 17,
+      "path": "assets/equip/PPS_EQUIP_COLD_BOX.glb",
+      "category": "EQUIP",
+      "size_m": [
+        0.3,
+        0.252,
+        0.24
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 10,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "LID",
+          "kind": "lift_off_lid",
+          "parts": 7,
+          "pivot": [
+            0.15,
+            0.125,
+            0.18
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_HAND_SANITISER",
+      "triangles": 132,
+      "nodes": 4,
+      "movable_parts": 2,
+      "materials": 4,
+      "bytes": 15540,
+      "parts": 9,
+      "path": "assets/equip/PPS_EQUIP_HAND_SANITISER.glb",
+      "category": "EQUIP",
+      "size_m": [
+        0.068,
+        0.078,
+        0.25
+      ],
+      "nodes_detail": [
+        {
+          "name": "MOUNT_PLATE",
+          "kind": "static",
+          "parts": 2,
+          "pivot": [
+            0.042,
+            0.08,
+            0.125
+          ]
+        },
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 5,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "PUMP",
+          "kind": "push_pump",
+          "parts": 2,
+          "pivot": [
+            0.042,
+            0.02,
+            0.216
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_MONITOR",
+      "triangles": 60,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 3,
+      "bytes": 8692,
+      "parts": 5,
+      "path": "assets/elec/PPS_EQUIP_MONITOR.glb",
+      "category": "ELEC",
+      "size_m": [
+        0.44,
+        0.166,
+        0.42
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 4,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "SCREEN",
+          "kind": "screen_surface",
+          "parts": 1,
+          "pivot": [
+            0.275,
+            0.09,
+            0.285
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_PC_TOWER",
+      "triangles": 316,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 4,
+      "bytes": 27652,
+      "parts": 21,
+      "path": "assets/elec/PPS_EQUIP_PC_TOWER.glb",
+      "category": "ELEC",
+      "size_m": [
+        0.1804,
+        0.4065,
+        0.4
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 19,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "POWER_BUTTON",
+          "kind": "push_button",
+          "parts": 2,
+          "pivot": [
+            0.09,
+            0.0,
+            0.36
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_PHONE",
+      "triangles": 252,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 3,
+      "bytes": 22620,
+      "parts": 21,
+      "path": "assets/elec/PPS_EQUIP_PHONE.glb",
+      "category": "ELEC",
+      "size_m": [
+        0.2,
+        0.18,
+        0.08
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 17,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "HANDSET",
+          "kind": "lift_off_handset",
+          "parts": 4,
+          "pivot": [
+            0.1,
+            0.16,
+            0.08
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_LABEL_PRINTER",
+      "triangles": 196,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 5,
+      "bytes": 19424,
+      "parts": 9,
+      "path": "assets/elec/PPS_EQUIP_LABEL_PRINTER.glb",
+      "category": "ELEC",
+      "size_m": [
+        0.2,
+        0.2508,
+        0.222
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 7,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "COVER",
+          "kind": "hinged_lid",
+          "parts": 2,
+          "pivot": [
+            0.1,
+            0.25,
+            0.112
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_BARCODE_SCANNER",
+      "triangles": 72,
+      "nodes": 3,
+      "movable_parts": 1,
+      "materials": 3,
+      "bytes": 10424,
+      "parts": 6,
+      "path": "assets/elec/PPS_EQUIP_BARCODE_SCANNER.glb",
+      "category": "ELEC",
+      "size_m": [
+        0.07,
+        0.1,
+        0.16
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 3,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "name": "HEAD",
+          "kind": "tilt_head",
+          "parts": 3,
+          "pivot": [
+            0.035,
+            0.06,
+            0.12
+          ]
+        }
+      ]
+    },
+    {
+      "asset_id": "PPS_EQUIP_AC_CASSETTE",
+      "triangles": 460,
+      "nodes": 2,
+      "movable_parts": 0,
+      "materials": 4,
+      "bytes": 36500,
+      "parts": 33,
+      "path": "assets/elec/PPS_EQUIP_AC_CASSETTE.glb",
+      "category": "ELEC",
+      "size_m": [
+        0.6,
+        0.6,
+        0.25
+      ],
+      "nodes_detail": [
+        {
+          "name": "BODY",
+          "kind": "static",
+          "parts": 33,
+          "pivot": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  ]
+}

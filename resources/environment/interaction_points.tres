@@ -1,0 +1,148 @@
+[gd_resource type="Resource" script_class="InteractionPointSet" format=3]
+
+[resource]
+points = [{
+"id": "IP01",
+"asset_id": "PPS_ENV_DOOR_ENTRANCE",
+"position": Vector3(0.4, 1.05, 3.4),
+"action": "open_door",
+"approach": "south",
+"radius": 1.2,
+"dependency": "WF-01 patient arrival / player egress"
+},{
+"id": "IP02",
+"asset_id": "PPS_FURN_DISPENSING_COUNTER",
+"position": Vector3(0.2, 1.05, 0.1),
+"action": "serve_counter",
+"approach": "south",
+"radius": 1.4,
+"dependency": "WF-02 greeting, WF-03 complaint, WF-10 dispensing handover"
+},{
+"id": "IP03",
+"asset_id": "PPS_FURN_DISPENSING_COUNTER",
+"position": Vector3(-0.9, 1.05, 0.1),
+"action": "receive_prescription",
+"approach": "south",
+"radius": 1.2,
+"dependency": "WF-04 prescription intake"
+},{
+"id": "IP04",
+"asset_id": "PPS_EQUIP_LABEL_PRINTER",
+"position": Vector3(2.3, 1.05, -0.6),
+"action": "print_label",
+"approach": "north",
+"radius": 1.2,
+"dependency": "WF-10 dispensing / labelling"
+},{
+"id": "IP05",
+"asset_id": "PPS_EQUIP_PHONE",
+"position": Vector3(3, 0.75, -2.85),
+"action": "call_prescriber",
+"approach": "south",
+"radius": 1.0,
+"dependency": "WF-07 escalation to prescriber"
+},{
+"id": "IP06",
+"asset_id": "PPS_EQUIP_MONITOR",
+"position": Vector3(2.4, 0.75, -3.05),
+"action": "use_computer",
+"approach": "south",
+"radius": 1.2,
+"dependency": "WF-12 documentation, medicine lookup"
+},{
+"id": "IP07",
+"asset_id": "PPS_FURN_MEDICINE_SHELF",
+"position": Vector3(2.85, 1.2, 2),
+"action": "select_medicine",
+"approach": "west",
+"radius": 1.2,
+"dependency": "WF-08 medicine selection from OTC shelf"
+},{
+"id": "IP08",
+"asset_id": "PPS_FURN_SHELF_WALL",
+"position": Vector3(4.42, 1.2, 1.7),
+"action": "select_medicine",
+"approach": "west",
+"radius": 1.2,
+"dependency": "WF-08 medicine selection from wall shelf"
+},{
+"id": "IP09",
+"asset_id": "PPS_FURN_STORAGE_SHELF",
+"position": Vector3(4.27, 1.2, -2.45),
+"action": "select_medicine",
+"approach": "west",
+"radius": 1.0,
+"dependency": "WF-08 backstock retrieval (staff only)"
+},{
+"id": "IP10",
+"asset_id": "PPS_EQUIP_REFRIGERATOR",
+"position": Vector3(3.775, 1.1, -2.8),
+"action": "open_fridge",
+"approach": "south",
+"radius": 1.2,
+"dependency": "WF-08 cold-chain products (staff only)"
+},{
+"id": "IP11",
+"asset_id": "PPS_FURN_CONSULT_DESK",
+"position": Vector3(-3.6, 0.75, -1.15),
+"action": "consult_patient",
+"approach": "east",
+"radius": 1.4,
+"dependency": "WF-04 history, WF-11 counselling"
+},{
+"id": "IP12",
+"asset_id": "PPS_EQUIP_BP_MONITOR",
+"position": Vector3(-2.35, 0.75, -2.85),
+"action": "measure_bp",
+"approach": "south",
+"radius": 1.2,
+"dependency": "WF-05 clinical assessment"
+},{
+"id": "IP13",
+"asset_id": "PPS_EQUIP_WEIGHING_SCALE",
+"position": Vector3(-1.65, 0.12, -2.3),
+"action": "measure_weight",
+"approach": "west",
+"radius": 1.2,
+"dependency": "WF-05 clinical assessment / paediatric dosing"
+},{
+"id": "IP14",
+"asset_id": "PPS_EQUIP_STADIOMETER",
+"position": Vector3(-1.65, 1.5, -3.4),
+"action": "measure_height",
+"approach": "north",
+"radius": 1.0,
+"dependency": "WF-05 clinical assessment"
+},{
+"id": "IP15",
+"asset_id": "PPS_FURN_WAITING_BENCH",
+"position": Vector3(-4.17, 0.5, 1.95),
+"action": "talk_to_waiting_patient",
+"approach": "east",
+"radius": 1.2,
+"dependency": "WF-01 patient arrival while queued"
+},{
+"id": "IP16",
+"asset_id": "PPS_PROP_POSTER_FRAME",
+"position": Vector3(-4.77, 1.6, 1.6),
+"action": "read_poster",
+"approach": "east",
+"radius": 1.0,
+"dependency": "guided learning / health promotion"
+},{
+"id": "IP17",
+"asset_id": "PPS_ENV_DOOR_STAFF",
+"position": Vector3(-0.57, 1.05, -3.5),
+"action": "open_staff_door",
+"approach": "south",
+"radius": 1.2,
+"dependency": "staff access / stock delivery"
+},{
+"id": "IP18",
+"asset_id": "PPS_PROP_SINK",
+"position": Vector3(0.45, 0.9, -2.95),
+"action": "wash_hands",
+"approach": "south",
+"radius": 1.0,
+"dependency": "dispensing hygiene procedure"
+}]

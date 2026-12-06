@@ -1,0 +1,432 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pps.local/schemas/scenario.schema.json",
+  "title": "PPS Clinical Scenario",
+  "description": "A patient encounter: who the patient is, what they will say, and what counts as a good outcome. Extends CLINICAL_CONTENT_SPEC \u00a72.3-2.4. The patient's *facts* live here, not in code and not in a language model \u2014 a patient that improvises a medical claim is the failure mode this schema exists to prevent.",
+  "type": "object",
+  "required": [
+    "scenario_id",
+    "title",
+    "academic_level",
+    "patient",
+    "presenting_complaint",
+    "true_condition",
+    "facts",
+    "question_intents",
+    "outcomes",
+    "verification"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^scn_[a-z0-9_]{3,48}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 120
+    },
+    "academic_level": {
+      "type": "integer",
+      "enum": [
+        100,
+        200,
+        300,
+        400
+      ]
+    },
+    "hero_character": {
+      "type": "string",
+      "enum": [
+        "PPS_CHAR_PATIENT_ADULT_M",
+        "PPS_CHAR_PATIENT_ADULT_F",
+        "PPS_CHAR_PATIENT_ELDERLY_M",
+        "PPS_CHAR_PATIENT_YOUNG_F",
+        "PPS_CHAR_PATIENT_CHILD",
+        "PPS_CHAR_PATIENT_MOTHER_INFANT",
+        "PPS_CHAR_PHARMACIST",
+        "PPS_CHAR_PHARMACY_ASSISTANT"
+      ],
+      "description": "Which cast member plays the patient. Only characters actually exported can be staged; the validator checks against production_assets/exports/characters."
+    },
+    "patient": {
+      "type": "object",
+      "required": [
+        "patient_id",
+        "display_name",
+        "age",
+        "sex"
+      ],
+      "additionalProperties": false,
+      "description": "Identity. Every field here is invented: the brief requires fictional patients, and a real person's details in a teaching case is both an ethical and a legal problem.",
+      "properties": {
+        "patient_id": {
+          "type": "string",
+          "pattern": "^pat_[a-z0-9_]{3,40}$"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "description": "A plausible name for the setting. Not a real individual: the scenario carries a fictional marker in verification.notes."
+        },
+        "age": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 110
+        },
+        "age_unit": {
+          "type": "string",
+          "enum": [
+            "years",
+            "months"
+          ],
+          "default": "years"
+        },
+        "sex": {
+          "type": "string",
+          "enum": [
+            "female",
+            "male",
+            "not_stated"
+          ],
+          "description": "'not_stated' exists because sex is only relevant to some educational cases, and forcing an answer where it does not matter teaches that it always does."
+        },
+        "weight_kg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 250
+        },
+        "pregnancy_status": {
+          "type": "string",
+          "enum": [
+            "not_applicable",
+            "not_pregnant",
+            "pregnant",
+            "breastfeeding",
+            "not_asked"
+          ],
+          "default": "not_applicable"
+        },
+        "literacy_note": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "presenting_complaint": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 300,
+      "description": "In the patient's own words, not a diagnosis. 'My head has been pounding since Tuesday' not 'tension headache'."
+    },
+    "opening_line": {
+      "type": "string",
+      "maxLength": 300,
+      "description": "What the patient says when the conversation starts, before being asked anything."
+    },
+    "true_condition": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200,
+      "description": "What is actually going on. Never revealed to the student: the patient reports experience, the student does the reasoning."
+    },
+    "danger_signs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 200
+      },
+      "description": "Red flags that must be screened for. Each must correspond to a fact so the patient can actually reveal it."
+    },
+    "facts": {
+      "type": "array",
+      "minItems": 1,
+      "description": "Everything the patient can say (CLINICAL_CONTENT_SPEC \u00a72.4). A fact is disclosed only when asked with a matching intent \u2014 the patient does not volunteer the history.",
+      "items": {
+        "type": "object",
+        "required": [
+          "fact_id",
+          "content",
+          "triggers",
+          "is_danger_sign",
+          "is_required"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "fact_id": {
+            "type": "string",
+            "pattern": "^f_[a-z0-9_]{2,40}$"
+          },
+          "content": {
+            "type": "string",
+            "minLength": 5,
+            "maxLength": 400,
+            "description": "What the patient says, in their own register. Must not contain a diagnosis or a dosing instruction."
+          },
+          "triggers": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Question intent ids that unlock this fact. More than one is normal: 'how long' and 'tell me more' can both reach duration.",
+            "items": {
+              "type": "string",
+              "pattern": "^q_[a-z0-9_]{2,40}$"
+            }
+          },
+          "is_danger_sign": {
+            "type": "boolean"
+          },
+          "is_required": {
+            "type": "boolean",
+            "description": "Counts toward history-taking completeness. Not an assessment score \u2014 that is the assessment phase's business \u2014 but it is how the dialogue engine knows the history is incomplete."
+          },
+          "willingness": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "default": 1.0,
+            "description": "Probabilistic gate on disclosure, per CLINICAL_CONTENT_SPEC \u00a72.4. 1.0 means asked once is enough. Below that, the patient deflects until rapport or a more specific question arrives."
+          },
+          "follow_up": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "What the patient adds if asked the same thing a second time. Without this a repeated question produces either silence or an identical line, and both read as a broken game."
+          }
+        }
+      }
+    },
+    "question_intents": {
+      "type": "array",
+      "minItems": 6,
+      "description": "The vocabulary of questions. Grouped by communicative purpose so the UI can offer 'ask about symptoms' rather than a wall of sentences, and so the assessor can later judge *what kind* of question was asked.",
+      "items": {
+        "type": "object",
+        "required": [
+          "intent_id",
+          "category",
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "intent_id": {
+            "type": "string",
+            "pattern": "^q_[a-z0-9_]{2,40}$"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "greeting",
+              "open_question",
+              "symptom",
+              "history",
+              "medication",
+              "allergy",
+              "social",
+              "explanation",
+              "counselling",
+              "referral",
+              "closing"
+            ],
+            "description": "Maps to GDD \u00a76's four UI groupings and to the WF- steps."
+          },
+          "label": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 90
+          },
+          "utterance": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "description": "How the student's question is phrased in the log. Optional: the label is used when absent."
+          },
+          "workflow_step": {
+            "type": "string",
+            "pattern": "^WF-(0[1-9]|1[0-3])$"
+          },
+          "keywords": {
+            "type": "array",
+            "description": "Free-text matching keys. Free-text input is explicitly 'where feasible' in the brief; matching is on these words, not on a language model, so an invented medical term cannot be answered with an invented fact.",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 30
+            }
+          }
+        }
+      }
+    },
+    "outcomes": {
+      "type": "object",
+      "required": [
+        "appropriate",
+        "unsafe"
+      ],
+      "additionalProperties": false,
+      "description": "What a good ending looks like. Recorded for the stage that follows patient interaction; nothing in this phase scores it.",
+      "properties": {
+        "appropriate": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "unsafe": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "completion": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "When the encounter is done. Explicitly data, so 'the conversation can end' is a property of the scenario rather than of whoever coded the UI.",
+      "properties": {
+        "required_facts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requires_greeting": {
+          "type": "boolean",
+          "default": true
+        },
+        "requires_counselling": {
+          "type": "boolean",
+          "default": true
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "required": [
+        "status",
+        "needs_review",
+        "sources"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "source_checked",
+            "clinically_reviewed"
+          ]
+        },
+        "needs_review": {
+          "type": "boolean"
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "reviewed_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date_checked": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fictional_patient": {
+          "type": "boolean",
+          "const": true,
+          "description": "Required true. A scenario built on a real person's history is a privacy problem regardless of how the name is changed."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        }
+      },
+      "allOf": [
+        {
+          "description": "Same rule as medicine records: review means a named human.",
+          "if": {
+            "properties": {
+              "status": {
+                "const": "clinically_reviewed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "needs_review": {
+                "const": false
+              },
+              "reviewed_by": {
+                "type": "string",
+                "minLength": 2
+              },
+              "date_checked": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "reviewed_by",
+              "date_checked"
+            ]
+          }
+        }
+      ]
+    },
+    "dispensing_request_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^req_[a-z0-9_]{3,48}$",
+      "description": "The dispensing request this encounter leads to, if any. Present means the consultation hands off to the dispensing workflow; null means the case is advice-only and the workflow correctly does not start. The validator requires a matching record when set."
+    },
+    "next_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What happens after the consultation. This is the seam between the patient dialogue (P13) and dispensing (P14). It is explicit rather than inferred, because 'the pharmacist now dispenses' is a clinical decision, not a default.",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "dispense",
+            "advise_only",
+            "refer",
+            "decline"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "handoff_line": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "What the patient or pharmacist says to close the consultation and start dispensing."
+        }
+      }
+    }
+  }
+}

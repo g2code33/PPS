@@ -1,0 +1,491 @@
+[gd_scene load_steps=34 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/environment/PPS_ENV_PHARMACY_STATIC.glb" id="1_static"]
+[ext_resource type="PackedScene" path="res://assets/environment/PPS_ENV_PHARMACY_FURNITURE.glb" id="2_furn"]
+[ext_resource type="PackedScene" path="res://assets/environment/PPS_ENV_PHARMACY_PROPS.glb" id="3_props"]
+[ext_resource type="PackedScene" path="res://assets/environment/PPS_ENV_PHARMACY_STOCK.glb" id="4_stock"]
+[ext_resource type="PackedScene" path="res://scenes/environment/components/light_panel.tscn" id="5_panel"]
+[ext_resource type="Resource" path="res://resources/environment/nav_regions.tres" id="6_nav"]
+[ext_resource type="Resource" path="res://resources/environment/spawn_points.tres" id="7_spawn"]
+[ext_resource type="Resource" path="res://resources/environment/interaction_points.tres" id="8_ip"]
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 1
+background_color = Color(0.55, 0.62, 0.68, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.62, 0.66, 0.70, 1)
+ambient_light_energy = 0.55
+tonemap_mode = 2
+tonemap_exposure = 1.0
+glow_enabled = false
+fog_enabled = false
+ssao_enabled = false
+
+[sub_resource type="BoxShape3D" id="Box_F01"]
+size = Vector3(0.530, 0.950, 1.900)
+
+[sub_resource type="BoxShape3D" id="Box_F02"]
+size = Vector3(0.520, 0.950, 0.500)
+
+[sub_resource type="BoxShape3D" id="Box_F03"]
+size = Vector3(0.520, 0.950, 0.500)
+
+[sub_resource type="BoxShape3D" id="Box_F04"]
+size = Vector3(0.520, 0.950, 0.500)
+
+[sub_resource type="BoxShape3D" id="Box_F05"]
+size = Vector3(0.900, 0.950, 1.600)
+
+[sub_resource type="BoxShape3D" id="Box_F06"]
+size = Vector3(0.350, 0.950, 2.200)
+
+[sub_resource type="BoxShape3D" id="Box_F07"]
+size = Vector3(3.700, 0.950, 0.700)
+
+[sub_resource type="BoxShape3D" id="Box_F08"]
+size = Vector3(1.170, 0.950, 0.700)
+
+[sub_resource type="BoxShape3D" id="Box_F09"]
+size = Vector3(1.000, 0.950, 0.700)
+
+[sub_resource type="BoxShape3D" id="Box_F10"]
+size = Vector3(0.500, 0.950, 0.540)
+
+[sub_resource type="BoxShape3D" id="Box_F11"]
+size = Vector3(0.500, 0.950, 0.540)
+
+[sub_resource type="BoxShape3D" id="Box_F12"]
+size = Vector3(0.500, 0.950, 0.600)
+
+[sub_resource type="BoxShape3D" id="Box_F13"]
+size = Vector3(0.100, 0.950, 0.100)
+
+[sub_resource type="BoxShape3D" id="Box_F14"]
+size = Vector3(0.850, 0.950, 0.550)
+
+[sub_resource type="BoxShape3D" id="Box_F15"]
+size = Vector3(0.300, 0.950, 0.400)
+
+[sub_resource type="BoxShape3D" id="Box_F24"]
+size = Vector3(0.500, 0.950, 0.500)
+
+[sub_resource type="BoxShape3D" id="Box_F16"]
+size = Vector3(1.450, 0.950, 0.600)
+
+[sub_resource type="BoxShape3D" id="Box_F17"]
+size = Vector3(0.600, 0.950, 0.550)
+
+[sub_resource type="BoxShape3D" id="Box_F18"]
+size = Vector3(0.550, 0.950, 0.650)
+
+[sub_resource type="BoxShape3D" id="Box_F19"]
+size = Vector3(1.500, 0.950, 0.650)
+
+[sub_resource type="BoxShape3D" id="Box_F20"]
+size = Vector3(0.600, 0.950, 0.200)
+
+[sub_resource type="BoxShape3D" id="Box_F21"]
+size = Vector3(0.600, 0.950, 0.600)
+
+[sub_resource type="BoxShape3D" id="Box_F22"]
+size = Vector3(0.500, 0.950, 1.200)
+
+[sub_resource type="BoxShape3D" id="Box_F23"]
+size = Vector3(0.650, 0.950, 0.700)
+
+[node name="PharmacyEnvironment" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="Room" type="Node3D" parent="."]
+
+[node name="StaticShell" parent="Room" instance=ExtResource("1_static")]
+
+[node name="Fixtures" parent="." instance=ExtResource("2_furn")]
+
+[node name="Props" parent="." instance=ExtResource("3_props")]
+
+[node name="Stock" parent="." instance=ExtResource("4_stock")]
+
+[node name="Collision" type="Node3D" parent="."]
+
+[node name="Col_F01" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.435, 0.475, 1.95)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F01"]
+shape = SubResource("Box_F01")
+
+[node name="Col_F02" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.14, 0.475, 2.85)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F02"]
+shape = SubResource("Box_F02")
+
+[node name="Col_F03" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.14, 0.475, 1.95)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F03"]
+shape = SubResource("Box_F03")
+
+[node name="Col_F04" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.14, 0.475, 1.05)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F04"]
+shape = SubResource("Box_F04")
+
+[node name="Col_F05" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.85, 0.475, 2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F05"]
+shape = SubResource("Box_F05")
+
+[node name="Col_F06" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.595, 0.475, 1.7)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F06"]
+shape = SubResource("Box_F06")
+
+[node name="Col_F07" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.85, 0.475, -0.25)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F07"]
+shape = SubResource("Box_F07")
+
+[node name="Col_F08" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.185, 0.475, -0.25)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F08"]
+shape = SubResource("Box_F08")
+
+[node name="Col_F09" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 0.475, -1.15)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F09"]
+shape = SubResource("Box_F09")
+
+[node name="Col_F10" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 0.475, -1.85)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F10"]
+shape = SubResource("Box_F10")
+
+[node name="Col_F11" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 0.475, -0.33)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F11"]
+shape = SubResource("Box_F11")
+
+[node name="Col_F12" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0.475, -2.3)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F12"]
+shape = SubResource("Box_F12")
+
+[node name="Col_F13" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0.475, -3.45)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F13"]
+shape = SubResource("Box_F13")
+
+[node name="Col_F14" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.375, 0.475, -3.075)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F14"]
+shape = SubResource("Box_F14")
+
+[node name="Col_F15" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.35, 0.475, -3.05)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F15"]
+shape = SubResource("Box_F15")
+
+[node name="Col_F24" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.45, 0.475, -2.35)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F24"]
+shape = SubResource("Box_F24")
+
+[node name="Col_F16" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.825, 0.475, -3.2)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F16"]
+shape = SubResource("Box_F16")
+
+[node name="Col_F17" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 0.475, -3.225)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F17"]
+shape = SubResource("Box_F17")
+
+[node name="Col_F18" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.275, 0.475, -2.075)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F18"]
+shape = SubResource("Box_F18")
+
+[node name="Col_F19" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0.475, -3.175)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F19"]
+shape = SubResource("Box_F19")
+
+[node name="Col_F20" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.475, -3.15)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F20"]
+shape = SubResource("Box_F20")
+
+[node name="Col_F21" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.35, 0.475, -2.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F21"]
+shape = SubResource("Box_F21")
+
+[node name="Col_F22" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.52, 0.475, -2.45)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F22"]
+shape = SubResource("Box_F22")
+
+[node name="Col_F23" type="StaticBody3D" parent="Collision"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.775, 0.475, -3.15)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Collision/Col_F23"]
+shape = SubResource("Box_F23")
+
+[node name="Lighting" type="Node3D" parent="."]
+
+[node name="Light_Sun" type="DirectionalLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+light_color = Color(1.0, 0.931, 0.872, 1)
+light_energy = 1.4
+shadow_enabled = true
+directional_shadow_mode = 0
+
+[node name="Light_L2_ceiling_public_west" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 3.05, 1.7)
+light_color = Color(1.0, 0.894, 0.808, 1)
+light_energy = 1.600
+omni_range = 6.5
+shadow_enabled = false
+
+[node name="Light_L3_ceiling_public_east" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 3.05, 1.7)
+light_color = Color(1.0, 0.894, 0.808, 1)
+light_energy = 1.600
+omni_range = 6.5
+shadow_enabled = false
+
+[node name="Light_L4_ceiling_dispensing" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.85, -1.15)
+light_color = Color(1.0, 0.909, 0.834, 1)
+light_energy = 2.027
+omni_range = 5.5
+shadow_enabled = false
+
+[node name="Light_L5_ceiling_dispensing_west" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 2.85, -1.15)
+light_color = Color(1.0, 0.909, 0.834, 1)
+light_energy = 1.600
+omni_range = 5
+shadow_enabled = false
+
+[node name="Light_L6_consult" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -3.05, 2.95, -1.1)
+light_color = Color(1.0, 0.807, 0.651, 1)
+light_energy = 2.200
+spot_range = 4.6
+spot_angle = 55
+shadow_enabled = false
+
+[node name="Light_L7_clinical" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -2.25, 2.95, -2.85)
+light_color = Color(1.0, 0.862, 0.75, 1)
+light_energy = 2.009
+spot_range = 4.2
+spot_angle = 50
+shadow_enabled = false
+
+[node name="Light_L8_otc_accent" type="SpotLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 3.55, 2.95, 1.7)
+light_color = Color(1.0, 0.894, 0.808, 1)
+light_energy = 1.913
+spot_range = 4.4
+spot_angle = 60
+shadow_enabled = false
+
+[node name="Light_L9_staff_workspace" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 2.95, -2.6)
+light_color = Color(1.0, 0.894, 0.808, 1)
+light_energy = 1.173
+omni_range = 4.6
+shadow_enabled = false
+
+[node name="Light_L10_storage" type="OmniLight3D" parent="Lighting"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.95, -2.6)
+light_color = Color(1.0, 0.894, 0.808, 1)
+light_energy = 0.960
+omni_range = 4
+shadow_enabled = false
+
+[node name="Luminaire_01" parent="Lighting" instance=ExtResource("5_panel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 3.16, 1.7)
+
+[node name="Luminaire_02" parent="Lighting" instance=ExtResource("5_panel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 3.16, 1.7)
+
+[node name="Luminaire_03" parent="Lighting" instance=ExtResource("5_panel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 3.16, -1.15)
+
+[node name="Luminaire_04" parent="Lighting" instance=ExtResource("5_panel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 3.16, -2.5)
+
+[node name="Luminaire_05" parent="Lighting" instance=ExtResource("5_panel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 3.16, -2.5)
+
+[node name="Navigation" type="Node3D" parent="."]
+
+[node name="Nav_PUBLIC" type="NavigationRegion3D" parent="Navigation"]
+metadata/nav_region = "NAV_PUBLIC"
+metadata/corners = [Vector3(-4.77, 0.01, 3.27), Vector3(4.77, 0.01, 3.27), Vector3(4.77, 0.01, 0.215), Vector3(-4.77, 0.01, 0.215)]
+
+[node name="Nav_DISPENSING" type="NavigationRegion3D" parent="Navigation"]
+metadata/nav_region = "NAV_DISPENSING"
+metadata/corners = [Vector3(-1.035, 0.01, 0.1), Vector3(4.77, 0.01, 0.1), Vector3(4.77, 0.01, -1.7), Vector3(-1.035, 0.01, -1.7)]
+
+[node name="Nav_CLINICAL" type="NavigationRegion3D" parent="Navigation"]
+metadata/nav_region = "NAV_CLINICAL"
+metadata/corners = [Vector3(-4.77, 0.01, 0.1), Vector3(-1.15, 0.01, 0.1), Vector3(-1.15, 0.01, -3.385), Vector3(-4.77, 0.01, -3.385)]
+
+[node name="Nav_REAR" type="NavigationRegion3D" parent="Navigation"]
+metadata/nav_region = "NAV_REAR"
+metadata/corners = [Vector3(-1.035, 0.01, -1.7), Vector3(4.77, 0.01, -1.7), Vector3(4.77, 0.01, -3.385), Vector3(-1.035, 0.01, -3.385)]
+
+[node name="Markers" type="Node3D" parent="."]
+
+[node name="PlayerSpawn_SP01" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, 2.15)
+metadata/spawn_name = "entrance"
+metadata/is_default = true
+metadata/spawn_id = "entrance"
+groups=["player_spawn"]
+
+[node name="PlayerSpawn_SP02" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, 0.9)
+metadata/spawn_name = "counter queue"
+metadata/is_default = false
+metadata/spawn_id = "counter queue"
+groups=["player_spawn"]
+
+[node name="PlayerSpawn_SP03" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.15)
+metadata/spawn_name = "behind counter"
+metadata/is_default = false
+metadata/spawn_id = "behind counter"
+groups=["player_spawn"]
+
+[node name="PlayerSpawn_SP04" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.8, 0, -0.55)
+metadata/spawn_name = "clinical room"
+metadata/is_default = false
+metadata/spawn_id = "clinical room"
+groups=["player_spawn"]
+
+[node name="CharSlot_PHARMACIST" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0, -1.05)
+metadata/character = "PPS_CHAR_PHARMACIST"
+metadata/role = "dispensing"
+
+[node name="CharSlot_PHARMACY_ASSISTANT" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 0, -1.05)
+metadata/character = "PPS_CHAR_PHARMACY_ASSISTANT"
+metadata/role = "dispensing support"
+
+[node name="CharSlot_PATIENT_ADULT_F" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0.65)
+metadata/character = "PPS_CHAR_PATIENT_ADULT_F"
+metadata/role = "at counter"
+
+[node name="CharSlot_PATIENT_ADULT_M" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.38, 0, 1.6)
+metadata/character = "PPS_CHAR_PATIENT_ADULT_M"
+metadata/role = "waiting"
+
+[node name="CharSlot_PATIENT_ELDERLY_M" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.95, 0, 0.95)
+metadata/character = "PPS_CHAR_PATIENT_ELDERLY_M"
+metadata/role = "waiting"
+
+[node name="CharSlot_PATIENT_YOUNG_F" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.3, 0, 1.95)
+metadata/character = "PPS_CHAR_PATIENT_YOUNG_F"
+metadata/role = "browsing OTC"
+
+[node name="CharSlot_PATIENT_CHILD" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0, 1.88)
+metadata/character = "PPS_CHAR_PATIENT_CHILD"
+metadata/role = "waiting with adult"
+
+[node name="CharSlot_PATIENT_MOTHER_INFANT" type="Marker3D" parent="Markers"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.45, 0, -1.05)
+metadata/character = "PPS_CHAR_PATIENT_MOTHER_INFANT"
+metadata/role = "consultation"
+
+[node name="Data" type="Node" parent="."]
+[node name="NavRegions" type="Node" parent="Data"]
+metadata/resource = ExtResource("6_nav")
+
+[node name="SpawnPoints" type="Node" parent="Data"]
+metadata/resource = ExtResource("7_spawn")
+
+[node name="InteractionPoints" type="Node" parent="Data"]
+metadata/resource = ExtResource("8_ip")

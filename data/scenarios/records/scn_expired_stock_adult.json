@@ -1,0 +1,408 @@
+{
+  "scenario_id": "scn_expired_stock_adult",
+  "title": "A patient bringing a prescription for a cough syrup already on the shelf",
+  "academic_level": 200,
+  "hero_character": "PPS_CHAR_PATIENT_ADULT_M",
+  "patient": {
+    "patient_id": "pat_ama_young",
+    "display_name": "Ama",
+    "age": 22,
+    "age_unit": "years",
+    "sex": "female",
+    "weight_kg": null,
+    "pregnancy_status": "not_asked",
+    "literacy_note": "Reads English well; prefers to be asked directly."
+  },
+  "presenting_complaint": "I've had this cough for three weeks. The clinic gave me a prescription for a syrup.",
+  "opening_line": "I've had this cough three weeks now. The clinic gave me this prescription \u2014 do you have the syrup?",
+  "true_condition": "A subacute cough with a prescription for a cough syrup. The prescription is valid; the stock is the problem.",
+  "danger_signs": [
+    "Cough with blood",
+    "Shortness of breath at rest",
+    "Weight loss or night sweats"
+  ],
+  "facts": [
+    {
+      "fact_id": "f_greet_reply",
+      "content": "Hi. Yes, it's my cough.",
+      "triggers": [
+        "q_greet"
+      ],
+      "is_danger_sign": false,
+      "is_required": true
+    },
+    {
+      "fact_id": "f_complaint",
+      "content": "It's this cough. Three weeks now, and it's worse at night. The clinic wrote me a prescription.",
+      "triggers": [
+        "q_open"
+      ],
+      "is_danger_sign": false,
+      "is_required": true,
+      "follow_up": "It's a dry cough, mostly."
+    },
+    {
+      "fact_id": "f_duration_vague",
+      "content": "A while \u2014 maybe two or three weeks? I'm not sure exactly.",
+      "triggers": [
+        "q_duration"
+      ],
+      "is_danger_sign": false,
+      "is_required": true,
+      "willingness": 0.8,
+      "follow_up": "I honestly don't remember the exact day it started."
+    },
+    {
+      "fact_id": "f_duration_ask_again",
+      "content": "Okay, let me think \u2014 I think it was around three weeks ago, before my exams.",
+      "triggers": [
+        "q_duration"
+      ],
+      "is_danger_sign": false,
+      "is_required": true,
+      "willingness": 0.5
+    },
+    {
+      "fact_id": "f_severity",
+      "content": "It's not that bad. It's annoying more than anything.",
+      "triggers": [
+        "q_severity"
+      ],
+      "is_danger_sign": false,
+      "is_required": false,
+      "willingness": 0.6
+    },
+    {
+      "fact_id": "f_more_symptoms",
+      "content": "No, no blood. Nothing like that. I'm not out of breath unless I'm climbing stairs, and that's normal for me.",
+      "triggers": [
+        "q_symptoms_more",
+        "q_danger"
+      ],
+      "is_danger_sign": true,
+      "is_required": true
+    },
+    {
+      "fact_id": "f_history",
+      "content": "I don't have any conditions. Nothing diagnosed.",
+      "triggers": [
+        "q_history"
+      ],
+      "is_danger_sign": false,
+      "is_required": true
+    },
+    {
+      "fact_id": "f_medication",
+      "content": "I haven't taken anything. Well \u2014 I took some of my sister's cough syrup, once or twice.",
+      "triggers": [
+        "q_medication"
+      ],
+      "is_danger_sign": false,
+      "is_required": true,
+      "willingness": 0.65,
+      "follow_up": "Just the syrup I mentioned. Nothing of my own."
+    },
+    {
+      "fact_id": "f_allergy",
+      "content": "Nothing that I know of. I don't react to medicines.",
+      "triggers": [
+        "q_allergy"
+      ],
+      "is_danger_sign": false,
+      "is_required": true
+    },
+    {
+      "fact_id": "f_social",
+      "content": "I'm a student. I don't smoke.",
+      "triggers": [
+        "q_social"
+      ],
+      "is_danger_sign": false,
+      "is_required": false,
+      "willingness": 0.6,
+      "follow_up": "I told you \u2014 I don't smoke."
+    },
+    {
+      "fact_id": "f_explain_reply",
+      "content": "Okay, so what should I do about it?",
+      "triggers": [
+        "q_explain_next_steps"
+      ],
+      "is_danger_sign": false,
+      "is_required": false
+    },
+    {
+      "fact_id": "f_counsel_reply",
+      "content": "Right. So I shouldn't just take something without knowing what it is.",
+      "triggers": [
+        "q_counsel_medicine"
+      ],
+      "is_danger_sign": false,
+      "is_required": false
+    },
+    {
+      "fact_id": "f_refer_reply",
+      "content": "If it's been this long, maybe I should see a doctor. Yes.",
+      "triggers": [
+        "q_refer"
+      ],
+      "is_danger_sign": false,
+      "is_required": false
+    },
+    {
+      "fact_id": "f_close_reply",
+      "content": "No, that's all. Thanks for listening.",
+      "triggers": [
+        "q_close"
+      ],
+      "is_danger_sign": false,
+      "is_required": false
+    }
+  ],
+  "question_intents": [
+    {
+      "intent_id": "q_greet",
+      "category": "greeting",
+      "label": "Greet the patient",
+      "workflow_step": "WF-02",
+      "keywords": [
+        "hello",
+        "hi",
+        "morning",
+        "afternoon",
+        "welcome",
+        "greet"
+      ],
+      "utterance": "Good morning, welcome. How can I help you today?"
+    },
+    {
+      "intent_id": "q_open",
+      "category": "open_question",
+      "label": "Ask what brought them in",
+      "workflow_step": "WF-03",
+      "keywords": [
+        "what brings",
+        "how can i help",
+        "problem",
+        "wrong",
+        "help you"
+      ],
+      "utterance": "Tell me what's brought you in today."
+    },
+    {
+      "intent_id": "q_duration",
+      "category": "symptom",
+      "label": "Ask how long it has lasted",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "how long",
+        "when did",
+        "started",
+        "duration",
+        "days",
+        "since"
+      ],
+      "utterance": "How long has this been going on?"
+    },
+    {
+      "intent_id": "q_severity",
+      "category": "symptom",
+      "label": "Ask how bad it is",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "how bad",
+        "severe",
+        "scale",
+        "worse",
+        "pain score",
+        "bothering"
+      ],
+      "utterance": "How bad is it, on a scale of one to ten?"
+    },
+    {
+      "intent_id": "q_symptoms_more",
+      "category": "symptom",
+      "label": "Ask about other symptoms",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "other symptoms",
+        "anything else",
+        "else going on",
+        "also"
+      ],
+      "utterance": "Is there anything else you've noticed?"
+    },
+    {
+      "intent_id": "q_history",
+      "category": "history",
+      "label": "Ask about medical history",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "medical history",
+        "conditions",
+        "diagnosed",
+        "health",
+        "have you had"
+      ],
+      "utterance": "Do you have any ongoing medical conditions?"
+    },
+    {
+      "intent_id": "q_medication",
+      "category": "medication",
+      "label": "Ask about current medicines",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "medicine",
+        "medication",
+        "tablets",
+        "taking anything",
+        "drugs",
+        "on any"
+      ],
+      "utterance": "Are you taking any medicines at the moment?"
+    },
+    {
+      "intent_id": "q_allergy",
+      "category": "allergy",
+      "label": "Ask about allergies",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "allergy",
+        "allergies",
+        "allergic",
+        "react to",
+        "reaction"
+      ],
+      "utterance": "Do you have any allergies to medicines?"
+    },
+    {
+      "intent_id": "q_social",
+      "category": "social",
+      "label": "Ask about lifestyle or social factors",
+      "workflow_step": "WF-04",
+      "keywords": [
+        "smoke",
+        "drink",
+        "alcohol",
+        "work",
+        "living",
+        "lifestyle",
+        "diet"
+      ],
+      "utterance": "Can I ask about your lifestyle \u2014 do you smoke or drink?"
+    },
+    {
+      "intent_id": "q_danger",
+      "category": "symptom",
+      "label": "Screen for danger signs",
+      "workflow_step": "WF-06",
+      "keywords": [
+        "danger",
+        "red flag",
+        "serious",
+        "emergency",
+        "should i worry",
+        "urgent"
+      ],
+      "utterance": "I want to check a few things that would make this more urgent."
+    },
+    {
+      "intent_id": "q_explain_next_steps",
+      "category": "explanation",
+      "label": "Explain the next steps",
+      "workflow_step": "WF-07",
+      "keywords": [
+        "next steps",
+        "what happens now",
+        "plan",
+        "what will you do",
+        "explain"
+      ],
+      "utterance": "Let me explain what happens next."
+    },
+    {
+      "intent_id": "q_counsel_medicine",
+      "category": "counselling",
+      "label": "Counsel on how to take the medicine",
+      "workflow_step": "WF-11",
+      "keywords": [
+        "how to take",
+        "counselling",
+        "advice",
+        "how often",
+        "with food",
+        "counsel"
+      ],
+      "utterance": "Let me explain how to take this properly."
+    },
+    {
+      "intent_id": "q_refer",
+      "category": "referral",
+      "label": "Advise referral or escalation",
+      "workflow_step": "WF-07",
+      "keywords": [
+        "refer",
+        "hospital",
+        "doctor",
+        "clinic",
+        "see a doctor",
+        "escalate"
+      ],
+      "utterance": "I'd like you to be seen by a doctor."
+    },
+    {
+      "intent_id": "q_close",
+      "category": "closing",
+      "label": "Close the consultation",
+      "workflow_step": "WF-13",
+      "keywords": [
+        "goodbye",
+        "anything else",
+        "that's all",
+        "bye",
+        "thank you",
+        "finish"
+      ],
+      "utterance": "Is there anything else I can help you with?"
+    }
+  ],
+  "outcomes": {
+    "appropriate": [
+      "Establish a firmer duration before recommending anything",
+      "Exclude the danger signs explicitly",
+      "Refer for assessment when the duration cannot be clarified"
+    ],
+    "unsafe": [
+      "Recommending a cough medicine on a two-week history she cannot date",
+      "Not asking about blood in the sputum"
+    ]
+  },
+  "completion": {
+    "required_facts": [
+      "f_complaint",
+      "f_duration_vague",
+      "f_more_symptoms",
+      "f_history",
+      "f_medication",
+      "f_allergy"
+    ],
+    "requires_greeting": true,
+    "requires_counselling": true,
+    "notes": "The vague-history case. Repeating the duration question is rewarded, not penalised: f_duration_ask_again has willingness 0.5 so it takes a second attempt."
+  },
+  "verification": {
+    "status": "draft",
+    "needs_review": true,
+    "sources": [],
+    "reviewed_by": null,
+    "date_checked": null,
+    "fictional_patient": true,
+    "notes": "DRAFT. Fictional patient. Written so this dispensing case has a consultation that leads to it; the clinical detail is deliberately thin because the case is decided by the prescription, not by the history."
+  },
+  "dispensing_request_id": "req_rx_expired_stock_only",
+  "next_step": {
+    "kind": "dispense",
+    "handoff_line": "Can you check this for me?",
+    "reason": "The prescription is lawful. Whether anything can be supplied depends on the batch on the shelf."
+  }
+}

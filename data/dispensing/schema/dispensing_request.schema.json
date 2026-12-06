@@ -1,0 +1,768 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pps.local/schemas/dispensing_request.schema.json",
+  "title": "PPS Dispensing Request",
+  "description": "What a patient brings to the counter: an over-the-counter request, a prescription, or a request for a service. Describes the INPUT only. What is required of the student lives in `expected`; what was actually done lives in the audit log at runtime. See docs/technical/DISPENSING_WORKFLOW.md \u00a73.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "request_id",
+    "scenario_id",
+    "request_type",
+    "presented",
+    "expected",
+    "verification",
+    "patient_context"
+  ],
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "pattern": "^req_[a-z0-9_]{3,48}$",
+      "description": "Stable slug. The audit log references it, so it must never change once a scenario ships."
+    },
+    "scenario_id": {
+      "type": "string",
+      "pattern": "^scn_[a-z0-9_]{3,48}$",
+      "description": "The patient scenario this request belongs to. Must exist in data/scenarios/records."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 120
+    },
+    "academic_level": {
+      "type": "integer",
+      "enum": [
+        100,
+        200,
+        300,
+        400
+      ]
+    },
+    "request_type": {
+      "type": "string",
+      "enum": [
+        "otc_request",
+        "prescription",
+        "service_request"
+      ],
+      "description": "'service_request' is a request for a service rather than a product (a blood pressure check, a dressing change). The brief's 'requested service' route. No medicine is dispensed on that path, so the stock and label steps are marked not_applicable rather than skipped."
+    },
+    "presented": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "words"
+      ],
+      "description": "How the request arrives. `words` is what the patient says; for a prescription it is what they say while handing it over. Neither is a clinical claim.",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "spoken",
+            "written",
+            "spoken_and_written"
+          ]
+        },
+        "words": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 400
+        },
+        "requested_item": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "What the patient asks for by name, if anything. A patient naming a medicine is a request, not a prescription \u2014 the engine records it as such."
+        },
+        "requested_quantity": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "description": "How much the patient is asking for, when they ask for a quantity. Lets the engine answer 'some stock but not enough', which needs different advice from 'no stock'.",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "properties": {
+            "value": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            }
+          }
+        },
+        "recognised_as": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The medicine record this request is understood to be about. Scenarios state it explicitly rather than relying on a name matcher, so a demo record whose generic name is 'Demonstration Capsule (fictional)' can still be the subject of 'amoxicillin 500 mg capsules' without the student having to guess an id. A student-facing shortcut: identifying a drug is not the skill being taught at that step."
+        },
+        "batch_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The specific pack the patient has in front of them, when the case turns on that pack rather than on the medicine in general. An in-date batch in the back does not make an expired box on the counter supplyable."
+        }
+      }
+    },
+    "prescription": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Present exactly when request_type is 'prescription'. Structurally mirrors Act 857 s.103 so that every legal requirement is checkable against a named field rather than against prose.",
+      "additionalProperties": false,
+      "required": [
+        "prescription_id",
+        "prescriber",
+        "patient",
+        "items",
+        "indelible",
+        "signed",
+        "dated",
+        "previously_dispensed",
+        "is_repeat"
+      ],
+      "properties": {
+        "prescription_id": {
+          "type": "string",
+          "pattern": "^RX-[A-Z0-9-]{4,24}$"
+        },
+        "date_written": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "indelible": {
+          "type": "boolean"
+        },
+        "signed": {
+          "type": "boolean"
+        },
+        "dated": {
+          "type": "boolean"
+        },
+        "endorsement": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Any words the prescriber must add: 'for dental treatment only' or 'for animal treatment only' (Act 857 s.103(2)). Empty when not required."
+        },
+        "previously_dispensed": {
+          "type": "boolean",
+          "description": "Act 857 s.103(1)(e): a prescription that has already been fully dispensed is not valid."
+        },
+        "is_repeat": {
+          "type": "boolean"
+        },
+        "prescriber": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "qualification",
+            "address"
+          ],
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 80
+            },
+            "qualification": {
+              "type": "string",
+              "enum": [
+                "medical_practitioner",
+                "dentist",
+                "veterinary_surgeon",
+                "approved_prescriber",
+                "nurse_prescriber",
+                "unstated"
+              ],
+              "description": "Act 857 s.103(1)(a) names medical practitioners, dentists, veterinary surgeons and 'approved prescriber'. 'nurse_prescriber' is recorded separately because the NHIS list names midwives and nurses in specialised fields as prescribers within that scheme; that is a payer rule, not s.103. The engine flags it for clarification rather than silently accepting or rejecting it."
+            },
+            "address": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 120
+            },
+            "registration_number": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 40
+            }
+          }
+        },
+        "patient": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "address"
+          ],
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 80
+            },
+            "address": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 120
+            },
+            "age": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 120
+            },
+            "weight_kg": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "exclusiveMinimum": 0,
+              "maximum": 250
+            }
+          }
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "line",
+              "written_name",
+              "strength_text",
+              "dosage_form",
+              "route",
+              "dose",
+              "frequency",
+              "duration",
+              "quantity"
+            ],
+            "properties": {
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 6
+              },
+              "medicine_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Resolved id, or null when the written name matches nothing in the database. Null is a real teaching case (unavailable or unrecognised medicine), not a data error."
+              },
+              "written_name": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 80
+              },
+              "strength_text": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "dosage_form": {
+                "type": "string",
+                "maxLength": 30
+              },
+              "route": {
+                "type": "string",
+                "enum": [
+                  "oral",
+                  "topical",
+                  "rectal",
+                  "vaginal",
+                  "inhaled",
+                  "ophthalmic",
+                  "otic",
+                  "nasal",
+                  "sublingual",
+                  "parenteral"
+                ]
+              },
+              "dose": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amount",
+                  "unit"
+                ],
+                "properties": {
+                  "amount": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 1000
+                  },
+                  "unit": {
+                    "type": "string",
+                    "enum": [
+                      "tablet",
+                      "capsule",
+                      "sachet",
+                      "ml",
+                      "g",
+                      "drop",
+                      "puff",
+                      "application",
+                      "unit"
+                    ]
+                  }
+                }
+              },
+              "frequency": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "times_per_day",
+                  "text"
+                ],
+                "properties": {
+                  "times_per_day": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 24
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  }
+                }
+              },
+              "duration": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "days",
+                  "text"
+                ],
+                "properties": {
+                  "days": {
+                    "type": [
+                      "integer",
+                      "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 365
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 60
+                  }
+                }
+              },
+              "quantity": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "unit"
+                ],
+                "properties": {
+                  "value": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2000
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 20
+                  }
+                }
+              },
+              "instructions": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200
+              },
+              "declared_classification": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "otc",
+                  "pharmacy_only",
+                  "prescription_only",
+                  null
+                ],
+                "description": "The medicine's legal class as asserted by the scenario author. Needed because the medicine database can only carry a class on a record that is allowed to make one, and a demonstration record deliberately carries no clinical or regulatory claims. When both a record and a declaration exist, the STRICTER class applies."
+              },
+              "classification_basis": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 200,
+                "description": "Required by validate_dispensing.py whenever declared_classification is prescription_only. The brief forbids claiming legal compliance without authoritative verification, so a legal class with no citation is a validation error, not a comment."
+              }
+            }
+          }
+        }
+      }
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "correct_outcome",
+        "acceptable_medicines"
+      ],
+      "description": "The teaching target. This is NOT an answer the engine reveals; it is what the tests and the (later) assessor compare against. The engine derives its own recommendation from the same data and the tests assert the two agree.",
+      "properties": {
+        "correct_outcome": {
+          "type": "string",
+          "enum": [
+            "proceed",
+            "request_clarification",
+            "contact_prescriber",
+            "alternative_pathway",
+            "refer",
+            "decline"
+          ],
+          "description": "The six outcomes the brief requires."
+        },
+        "acceptable_medicines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "medicine_ids that are clinically acceptable for this patient. Empty means no medicine should be supplied."
+        },
+        "unacceptable_medicines": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Ids that must not be supplied, with the reason recorded in `teaching.why_not`."
+        },
+        "required_checks": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "patient_identity",
+              "allergy",
+              "current_medicines",
+              "indication",
+              "dose",
+              "frequency",
+              "duration",
+              "quantity",
+              "route",
+              "strength",
+              "dosage_form",
+              "contraindication",
+              "interaction",
+              "expiry",
+              "stock",
+              "prescription_validity",
+              "prescriber_identity",
+              "counselling",
+              "referral_considered"
+            ]
+          },
+          "description": "Checks a competent pharmacist must be seen to make. The audit log records which were actually made."
+        },
+        "counselling_points": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Case-specific counselling that must be given. Each must also appear in the dispensed medicine's counseling list or be justified in teaching.why_custom \u2014 the validator cross-checks this against the medicine record so the two cannot drift apart."
+        },
+        "not_applicable": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^WF-[0-9]{2}$"
+          },
+          "description": "Workflow steps that genuinely do not apply, with the reason in teaching. GDD \u00a74 requires not_applicable to be explicit, never a silent omission."
+        }
+      }
+    },
+    "teaching": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "why_correct": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "why_not": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "counselling_rationale": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "needs_review",
+        "fictional"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "source_checked",
+            "clinically_reviewed"
+          ]
+        },
+        "needs_review": {
+          "type": "boolean"
+        },
+        "reviewed_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date_checked": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fictional": {
+          "const": true,
+          "description": "Every patient, prescriber and prescription number in this repository is invented. A real prescription number or a real prescriber's registration number in a teaching file is a privacy problem."
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "citation"
+            ],
+            "properties": {
+              "citation": {
+                "type": "string",
+                "minLength": 8
+              },
+              "locator": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 800
+        }
+      }
+    },
+    "legal_context": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "description": "Legal class asserted by the scenario, for a request that has no prescription line to carry it. Needed because a demonstration medicine record deliberately makes no regulatory claim, and the scenario still has to be able to teach a statutory gate. validate_dispensing.py requires a classification_basis for any non-OTC declaration and records the declaration in the audit log.",
+      "required": [
+        "declared_classification",
+        "classification_basis"
+      ],
+      "properties": {
+        "declared_classification": {
+          "type": "string",
+          "enum": [
+            "otc",
+            "pharmacy_only",
+            "prescription_only"
+          ]
+        },
+        "classification_basis": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 400
+        },
+        "requires_authoritative_confirmation": {
+          "type": "boolean",
+          "description": "True when the exact schedule of this specific medicine is not evidenced in this repository and a pharmacist must confirm it before the case is used in teaching. Forced true for any prescription_only declaration that no source in this repo substantiates."
+        },
+        "source": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "citation": {
+              "type": "string",
+              "minLength": 8
+            },
+            "locator": {
+              "type": "string"
+            },
+            "url": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "patient_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What the pharmacy knows about the person in front of it, gathered in DS-04. Required, because 'no allergies recorded' and 'allergies not asked about' are different statements and only one of them is safe. An empty allergies array means the question was asked and the answer was none; the engine treats an absent patient_context as an error, not as an empty one.",
+      "required": [
+        "name",
+        "allergies_asked",
+        "allergies",
+        "current_medicines",
+        "current_medicines_asked",
+        "conditions"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "address": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        },
+        "age_years": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 120
+        },
+        "weight_kg": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 250
+        },
+        "pregnant": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "allergies_asked": {
+          "type": "boolean",
+          "description": "Whether the allergy question was actually put to the patient. False forces the allergy check to report 'not verified', which is the correct result and a better teaching outcome than a silent pass."
+        },
+        "allergies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          },
+          "description": "Substances the patient reports reacting to. Empty with allergies_asked=true means 'none known'."
+        },
+        "current_medicines_asked": {
+          "type": "boolean"
+        },
+        "current_medicines": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "description": "Medicine ids or plain names the patient is taking. Used only for lookups against verified interactions."
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 80
+          },
+          "description": "Relevant past medical history stated by the patient. Used only for lookups against recorded contraindications."
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "request_type": {
+            "const": "prescription"
+          }
+        },
+        "required": [
+          "request_type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "prescription": {
+            "type": "object"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "prescription": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}

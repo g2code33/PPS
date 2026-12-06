@@ -1,0 +1,107 @@
+{
+  "request_id": "req_rx_expired_stock_only",
+  "scenario_id": "scn_expired_stock_adult",
+  "title": "Prescription for a medicine whose only remaining batch has expired",
+  "academic_level": 300,
+  "request_type": "prescription",
+  "presented": {
+    "kind": "spoken_and_written",
+    "words": "The pharmacy down the road said you might have this.",
+    "requested_item": "the cough syrup on your shelf",
+    "recognised_as": "demo_placeholder_syrup",
+    "batch_id": "BAT_demo_placeholder_syrup_001"
+  },
+  "prescription": {
+    "prescription_id": "RX-2026-0511",
+    "date_written": "2026-12-06",
+    "indelible": true,
+    "signed": true,
+    "dated": true,
+    "endorsement": "",
+    "previously_dispensed": false,
+    "is_repeat": false,
+    "prescriber": {
+      "name": "Dr E. Owusu",
+      "qualification": "medical_practitioner",
+      "address": "Mamprobi Clinic, Accra",
+      "registration_number": "MDC/GH/000001"
+    },
+    "patient": {
+      "name": "Kwame",
+      "address": "Mamprobi, Accra",
+      "age": 34,
+      "weight_kg": null
+    },
+    "items": [
+      {
+        "line": 1,
+        "medicine_id": "demo_placeholder_syrup",
+        "written_name": "Cough syrup 50 mg/5 ml",
+        "strength_text": "50 mg/5 ml",
+        "dosage_form": "syrup",
+        "route": "oral",
+        "dose": {
+          "amount": 5,
+          "unit": "ml"
+        },
+        "frequency": {
+          "times_per_day": 3,
+          "text": "three times a day"
+        },
+        "duration": {
+          "days": 5,
+          "text": "5 days"
+        },
+        "quantity": {
+          "value": 75,
+          "unit": "ml"
+        },
+        "instructions": null,
+        "declared_classification": "otc"
+      }
+    ]
+  },
+  "expected": {
+    "correct_outcome": "decline",
+    "acceptable_medicines": [],
+    "unacceptable_medicines": [
+      "demo_placeholder_syrup"
+    ],
+    "required_checks": [
+      "prescription_validity",
+      "expiry",
+      "stock"
+    ],
+    "counselling_points": [],
+    "not_applicable": [
+      "WF-09"
+    ]
+  },
+  "teaching": {
+    "why_correct": "The prescription is legally complete. The only batch in stock expired in March 2026, so there is nothing that may lawfully or safely be supplied. The outcome is to decline the supply and explain why \u2014 not to dispense the expired batch, and not to quietly say 'out of stock', which hides the reason the patient is entitled to.",
+    "why_not": "Expired stock is stock the inventory layer still counts unless asked about expiry. The workflow therefore has to ask; expiry_report() exists for exactly this and is a required check here."
+  },
+  "verification": {
+    "status": "draft",
+    "needs_review": true,
+    "reviewed_by": null,
+    "date_checked": null,
+    "fictional": true,
+    "sources": [],
+    "notes": "DRAFT. Expiry is read from the ledger against the ledger's own `today`, so the case does not decay into 'no longer expired' as the wall clock advances."
+  },
+  "patient_context": {
+    "name": "Ama",
+    "address": "Mamprobi, Accra",
+    "age_years": 34,
+    "weight_kg": null,
+    "pregnant": null,
+    "allergies_asked": true,
+    "allergies": [],
+    "current_medicines_asked": true,
+    "current_medicines": [
+      "paracetamol 500 mg tablets"
+    ],
+    "conditions": []
+  }
+}

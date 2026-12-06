@@ -1,0 +1,59 @@
+{
+  "medicine_id": "paracetamol_500_tablet",
+  "record_type": "educational",
+  "generic_name": "Paracetamol",
+  "brand_names": [],
+  "dosage_form": "tablet",
+  "strength": {"value": 500, "unit": "mg", "per": "unit"},
+  "route": ["oral"],
+  "pack_size": {"count": 20, "unit": "tablets"},
+  "storage": {
+    "description": "Below 25 °C, dry, protected from light",
+    "cold_chain": false,
+    "max_temp_c": 25,
+    "protect_from_light": true
+  },
+  "category": "analgesic",
+  "prescription_classification": "otc",
+  "clinical": {
+    "indications": [
+      "Mild to moderate pain",
+      "Symptomatic relief of fever"
+    ],
+    "contraindications": [
+      "Hypersensitivity to paracetamol or to any excipient in the formulation"
+    ],
+    "warnings": [
+      "All paracetamol-containing products must be counted together when working out a total daily dose"
+    ],
+    "adverse_effects": [
+      "Adverse effects at therapeutic doses are uncommon"
+    ],
+    "counselling": [
+      "Do not take this with any other product that also contains paracetamol"
+    ],
+    "pregnancy_lactation": ""
+  },
+  "verification": {
+    "status": "source_checked",
+    "needs_review": true,
+    "sources": [
+      {
+        "citation": "Perth Children's Hospital Medication Management Manual, Paracetamol monograph (accessed 2026-12-06)",
+        "type": "formulary",
+        "locator": "Indications and restrictions; Contraindications; Precautions",
+        "url": "https://pch.health.wa.gov.au/~/media/Files/Hospitals/PCH/General-documents/Health-professionals/MedicationMonographs/Paracetamol.pdf"
+      },
+      {
+        "citation": "NAFDAC Summary of Product Characteristics (SmPC), paracetamol 500 mg tablets",
+        "type": "manufacturer_label",
+        "locator": "§4.1 Therapeutic indications; §4.3 Contraindications",
+        "url": "https://admin.greenbook.nafdac.gov.ng/uploadImage/smpc_files/2025/05/28/2025052871041c0f-a108-58c3-9576-211e18077bed.pdf"
+      }
+    ],
+    "reviewed_by": null,
+    "date_checked": "2026-12-06",
+    "notes": "Fields are limited to statements present in the cited sources. Dosing is deliberately absent: CLINICAL_CONTENT_SPEC §2.2 requires dose rules, and no dose rule belongs in a record no pharmacist has signed. Acute overdose, hepatic impairment and paediatric weight bands are NOT covered here. needs_review stays true until a named pharmacist reviews it."
+  },
+  "asset_forms": ["PPS_PROD_BLISTER", "PPS_PROD_CARTON_A"]
+}

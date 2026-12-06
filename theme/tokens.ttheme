@@ -1,0 +1,46 @@
+[gd_resource type="Theme" load_steps=2 format=3]
+
+; PPS design tokens — single source of truth for interface colour, type and spacing.
+; Every colour here maps to docs/VISUAL_DESIGN_BIBLE.md section 4.2.
+; Rule: screens reference these tokens; no screen hard-codes a colour.
+;
+; Serialised theme items use the pattern <ItemType>/<data_type>/<name>.
+; Custom item groups: "Colors", "FontSizes", "Spacing".
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.902, 0.914, 0.922, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[resource]
+default_font_size = 16
+Colors/colors/primary = Color(0.059, 0.42, 0.31, 1)
+Colors/colors/primary_hover = Color(0.075, 0.51, 0.38, 1)
+Colors/colors/accent = Color(0.949, 0.788, 0.298, 1)
+Colors/colors/surface = Color(1, 1, 1, 1)
+Colors/colors/surface_alt = Color(0.973, 0.976, 0.98, 1)
+Colors/colors/border = Color(0.902, 0.914, 0.922, 1)
+Colors/colors/text_primary = Color(0.122, 0.149, 0.165, 1)
+Colors/colors/text_secondary = Color(0.31, 0.357, 0.384, 1)
+Colors/colors/text_on_primary = Color(1, 1, 1, 1)
+Colors/colors/warning = Color(0.788, 0.471, 0.055, 1)
+Colors/colors/danger = Color(0.71, 0.2, 0.2, 1)
+Colors/colors/success = Color(0.059, 0.42, 0.31, 1)
+FontSizes/font_sizes/h1 = 28
+FontSizes/font_sizes/h2 = 22
+FontSizes/font_sizes/body = 16
+FontSizes/font_sizes/caption = 13
+Spacing/constants/unit = 8
+Button/colors/font_color = Color(0.122, 0.149, 0.165, 1)
+PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
