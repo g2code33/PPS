@@ -12,6 +12,7 @@ update it in the same change that alters the thing it describes.
 | [`project/PROJECT_OVERVIEW.md`](project/PROJECT_OVERVIEW.md) | **First.** Identity, vision, users, scope, constraints, platforms |
 | [`project/DECISIONS.md`](project/DECISIONS.md) | Before proposing anything architectural. 11 ADRs, including open ones |
 | [`project/PRODUCTION_ROADMAP.md`](project/PRODUCTION_ROADMAP.md) | Planning a milestone; checking dependencies |
+| [`project/arena-agent-prompt-template.md`](project/arena-agent-prompt-template.md) | Standing handoff rules for agents in this repo (branch fixed, push/PR/tag policy, verification commands, honesty rules) |
 | [`project/DEVELOPMENT_LOG.md`](project/DEVELOPMENT_LOG.md) | Knowing what was *actually* done and verified |
 
 ## `design/` — what the game is

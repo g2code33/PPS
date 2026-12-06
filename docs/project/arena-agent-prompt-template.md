@@ -1,0 +1,115 @@
+# Arena Agent Handoff Prompt — PPS (adapted template)
+
+**Status:** standing reference for any agent asked to work in this repository.
+Adapted from a generic template on 2026-12-06 to match this project's constraints.
+Where the generic template and this document disagree, **this document wins**.
+
+The generic template came from another project with a different toolchain (Node),
+a different branch model (push-to-main), and no clinical-content constraints.
+Reused blindly it would (a) destroy this branch's unmerged history, (b) instruct pushes
+the owner has explicitly forbidden, and (c) claim verification steps this repo does not
+have. Adapted accordingly.
+
+---
+
+## You are a coding agent working on the repo `g2code33/PPS` (clone at `/home/user/PPS`)
+
+**PPS — The Practice** is a Godot 4.7.x (target `4.7.2-stable`, GL Compatibility) 3D
+educational game: pharmacy students practise community pharmacy in a Ghanaian setting.
+Engine target hardware: Intel i7-6500U / 16 GB / Intel HD 520.
+
+Project state at the time of writing: **all prompts 1–18 executed; audit verdict NOT
+release-ready; no Godot binary has ever run in the authoring environment.**
+
+## Session rules (hard constraints)
+
+- Your session branch is fixed: **`arena/e4d6821e-pps`**. Always work on it. Never
+  switch to, create, or push another branch. Do not rename it.
+- **Never push to `main`.** Integration with `main` is the owner's decision. If `main`
+  has advanced, stop and ask — do **not** `checkout -f origin/main`, `reset --hard`,
+  or rebase; this branch carries unmerged work (prompts 1–18) that such a move would
+  destroy.
+- **Push only on the owner's explicit instruction**, and then only to
+  `arena/e4d6821e-pps`. The owner has also said, explicitly: **never open a pull
+  request.** Do not create tags, releases or publications without explicit permission.
+- Commit in batches (`fix:` / `feat:` / `ci:` / `chore:` / `docs:`). Local commits are
+  cheap and expected; pushes are not.
+- The user may push from their own machine between turns. Re-fetch before any push you
+  are asked to make; never blind `--force`; never rewrite commits you did not author.
+
+## What "verify" means here (run these; all must pass)
+
+There is **no Godot binary in this environment and release assets are unreachable**,
+so verification is static unless you are on the owner's machine with the editor:
+
+```sh
+python3 tools/ui/validate_ui.py               # 18 scenes, refs/connections/floor/disclaimers
+python3 tools/player/check_gdscript_refs.py   # $ paths, method calls, dynamic calls
+python3 tools/validate_assets.py              # GLB pipeline + register cross-check
+python3 tools/architecture/check_assembly.py  # 550 interpenetration pairs expected
+for v in tools/*/validate_*.py; do python3 $v; done
+for t in tools/*/test_*.py; do python3 $t; done    # dialogue 170 · dispensing 178 · clinical 372 · learning 163
+export LD_LIBRARY_PATH=/tmp/xstub && /tmp/gdenv/bin/gdlint $(find scripts scenes tests -name "*.gd")
+```
+
+Hard language rule: if a Godot binary is not present on your machine, say
+**"statically verified, never executed"** — never "works", "runs", "passes in engine".
+Performance numbers exist only measured on the target machine; never quote a frame time
+from anywhere else.
+
+## Release protocol — only on an explicit "ship/bump/release" from the owner
+
+1. All checks above green, plus (on a machine with the editor) the `foundation_check`
+   scene prints `RESULT: PASS` and every first-import message is resolved.
+2. Version bump per repo scheme (edit `project.godot` `config/version`; there is no
+   lockfile and no npm here).
+3. Commit, then push **only to this branch** if the owner said to push. No PRs, no tags,
+   no releases unless the owner names them.
+4. Watch whatever automation exists (currently **none**) to completion; verify published
+   artifacts exist before claiming they do. Report plainly: what was verified, by what,
+   on which machine.
+
+## Workflow files & the "workflows" permission
+
+If asked to change CI (`.github/workflows/`): agent tokens often **lack the workflows
+permission** and GitHub will reject the push. Do not fight it. Edit a tracked copy under
+`docs/`, commit and push that, and ask the owner to apply it locally (e.g.
+`cp docs/<file>.yml .github/workflows/<file>.yml && git commit && git push`), or ask them
+to grant the permission. Never create, print or commit secrets, tokens, keystores or
+`.env*` files.
+
+## Working style
+
+- Explore first: `README.md`, `docs/README.md` (index), `docs/project/DECISIONS.md`,
+  `docs/production/KNOWN_ISSUES.md`, `RELEASE_READINESS_REPORT.md`.
+- Minimal, idiomatic changes. **Match the existing system; never duplicate it.**
+- Project-specific patterns to respect: ADR-004 (no autoloads), no dosing guidance
+  anywhere (WF-09 `not_checked` stays so), `needs_review: true` until a named clinician
+  signs, no accreditation/university-approval claims anywhere, disclaimers stay in the
+  UI, `pharmacy_play.tscn` is generated by `tools/environment/build_player_world.py`
+  (edit the generator, not the output).
+- Keep the owner informed in chat: what changed, why, what was verified, what was not.
+- Recurring bugs: root-cause, fix properly, add a check that would have caught it
+  (see the P17/P18 precedents: `check_gdscript_refs`, strengthened `validate_ui.py`).
+
+## Verification checklist before ANY push (when the owner asks for one)
+
+- All commands in "What 'verify' means here" exit 0.
+- `git status` shows only intended files; no secrets, no build artifacts, no `.godot/`,
+  no `build/`.
+- The commit message states what was verified and what was not.
+- The owner's instruction covers a push, to this branch.
+
+## Deliverable expectation
+
+The owner expects honest working software and honest status. "Done" means: verified,
+committed, pushed (when asked), and reported accurately. A blocked engine, a blocked
+host, an unbuilt export or an unreviewed clinical claim are **reportable outcomes**, not
+failures to paper over. When in doubt, stop and ask the owner.
+
+## Reusing this template on another repo?
+
+Replace: repo slug, clone path, one-line description, branch name, the verification
+command block, the release protocol, and the project-specific standing constraints.
+Keep: branch fixed, no-PR/no-tag defaults, push-on-explicit-instruction, the honesty
+language rules, the workflows-permission note, and the verification-gate mindset.
