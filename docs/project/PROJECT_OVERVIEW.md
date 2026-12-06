@@ -87,8 +87,14 @@ Nothing reaches gameplay without inspection. Details: `3D_ASSET_PIPELINE.md`.
 
 ## 7. Current status
 
-Phase 1 complete. The repository began as a single-line `README.md` — there was no
-Godot project, no scene, no script and no asset to preserve. This phase established
-the project scaffold, the decision register and the full documentation set.
-No 3D content exists yet. See `DEVELOPMENT_LOG.md` for the audit detail and
-`PRODUCTION_ROADMAP.md` for what comes next.
+**Every production prompt through PROMPT 18 has been executed; nothing has been run in an
+engine.** What exists: the full 3D pharmacy (environment, furniture, products, characters,
+player), the medicine database with a ledger-backed stock model, the dialogue and
+dispensing systems, the clinical foundation, the learning/assessment framework, the
+professional UI and audio layer, and the PROMPT 18 audit. What does not exist: a single
+Godot execution — no import, no render, no frame time, no build, no device test. The
+release-readiness verdict is therefore **not ready for release**; the machine-checked
+record and the honest gaps live in `docs/production/QA_TEST_REPORT.md`,
+`docs/production/RELEASE_READINESS_REPORT.md` and `docs/production/KNOWN_ISSUES.md`.
+See `DEVELOPMENT_LOG.md` for the dated entries and `PRODUCTION_ROADMAP.md` for what
+remains before a release candidate.

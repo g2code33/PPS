@@ -96,6 +96,23 @@ def check_scene(path: Path, report: Report, root: Path) -> None:
         if not target.exists():
             report.error(rel, f"referenced path does not exist: {ref}")
 
+    # Verify that every connection's `from` node actually exists: a path that
+    # does not resolve fails instantiation with "Couldn't resolve node".
+    nodes: set[str] = set()
+    for line in text.splitlines():
+        m = re.match(r'^\[node name="([^"]+)"(?:\s+type="[^"]+")?(?:\s+parent="([^"]*)")?',
+                     line)
+        if m is None:
+            continue
+        name, parent = m.group(1), m.group(2)
+        if parent is None or parent in ("", "."):
+            nodes.add(name)
+        else:
+            nodes.add(f"{parent}/{name}")
+    for signal, from_, _method in CONN.findall(text):
+        if from_ != "." and from_ not in nodes:
+            report.error(rel, f"signal {signal} connects from nonexistent node {from_}")
+
     # Connections target the scene root (".") in every shipped scene; find the
     # root's script and confirm each connected method exists in it.
     root_script = None

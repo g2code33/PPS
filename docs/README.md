@@ -70,6 +70,11 @@ update it in the same change that alters the thing it describes.
 | [`production/LEARNING_VALIDATION.json`](production/LEARNING_VALIDATION.json) | Machine-readable validation record for PROMPT 16 |
 | [`production/UI_AUDIO_PRODUCTION_REPORT.md`](production/UI_AUDIO_PRODUCTION_REPORT.md) | **PROMPT 17 report: professional UI, audio kit, overlay layer, 0 validator errors, no engine run — not render/device verified** |
 | [`production/UI_AUDIO_VALIDATION.json`](production/UI_AUDIO_VALIDATION.json) | Machine-readable validation record for PROMPT 17 |
+| [`production/QA_TEST_REPORT.md`](production/QA_TEST_REPORT.md) | **PROMPT 18 QA: audit, 17-step checklist vs reality, defects found/fixed, full regression evidence** |
+| [`production/PERFORMANCE_REPORT.md`](production/PERFORMANCE_REPORT.md) | **PROMPT 18: no measurements possible; static evidence and required measurement plan; no target claimed** |
+| [`production/PLATFORM_COMPATIBILITY_REPORT.md`](production/PLATFORM_COMPATIBILITY_REPORT.md) | **PROMPT 18: presets authored for Win/Linux/Android/iOS; nothing built or tested; iOS toolchain absent** |
+| [`production/KNOWN_ISSUES.md`](production/KNOWN_ISSUES.md) | **PROMPT 18: every known defect, fixed or not, with severity and disposition** |
+| [`production/RELEASE_READINESS_REPORT.md`](production/RELEASE_READINESS_REPORT.md) | **PROMPT 18 verdict: NOT READY FOR RELEASE; milestone-gated path to a release candidate** |
 | [`technical/LEARNING_MODES_AND_ASSESSMENT.md`](technical/LEARNING_MODES_AND_ASSESSMENT.md) | Learning & assessment: Guided vs Independent, competency levels, scoring model, milestones, privacy-conscious persistence |
 | [`technical/DISPENSING_WORKFLOW.md`](technical/DISPENSING_WORKFLOW.md) | The dispensing engine: three-state checks, decision policy, sixteen steps, label, audit |
 | [`design/PHARMACY_ENVIRONMENT_AS_BUILT.md`](design/PHARMACY_ENVIRONMENT_AS_BUILT.md) | The room as built: zone table, lighting values, known limitations |

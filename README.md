@@ -6,8 +6,9 @@ students, set in a Ghanaian community pharmacy.
 - **Engine:** Godot 4.7.x (target `4.7.2-stable`), GL Compatibility renderer
 - **3D production:** parametric Blender → glTF 2.0 (GLB) → Godot
 - **Target hardware:** Intel HD 520 / 16 GB RAM / Ubuntu Linux
-- **Status:** Phase 1 complete · Phase 2 foundation task complete (specifications
-  written; no 3D geometry created yet)
+- **Status:** All production prompts (1–18) executed on the audit branch — audit done,
+  **not release-ready**; no engine has ever executed here. See
+  `docs/production/RELEASE_READINESS_REPORT.md`.
 
 ## Layout
 

@@ -6,7 +6,7 @@
 ; pharmacy; the encounter wiring consumes pps_encounter.cfg (see report).
 
 [ext_resource type="Script" path="res://scripts/ui/scenario_select.gd" id="1_scenario"]
-[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="4_i_back"]
 
@@ -95,4 +95,4 @@ autowrap_mode = 2
 visible = false
 horizontal_alignment = 1
 
-[connection signal="pressed" from="SafeArea/Column/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Header/Back" to="." method="_on_back_pressed"]

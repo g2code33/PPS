@@ -57,7 +57,7 @@ enters `assets/` without being registered.
 | Accent metal | Brushed aluminium `#B8BCBE` | Dispensing tools, shelving uprights |
 | Warm accent | Subtle yellow `#F2C94C` | Signage, wayfinding, safety notices only |
 
-### 4.2 Interface palette (matches `theme/tokens.ttheme`)
+### 4.2 Interface palette (matches `theme/tokens.tres`)
 
 | Token | Hex | Use |
 | --- | --- | --- |

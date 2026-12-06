@@ -10,7 +10,7 @@ const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
-	$SafeArea/Column/Back.grab_focus()
+	$SafeArea/Column/Header/Back.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:

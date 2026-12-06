@@ -4,7 +4,7 @@
 ; continues to the main menu. Reduced-motion users see no fade.
 
 [ext_resource type="Script" path="res://scripts/ui/splash.gd" id="1_splash"]
-[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://icon.svg" id="3_logo"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="4_kit"]
 

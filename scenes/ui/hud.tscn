@@ -4,7 +4,7 @@
 ; One panel at a time; never covers the counter; no icons without words.
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
-[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/feedback_banner.tscn" id="3_banner"]
 
 [node name="Hud" type="CanvasLayer"]

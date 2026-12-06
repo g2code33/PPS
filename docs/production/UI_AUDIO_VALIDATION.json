@@ -20,7 +20,7 @@
   ],
   "honesty_notes": [
     "The regenerated pharmacy_play.tscn has never been loaded by Godot; the overlay layer is structurally validated only",
-    "theme/tokens.ttheme has never been parsed by Godot; a stylebox or token name typo would fail at engine load time and is undetectable here",
+    "theme/tokens.tres has never been parsed by Godot; a stylebox or token name typo would fail at engine load time and is undetectable here",
     "pps_encounter.cfg is written by the selection flow but consumed by nothing; it is the documented handoff point for a later phase",
     "ProgressScreen milestone rules are a GDScript mirror of progress_store.py that has never executed; the Python store remains the reference implementation",
     "No gameplay system was modified for interface reasons; play_session.gd gained only binding calls (HUD menu button -> pause menu; footstep tracker -> body + room audio)",

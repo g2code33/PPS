@@ -16,7 +16,7 @@ extends Control
 ## gameplay scene exists (see docs/PRODUCTION_ROADMAP.md, Milestone M1).
 
 const TARGET_ENGINE := "4.7"
-const THEME_PATH := "res://theme/tokens.ttheme"
+const THEME_PATH := "res://theme/tokens.tres"
 const REQUIRED_ACTIONS := [
 	"move_forward", "move_back", "move_left", "move_right",
 	"look_up", "look_down", "look_left", "look_right",

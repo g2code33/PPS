@@ -81,7 +81,7 @@ res://
   assets/
     architecture/ furniture/ products/ equipment/ characters/ props/
     textures/ audio/ materials/
-  theme/           tokens.ttheme, fonts
+  theme/           tokens.tres, fonts
   tools/           non-runtime validation scripts
   tests/           headless smoke tests
 production_assets/source_files/blender/      .blend sources        (NOT res://)
@@ -198,6 +198,19 @@ Planned presets: Linux x86_64 (primary dev), Windows x86_64, Android (arm64), iO
 - Every imported asset's licence is recorded in `ASSET_REGISTER.md` **before** it is
   committed. CC-BY assets require on-screen attribution (an in-game Credits screen,
   planned for Phase 8); until that screen exists, **prefer CC0 / self-authored assets**.
+
+## Export presets — the PROMPT 18 reality check
+
+`export_presets.cfg` was authored in PROMPT 18 for Windows x86_64, Linux x86_64,
+Android and iOS. **It has never been loaded by Godot, and no build of any kind has
+ever been produced.** Export templates could not be fetched (GitHub release assets are
+unreachable from the build environment), and the editor was unavailable. Treat the
+file as a reviewable starting point: open Project → Export, let the editor validate
+and fill defaults, fix what it reports, then build. Expected template for a release:
+`Godot_v4.7.2-stable_export_templates.tpz` from the official 4.7.2-stable release.
+Builds must output to `build/` (git-ignored). An iOS build additionally requires macOS,
+Xcode and an Apple Developer signing identity; none of those exists in this
+environment, and no iOS build is claimed to exist.
 
 ## 10. Known risks
 

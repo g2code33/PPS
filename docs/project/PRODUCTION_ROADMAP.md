@@ -1,6 +1,18 @@
 # Production Roadmap
 
-**Status:** Phase 1 complete · Last updated 2026-12-06
+**Status:** PROMPT 18 (final roadmap stage) executed 2026-12-06 — project audited, not
+release-ready · Last updated 2026-12-06
+
+> **2026-12-06 — read this before the phase table.** Phases 1–9 below describe the plan
+> as written. The repository has since executed prompts through **PROMPT 17 (UI &
+> audio)** and **PROMPT 18 (audit & release readiness)**; see `DEVELOPMENT_LOG.md` for
+> what actually happened. No Godot executable has ever run in the authoring environment,
+> so **no phase's "owner runs the build" exit criterion has been met**. The audit
+> verdicts live in `docs/production/RELEASE_READINESS_REPORT.md` and
+> `docs/production/KNOWN_ISSUES.md`. The phases below are kept for history; the de facto
+> critical path to a release candidate is:
+> engine-run gate → manual playthrough → encounter→assessment wiring → measurement pass →
+> mobile pass → clinician sign-off → release engineering (each gated on owner approval).
 
 Eight phases, as directed. Each phase is broken into milestones with **verifiable exit
 criteria**. A milestone is not complete because code was written — it is complete when

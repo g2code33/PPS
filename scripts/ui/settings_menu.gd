@@ -40,7 +40,7 @@ func _ready() -> void:
 	_scale.select(0 if is_equal_approx(current, 1.0) else (1 if is_equal_approx(current, 1.25) else 2))
 	_reduced_motion.button_pressed = UiSettings.reduced_motion()
 	_loading = false
-	$SafeArea/Column/Back.grab_focus()
+	$SafeArea/Column/Header/Back.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:

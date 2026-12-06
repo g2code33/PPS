@@ -14,7 +14,7 @@ A pharmacy, not an arcade. The identity is clinical-warm: white surfaces, a deep
 pharmacy green, a restrained yellow accent, honest neutrals, and typography sized for
 reading across a counter — never decorative.
 
-### Palette (as implemented in `theme/tokens.ttheme` and scene overrides)
+### Palette (as implemented in `theme/tokens.tres` and scene overrides)
 
 | Role | Value (linear RGBA) | Approx. hex | Use |
 | --- | --- | --- | --- |
@@ -177,7 +177,7 @@ no binary in this workspace.
 3. `progress_screen.gd` re-implements the milestone rules from `progress_store.py`;
    the two have never been executed against each other. If they disagree, the Python
    store is the reference and the GD script must be corrected.
-4. The theme (`tokens.ttheme`) has never been loaded by Godot; a name typo there fails
+4. The theme (`tokens.tres`) has never been loaded by Godot; a name typo there fails
    silently at runtime.
 5. `inventory_panel.tscn` is a display surface; stock truth is the ledger. No reorder
    purchase flow exists (out of scope).

@@ -8,7 +8,7 @@
 ; refuses steps out of order, and the refusals are shown to the student verbatim.
 
 [ext_resource type="Script" path="res://scripts/ui/dispensing_panel.gd" id="1_panel"]
-[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 
 [node name="DispensingPanel" type="CanvasLayer"]
 layer = 8

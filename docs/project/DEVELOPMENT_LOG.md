@@ -63,7 +63,7 @@ arises from overwriting anything, because there was nothing to overwrite.
 | --- | --- |
 | `project.godot` | Godot 4.7 config: name/version, GL Compatibility renderer, 1280×720, `canvas_items` stretch, 6 named 3D physics layers, 12 input actions with gamepad + touch emulation settings |
 | `icon.svg` | Vector app icon in the project palette (mortar & pestle, green/yellow) |
-| `theme/tokens.ttheme` | Design-token theme — the single source of truth for UI colours/type, matching Visual Bible §4.2 |
+| `theme/tokens.tres` | Design-token theme — the single source of truth for UI colours/type, matching Visual Bible §4.2 |
 | `scenes/boot/foundation_check.gd` | Self-test: verifies engine version, renderer, input actions, theme load, physics layer names; prints PASS/FAIL; exit code reflects result |
 | `scenes/boot/foundation_check.tscn` | Minimal themed UI hosting the self-test |
 | `.gitignore` | Godot, Blender and engine cache exclusions |
@@ -91,7 +91,7 @@ directive's content, and too large to bury inside the GDD), and `DECISIONS.md`.
 | Check | Result |
 | --- | --- |
 | `project.godot` syntax | Statically reviewed; uses Godot 4 `config_version=5` and 4.x input schema |
-| `tokens.ttheme` format | Statically reviewed; `gd_resource` header, valid `StyleBoxFlat` sub-resource |
+| `tokens.tres` format | Statically reviewed; `gd_resource` header, valid `StyleBoxFlat` sub-resource |
 | Input `keycode` values | Verified numerically: `KEY_SHIFT` = 4194325, `KEY_ESCAPE` = 4194305, `KEY_UP/DOWN/LEFT/RIGHT` = 4194320/22/19/21 |
 | Self-test logic | Reviewed; guards `ResourceLoader.exists` before theme load |
 | Broken resource references | Checked by hand — `foundation_check.tscn` references only existing files |
@@ -398,6 +398,44 @@ GLBs, one shadow caster, 83–109 draw calls in eye-level views against the plan
 
 **Next.** Open the project in Godot, confirm import and node paths, then bake the
 navigation mesh and add shell collision.
+
+## 2026-12-06 — PROMPT 17 (Professional UI, audio & user experience)
+
+**Goal.** Ship the interface and audio layer without rebuilding any working system.
+**Done.** `theme/tokens.tres` v2; 18 original SVG icons; 26 original synthesised WAVs
+(`tools/audio/generate_audio.py`, register `AUDIO_REGISTER.json`); `audio_kit.gd`,
+`ui_settings.gd`, `footstep_tracker.gd`; screens splash → main menu → learning mode →
+level → scenario → settings → help → progress → pause → results; HUD, feedback banner,
+medicine-info, inventory, measurements cards; overlay layer added to `pharmacy_play.tscn`
+by the generator; `tools/ui/validate_ui.py`; asset register §13; UI/UX production report
+and validation record.
+**Verified.** `validate_ui.py` PASS (18 scenes, 0/0); `gdlint` clean; audio register
+byte/duration cross-check PASS.
+**Not verified.** No Godot binary; nothing rendered or heard; mobile untested; theme
+never loaded; `tests/ui_test.gd` never executed.
+
+## 2026-12-06 — PROMPT 18 (Optimisation, QA & platform preparation audit)
+
+**Goal.** Establish what works, what is broken, what remains before release.
+**Done.** Full audit executed; four defects found by audit and fixed (three `$` node
+paths in menu scripts + six scene connection `from` paths pointing at
+`SafeArea/Column/Back` instead of `SafeArea/Column/Header/Back`; one dynamic-call
+engine/built-in misuse in `footstep_tracker.gd`); `tools/ui/validate_ui.py` strengthened
+to check connection `from` nodes; `export_presets.cfg` authored for Windows/Linux/Android/iOS
+(unexecuted); `PROJECT_OVERVIEW`, `TECHNICAL_ARCHITECTURE`, `PRODUCTION_ROADMAP`,
+`DEVELOPMENT_LOG`, `ASSET_REGISTER` updated; new reports: QA_TEST_REPORT,
+PERFORMANCE_REPORT, PLATFORM_COMPATIBILITY_REPORT, KNOWN_ISSUES, RELEASE_READINESS_REPORT.
+**Verified.** Every Python validator and test suite in the repo PASS (validate_assets,
+check_assembly, check_gdscript_refs, interaction/medicine/patient/dispensing/clinical/
+learning/ui validators; dialogue 170, dispensing 178, clinical 372, learning 163 checks);
+`gdlint` clean across all scripts and tests.
+**Not verified.** Everything requiring an engine: launch, all 18 functional steps, both
+pass/fail paths, performance measurement, any export build, any device. Godot 4.7.2-stable
+exists but its binary/templates download is unreachable from this environment (release
+assets redirect to an unallowlisted host; TLS reset at the redirect).
+**Measured.** Nothing new; static GLB budgets from earlier phases stand (65 800 tris,
+~44 % of the 150 k budget; 24 materials; 83–109 draw calls; 4.3 MB environment GLBs).
+**Next.** Await owner approval; first gated step is the engine-run gate on real hardware.
 
 ## Template for future entries
 

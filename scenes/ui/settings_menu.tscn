@@ -4,7 +4,7 @@
 ; reduced motion), controls. Persists to user://pps_ui_settings.cfg.
 
 [ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="1_settings"]
-[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="4_i_back"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_sound.svg" id="5_i_sound"]
@@ -233,7 +233,7 @@ theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
 text = "WASD / arrow keys — walk\nMouse — look\nE — interact with the counter, shelves and equipment\nV — first / third person\nEscape — pause panel (mouse and camera) / back in menus\nShift — brisk walk"
 autowrap_mode = 2
 
-[connection signal="pressed" from="SafeArea/Column/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Header/Back" to="." method="_on_back_pressed"]
 [connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow/MasterSlider" to="." method="_on_master_changed"]
 [connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow/AmbienceSlider" to="." method="_on_ambience_changed"]
 [connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow/SfxSlider" to="." method="_on_sfx_changed"]

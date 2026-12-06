@@ -27,7 +27,7 @@ const COMPETENCY_AREAS := [
 
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
-	$SafeArea/Column/Back.grab_focus()
+	$SafeArea/Column/Header/Back.grab_focus()
 	var record := _load_json(PROGRESS_PATH)
 	var attempts: Array = record.get("attempts", [])
 	_empty.visible = attempts.is_empty()

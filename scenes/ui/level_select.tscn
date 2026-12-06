@@ -5,7 +5,7 @@
 ; validator pins the copy to the data file so they cannot drift silently.
 
 [ext_resource type="Script" path="res://scripts/ui/level_select.gd" id="1_level"]
-[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_foundation.svg" id="4_i_found"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_intermediate.svg" id="5_i_inter"]
@@ -233,4 +233,4 @@ text = "Levels are practice profiles, not course years. You can switch level at 
 autowrap_mode = 2
 horizontal_alignment = 1
 
-[connection signal="pressed" from="SafeArea/Column/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Header/Back" to="." method="_on_back_pressed"]

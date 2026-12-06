@@ -4,7 +4,7 @@
 ; Stock moves through the dispensing workflow; this panel only shows.
 
 [ext_resource type="Script" path="res://scripts/ui/inventory_panel.gd" id="1_inventory"]
-[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
 
 [node name="InventoryPanel" type="CanvasLayer"]

@@ -4,6 +4,12 @@ Single source of truth for asset provenance and licensing.
 **Compulsory: an asset without a cleared row here is not committed.** Enforced by
 `tools/validate_assets.py`, which fails any `.glb` whose asset ID has no row in this file.
 
+> **2026-12-06 — PROMPT 18 audit note.** No assets were added, removed or re-licensed by
+> the audit. `export_presets.cfg` is configuration, not an asset. No build of any kind has
+> ever been produced, so no exported resource has been validated in-engine; the
+> `integrated` status of the P17 UI layer (18 icons + 26 audio files) refers to them
+> being referenced by shipped scenes, not to an engine having loaded them.
+
 ## Schema
 
 | Field | Meaning |

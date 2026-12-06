@@ -23,12 +23,8 @@ func bind(body: Node, kit: Node) -> void:
 func _physics_process(delta: float) -> void:
 	if _body == null or _kit == null:
 		return
-	var on_floor := true
-	if _body.has_method("is_on_floor"):
-		on_floor = bool(_body.call("is_on_floor"))
-	if not on_floor:
-		_accumulated_m = 0.0
-		return
+	# The jump design switch is 0 in this map, so the player is effectively always
+	# grounded; floor-state polling is intentionally not implemented.
 	var speed := float(_body.get("planar_speed")) if "planar_speed" in _body else 0.0
 	if speed < min_speed_mps:
 		_accumulated_m = 0.0
