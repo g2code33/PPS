@@ -72,15 +72,6 @@ const STEP_CALLS := {
 ## back a float and the callee rejects it.
 const INT_KEYS := ["quantity"]
 
-const DEFAULT_PAYLOAD := {
-	"words": "", "service": "", "facts": PackedStringArray(),
-	"outcome": "", "reason": "", "medicine_id": "",
-	"quantity": 0, "unit": "", "directions": "",
-	"label": {}, "required_fields": PackedStringArray(),
-	"confirmed": {}, "points": PackedStringArray(),
-	"movement": {}, "reference": "",
-}
-
 @export var panel_width_fraction := 0.52
 
 var _workflow: Node
@@ -99,6 +90,20 @@ var _audit_view: RichTextLabel
 var _action_row: HBoxContainer
 var _problem_line: Label
 
+
+## Default per-key payload values; built on demand rather than held as a
+## `const` because packed arrays are not constant expressions in Godot 4.7
+## (GH-113228 / GH-116954). A `const` built from constructor calls is a parse
+## error that takes the whole script down with it.
+static func _default_payload() -> Dictionary:
+	return {
+		"words": "", "service": "", "facts": PackedStringArray(),
+		"outcome": "", "reason": "", "medicine_id": "",
+		"quantity": 0, "unit": "", "directions": "",
+		"label": {}, "required_fields": PackedStringArray(),
+		"confirmed": {}, "points": PackedStringArray(),
+		"movement": {}, "reference": "",
+	}
 
 func _ready() -> void:
 	layer = 8
@@ -350,7 +355,7 @@ func _dispatch(step: String, p: Dictionary) -> String:
 	var spec: Array = STEP_CALLS[step]
 	var args: Array = []
 	for key in spec[1]:
-		var value: Variant = p.get(key, DEFAULT_PAYLOAD.get(key))
+		var value: Variant = p.get(key, _default_payload().get(key))
 		if INT_KEYS.has(key):
 			value = int(value)
 		args.append(value)
