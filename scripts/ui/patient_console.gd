@@ -263,6 +263,12 @@ func close() -> void:
 
 ## The reception state: nobody is being served.
 func _show_reception() -> void:
+	# The spawner binds before this console is ready (children ready before
+	# parents, sibling order permitting), so every node here can still be null
+	# on an early bind() call. _ready() paints the reception unconditionally
+	# once built; an early call before that must do nothing, not crash.
+	if _reception == null:
+		return
 	visible = true
 	_reception.visible = true
 	_close_button.visible = false
