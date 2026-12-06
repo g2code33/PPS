@@ -105,7 +105,7 @@ func _process(delta: float) -> void:
 	if _current != null and _current.has_method("is_done") and _current.call("is_done"):
 		# The patient has walked out; free the chair for the next one.
 		_current = null
-		if _queue_index + 1 >= _sessions.size():
+		if _queue_index + 1 >= sessions.size():
 			queue_finished.emit()
 		elif auto_advance:
 			_cooldown = between_patients

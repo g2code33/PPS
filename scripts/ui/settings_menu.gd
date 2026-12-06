@@ -9,8 +9,8 @@ const BACK := "res://scenes/ui/main_menu.tscn"
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 
-const AUDIO_CARD := "$SafeArea/Column/Scroll/Body/AudioCard/VBox"
-const DISPLAY_CARD := "$SafeArea/Column/Scroll/Body/DisplayCard/VBox"
+const AUDIO_CARD := "SafeArea/Column/Scroll/Body/AudioCard/VBox"
+const DISPLAY_CARD := "SafeArea/Column/Scroll/Body/DisplayCard/VBox"
 
 var _loading := true
 

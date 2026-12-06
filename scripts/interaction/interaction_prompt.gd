@@ -29,7 +29,7 @@ extends CanvasLayer
 ## a text line's colour, not an animation.
 @export var result_display_seconds: float = 1.6
 
-var _system: Node = null
+var _system: Variant = null
 var _panel: PanelContainer
 var _title: Label
 var _body: VBoxContainer

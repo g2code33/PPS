@@ -52,7 +52,7 @@ func test_hud_contract() -> void:
 
 func test_pause_menu_opens_without_router() -> void:
 	var packed: PackedScene = load("res://scenes/ui/pause_menu.tscn")
-	var menu: CanvasLayer = packed.instantiate()
+	var menu: Variant = packed.instantiate()
 	# No bind() call: standalone preview path must not crash.
 	menu.open()
 	menu.close()

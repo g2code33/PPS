@@ -22,13 +22,13 @@ extends Node3D
 
 var is_first_person: bool = true
 
-@onready var _body: CharacterBody3D = $Body
-@onready var _rig: Node3D = $Body/CameraRig
-@onready var _visual: Node3D = $Body/Visual
-@onready var _input: Node = $Body/InputRouter
+@onready var _body: Variant = $Body
+@onready var _rig: Variant = $Body/CameraRig
+@onready var _visual: Variant = $Body/Visual
+@onready var _input: Variant = $Body/InputRouter
 @onready var _debug: MeshInstance3D = $Body/CapsuleDebug
-@onready var _interaction: Node = $Body/InteractionSystem
-@onready var _sensor: Node3D = $Body/InteractionSystem/InteractionSensor
+@onready var _interaction: Variant = $Body/InteractionSystem
+@onready var _sensor: Variant = $Body/InteractionSystem/InteractionSensor
 @onready var _carry_anchor: Node3D = $Body/InteractionSystem/CarryAnchor
 
 

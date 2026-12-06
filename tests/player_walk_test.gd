@@ -160,29 +160,29 @@ func _test_counter_clearance() -> void:
 func _test_camera_collision() -> void:
 	# Put the player's back to a wall and switch to third person: the boom must
 	# shorten rather than push the camera outside the room.
-	_rig.is_first_person = false
+	_rig.set("is_first_person", false)
 	_body.global_position = Vector3(0.0, 0.05, 3.30)   # back near the south wall
-	_rig.yaw = 0.0                                      # looking north, wall behind
+	_rig.set("yaw", 0.0)                                      # looking north, wall behind
 	_rig.call("snap_to_target")
 	await get_tree().process_frame
 	var cam: Camera3D = _rig.call("camera")
 	var boom: float = cam.position.z
 	var inside: bool = cam.global_position.z < 3.55 and cam.global_position.z > -3.55
-	_check("third-person boom shortens against a wall", boom < _rig.boom_distance,
-		"boom %.2f m of %.2f" % [boom, _rig.boom_distance])
+	_check("third-person boom shortens against a wall", boom < float(_rig.get("boom_distance")),
+		"boom %.2f m of %.2f" % [boom, float(_rig.get("boom_distance"))])
 	_check("third-person camera stays inside the room", inside,
 		"camera z %.2f" % cam.global_position.z)
-	_rig.is_first_person = true
+	_rig.set("is_first_person", true)
 
 
 # --- 5. perspective switching ---------------------------------------------
 
 func _test_perspective_switch() -> void:
 	var before: Vector3 = _body.global_position
-	var fp_before: bool = _rig.is_first_person
+	var fp_before: bool = bool(_rig.get("is_first_person"))
 	_rig.call("toggle_perspective")
 	await get_tree().process_frame
-	var third: bool = not _rig.is_first_person
+	var third: bool = not bool(_rig.get("is_first_person"))
 	var moved: float = before.distance_to(_body.global_position)
 	_check("toggle reaches third person", third != fp_before, "is_first_person=%s" % third)
 	_check("toggle does not move the player", moved < 0.001, "moved %.4f m" % moved)
@@ -193,7 +193,7 @@ func _test_perspective_switch() -> void:
 
 	_rig.call("toggle_perspective")
 	await get_tree().process_frame
-	_check("toggle returns to first person", _rig.is_first_person, "")
+	_check("toggle returns to first person", bool(_rig.get("is_first_person")), "")
 
 
 # --- 6. bounds -------------------------------------------------------------

@@ -33,13 +33,13 @@ var _passes: int = 0
 
 
 func _ready() -> void:
-	var scene := load("res://scenes/gameplay/pharmacy_play.tscn")
-	var world := scene.instantiate()
+	var scene := load("res://scenes/gameplay/pharmacy_play.tscn") as PackedScene
+	var world := scene.instantiate() as Node
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().process_frame
 
-	var player := world.get_node_or_null("Player")
+	var player: Node = world.get_node_or_null("Player")
 	if player == null:
 		_fail("setup", "play scene has no Player")
 		_report()
@@ -74,14 +74,14 @@ func _test_detection_range() -> void:
 	var reach: float = float(fridge.get("interact_range"))
 
 	await _stand_facing("behind counter", fridge)
-	_check("in range: fridge is addressed", _sensor.current == fridge,
-		"current is %s" % _name_of(_sensor.current))
+	_check("in range: fridge is addressed", _sensor.get("current") == fridge,
+		"current is %s" % _name_of(_sensor.get("current")))
 
 	# Step back past the reach. The sensor measures from the player, so this is
 	# the number that must govern.
 	_body.global_position = _body.global_position + _away_from(fridge) * (reach + 0.6)
 	await _settle()
-	_check("out of range: fridge is not addressed", _sensor.current != fridge,
+	_check("out of range: fridge is not addressed", _sensor.get("current") != fridge,
 		"still addressing it at %.2f m beyond its reach" % (reach + 0.6))
 
 
@@ -100,8 +100,8 @@ func _test_aim_decides_conflicts() -> void:
 	# one the player means; aim has to win.
 	var a: Node3D = chairs[0]
 	await _stand_facing("entrance", a)
-	var addressed: Node3D = _sensor.current
-	var ranking: Array = _sensor.ranking()
+	var addressed: Node3D = _sensor.get("current")
+	var ranking: Array = _sensor.call("ranking")
 	_check("conflict: aiming wins over proximity", addressed == a,
 		"addressed %s, ranking %s" % [_name_of(addressed), _describe(ranking)])
 
@@ -137,7 +137,7 @@ func _test_perspectives() -> void:
 		await _settle()
 		await _stand_facing("clinical_room", scale)
 		_check("perspective %s: same object addressed" % ("first" if fp else "third"),
-			_sensor.current == scale, "addressed %s" % _name_of(_sensor.current))
+			_sensor.get("current") == scale, "addressed %s" % _name_of(_sensor.get("current")))
 
 
 # --- §8 repeated interactions ---------------------------------------------
@@ -225,7 +225,7 @@ func _test_wall_blocks_detection() -> void:
 	var distance := _body.global_position.distance_to(gondola.global_position)
 	if distance < float(gondola.get("interact_range")):
 		_check("collision: no object is addressed through the partition",
-			_sensor.current != gondola,
+			_sensor.get("current") != gondola,
 			"addressed through a wall at %.2f m" % distance)
 	else:
 		_check("collision: the partition is out of reach anyway", true, "")

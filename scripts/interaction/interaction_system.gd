@@ -54,7 +54,7 @@ var player: Node3D = null
 var carry_anchor: Node3D = null
 
 ## The object currently addressed, or null.
-var target: Node3D = null
+var target: Variant = null
 ## The object in hand, or null.
 var carried: Node3D = null
 
@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 		_cooldown -= delta
 	if sensor == null:
 		return
-	var candidate: Node3D = sensor.get("current")
+	var candidate: Variant = sensor.get("current")
 	if candidate != target:
 		_set_target(candidate)
 	elif candidate != null and candidate.actions() != _prompted_actions:

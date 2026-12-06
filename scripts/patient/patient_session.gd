@@ -54,7 +54,7 @@ const PHASE_NAMES := {
 @export var auto_leave_on_complete: bool = true
 
 ## The engine that supplies the patient's words. Assigned by the caller.
-var engine: Node = null
+var engine: Variant = null
 ## The body. Assigned by the caller.
 var actor: Node3D = null
 ## Node3D the patient faces at the counter (the student camera rig or pharmacist).

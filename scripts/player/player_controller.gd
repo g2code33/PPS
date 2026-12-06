@@ -50,8 +50,8 @@ extends CharacterBody3D
 
 ## Injected by player.gd. Kept as plain references rather than node paths so
 ## this controller can be dropped into a test scene with a stub rig.
-var camera_rig: Node = null
-var visual: Node3D = null
+var camera_rig: Variant = null
+var visual: Variant = null
 
 ## Current planar speed, exposed for the animator and for tests.
 var planar_speed: float = 0.0
@@ -62,7 +62,7 @@ var _facing_yaw: float = 0.0
 var _airborne_time: float = 0.0
 var _was_grounded: bool = true
 
-@onready var _input: Node = $InputRouter
+@onready var _input: Variant = $InputRouter
 
 
 func _ready() -> void:

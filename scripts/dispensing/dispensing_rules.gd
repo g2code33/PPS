@@ -76,8 +76,8 @@ const DOWNSTREAM_AFTER_VALIDITY := [
 
 ## Assigned by the caller. Neither is created here: a service with a lifetime
 ## somebody chooses (ADR-004), not an autoload.
-var database: Node = null
-var inventory: Node = null
+var database: Variant = null
+var inventory: Variant = null
 
 ## Parsed legal reference. Loaded on demand.
 var legal: Dictionary = {}
