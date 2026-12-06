@@ -96,8 +96,12 @@ def check_scene(path: Path, report: Report, root: Path) -> None:
         if not target.exists():
             report.error(rel, f"referenced path does not exist: {ref}")
 
-    # Verify that every connection's `from` node actually exists: a path that
-    # does not resolve fails instantiation with "Couldn't resolve node".
+    # Walk the node declarations in order (Godot writes parents before
+    # children). A node's parent must resolve to a path that itself resolved —
+    # paths are anchored to the scene root, not compounded from their parents'
+    # declared text. A node whose parent does not resolve is dropped at
+    # instantiation ("has vanished"), so we report it and do not let it vouch
+    # for its subtree.
     nodes: set[str] = set()
     for line in text.splitlines():
         m = re.match(r'^\[node name="([^"]+)"(?:\s+type="[^"]+")?(?:\s+parent="([^"]*)")?',
@@ -108,10 +112,14 @@ def check_scene(path: Path, report: Report, root: Path) -> None:
         if parent is None or parent in ("", "."):
             nodes.add(name)
         else:
-            nodes.add(f"{parent}/{name}")
+            if parent not in nodes:
+                report.error(rel, f"node {name} has parent path {parent!r} that does not resolve")
+            else:
+                nodes.add(f"{parent}/{name}")
     for signal, from_, _method in CONN.findall(text):
         if from_ != "." and from_ not in nodes:
             report.error(rel, f"signal {signal} connects from nonexistent node {from_}")
+
 
     # Connections target the scene root (".") in every shipped scene; find the
     # root's script and confirm each connected method exists in it.

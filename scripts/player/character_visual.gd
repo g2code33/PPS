@@ -34,8 +34,10 @@ extends Node3D
 @export var blend_time: float = 0.22
 
 ## In first person the body is hidden but still animated, so that switching to
-## third person does not snap a T-pose into view for a frame.
-@export var visible: bool = true
+## third person does not snap a T-pose into view for a frame. Named body_visible
+## because Node3D already owns a property called visible — redefining it is a
+## hard parse error.
+@export var body_visible: bool = true
 
 var _anim: AnimationPlayer
 var _current: String = ""
@@ -50,7 +52,7 @@ func _ready() -> void:
 	_bind_clip(idle_clip)
 	_bind_clip(walk_clip)
 	_bind_clip(turn_clip)
-	set_body_visible(visible)
+	set_body_visible(body_visible)
 	_play(idle_clip, 0.0)
 
 
@@ -127,7 +129,7 @@ func set_locomotion(speed: float, grounded: bool, _delta: float) -> void:
 
 
 func set_body_visible(is_visible: bool) -> void:
-	visible = is_visible
+	body_visible = is_visible
 	for child in get_children():
 		if child is Node3D:
 			child.visible = is_visible

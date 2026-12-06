@@ -244,7 +244,7 @@ func _attach(obj: Node3D) -> void:
 	# parent recorded so put_down can restore it exactly.
 	if carry_anchor == null:
 		return
-	var original := obj.get_meta("carry_origin", null)
+	var original: Variant = obj.get_meta("carry_origin", null)
 	if original == null:
 		obj.set_meta("carry_origin", obj.get_parent())
 	obj.reparent(carry_anchor, false)

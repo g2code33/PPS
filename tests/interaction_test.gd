@@ -189,7 +189,7 @@ func _test_disabled_action() -> void:
 	var r: Dictionary = _system.call("activate", "read")
 	_check("disabled: reading refused before a measurement",
 		not bool(r.get("ok", true)), str(r))
-	var why := _system.call("prompt_lines")
+	var why: Variant = _system.call("prompt_lines")
 	_check("disabled: the reason is shown to the player",
 		str(why).to_lower().contains("reading"), str(why))
 

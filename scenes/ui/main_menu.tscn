@@ -54,46 +54,46 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 14
 
-[node name="CrossMark" type="Control" parent="BrandColumn"]
+[node name="CrossMark" type="Control" parent="BrandPanel/BrandColumn"]
 custom_minimum_size = Vector2(96, 96)
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="BarV" type="ColorRect" parent="BrandColumn/CrossMark"]
+[node name="BarV" type="ColorRect" parent="BrandPanel/BrandColumn/CrossMark"]
 offset_left = 38.0
 offset_top = 8.0
 offset_right = 58.0
 offset_bottom = 88.0
 color = Color(1, 1, 1, 1)
 
-[node name="BarH" type="ColorRect" parent="BrandColumn/CrossMark"]
+[node name="BarH" type="ColorRect" parent="BrandPanel/BrandColumn/CrossMark"]
 offset_left = 8.0
 offset_top = 38.0
 offset_right = 88.0
 offset_bottom = 58.0
 color = Color(1, 1, 1, 1)
 
-[node name="BrandName" type="Label" parent="BrandColumn"]
+[node name="BrandName" type="Label" parent="BrandPanel/BrandColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 44
 text = "PPS"
 horizontal_alignment = 1
 
-[node name="BrandSub" type="Label" parent="BrandColumn"]
+[node name="BrandSub" type="Label" parent="BrandPanel/BrandColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
 theme_override_font_sizes/font_size = 15
 text = "T H E   P R A C T I C E"
 horizontal_alignment = 1
 
-[node name="BrandRule" type="ColorRect" parent="BrandColumn"]
+[node name="BrandRule" type="ColorRect" parent="BrandPanel/BrandColumn"]
 custom_minimum_size = Vector2(120, 2)
 layout_mode = 2
 size_flags_horizontal = 4
 color = Color(0.949, 0.788, 0.298, 0.9)
 
-[node name="BrandTag" type="Label" parent="BrandColumn"]
+[node name="BrandTag" type="Label" parent="BrandPanel/BrandColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.878, 0.918, 0.898, 1)
 theme_override_font_sizes/font_size = 15
