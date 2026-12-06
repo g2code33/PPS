@@ -274,13 +274,3 @@ static func find_instance(host: Node, wanted: String) -> Node3D:
 		return cursor as Node3D
 	var direct := _first_named(host, wanted)
 	return direct as Node3D
-
-
-static func _first_named(root: Node, wanted: String) -> Node:
-	if root.name == wanted:
-		return root
-	for child in root.get_children():
-		var found := _first_named(child, wanted)
-		if found != null:
-			return found
-	return null
