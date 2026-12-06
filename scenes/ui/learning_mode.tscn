@@ -1,0 +1,188 @@
+[gd_scene load_steps=10 format=3]
+
+; Learning mode selection. Two choices, equally weighted — no dark patterns.
+
+[ext_resource type="Script" path="res://scripts/ui/learning_mode.gd" id="1_mode"]
+[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_guided.svg" id="4_i_guided"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_independent.svg" id="5_i_indep"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="6_i_back"]
+
+[node name="LearningMode" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_theme")
+script = ExtResource("1_mode")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.973, 0.976, 0.98, 1)
+
+[node name="AudioKit" type="Node" parent="."]
+script = ExtResource("3_kit")
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="Column" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Header" type="HBoxContainer" parent="SafeArea/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Back" type="Button" parent="SafeArea/Column/Header"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+icon = ExtResource("6_i_back")
+tooltip_text = "Back to main menu"
+
+[node name="TitleBlock" type="VBoxContainer" parent="SafeArea/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_font_sizes/font_size = 26
+text = "How would you like to practise?"
+
+[node name="Step" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_font_sizes/font_size = 13
+text = "Step 1 of 3 · Learning mode"
+
+[node name="Rule" type="ColorRect" parent="SafeArea/Column"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.949, 0.788, 0.298, 1)
+
+[node name="Cards" type="HBoxContainer" parent="SafeArea/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="GuidedCard" type="PanelContainer" parent="SafeArea/Column/Cards"]
+layout_mode = 2
+custom_minimum_size = Vector2(440, 340)
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Cards/GuidedCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="SafeArea/Column/Cards/GuidedCard/VBox"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+texture = ExtResource("4_i_guided")
+expand_mode = 1
+stretch_mode = 4
+size_flags_horizontal = 4
+
+[node name="Name" type="Label" parent="SafeArea/Column/Cards/GuidedCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+text = "Guided Learning"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="SafeArea/Column/Cards/GuidedCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = "Step-by-step instructions, hints when you need them, demonstrations of the dispensing workflow, and feedback after each important decision."
+autowrap_mode = 3
+custom_minimum_size = Vector2(0, 88)
+horizontal_alignment = 1
+
+[node name="Fits" type="Label" parent="SafeArea/Column/Cards/GuidedCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+text = "Best for: first encounters, new workflows, rebuilding confidence."
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="SafeArea/Column/Cards/GuidedCard/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Select" type="Button" parent="SafeArea/Column/Cards/GuidedCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Select Guided Learning"
+
+[node name="IndependentCard" type="PanelContainer" parent="SafeArea/Column/Cards"]
+layout_mode = 2
+custom_minimum_size = Vector2(440, 340)
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Cards/IndependentCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="SafeArea/Column/Cards/IndependentCard/VBox"]
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+texture = ExtResource("5_i_indep")
+expand_mode = 1
+stretch_mode = 4
+size_flags_horizontal = 4
+
+[node name="Name" type="Label" parent="SafeArea/Column/Cards/IndependentCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+text = "Independent Practice"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="SafeArea/Column/Cards/IndependentCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = "A realistic encounter: no hints, no coaching, independent reasoning across the full workflow — evaluated at the end, exactly as practice feels."
+autowrap_mode = 3
+custom_minimum_size = Vector2(0, 88)
+horizontal_alignment = 1
+
+[node name="Fits" type="Label" parent="SafeArea/Column/Cards/IndependentCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+text = "Best for: consolidating skills you already have. Not a difficulty ranking."
+autowrap_mode = 3
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="SafeArea/Column/Cards/IndependentCard/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Select" type="Button" parent="SafeArea/Column/Cards/IndependentCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Select Independent Practice"
+
+[node name="Footnote" type="Label" parent="SafeArea/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_font_sizes/font_size = 12
+text = "Both modes practise the same skills and are scored identically. The difference is scaffolding, not difficulty — and not a shortcut in either direction."
+autowrap_mode = 2
+horizontal_alignment = 1
+
+[connection signal="pressed" from="SafeArea/Column/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Cards/GuidedCard/VBox/Select" to="." method="_on_guided_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Cards/IndependentCard/VBox/Select" to="." method="_on_independent_pressed"]

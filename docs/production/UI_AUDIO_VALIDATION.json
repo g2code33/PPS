@@ -1,0 +1,32 @@
+{
+  "prompt": "P17 - Professional UI, Audio & User Experience",
+  "date": "2026-12-06",
+  "branch": "arena/e4d6821e-pps",
+  "results": {
+    "python3 tools/ui/validate_ui.py": "PASS (18 scenes, 0 error(s), 0 warning(s))",
+    "gdlint scripts/ui/*.gd scripts/audio/*.gd scripts/gameplay/*.gd tests/ui_test.gd": "PASS (Success: no problems found)",
+    "python3 tools/environment/build_player_world.py": "PASS (pharmacy_play.tscn regenerated; 61 load steps; 30-line diff limited to the overlay layer)",
+    "AUDIO_REGISTER.json cross-check (bytes + wave duration)": "PASS (26/26 files match declared values)",
+    "tools/learning/test_learning.py": "unchanged since P16 (not re-run as part of P17; still recording 163 checks from the P16 run)",
+    "tools/clinical/test_clinical.py": "unchanged since P15/P16 (not re-run as part of P17)"
+  },
+  "not_run": [
+    "Godot runtime — no engine binary exists in this workspace; nothing was rendered, played, measured or profiled",
+    "tests/ui_test.gd — encodes the runtime contract but has never executed; do not claim it passes",
+    "Mobile — untested on every phone, tablet, emulator and GPU; mobile usability is prepared, not complete",
+    "Accessibility audit with assistive technology — none performed",
+    "Audio listening pass — no human has heard any sound; mix, loop seams and loudness are numerically chosen",
+    "npm run dev — not applicable to this prompt; no web server involved"
+  ],
+  "honesty_notes": [
+    "The regenerated pharmacy_play.tscn has never been loaded by Godot; the overlay layer is structurally validated only",
+    "theme/tokens.ttheme has never been parsed by Godot; a stylebox or token name typo would fail at engine load time and is undetectable here",
+    "pps_encounter.cfg is written by the selection flow but consumed by nothing; it is the documented handoff point for a later phase",
+    "ProgressScreen milestone rules are a GDScript mirror of progress_store.py that has never executed; the Python store remains the reference implementation",
+    "No gameplay system was modified for interface reasons; play_session.gd gained only binding calls (HUD menu button -> pause menu; footstep tracker -> body + room audio)",
+    "No accreditation, qualification or certification claim exists anywhere in the UI; disclaimers are present in help.tscn and results_screen.tscn and are machine-checked by validate_ui.py",
+    "All audio is original and synthesised in-repo; no third-party samples; no music is shipped at all",
+    "Medicine records shown by medicine_info.tscn remain source_checked with needs_review true and reviewed_by null; the card states this on every open",
+    "Escape remains owned by player_settings.gd; the pause menu deliberately does not consume it"
+  ]
+}

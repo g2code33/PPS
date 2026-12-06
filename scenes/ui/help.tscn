@@ -1,0 +1,165 @@
+[gd_scene load_steps=6 format=3]
+
+; Help: how to practise — modes, levels, assessment, safety gate, exits.
+
+[ext_resource type="Script" path="res://scripts/ui/help.gd" id="1_help"]
+[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="4_i_back"]
+
+[node name="Help" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_theme")
+script = ExtResource("1_help")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.973, 0.976, 0.98, 1)
+
+[node name="AudioKit" type="Node" parent="."]
+script = ExtResource("3_kit")
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="Column" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="HBoxContainer" parent="SafeArea/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Back" type="Button" parent="SafeArea/Column/Header"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+icon = ExtResource("4_i_back")
+tooltip_text = "Back to main menu"
+
+[node name="TitleBlock" type="VBoxContainer" parent="SafeArea/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_font_sizes/font_size = 26
+text = "How to practise"
+
+[node name="Sub" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_font_sizes/font_size = 13
+text = "Everything you need to know before your first encounter."
+
+[node name="Rule" type="ColorRect" parent="SafeArea/Column"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.949, 0.788, 0.298, 1)
+
+[node name="Scroll" type="ScrollContainer" parent="SafeArea/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 4
+
+[node name="Body" type="VBoxContainer" parent="SafeArea/Column/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="Intro" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = "PPS is a practice environment for pharmacy students. You walk into a community pharmacy, patients come to the counter, and you do the work: greet, listen, ask, check, counsel, dispense — or refer. Every encounter is scored afterwards against a transparent rubric. Nothing here is accredited training, and no mark you receive is a qualification."
+autowrap_mode = 3
+
+[node name="ModesTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+text = "The two learning modes"
+
+[node name="ModesText" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = "Guided Learning — step-by-step instructions, contextual explanations, hints (Foundation allows 6, Intermediate 3, Advanced 1), demonstrations and feedback after each important decision.\n\nIndependent Practice — no hints at all, a realistic encounter, independent clinical reasoning, the complete workflow, and a full evaluation at the end.\n\nBoth modes train the same skills and are scored identically; they differ only in scaffolding."
+autowrap_mode = 3
+
+[node name="LevelsTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+text = "Levels are profiles, not years"
+
+[node name="LevelsText" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = "Foundation, Intermediate and Advanced describe how much help is offered and how complex the cases are: single self-limiting presentations, multi-factor cases, and comorbidity/emergency cases respectively. They are not locked to any course year and nothing promotes you automatically — switching is always allowed."
+autowrap_mode = 3
+
+[node name="ScoringTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+text = "How encounters are scored"
+
+[node name="ScoringText" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = "Each of the thirteen workflow steps (WF-01 to WF-13) is assessed as met, partial or unmet, weighted and normalised across the criteria actually assessed. Ten competency areas are reported separately: information gathering, communication, clinical reasoning, medicine knowledge, prescription assessment, dispensing accuracy, counselling, referral decisions, professional behaviour and patient safety.\n\nOne rule is absolute: a missed red flag, an unsafe decision, or dispensing on a non-supply pathway — any critical failure — caps the encounter at 50 regardless of everything else. Safe practice is not a trade-off.\n\nWhat was not assessed is always shown as not checked — never silently scored as failure."
+autowrap_mode = 3
+
+[node name="FeedbackTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+text = "Reading your feedback"
+
+[node name="FeedbackText" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = "Feedback names what was earned, what was missed, why it matters, what good practice looks like and where to read more — never blame. Weak spots you repeat across encounters are tracked as repeated errors; milestones recognise consistent safe practice. Nothing here confers a qualification, a grade or accreditation."
+autowrap_mode = 3
+
+[node name="SafetyTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.788, 0.471, 0.055, 1)
+text = "When in doubt"
+
+[node name="SafetyText" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = "Referring is always a safe answer. If a case worries you, the right move is to involve a prescriber or send the patient for urgent assessment — the simulation rewards that decision exactly as it should."
+autowrap_mode = 3
+
+[node name="DisclaimerTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+text = "What this is not"
+
+[node name="DisclaimerText" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+text = "Not a diagnostic, triage or prescribing service. Not a substitute for supervision, study or professional judgement. Not accredited, endorsed or approved by any university or regulator. All patients and prescriptions are fictional. No dosing guidance is provided anywhere in the simulation. No patient data is collected, stored or transmitted anywhere."
+autowrap_mode = 3
+
+[connection signal="pressed" from="SafeArea/Column/Back" to="." method="_on_back_pressed"]

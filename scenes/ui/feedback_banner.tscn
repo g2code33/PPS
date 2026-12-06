@@ -1,0 +1,58 @@
+[gd_scene load_steps=6 format=3]
+
+; Feedback banner — bottom-centre, quiet, self-dismisses. No loop, no pulse.
+; With reduced motion the banner still appears; it simply does not fade.
+
+[ext_resource type="Script" path="res://scripts/ui/feedback_banner.gd" id="1_banner"]
+[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_info.svg" id="3_info"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_check.svg" id="4_check"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_warning.svg" id="5_warn"]
+
+[node name="FeedbackBanner" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_banner")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -340.0
+offset_top = -96.0
+offset_right = 340.0
+offset_bottom = -36.0
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+theme = ExtResource("2_theme")
+visible = false
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="Panel/Row"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 4
+texture = ExtResource("3_info")
+
+[node name="Message" type="Label" parent="Panel/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = ""
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Timer" type="Timer" parent="."]
+one_shot = true
+wait_time = 2.4
+
+[connection signal="timeout" from="Timer" to="." method="_on_timeout"]

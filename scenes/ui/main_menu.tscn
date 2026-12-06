@@ -1,0 +1,198 @@
+[gd_scene load_steps=11 format=3]
+
+; Main menu: split layout. Left brand panel (professional green), right menu.
+; No animation, no glow: a pharmacy counter, not an arcade cabinet.
+
+[ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_new_practice.svg" id="4_i_new"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_continue.svg" id="5_i_cont"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_progress.svg" id="6_i_prog"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_settings.svg" id="7_i_sett"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_help.svg" id="8_i_help"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_quit.svg" id="9_i_quit"]
+
+[node name="MainMenu" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_theme")
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(1, 1, 1, 1)
+
+[node name="AudioKit" type="Node" parent="."]
+script = ExtResource("3_kit")
+
+[node name="BrandPanel" type="ColorRect" parent="."]
+offset_right = 430.0
+anchors_preset = 9
+anchor_bottom = 1.0
+anchor_top = 0.0
+anchor_left = 0.0
+anchor_right = 0.0
+color = Color(0.059, 0.42, 0.31, 1)
+grow_horizontal = 1
+grow_vertical = 1
+
+[node name="BrandColumn" type="VBoxContainer" parent="BrandPanel"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -170.0
+offset_right = 180.0
+offset_bottom = 170.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="CrossMark" type="Control" parent="BrandColumn"]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="BarV" type="ColorRect" parent="BrandColumn/CrossMark"]
+offset_left = 38.0
+offset_top = 8.0
+offset_right = 58.0
+offset_bottom = 88.0
+color = Color(1, 1, 1, 1)
+
+[node name="BarH" type="ColorRect" parent="BrandColumn/CrossMark"]
+offset_left = 8.0
+offset_top = 38.0
+offset_right = 88.0
+offset_bottom = 58.0
+color = Color(1, 1, 1, 1)
+
+[node name="BrandName" type="Label" parent="BrandColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 44
+text = "PPS"
+horizontal_alignment = 1
+
+[node name="BrandSub" type="Label" parent="BrandColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
+theme_override_font_sizes/font_size = 15
+text = "T H E   P R A C T I C E"
+horizontal_alignment = 1
+
+[node name="BrandRule" type="ColorRect" parent="BrandColumn"]
+custom_minimum_size = Vector2(120, 2)
+layout_mode = 2
+size_flags_horizontal = 4
+color = Color(0.949, 0.788, 0.298, 0.9)
+
+[node name="BrandTag" type="Label" parent="BrandColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.878, 0.918, 0.898, 1)
+theme_override_font_sizes/font_size = 15
+text = "A community pharmacy in Ghana,\nas a place to practise."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="MenuColumn" type="VBoxContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -270.0
+offset_right = 380.0
+offset_bottom = 270.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="MenuTitle" type="Label" parent="MenuColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+theme_override_font_sizes/font_size = 22
+text = "Main menu"
+
+[node name="MenuSub" type="Label" parent="MenuColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_font_sizes/font_size = 13
+text = "Choose an activity. Escape returns here from anywhere in the practice."
+autowrap_mode = 2
+
+[node name="NewPractice" type="Button" parent="MenuColumn"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+icon = ExtResource("4_i_new")
+text = "New practice"
+alignment = 0
+theme_override_font_sizes/font_size = 17
+
+[node name="ContinuePractice" type="Button" parent="MenuColumn"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+icon = ExtResource("5_i_cont")
+text = "Continue practice"
+alignment = 0
+theme_override_font_sizes/font_size = 17
+
+[node name="Progress" type="Button" parent="MenuColumn"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+icon = ExtResource("6_i_prog")
+text = "Progress & milestones"
+alignment = 0
+theme_override_font_sizes/font_size = 17
+
+[node name="Settings" type="Button" parent="MenuColumn"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+icon = ExtResource("7_i_sett")
+text = "Settings"
+alignment = 0
+theme_override_font_sizes/font_size = 17
+
+[node name="Help" type="Button" parent="MenuColumn"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+icon = ExtResource("8_i_help")
+text = "How to practise"
+alignment = 0
+theme_override_font_sizes/font_size = 17
+
+[node name="Quit" type="Button" parent="MenuColumn"]
+custom_minimum_size = Vector2(380, 52)
+layout_mode = 2
+icon = ExtResource("9_i_quit")
+text = "Quit"
+alignment = 0
+theme_override_font_sizes/font_size = 17
+
+[node name="Footnote" type="Label" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -44.0
+offset_bottom = -16.0
+anchor_left = 0.0
+anchor_right = 1.0
+offset_left = 450.0
+offset_right = -24.0
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_font_sizes/font_size = 12
+text = "PPS v0.1.0-dev · Educational simulation · Not accredited training · No patient data"
+
+[connection signal="pressed" from="MenuColumn/NewPractice" to="." method="_on_new_practice_pressed"]
+[connection signal="pressed" from="MenuColumn/ContinuePractice" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="MenuColumn/Progress" to="." method="_on_progress_pressed"]
+[connection signal="pressed" from="MenuColumn/Settings" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="MenuColumn/Help" to="." method="_on_help_pressed"]
+[connection signal="pressed" from="MenuColumn/Quit" to="." method="_on_quit_pressed"]

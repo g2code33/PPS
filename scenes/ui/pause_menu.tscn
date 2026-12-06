@@ -1,0 +1,95 @@
+[gd_scene load_steps=5 format=3]
+
+; Pause menu — in-game overlay opened from the HUD's Menu button.
+; Escape remains owned by the existing mouse/camera settings panel; this panel
+; deliberately does not claim that key.
+
+[ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_pause"]
+[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_quit.svg" id="4_i_quit"]
+
+[node name="PauseMenu" type="CanvasLayer"]
+layer = 11
+script = ExtResource("1_pause")
+
+[node name="Scrim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.122, 0.149, 0.165, 0.45)
+mouse_filter = 0
+
+[node name="AudioKit" type="Node" parent="."]
+script = ExtResource("3_kit")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -220.0
+offset_right = 240.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+visible = false
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_font_sizes/font_size = 24
+text = "Paused"
+
+[node name="Rule" type="ColorRect" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.949, 0.788, 0.298, 1)
+
+[node name="Resume" type="Button" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Resume"
+
+[node name="Restart" type="Button" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Restart this encounter"
+
+[node name="ReturnToMenu" type="Button" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Return to main menu"
+
+[node name="Quit" type="Button" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+icon = ExtResource("4_i_quit")
+text = "Quit PPS"
+alignment = 0
+
+[node name="Note" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_font_sizes/font_size = 12
+text = "Progress is saved when an encounter ends. Unfinished work in this room is discarded."
+autowrap_mode = 2
+
+[connection signal="pressed" from="Panel/Margin/VBox/Resume" to="." method="close"]
+[connection signal="pressed" from="Panel/Margin/VBox/Restart" to="." method="_on_restart_pressed"]
+[connection signal="pressed" from="Panel/Margin/VBox/ReturnToMenu" to="." method="_on_return_pressed"]
+[connection signal="pressed" from="Panel/Margin/VBox/Quit" to="." method="_on_quit_pressed"]

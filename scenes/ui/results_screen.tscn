@@ -1,0 +1,183 @@
+[gd_scene load_steps=7 format=3]
+
+; Assessment results — the end-of-encounter debrief, driven by set_assessment().
+; Shows the safety cap when it applies; never shames; always non-accredited.
+
+[ext_resource type="Script" path="res://scripts/ui/results_screen.gd" id="1_results"]
+[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_warning.svg" id="4_i_warn"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_check.svg" id="5_i_check"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_info.svg" id="6_i_info"]
+
+[node name="ResultsScreen" type="CanvasLayer"]
+layer = 12
+script = ExtResource("1_results")
+
+[node name="Scrim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.122, 0.149, 0.165, 0.55)
+mouse_filter = 0
+
+[node name="AudioKit" type="Node" parent="."]
+script = ExtResource("3_kit")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -520.0
+offset_top = -310.0
+offset_right = 520.0
+offset_bottom = 310.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+visible = false
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 20
+
+[node name="Column" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Panel/Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleBlock" type="VBoxContainer" parent="Panel/Margin/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="Panel/Margin/Column/Header/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_font_sizes/font_size = 22
+text = "Encounter complete"
+
+[node name="ScenarioCaption" type="Label" parent="Panel/Margin/Column/Header/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+
+[node name="ScoreBlock" type="VBoxContainer" parent="Panel/Margin/Column/Header"]
+layout_mode = 2
+
+[node name="Score" type="Label" parent="Panel/Margin/Column/Header/ScoreBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_font_sizes/font_size = 40
+text = "0"
+horizontal_alignment = 2
+
+[node name="ScoreOf" type="Label" parent="Panel/Margin/Column/Header/ScoreBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_font_sizes/font_size = 12
+text = "out of 100"
+horizontal_alignment = 2
+
+[node name="SafetyBanner" type="PanelContainer" parent="Panel/Margin/Column"]
+layout_mode = 2
+visible = false
+
+[node name="SafetyRow" type="HBoxContainer" parent="Panel/Margin/Column/SafetyBanner"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SafetyIcon" type="TextureRect" parent="Panel/Margin/Column/SafetyBanner/SafetyRow"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+texture = ExtResource("4_i_warn")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="SafetyText" type="Label" parent="Panel/Margin/Column/SafetyBanner/SafetyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.71, 0.2, 0.2, 1)
+text = "Safety issue: a critical criterion failed. The encounter score is capped at 50 regardless of other performance. Safe practice is not a trade-off."
+autowrap_mode = 3
+
+[node name="Rule" type="ColorRect" parent="Panel/Margin/Column"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.949, 0.788, 0.298, 1)
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 4
+custom_minimum_size = Vector2(0, 240)
+
+[node name="Body" type="VBoxContainer" parent="Panel/Margin/Column/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="WellTitle" type="Label" parent="Panel/Margin/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+text = "You did well"
+
+[node name="WellList" type="VBoxContainer" parent="Panel/Margin/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MissedTitle" type="Label" parent="Panel/Margin/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.788, 0.471, 0.055, 1)
+text = "What was missed"
+
+[node name="MissedList" type="VBoxContainer" parent="Panel/Margin/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="AreasTitle" type="Label" parent="Panel/Margin/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = "Suggested areas to practise"
+
+[node name="AreasList" type="VBoxContainer" parent="Panel/Margin/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Footer" type="HBoxContainer" parent="Panel/Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Again" type="Button" parent="Panel/Margin/Column/Footer"]
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+text = "Practise again"
+
+[node name="ReturnToMenu" type="Button" parent="Panel/Margin/Column/Footer"]
+custom_minimum_size = Vector2(200, 48)
+layout_mode = 2
+text = "Return to main menu"
+
+[node name="Disclaimer" type="Label" parent="Panel/Margin/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_font_sizes/font_size = 11
+text = "Educational feedback from an unaccredited training simulation. Not a clinical verdict, not a professional qualification, not accreditation."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[connection signal="pressed" from="Panel/Margin/Column/Footer/Again" to="." method="_on_again_pressed"]
+[connection signal="pressed" from="Panel/Margin/Column/Footer/ReturnToMenu" to="." method="_on_return_pressed"]

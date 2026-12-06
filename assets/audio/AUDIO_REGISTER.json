@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "generated_by": "tools/audio/generate_audio.py",
+  "note": "Every file in this directory is synthesised in-repo by the generator above. No third-party audio, no samples, no downloads. Licence: original to this project (effectively CC0 for the audio files themselves).",
+  "limitations": [
+    "ambience_distant_street.wav is a synthesised distant-traffic approximation, not a recording of any real place and not verifiably Ghanaian.",
+    "No voice or music is included; the GDD makes voice a stretch goal and forbids music during consultations.",
+    "UI sounds are quiet, short and non-musical (GDD section 10)."
+  ],
+  "files": [
+    {
+      "file": "assets/audio/original/ambience_distant_street.wav",
+      "seconds": 20.0,
+      "bytes": 882044
+    },
+    {
+      "file": "assets/audio/original/ambience_pharmacy_room.wav",
+      "seconds": 20.0,
+      "bytes": 882044
+    },
+    {
+      "file": "assets/audio/original/bp_inflate.wav",
+      "seconds": 1.45,
+      "bytes": 63988
+    },
+    {
+      "file": "assets/audio/original/counter_bell.wav",
+      "seconds": 0.6,
+      "bytes": 26504
+    },
+    {
+      "file": "assets/audio/original/door_close.wav",
+      "seconds": 0.26,
+      "bytes": 11510
+    },
+    {
+      "file": "assets/audio/original/door_open.wav",
+      "seconds": 0.48,
+      "bytes": 21210
+    },
+    {
+      "file": "assets/audio/original/equipment_confirm.wav",
+      "seconds": 0.09,
+      "bytes": 4012
+    },
+    {
+      "file": "assets/audio/original/footstep_hard_01.wav",
+      "seconds": 0.11,
+      "bytes": 4894
+    },
+    {
+      "file": "assets/audio/original/footstep_hard_02.wav",
+      "seconds": 0.11,
+      "bytes": 4894
+    },
+    {
+      "file": "assets/audio/original/footstep_hard_03.wav",
+      "seconds": 0.11,
+      "bytes": 4894
+    },
+    {
+      "file": "assets/audio/original/footstep_hard_04.wav",
+      "seconds": 0.11,
+      "bytes": 4894
+    },
+    {
+      "file": "assets/audio/original/label_printer.wav",
+      "seconds": 0.69,
+      "bytes": 30456
+    },
+    {
+      "file": "assets/audio/original/page_turn.wav",
+      "seconds": 0.16,
+      "bytes": 7100
+    },
+    {
+      "file": "assets/audio/original/scale_beep.wav",
+      "seconds": 0.23,
+      "bytes": 10184
+    },
+    {
+      "file": "assets/audio/original/thermometer_beep.wav",
+      "seconds": 0.165,
+      "bytes": 7316
+    },
+    {
+      "file": "assets/audio/original/ui_back.wav",
+      "seconds": 0.06,
+      "bytes": 2690
+    },
+    {
+      "file": "assets/audio/original/ui_click.wav",
+      "seconds": 0.06,
+      "bytes": 2688
+    },
+    {
+      "file": "assets/audio/original/ui_confirm.wav",
+      "seconds": 0.15,
+      "bytes": 6656
+    },
+    {
+      "file": "assets/audio/original/ui_error.wav",
+      "seconds": 0.23,
+      "bytes": 10184
+    },
+    {
+      "file": "assets/audio/original/ui_hover.wav",
+      "seconds": 0.018,
+      "bytes": 836
+    },
+    {
+      "file": "assets/audio/original/ui_notice.wav",
+      "seconds": 0.18,
+      "bytes": 7982
+    },
+    {
+      "file": "assets/audio/original/ui_panel_close.wav",
+      "seconds": 0.1,
+      "bytes": 4454
+    },
+    {
+      "file": "assets/audio/original/ui_panel_open.wav",
+      "seconds": 0.1,
+      "bytes": 4454
+    },
+    {
+      "file": "assets/audio/original/ui_safety.wav",
+      "seconds": 0.38,
+      "bytes": 16802
+    },
+    {
+      "file": "assets/audio/original/ui_toggle_off.wav",
+      "seconds": 0.03,
+      "bytes": 1366
+    },
+    {
+      "file": "assets/audio/original/ui_toggle_on.wav",
+      "seconds": 0.03,
+      "bytes": 1366
+    }
+  ]
+}

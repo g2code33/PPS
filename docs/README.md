@@ -20,6 +20,7 @@ update it in the same change that alters the thing it describes.
 | --- | --- |
 | [`design/GAME_DESIGN_DOCUMENT.md`](design/GAME_DESIGN_DOCUMENT.md) | Core loop, the 13-step workflow (`WF-01…13`), modes, patient model, assessment philosophy |
 | [`design/VISUAL_DESIGN_BIBLE.md`](design/VISUAL_DESIGN_BIBLE.md) | Visual thesis, palette, materials, lighting, realism rules, UI layout |
+| [`design/UI_AUDIO_DESIGN.md`](design/UI_AUDIO_DESIGN.md) | **UI & audio system: palette, typography, screen inventory, overlay rules, audio buses & inventory, accessibility, mobile status — every claim labelled verified or not** |
 | [`design/PHARMACY_ARCHITECTURAL_BLUEPRINT.md`](design/PHARMACY_ARCHITECTURAL_BLUEPRINT.md) | **Start here for the building.** Final dimensions, banding logic, sightlines, lighting, materials, open assumptions |
 | [`design/PHARMACY_FLOOR_PLAN.md`](design/PHARMACY_FLOOR_PLAN.md) | Coordinate tables (generated), zones, partitions, openings, circulation corridors |
 | [`design/PHARMACY_ZONE_SPECIFICATIONS.md`](design/PHARMACY_ZONE_SPECIFICATIONS.md) | Per-zone functional requirements, Z1–Z10 |
@@ -67,6 +68,8 @@ update it in the same change that alters the thing it describes.
 | [`technical/CLINICAL_PRACTICE_FOUNDATION.md`](technical/CLINICAL_PRACTICE_FOUNDATION.md) | The clinical layer: reasoning model, safety gate, evidence grading, equipment binding, referral discipline |
 | [`production/LEARNING_AND_ASSESSMENT_PRODUCTION_REPORT.md`](production/LEARNING_AND_ASSESSMENT_PRODUCTION_REPORT.md) | **PROMPT 16 report: learning modes, scenario engine, pp_wf_rubric_v1, safety gate, 163 tests, no runtime** |
 | [`production/LEARNING_VALIDATION.json`](production/LEARNING_VALIDATION.json) | Machine-readable validation record for PROMPT 16 |
+| [`production/UI_AUDIO_PRODUCTION_REPORT.md`](production/UI_AUDIO_PRODUCTION_REPORT.md) | **PROMPT 17 report: professional UI, audio kit, overlay layer, 0 validator errors, no engine run — not render/device verified** |
+| [`production/UI_AUDIO_VALIDATION.json`](production/UI_AUDIO_VALIDATION.json) | Machine-readable validation record for PROMPT 17 |
 | [`technical/LEARNING_MODES_AND_ASSESSMENT.md`](technical/LEARNING_MODES_AND_ASSESSMENT.md) | Learning & assessment: Guided vs Independent, competency levels, scoring model, milestones, privacy-conscious persistence |
 | [`technical/DISPENSING_WORKFLOW.md`](technical/DISPENSING_WORKFLOW.md) | The dispensing engine: three-state checks, decision policy, sixteen steps, label, audit |
 | [`design/PHARMACY_ENVIRONMENT_AS_BUILT.md`](design/PHARMACY_ENVIRONMENT_AS_BUILT.md) | The room as built: zone table, lighting values, known limitations |
@@ -76,6 +79,8 @@ update it in the same change that alters the thing it describes.
 
 | Path | Purpose |
 | --- | --- |
+| `tools/ui/validate_ui.py` | P17: scene structure, resource refs, connection targets, audio-register bytes/duration, disclaimers, 44 px button floor |
+| `tools/audio/generate_audio.py` | P17: synthesises the 26 original WAVs; writes `AUDIO_REGISTER.json` |
 | `tools/validate_assets.py` | Enforces `ASSET_STANDARD.md` §8.1 on every `.glb`; cross-checks the register |
 | `tools/floorplan/generate_floorplan.py` | Generates the floor-plan SVGs and **validates** zone/furniture/corridor geometry |
 | `tools/floorplan/plan_data.py` | Single source of truth for every coordinate in the design docs |

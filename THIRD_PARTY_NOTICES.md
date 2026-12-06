@@ -19,8 +19,16 @@ _None selected yet._ Candidate: Inter or Source Sans 3 (both SIL Open Font Licen
 here and shown on the in-game Credits screen.
 
 ## Creative assets (3D, textures, audio)
-_None imported._ Every imported asset will be listed here if its licence requires
-attribution. See `docs/ASSET_REGISTER.md` §"Attribution obligations outstanding".
+- **UI icons** (`assets/ui/icons/*.svg`, 18 files) — original vector artwork drawn for
+  this project; no external source. Licence: original to this project.
+- **Audio** (`assets/audio/original/*.wav`, 26 files) — synthesised in-repo by
+  `tools/audio/generate_audio.py` (mathematical synthesis: oscillators, envelopes,
+  filtered noise). No samples, no downloads, no third-party recordings.
+  Licence: original to this project. Full provenance: `assets/audio/AUDIO_REGISTER.json`.
+- **3D environment, characters and props** — every imported asset is listed in
+  `docs/ASSET_REGISTER.md` with its source and licence; no attribution obligations are
+  outstanding at the time of writing.
+- No music is shipped. Silence is a deliberate part of the consultation design.
 
 ## Code libraries / addons
 _None._

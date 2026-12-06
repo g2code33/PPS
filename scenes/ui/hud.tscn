@@ -1,0 +1,65 @@
+[gd_scene load_steps=6 format=3]
+
+; HUD drop-in: thin objective line top-centre + menu button top-right.
+; One panel at a time; never covers the counter; no icons without words.
+
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
+[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="PackedScene" path="res://scenes/ui/feedback_banner.tscn" id="3_banner"]
+
+[node name="Hud" type="CanvasLayer"]
+layer = 5
+script = ExtResource("1_hud")
+
+[node name="Root" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="ObjectivePanel" type="PanelContainer" parent="Root"]
+anchors_preset = 10
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = 420.0
+offset_top = 16.0
+offset_right = -420.0
+offset_bottom = 52.0
+grow_horizontal = 2
+theme = ExtResource("2_theme")
+visible = false
+mouse_filter = 2
+
+[node name="ObjectiveRow" type="HBoxContainer" parent="Root/ObjectivePanel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ObjectiveTag" type="Label" parent="Root/ObjectivePanel/ObjectiveRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
+text = "OBJECTIVE"
+
+[node name="ObjectiveText" type="Label" parent="Root/ObjectivePanel/ObjectiveRow"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = ""
+vertical_alignment = 1
+
+[node name="MenuButton" type="Button" parent="Root"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -108.0
+offset_top = 16.0
+offset_right = -24.0
+offset_bottom = 60.0
+text = "Menu"
+custom_minimum_size = Vector2(44, 44)
+theme = ExtResource("2_theme")
+tooltip_text = "Open the pause menu"
+
+[node name="FeedbackBanner" parent="Root" instance=ExtResource("3_banner")]
+
+[connection signal="pressed" from="Root/MenuButton" to="." method="_on_menu_button_pressed"]

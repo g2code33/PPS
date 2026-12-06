@@ -1,0 +1,87 @@
+[gd_scene load_steps=5 format=3]
+
+; Clinical measurements card — renders a reading dict; measures nothing.
+; Missing values show as "—" with an explicit "not taken" note. No range checks.
+
+[ext_resource type="Script" path="res://scripts/ui/measurements_card.gd" id="1_card"]
+[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
+
+[node name="MeasurementsCard" type="CanvasLayer"]
+layer = 8
+script = ExtResource("1_card")
+
+[node name="Scrim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.122, 0.149, 0.165, 0.4)
+mouse_filter = 0
+
+[node name="AudioKit" type="Node" parent="."]
+script = ExtResource("3_kit")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -300.0
+offset_top = -242.0
+offset_right = 300.0
+offset_bottom = 242.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Title" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_font_sizes/font_size = 22
+text = "Clinical measurements"
+
+[node name="Disclaimer" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+text = "Values shown exactly as recorded. This panel interprets nothing — interpretation belongs to the prescriber."
+autowrap_mode = 3
+
+[node name="Rule" type="ColorRect" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 1)
+layout_mode = 2
+color = Color(0.902, 0.914, 0.922, 1)
+
+[node name="Grid" type="GridContainer" parent="Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+columns = 2
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 10
+
+[node name="Footnote" type="Label" parent="Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+text = "A dash means the reading was not taken this encounter — never a hidden or assumed value."
+autowrap_mode = 3
+
+[node name="Close" type="Button" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(140, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Close"
+
+[connection signal="pressed" from="Panel/Margin/VBox/Close" to="." method="close"]

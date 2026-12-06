@@ -17,6 +17,10 @@ extends Node3D
 
 @onready var _player: Node3D = $Player
 @onready var _settings: CanvasLayer = $PlayerSettings
+@onready var _hud: CanvasLayer = $Hud
+@onready var _pause: CanvasLayer = $PauseMenu
+@onready var _footsteps: Node = $Footsteps
+@onready var _room_audio: Node = $RoomAudio
 
 
 func _ready() -> void:
@@ -25,8 +29,20 @@ func _ready() -> void:
 	var router: Node = _player.get_node_or_null("Body/InputRouter")
 	if router != null:
 		_settings.call("bind", router)
+		_pause.call("bind", router)
 	else:
 		push_warning("PlaySession: player has no InputRouter; settings cannot bind")
+
+	# HUD's Menu button opens the pause menu. One owner of that gesture:
+	# the HUD never owns a screen of its own.
+	if _hud.has_signal("menu_requested"):
+		_hud.connect("menu_requested", Callable(_pause, "toggle"))
+
+	# Footsteps are observed, never commanded: the tracker reads the body's
+	# public speed and asks the room's audio kit to play the next step.
+	var body: Node3D = _player.get_node_or_null("Body")
+	if body != null and _footsteps != null and _room_audio != null:
+		_footsteps.call("bind", body, _room_audio)
 
 	if resolve_spawn_on_ready:
 		if not _player.call("spawn_at_marker", self, default_spawn_id):

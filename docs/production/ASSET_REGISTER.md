@@ -316,6 +316,23 @@ stage-3 in-engine import, which is the other condition for `integrated`.
 
 ---
 
+## 13. Interface icons and audio (UI layer)
+
+All UI icons and all audio files are original works created for this project. The 18
+SVG icons were drawn as vector art for the interface; the 26 WAV files are synthesised
+in-repo by `tools/audio/generate_audio.py` (oscillators, envelopes, filtered noise;
+no samples, no downloads, nothing third-party). Per-file provenance for audio lives in
+`assets/audio/AUDIO_REGISTER.json`. Licence for everything in this section: original
+to this project. Status `integrated` for the UI layer (they are referenced by the
+shipped UI scenes) and `approved` for audio until the in-engine audition stage can run.
+
+| asset_id | Name | Category | Source | Creator | Location | Licence | Attribution | Commercial | Modifications | Acquired | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `PPS_AUD_UI_ICONS` | Interface icon set (18 icons) | AUD | n/a — self-authored SVGs | PPS | `assets/ui/icons/` | original to project | No | Yes | n/a | 2026-12-06 | integrated |
+| `PPS_AUD_ORIGINAL_SET` | Synthesised audio set (26 files) | AUD | n/a — synthesised by `tools/audio/generate_audio.py` | PPS | `assets/audio/original/` | original to project | No | Yes | n/a | 2026-12-06 | approved |
+
+---
+
 ## Software and engine
 
 | asset_id | Name | Category | Source | Creator | Location | Licence | Attribution | Commercial | Modifications | Acquired | Status |

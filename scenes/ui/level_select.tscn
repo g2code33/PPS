@@ -1,0 +1,236 @@
+[gd_scene load_steps=10 format=3]
+
+; Competency level selection — configurable profiles from data/learning/levels.json,
+; never a hardcoded academic year. Cards mirror the shipped profiles; the
+; validator pins the copy to the data file so they cannot drift silently.
+
+[ext_resource type="Script" path="res://scripts/ui/level_select.gd" id="1_level"]
+[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_foundation.svg" id="4_i_found"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_intermediate.svg" id="5_i_inter"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_advanced.svg" id="6_i_adv"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="7_i_back"]
+
+[node name="LevelSelect" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_theme")
+script = ExtResource("1_level")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.973, 0.976, 0.98, 1)
+
+[node name="AudioKit" type="Node" parent="."]
+script = ExtResource("3_kit")
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="Column" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="Header" type="HBoxContainer" parent="SafeArea/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Back" type="Button" parent="SafeArea/Column/Header"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+icon = ExtResource("7_i_back")
+tooltip_text = "Back to learning mode"
+
+[node name="TitleBlock" type="VBoxContainer" parent="SafeArea/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_font_sizes/font_size = 26
+text = "Where are you starting from?"
+
+[node name="Step" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_font_sizes/font_size = 13
+text = "Step 2 of 3 · Competency level"
+
+[node name="Rule" type="ColorRect" parent="SafeArea/Column"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.949, 0.788, 0.298, 1)
+
+[node name="Cards" type="HBoxContainer" parent="SafeArea/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="FoundationCard" type="PanelContainer" parent="SafeArea/Column/Cards"]
+layout_mode = 2
+custom_minimum_size = Vector2(360, 330)
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Cards/FoundationCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="SafeArea/Column/Cards/FoundationCard/VBox"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = ExtResource("4_i_found")
+expand_mode = 1
+stretch_mode = 4
+size_flags_horizontal = 4
+
+[node name="Name" type="Label" parent="SafeArea/Column/Cards/FoundationCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+text = "Foundation"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="SafeArea/Column/Cards/FoundationCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = "Single self-limiting cases, complete information offered up front, one medicine at a time, core workflow steps."
+autowrap_mode = 3
+custom_minimum_size = Vector2(0, 80)
+horizontal_alignment = 1
+
+[node name="Hints" type="Label" parent="SafeArea/Column/Cards/FoundationCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+text = "Guided mode allows 6 hints"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="SafeArea/Column/Cards/FoundationCard/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Select" type="Button" parent="SafeArea/Column/Cards/FoundationCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Start at Foundation"
+
+[node name="IntermediateCard" type="PanelContainer" parent="SafeArea/Column/Cards"]
+layout_mode = 2
+custom_minimum_size = Vector2(360, 330)
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Cards/IntermediateCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="SafeArea/Column/Cards/IntermediateCard/VBox"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = ExtResource("5_i_inter")
+expand_mode = 1
+stretch_mode = 4
+size_flags_horizontal = 4
+
+[node name="Name" type="Label" parent="SafeArea/Column/Cards/IntermediateCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+text = "Intermediate"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="SafeArea/Column/Cards/IntermediateCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = "Cases with a twist, some information must be elicited, realistic OTC and caution flags, full workflow in realistic order."
+autowrap_mode = 3
+custom_minimum_size = Vector2(0, 80)
+horizontal_alignment = 1
+
+[node name="Hints" type="Label" parent="SafeArea/Column/Cards/IntermediateCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+text = "Guided mode allows 3 hints"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="SafeArea/Column/Cards/IntermediateCard/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Select" type="Button" parent="SafeArea/Column/Cards/IntermediateCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Start at Intermediate"
+
+[node name="AdvancedCard" type="PanelContainer" parent="SafeArea/Column/Cards"]
+layout_mode = 2
+custom_minimum_size = Vector2(360, 330)
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Cards/AdvancedCard"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Icon" type="TextureRect" parent="SafeArea/Column/Cards/AdvancedCard/VBox"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+texture = ExtResource("6_i_adv")
+expand_mode = 1
+stretch_mode = 4
+size_flags_horizontal = 4
+
+[node name="Name" type="Label" parent="SafeArea/Column/Cards/AdvancedCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+text = "Advanced"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="SafeArea/Column/Cards/AdvancedCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+text = "Comorbidity and emergency cases, incomplete or conflicting information, high-risk medicines, practise under realistic pressure."
+autowrap_mode = 3
+custom_minimum_size = Vector2(0, 80)
+horizontal_alignment = 1
+
+[node name="Hints" type="Label" parent="SafeArea/Column/Cards/AdvancedCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+text = "Guided mode allows 1 hint"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="SafeArea/Column/Cards/AdvancedCard/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Select" type="Button" parent="SafeArea/Column/Cards/AdvancedCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "Start at Advanced"
+
+[node name="Footnote" type="Label" parent="SafeArea/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_font_sizes/font_size = 12
+text = "Levels are practice profiles, not course years. You can switch level at any time — nothing here is locked, graded or certificated."
+autowrap_mode = 2
+horizontal_alignment = 1
+
+[connection signal="pressed" from="SafeArea/Column/Back" to="." method="_on_back_pressed"]

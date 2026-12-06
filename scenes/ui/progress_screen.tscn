@@ -1,0 +1,116 @@
+[gd_scene load_steps=6 format=3]
+
+; Progress & milestones: reads the local, pseudonymous progress record
+; (user://progress.json, schema v1). Contains no personal data — by schema.
+
+[ext_resource type="Script" path="res://scripts/ui/progress_screen.gd" id="1_progress"]
+[ext_resource type="Theme" path="res://theme/tokens.ttheme" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="4_i_back"]
+
+[node name="ProgressScreen" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_theme")
+script = ExtResource("1_progress")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.973, 0.976, 0.98, 1)
+
+[node name="AudioKit" type="Node" parent="."]
+script = ExtResource("3_kit")
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="Column" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="HBoxContainer" parent="SafeArea/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Back" type="Button" parent="SafeArea/Column/Header"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+icon = ExtResource("4_i_back")
+tooltip_text = "Back to main menu"
+
+[node name="TitleBlock" type="VBoxContainer" parent="SafeArea/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_font_sizes/font_size = 26
+text = "Progress & milestones"
+
+[node name="Sub" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_font_sizes/font_size = 13
+text = "Stored on this device, pseudonymously. Milestones recognise practice; they confer nothing."
+
+[node name="Rule" type="ColorRect" parent="SafeArea/Column"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.949, 0.788, 0.298, 1)
+
+[node name="Scroll" type="ScrollContainer" parent="SafeArea/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 4
+
+[node name="Body" type="VBoxContainer" parent="SafeArea/Column/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="Summary" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="EmptyState" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+text = "No encounters completed yet. Your first encounter will appear here — complete any scenario in either mode."
+autowrap_mode = 2
+visible = false
+
+[node name="MilestonesTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+text = "Milestones"
+
+[node name="Milestones" type="GridContainer" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+columns = 4
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+size_flags_horizontal = 3
+
+[node name="RecentTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+text = "Recent encounters"
+
+[node name="Recent" type="VBoxContainer" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[connection signal="pressed" from="SafeArea/Column/Back" to="." method="_on_back_pressed"]
