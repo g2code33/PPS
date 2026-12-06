@@ -62,13 +62,13 @@ func _fill_from(assessment: Dictionary) -> void:
 		Color(0.71, 0.2, 0.2, 1) if capped else Color(0.059, 0.42, 0.31, 1))
 
 	var feedback: Dictionary = assessment.get("feedback", {})
+	var muted := Color(0.31, 0.357, 0.384, 1)
 
 	_clear(_well_list)
 	for item in feedback.get("did_well", []):
 		var tick_green := Color(0.059, 0.42, 0.31, 1)
 		_well_list.add_child(_line("✓  %s" % str(item.get("text", "")), tick_green, 13))
 	if _well_list.get_child_count() == 0:
-		var muted := Color(0.31, 0.357, 0.384, 1)
 		_well_list.add_child(_line("Nothing recordable this time — start small.", muted, 13))
 
 	_clear(_missed_list)
