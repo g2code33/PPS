@@ -1,0 +1,17 @@
+{
+  "id": "cc_standard_10",
+  "label": "Standard 10-section medicine counselling completeness checklist",
+  "description": "The ten sections a complete counselling conversation covers. Educational checklist, used by clinical scenarios and by the counselling evaluator. Completeness means every section was either covered or explicitly shown not to apply — silence is a gap.",
+  "sections": [
+    { "id": "use", "label": "Medicine use", "required": true },
+    { "id": "dose_and_timing", "label": "Dose and timing", "required": true },
+    { "id": "administration_technique", "label": "Administration technique", "required": true },
+    { "id": "duration", "label": "Duration of treatment", "required": true },
+    { "id": "missed_dose", "label": "Missed-dose guidance", "required": true },
+    { "id": "common_adverse_effects", "label": "Common adverse effects", "required": true },
+    { "id": "important_warnings", "label": "Important warnings", "required": true },
+    { "id": "storage", "label": "Storage", "required": true },
+    { "id": "follow_up", "label": "Follow-up", "required": true },
+    { "id": "when_to_seek_attention", "label": "When to seek medical attention", "required": true }
+  ]
+}

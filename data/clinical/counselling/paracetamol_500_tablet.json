@@ -1,0 +1,74 @@
+{
+  "id": "cns_paracetamol_500_tablet",
+  "medicine_id": "paracetamol_500_tablet",
+  "sections": {
+    "use": {
+      "content": "Relief of mild to moderate pain and symptomatic relief of fever.",
+      "evidence": "source_checked",
+      "source": "ref_pch_paracetamol",
+      "note": "Verbatim indication set of the cited monograph; NAFDAC SmPC lists the same indication scope for the 500 mg strength."
+    },
+    "dose_and_timing": {
+      "content": "The simulation deliberately does not state a dose or dosing interval: no pharmacist has signed a dose rule for this record, and inventing one would put an unverified dose in front of learners. Dose and timing must be taken from the product label and the prescriber's or pharmacist's directions. Where any other paracetamol-containing product is involved, all such products count together toward the total daily dose.",
+      "evidence": "illustrative",
+      "source": "ref_pch_paracetamol",
+      "note": "Illustrative teaching statement, not dosing guidance. The warning content is source_checked; the refusal to state a dose is a deliberate repository constraint (CLINICAL_CONTENT_SPEC §2.2)."
+    },
+    "administration_technique": {
+      "content": "Swallow the tablet with a glass of water. Do not chew or crush unless the label or a pharmacist directs it.",
+      "evidence": "illustrative",
+      "source": "ref_nafdac_paracetamol_smpc",
+      "note": "Generic administration guidance labelled illustrative; the cited SmPC covers indications and contraindications and has not been read for administration instructions."
+    },
+    "duration": {
+      "content": "For short-term symptomatic relief. If pain or fever persists, worsens, or keeps recurring, stop self-medicating and seek assessment from a prescriber or pharmacist.",
+      "evidence": "illustrative",
+      "source": "ref_ghana_stg_2017",
+      "note": "Illustrative self-care safety statement. The Ghana STG does contain Fever (ch.18 §182, pp.468-471) and Headache (ch.9 §65, pp.193-196) chapters; its recommendations on treatment duration have NOT been read and are not restated here."
+    },
+    "missed_dose": {
+      "content": "If a scheduled dose is forgotten, take it when remembered unless it is nearly time for the next dose; never double a dose to catch up. For doses taken only when needed, a missed dose simply means taking the next dose when needed, respecting the interval on the label.",
+      "evidence": "illustrative",
+      "source": "ref_pch_paracetamol",
+      "note": "Illustrative practical guidance; no dose interval is stated because none has been verified for this record."
+    },
+    "common_adverse_effects": {
+      "content": "Adverse effects at therapeutic doses are uncommon.",
+      "evidence": "source_checked",
+      "source": "ref_pch_paracetamol",
+      "note": "Monograph wording carried into this record without embellishment."
+    },
+    "important_warnings": {
+      "content": "Do not combine with any other product that also contains paracetamol (cold and flu remedies, combination painkillers); the paracetamol content of all such products must be counted together toward the total daily dose. Do not take if you are allergic (hypersensitive) to paracetamol or any excipient. If too much has been taken, seek emergency care immediately, even if you feel well.",
+      "evidence": "source_checked",
+      "source": "ref_pch_paracetamol",
+      "note": "Combination-product warning and the uncommon-adverse-effects statement are source_checked against the cited monograph; the hypersensitivity contraindication is source_checked against the NAFDAC SmPC (§4.3). The overdose action is a safety imperative labelled within this section; acute-overdose management is explicitly out of scope for this simulation."
+    },
+    "storage": {
+      "content": "Keep in the original pack in a cool, dry place and out of the sight and reach of children. Do not use after the expiry date on the pack.",
+      "evidence": "illustrative",
+      "source": "ref_nafdac_paracetamol_smpc",
+      "note": "Generic storage guidance labelled illustrative; the cited SmPC has not been read for its storage section. No temperature limit is stated because none has been verified."
+    },
+    "follow_up": {
+      "content": "If symptoms are not improving within a few days, are worsening, or keep returning, book a review with a prescriber or pharmacist rather than continuing unsupervised treatment.",
+      "evidence": "illustrative",
+      "source": "ref_ghana_stg_2017",
+      "note": "Illustrative safety-netting advice; the STG fever/headache chapters have not been read for their follow-up recommendations."
+    },
+    "when_to_seek_attention": {
+      "content": "Seek urgent care immediately if: a child develops danger signs (unable to drink or breastfeed, vomits everything, has had convulsions, is lethargic or unconscious); fever is very high or not settling with simple measures; or an adult develops severe or sudden-onset headache, stiff neck, confusion, vision problems or a rash that does not blanch. If you suspect an overdose, treat it as an emergency.",
+      "evidence": "source_checked",
+      "source": "ref_imci_chart_2014",
+      "note": "Childhood danger signs are source_checked against the IMCI chart booklet (general danger signs, urgent referral). The adult neurological warning signs are illustrative red-flag teaching points aligned to the headache chapter of the Ghana STG (§65, pp.193-196), whose content has not been read; they are escalation prompts, not diagnostic criteria."
+    }
+  },
+  "source": "ref_pch_paracetamol",
+  "verification": {
+    "status": "source_checked",
+    "sources": ["ref_pch_paracetamol", "ref_nafdac_paracetamol_smpc", "ref_imci_chart_2014", "ref_ghana_stg_2017"],
+    "reviewed_by": null,
+    "date_checked": "2026-12-06"
+  },
+  "needs_review": true
+}

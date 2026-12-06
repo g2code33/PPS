@@ -1,0 +1,59 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pp://data/clinical/schema/measurement_protocol.schema.json",
+  "title": "PPS measurement protocol (P15)",
+  "description": "Procedural checklists for clinical observations performed on the 3D equipment. Steps are educational technique checks, grounded in the cited source. Readings themselves are authored scenario data; the equipment never fabricates a value.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol_set_id", "protocols"],
+  "properties": {
+    "protocol_set_id": { "const": "measurement_protocols_v1" },
+    "protocols": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "equipment_id", "steps", "common_errors", "source", "evidence", "needs_review"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^mp_[a-z0-9_]+$" },
+          "label": { "type": "string", "minLength": 8 },
+          "equipment_id": {
+            "enum": ["IX_BP_MONITOR", "IX_WEIGHING_SCALE", "IX_STADIOMETER", "IX_ITEM_THERMOMETER", "IX_CHAIR_MEASURE"]
+          },
+          "steps": {
+            "type": "array",
+            "minItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "label", "required"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+                "label": { "type": "string", "minLength": 8 },
+                "required": { "type": "boolean" }
+              }
+            }
+          },
+          "common_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "label", "effect", "feedback"],
+              "properties": {
+                "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+                "label": { "type": "string", "minLength": 8 },
+                "effect": { "type": "string", "minLength": 8 },
+                "feedback": { "type": "string", "minLength": 12 }
+              }
+            }
+          },
+          "source": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" },
+          "evidence": { "enum": ["source_checked", "toc_verified", "illustrative"] },
+          "needs_review": { "const": true }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,280 @@
+{
+  "protocol_set_id": "measurement_protocols_v1",
+  "protocols": [
+    {
+      "id": "mp_bp_adult",
+      "label": "Blood pressure measurement, adult, upper-arm seated method",
+      "equipment_id": "IX_BP_MONITOR",
+      "steps": [
+        {
+          "id": "rest_5_min",
+          "label": "Patient resting quietly in a chair for at least 5 minutes before measurement",
+          "required": true
+        },
+        {
+          "id": "empty_bladder",
+          "label": "Patient has emptied their bladder before the measurement",
+          "required": false
+        },
+        {
+          "id": "no_caffeine_smoking_exercise_30min",
+          "label": "No food, caffeine, smoking or exercise for at least 30 minutes before measurement",
+          "required": false
+        },
+        {
+          "id": "seat_back_supported",
+          "label": "Seated with back supported",
+          "required": true
+        },
+        {
+          "id": "feet_flat_legs_uncrossed",
+          "label": "Feet flat on the floor, legs uncrossed",
+          "required": true
+        },
+        {
+          "id": "arm_at_heart_level",
+          "label": "Arm supported with the middle of the cuff at the level of the right atrium (heart level)",
+          "required": true
+        },
+        {
+          "id": "cuff_bare_arm",
+          "label": "Cuff placed on the bare arm, not over clothing",
+          "required": true
+        },
+        {
+          "id": "cuff_correct_size",
+          "label": "Cuff bladder encircles 75-100% of the upper-arm circumference with a bladder width of about 40%",
+          "required": true
+        },
+        {
+          "id": "no_talking",
+          "label": "Neither patient nor measurer talks during the measurement",
+          "required": true
+        },
+        {
+          "id": "second_reading_1_min_apart",
+          "label": "A repeat measurement taken at least 1 minute later and the average used for decision-making",
+          "required": false
+        }
+      ],
+      "common_errors": [
+        {
+          "id": "talked_during",
+          "label": "Patient or measurer talked during measurement",
+          "effect": "Reading elevated by up to 10 mmHg",
+          "feedback": "Talking or active listening during measurement raises the reading; repeat it in silence."
+        },
+        {
+          "id": "legs_crossed",
+          "label": "Legs crossed during measurement",
+          "effect": "Reading elevated by roughly 2-8 mmHg",
+          "feedback": "Crossed legs raise the reading; ask the patient to uncross their legs and rest both feet flat."
+        },
+        {
+          "id": "arm_below_heart",
+          "label": "Arm unsupported or below heart level",
+          "effect": "Reading elevated by up to 10 mmHg",
+          "feedback": "Support the arm with the cuff at heart level; an unsupported or low arm reads high."
+        },
+        {
+          "id": "cuff_over_clothing",
+          "label": "Cuff placed over clothing or bunched sleeve",
+          "effect": "Reading can be elevated by 5-50 mmHg",
+          "feedback": "Place the cuff on the bare arm; bunching clothing under the cuff can markedly inflate the reading."
+        },
+        {
+          "id": "no_rest",
+          "label": "Measurement taken without a 5-minute rest",
+          "effect": "Reading elevated above true resting pressure",
+          "feedback": "Let the patient sit quietly for 5 minutes before measuring; an unrested reading overestimates pressure."
+        },
+        {
+          "id": "cuff_too_small",
+          "label": "Cuff bladder too small for arm circumference",
+          "effect": "Reading elevated by roughly 2-10 mmHg",
+          "feedback": "Choose a larger cuff; a small cuff overestimates blood pressure."
+        },
+        {
+          "id": "back_unsupported",
+          "label": "Back not supported",
+          "effect": "Reading elevated by about 6 mmHg",
+          "feedback": "Support the back against the chair before measuring."
+        },
+        {
+          "id": "full_bladder",
+          "label": "Patient measured with a full bladder",
+          "effect": "Reading elevated by up to 10 mmHg",
+          "feedback": "Ask the patient to empty their bladder first."
+        }
+      ],
+      "source": "ref_paho_hearts_bp_2020",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "mp_temperature_axillary",
+      "label": "Axillary temperature measurement (digital thermometer)",
+      "equipment_id": "IX_ITEM_THERMOMETER",
+      "steps": [
+        {
+          "id": "axilla_dry",
+          "label": "Axilla (armpit) dried before placing the probe",
+          "required": true
+        },
+        {
+          "id": "probe_in_axilla",
+          "label": "Probe tip placed fully in the centre of the axilla with the arm held against the chest",
+          "required": true
+        },
+        {
+          "id": "wait_for_signal",
+          "label": "Waited for the thermometer's completion signal before reading",
+          "required": true
+        },
+        {
+          "id": "record_reading",
+          "label": "Reading recorded with the route (axillary) noted",
+          "required": true
+        },
+        {
+          "id": "interpret_threshold",
+          "label": "Interpreted against the fever threshold (axillary >= 37.5 C)",
+          "required": false
+        }
+      ],
+      "common_errors": [
+        {
+          "id": "peeked_early",
+          "label": "Read the thermometer before the completion signal",
+          "effect": "Reading may underestimate true axillary temperature",
+          "feedback": "Wait for the completion signal; an early reading can miss a fever."
+        },
+        {
+          "id": "wet_axilla",
+          "label": "Measured in a sweaty or wet axilla",
+          "effect": "Reading unreliable, usually falsely low",
+          "feedback": "Dry the axilla before placing the probe."
+        },
+        {
+          "id": "probe_not_seated",
+          "label": "Probe tip not fully seated in the axilla",
+          "effect": "Reading underestimates core temperature",
+          "feedback": "Seat the probe fully in the centre of the axilla and hold the arm against the chest."
+        }
+      ],
+      "source": "ref_imci_fever_module",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "mp_weight",
+      "label": "Weight measurement (weighing scale)",
+      "equipment_id": "IX_WEIGHING_SCALE",
+      "steps": [
+        {
+          "id": "flat_surface",
+          "label": "Scale placed on a firm, flat surface",
+          "required": true
+        },
+        {
+          "id": "shoes_off",
+          "label": "Shoes removed and heavy pockets emptied",
+          "required": true
+        },
+        {
+          "id": "stand_still_centre",
+          "label": "Patient stood still in the centre of the scale",
+          "required": true
+        },
+        {
+          "id": "read_when_stable",
+          "label": "Reading taken once the display stabilised",
+          "required": true
+        },
+        {
+          "id": "record_kg",
+          "label": "Weight recorded in kilograms",
+          "required": true
+        }
+      ],
+      "common_errors": [
+        {
+          "id": "shoes_on",
+          "label": "Weighed with shoes and heavy pockets",
+          "effect": "Weight overestimated",
+          "feedback": "Remove shoes and empty heavy pockets for a usable weight."
+        },
+        {
+          "id": "unstable_surface",
+          "label": "Scale on a soft or uneven surface",
+          "effect": "Reading unreliable",
+          "feedback": "Move the scale to a firm, flat surface before weighing."
+        },
+        {
+          "id": "moving_during_reading",
+          "label": "Patient shifted weight as the reading was taken",
+          "effect": "Reading unreliable",
+          "feedback": "Ask the patient to stand still with weight evenly distributed."
+        }
+      ],
+      "source": "ref_ghana_stg_2017",
+      "evidence": "toc_verified",
+      "needs_review": true
+    },
+    {
+      "id": "mp_height",
+      "label": "Height measurement (stadiometer)",
+      "equipment_id": "IX_STADIOMETER",
+      "steps": [
+        {
+          "id": "shoes_socks_off",
+          "label": "Shoes and socks removed",
+          "required": true
+        },
+        {
+          "id": "heels_together",
+          "label": "Heels together with the back against the stadiometer",
+          "required": true
+        },
+        {
+          "id": "head_position",
+          "label": "Head level (frankfort plane), looking straight ahead",
+          "required": true
+        },
+        {
+          "id": "headpiece_firm",
+          "label": "Headpiece lowered firmly onto the crown of the head",
+          "required": true
+        },
+        {
+          "id": "read_cm",
+          "label": "Height read at eye level and recorded in centimetres",
+          "required": true
+        }
+      ],
+      "common_errors": [
+        {
+          "id": "shoes_on_height",
+          "label": "Measured with shoes or socks",
+          "effect": "Height overestimated",
+          "feedback": "Remove shoes and socks; height is measured barefoot."
+        },
+        {
+          "id": "head_tilted_back",
+          "label": "Head tilted back or chin raised",
+          "effect": "Height underestimated",
+          "feedback": "Keep the head level with the eyes looking straight ahead."
+        },
+        {
+          "id": "heels_apart",
+          "label": "Heels apart or knees bent",
+          "effect": "Height underestimated",
+          "feedback": "Heels together, legs straight, back and head against the stadiometer."
+        }
+      ],
+      "source": "ref_ghana_stg_2017",
+      "evidence": "toc_verified",
+      "needs_review": true
+    }
+  ]
+}

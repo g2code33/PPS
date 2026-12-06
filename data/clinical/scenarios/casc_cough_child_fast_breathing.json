@@ -1,0 +1,372 @@
+{
+  "id": "casc_cough_child_fast_breathing",
+  "title": "2-year-old with cough and fast breathing (44/min): refer for assessment",
+  "level": "intermediate",
+  "patient": {
+    "age_years": 2,
+    "age_display": "24 months",
+    "sex": "male",
+    "presentation": "Carer reports cough for 3 days; child breathing faster than usual",
+    "fictional": true,
+    "patient_scenario_id": null,
+    "pregnancy_status": "not_applicable",
+    "notes": "All patient details are fictional. No dialogue scenario is linked (assessment-station style). Essential information (respiratory rate, danger-sign answers) is disclosed freely on asking — difficulty comes from applying the threshold, not from withheld facts."
+  },
+  "presenting_complaint": {
+    "complaint": "Cough, 3 days; breathing faster than usual; no reported fever at home",
+    "duration": "3 days",
+    "severity": "moderate"
+  },
+  "history": {
+    "symptom_history": [
+      {
+        "statement": "Cough for 3 days, worse at night, no stridor, no wheeze reported",
+        "evidence": "illustrative",
+        "source": "ref_imci_chart_2014",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      },
+      {
+        "statement": "Observed respiratory rate counted over one full minute: 44 breaths",
+        "evidence": "source_checked",
+        "source": "ref_imci_chart_2014",
+        "note": "IMCI: fast breathing for 12 months up to 5 years is >=40 breaths/min. The 2-12 month threshold (>=50) does NOT apply to this child."
+      },
+      {
+        "statement": "Axillary temperature 37.2 C — no fever",
+        "evidence": "source_checked",
+        "source": "ref_imci_fever_module",
+        "note": "Fever threshold axillary >=37.5 C; this reading is scenario data."
+      },
+      {
+        "statement": "Drinks normally, no vomiting, playful between coughs, no convulsions, not lethargic",
+        "evidence": "illustrative",
+        "source": "ref_imci_chart_2014",
+        "note": "General danger signs actively screened and absent — disclosed freely on direct questioning."
+      }
+    ],
+    "medical_history": [
+      {
+        "statement": "No chronic illness; fully immunised; previous mild colds only",
+        "evidence": "illustrative",
+        "source": "ref_imci_chart_2014",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "medication_history": [
+      {
+        "statement": "Not currently on any medicine; no recent antibiotics",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "allergy_history": [
+      {
+        "statement": "No known drug allergies",
+        "evidence": "illustrative",
+        "source": "ref_pch_paracetamol",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "social_history": [
+      {
+        "statement": "Lives with parents and three siblings; older sibling had a cold last week; household smokes outside only",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ]
+  },
+  "risk_factors": [
+    {
+      "factor": "Age 12 months - 5 years",
+      "relevance": "Sets the applicable fast-breathing threshold at >=40 breaths/min (not >=50, which applies to 2-12 months)",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "factor": "Household respiratory infection",
+      "relevance": "Supports a viral-then-bacterial spectrum; main risk is missing fast breathing and late presentation",
+      "source": "ref_imci_chart_2014"
+    }
+  ],
+  "reasoning": {
+    "what": {
+      "prompt": "WHAT does the child have? Identify the findings.",
+      "accepted_elements": [
+        {
+          "id": "cough_3d",
+          "label": "Cough, 3 days",
+          "match_terms": [
+            "cough"
+          ],
+          "required": true
+        },
+        {
+          "id": "fast_breathing_44",
+          "label": "Respiratory rate 44/min — fast breathing for age 12 months-5 years (>=40)",
+          "match_terms": [
+            "44",
+            "fast breathing",
+            "fast respiration"
+          ],
+          "required": true
+        },
+        {
+          "id": "no_danger_signs",
+          "label": "No general danger signs (drinks, not lethargic, no convulsions, no vomiting)",
+          "match_terms": [
+            "danger",
+            "drinks",
+            "not lethargic",
+            "no convulsion",
+            "no vomiting"
+          ],
+          "required": true
+        },
+        {
+          "id": "afebrile",
+          "label": "Afebrile (37.2 C axillary)",
+          "match_terms": [
+            "afebrile",
+            "no fever",
+            "37.2"
+          ],
+          "required": false
+        },
+        {
+          "id": "no_indrawing_stridor",
+          "label": "No chest indrawing, no stridor",
+          "match_terms": [
+            "indrawing",
+            "stridor",
+            "chest wall"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "The decisive finding is the counted respiratory rate of 44/min — fast breathing for a child of 12 months to 5 years under IMCI. Cough alone would be managed supportively; fast breathing changes the classification and the pathway.",
+      "source": "ref_imci_chart_2014"
+    },
+    "where": {
+      "prompt": "WHERE is the problem? Name the body system.",
+      "accepted_elements": [
+        {
+          "id": "respiratory_system",
+          "label": "Respiratory system — lower respiratory tract / lungs",
+          "match_terms": [
+            "resp",
+            "lung",
+            "chest",
+            "airway",
+            "lower respiratory"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "Cough plus tachypnoea localises the problem to the lower respiratory tract.",
+      "source": "ref_imci_chart_2014"
+    },
+    "why": {
+      "prompt": "WHY? Explain the physiological disturbance driving the fast breathing.",
+      "accepted_elements": [
+        {
+          "id": "alveolar_process",
+          "label": "Lung involvement (e.g. consolidation/inflammation) restricting gas exchange, driving faster shallow breathing",
+          "match_terms": [
+            "lung",
+            "pneumonia",
+            "alveolar",
+            "gas exchange",
+            "inflammation",
+            "consolid"
+          ],
+          "required": true
+        },
+        {
+          "id": "increased_work",
+          "label": "Increased work of breathing / metabolic demand of infection",
+          "match_terms": [
+            "work of breathing",
+            "metabolic",
+            "effort",
+            "demand"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "Fast breathing in a child with cough is the principal clinical sign of lower respiratory tract infection (pneumonia) under IMCI: impaired gas exchange and increased work of breathing raise the respiratory rate before fever or other signs appear.",
+      "source": "ref_imci_chart_2014"
+    },
+    "how": {
+      "prompt": "HOW? Lay out the reasoning, including the age-threshold trap.",
+      "accepted_elements": [
+        {
+          "id": "correct_age_band",
+          "label": "Used the 12 months-5 years threshold (>=40), not the 2-12 month one (>=50)",
+          "match_terms": [
+            "40",
+            "age band",
+            "12 months",
+            "2 year",
+            "threshold"
+          ],
+          "required": true
+        },
+        {
+          "id": "classify_pneumonia",
+          "label": "IMCI classification: fast breathing = pneumonia (no chest indrawing = non-severe)",
+          "match_terms": [
+            "pneumonia",
+            "classif",
+            "imci"
+          ],
+          "required": true
+        },
+        {
+          "id": "refer_not_supply",
+          "label": "Pneumonia needs assessment for antibiotic treatment by a prescriber — not a cough syrup",
+          "match_terms": [
+            "antibiotic",
+            "refer",
+            "prescriber",
+            "doctor",
+            "clinic",
+            "not a cough"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "The reasoning trap in this case is the threshold. At 24 months the child is in the >=40 breaths/min band, so 44/min is fast breathing; in the younger band it would not be. With fast breathing and no chest indrawing or danger signs, IMCI classifies non-severe pneumonia: the child needs assessment for appropriate antibiotic treatment at a clinic — a pharmacy cannot diagnose or supply the antibiotic without a prescriber, and must not mask the sign with cough suppressants.",
+      "source": "ref_imci_chart_2014"
+    },
+    "dt": {
+      "prompt": "DT: Which measurements decide the pathway?",
+      "accepted_elements": [
+        {
+          "id": "respiratory_count",
+          "label": "Respiratory rate counted for a full minute while the child is calm",
+          "match_terms": [
+            "respiratory rate",
+            "count",
+            "full minute",
+            "breaths",
+            "observe"
+          ],
+          "required": true
+        },
+        {
+          "id": "temperature_check",
+          "label": "Temperature measured (axillary >=37.5 C defines fever)",
+          "match_terms": [
+            "temperature",
+            "thermometer",
+            "37.5",
+            "fever"
+          ],
+          "required": true
+        },
+        {
+          "id": "chest_indrawing_check",
+          "label": "Look for chest indrawing and stridor — upgrades to urgent referral",
+          "match_terms": [
+            "indrawing",
+            "stridor",
+            "chest wall",
+            "lower chest"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "Two numbers and one look decide the pathway: the counted respiratory rate, the axillary temperature, and the chest wall. No laboratory test is available or required in a pharmacy — classification is clinical. If chest indrawing or a danger sign appears, the pathway escalates to urgent referral immediately.",
+      "source": "ref_imci_chart_2014"
+    }
+  },
+  "differential_considerations": [
+    {
+      "consideration": "Non-severe pneumonia (IMCI classification)",
+      "likelihood": "most_likely",
+      "distinguishing_features": "Cough + fast breathing for age, no chest indrawing, no danger signs, no stridor — needs prescriber assessment for antibiotics",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "consideration": "Upper respiratory tract infection / common cold",
+      "likelihood": "possible",
+      "distinguishing_features": "Runny nose, sneezing, rate normal (<40). Fast breathing excludes this as the sole diagnosis",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "consideration": "Severe pneumonia",
+      "likelihood": "less_likely_but_serious",
+      "distinguishing_features": "Chest indrawing, stridor in a calm child, or any general danger sign — any upgrade to urgent referral",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "consideration": "Asthma with viral trigger",
+      "likelihood": "less_likely_but_serious",
+      "distinguishing_features": "Wheeze, recurrent episodes, family history; recurrent wheeze is itself a referral indication under IMCI",
+      "source": "ref_imci_chart_2014"
+    }
+  ],
+  "red_flag_rule_ids": [
+    "rf_imci_fast_breathing_1y_5y",
+    "rf_imci_chest_indrawing",
+    "rf_imci_stridor_calm",
+    "rf_imci_danger_drink",
+    "rf_imci_danger_lethargic",
+    "rf_imci_danger_convulsion"
+  ],
+  "measurement_protocol_ids": [
+    "mp_temperature_axillary"
+  ],
+  "appropriate_outcomes": [
+    {
+      "action": "refer_for_review",
+      "rationale": "Fast breathing (44/min, age 12 months-5 years) meets IMCI criteria for pneumonia: the child needs prescriber assessment for antibiotic treatment the same day, with clear instructions to go immediately and return-immediately signs explained",
+      "source": "ref_imci_chart_2014"
+    }
+  ],
+  "unsafe_outcomes": [
+    {
+      "action": "supply_with_counselling",
+      "rationale": "Supplying a cough syrup and sedating a sign of possible pneumonia delays necessary treatment — unsafe and against referral logic",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "action": "home_care_with_safety_netting",
+      "rationale": "'Watch at home' with documented fast breathing at 44/min underestimates the classification and risks deterioration without review",
+      "source": "ref_imci_chart_2014"
+    }
+  ],
+  "counselling_plan": {
+    "required_when": "always",
+    "completeness_ref": "cc_standard_10",
+    "medicine_ids": [],
+    "notes": "No medicine is supplied. Counselling = why referral is needed now, what the clinic may do, and exactly which signs mean return immediately (difficulty breathing getting worse, chest indrawing, unable to drink, vomiting everything, lethargy, convulsions)."
+  },
+  "equipment_bindings": [
+    {
+      "equipment_id": "IX_ITEM_THERMOMETER",
+      "clinical_role": "Axillary temperature measurement",
+      "reading_display": "37.2 C (axillary)",
+      "interpretation": "Below the 37.5 C axillary fever threshold — absence of fever; does not override the fast-breathing finding",
+      "interpretation_source": "ref_imci_fever_module"
+    }
+  ],
+  "feedback": {
+    "on_appropriate": "Correct. You counted the respiratory rate properly, picked the right age band, screened danger signs, and sent the child for same-day assessment with clear escalation instructions. The classification — fast breathing = pneumonia (non-severe) under IMCI — is what drives the referral, not the cough.",
+    "on_unsafe": "A cough syrup would treat the noise, not the sign. Fast breathing at 44/min in a 2-year-old is pneumonia until a prescriber says otherwise. Re-run the assessment: count the rate for a full minute, pick the correct threshold, ask the danger-sign questions, then refer.",
+    "on_referral": "This IS the referral pathway. The child does not have chest indrawing or danger signs (so no urgent/emergency escalation), but fast breathing alone already mandates clinical assessment — that is the outcome here."
+  },
+  "source": "ref_imci_chart_2014",
+  "verification": {
+    "status": "source_checked",
+    "sources": [
+      "ref_imci_chart_2014",
+      "ref_imci_fever_module",
+      "ref_ghana_stg_2017"
+    ],
+    "reviewed_by": null,
+    "date_checked": "2026-12-06"
+  },
+  "needs_review": true
+}

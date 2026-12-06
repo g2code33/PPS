@@ -1,0 +1,399 @@
+{
+  "id": "casc_severe_danger_signs_child",
+  "title": "8-month-old with cough, fast breathing (54/min) and chest indrawing: urgent referral",
+  "level": "advanced",
+  "patient": {
+    "age_years": 0,
+    "age_display": "8 months",
+    "sex": "female",
+    "presentation": "Carer reports 1 day of cough, fever and increasingly difficult breathing; child is listless",
+    "fictional": true,
+    "patient_scenario_id": null,
+    "pregnancy_status": "not_applicable",
+    "notes": "All patient details are fictional. Advanced difficulty comes from integration (multiple concurrent findings + danger-sign screening under pressure), never from withholding information the carer would obviously give."
+  },
+  "presenting_complaint": {
+    "complaint": "Cough 1 day, fever, fast and difficult breathing; listless",
+    "duration": "1 day",
+    "severity": "severe"
+  },
+  "history": {
+    "symptom_history": [
+      {
+        "statement": "Cough for 24 hours, getting worse; poor feeding today; no vomiting",
+        "evidence": "illustrative",
+        "source": "ref_imci_chart_2014",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      },
+      {
+        "statement": "Observed respiratory rate counted over one full minute: 54 breaths",
+        "evidence": "source_checked",
+        "source": "ref_imci_chart_2014",
+        "note": "IMCI threshold for 2-12 months is >=50 breaths/min — 54 is fast breathing."
+      },
+      {
+        "statement": "Lower chest wall visibly indrawing with each breath; no stridor",
+        "evidence": "source_checked",
+        "source": "ref_imci_chart_2014",
+        "note": "Chest indrawing is a severe classification under IMCI."
+      },
+      {
+        "statement": "Axillary temperature 38.9 C — fever present",
+        "evidence": "source_checked",
+        "source": "ref_imci_fever_module",
+        "note": "Fever = axillary >=37.5 C; this reading meets it."
+      },
+      {
+        "statement": "Listless and less responsive than usual; not vomiting; no convulsions",
+        "evidence": "source_checked",
+        "source": "ref_imci_chart_2014",
+        "note": "Lethargy is a general danger sign under IMCI."
+      },
+      {
+        "statement": "No wheeze",
+        "evidence": "illustrative",
+        "source": "ref_imci_chart_2014",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "medical_history": [
+      {
+        "statement": "No chronic illness; immunisations up to date to 6 months",
+        "evidence": "illustrative",
+        "source": "ref_imci_chart_2014",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "medication_history": [
+      {
+        "statement": "No regular medicines; no recent antibiotics",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "allergy_history": [
+      {
+        "statement": "No known drug allergies",
+        "evidence": "illustrative",
+        "source": "ref_pch_paracetamol",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "social_history": [
+      {
+        "statement": "Carer is a single mother; household on the upper floor of a shared compound; older smoker lives downstairs",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Social context for safety-netting; not a clinical claim."
+      }
+    ]
+  },
+  "risk_factors": [
+    {
+      "factor": "Age under 12 months",
+      "relevance": "Fast-breathing threshold is >=50/min; young infants deteriorate quickly and deserve a lower threshold for action",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "factor": "Passive tobacco smoke exposure",
+      "relevance": "Respiratory irritant associated with more frequent and severe chest infections in children",
+      "source": "ref_ghana_stg_2017"
+    }
+  ],
+  "reasoning": {
+    "what": {
+      "prompt": "WHAT does the child have? Identify the findings.",
+      "accepted_elements": [
+        {
+          "id": "fast_breathing_54",
+          "label": "Respiratory rate 54/min — fast breathing for 2-12 months (>=50)",
+          "match_terms": [
+            "54",
+            "fast breathing",
+            "fast respiration",
+            "tachypnoea",
+            "tachypnea"
+          ],
+          "required": true
+        },
+        {
+          "id": "chest_indrawing",
+          "label": "Chest indrawing present",
+          "match_terms": [
+            "indrawing",
+            "chest wall",
+            "retraction"
+          ],
+          "required": true
+        },
+        {
+          "id": "fever",
+          "label": "Fever 38.9 C axillary",
+          "match_terms": [
+            "38.9",
+            "fever",
+            "hot"
+          ],
+          "required": true
+        },
+        {
+          "id": "lethargy",
+          "label": "Listless/lethargic — a general danger sign",
+          "match_terms": [
+            "listless",
+            "letharg",
+            "listlessness"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "Four concurrent findings — fast breathing, chest indrawing, fever, lethargy. The combination, not any single sign, is the story: this is not a cold.",
+      "source": "ref_imci_chart_2014"
+    },
+    "where": {
+      "prompt": "WHERE is the problem? Name the systems involved.",
+      "accepted_elements": [
+        {
+          "id": "respiratory_lower",
+          "label": "Lower respiratory tract / lungs",
+          "match_terms": [
+            "resp",
+            "lung",
+            "chest",
+            "lower respiratory"
+          ],
+          "required": true
+        },
+        {
+          "id": "cns_systemic",
+          "label": "Systemic illness with CNS involvement (lethargy as danger sign)",
+          "match_terms": [
+            "cns",
+            "neurolog",
+            "systemic",
+            "conscious",
+            "general"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "The respiratory system is the primary site, but lethargy signals systemic involvement — severity markers under IMCI, meaning 'very severe disease'.",
+      "source": "ref_imci_chart_2014"
+    },
+    "why": {
+      "prompt": "WHY? Explain the physiological disturbance.",
+      "accepted_elements": [
+        {
+          "id": "severe_pneumonia_process",
+          "label": "Severe lower respiratory infection (e.g. pneumonia) impairing gas exchange",
+          "match_terms": [
+            "pneumonia",
+            "gas exchange",
+            "consolid",
+            "oxygen",
+            "lung"
+          ],
+          "required": true
+        },
+        {
+          "id": "systemic_hypoxia",
+          "label": "Hypoxia/systemic infection driving lethargy and high work of breathing",
+          "match_terms": [
+            "hypoxia",
+            "oxygen",
+            "letharg",
+            "sepsis",
+            "systemic"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "Alveolar and/or bronchiolar infection restricts gas exchange and increases the work of breathing; systemic involvement (fever, lethargy) reflects a severe process. Compensatory tachypnoea and chest indrawing are the child's respiratory muscles failing to keep up.",
+      "source": "ref_imci_chart_2014"
+    },
+    "how": {
+      "prompt": "HOW? Lay out the reasoning to the decision.",
+      "accepted_elements": [
+        {
+          "id": "imci_severe_classification",
+          "label": "IMCI: chest indrawing or any general danger sign = severe disease = urgent referral",
+          "match_terms": [
+            "severe",
+            "chest indrawing",
+            "danger sign",
+            "imci",
+            "urgent"
+          ],
+          "required": true
+        },
+        {
+          "id": "pre_referral_care",
+          "label": "Before/during referral: keep warm, treat to prevent low sugar, continue feeding if able — as per IMCI",
+          "match_terms": [
+            "warm",
+            "low sugar",
+            "hypogly",
+            "feeding",
+            "pre-referral"
+          ],
+          "required": false
+        },
+        {
+          "id": "no_supply",
+          "label": "No medicine supply, no syrup, no 'wait and see' — this child needs a hospital now",
+          "match_terms": [
+            "no supply",
+            "no syrup",
+            "hospital",
+            "urgent",
+            "immediately",
+            "not wait"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "Classification precedes action: chest indrawing and lethargy each independently classify this child as severe. IMCI management is urgent referral with pre-referral support (keep warm, prevent low blood sugar, continue feeding if the child takes it). Antibiotics and oxygen are hospital decisions — nothing is supplied first, and nothing is 'tried' at home.",
+      "source": "ref_imci_chart_2014"
+    },
+    "dt": {
+      "prompt": "DT: Which measurements and observations drive the decision?",
+      "accepted_elements": [
+        {
+          "id": "count_rr_again",
+          "label": "Respiratory rate counted calm for a full minute (54)",
+          "match_terms": [
+            "respiratory",
+            "count",
+            "minute",
+            "54",
+            "breaths"
+          ],
+          "required": true
+        },
+        {
+          "id": "temperature_reading",
+          "label": "Temperature measured (38.9 C axillary)",
+          "match_terms": [
+            "38.9",
+            "temperature",
+            "fever",
+            "thermometer"
+          ],
+          "required": true
+        },
+        {
+          "id": "look_indrawing",
+          "label": "Chest indrawing observed with each breath",
+          "match_terms": [
+            "indrawing",
+            "chest wall",
+            "retraction"
+          ],
+          "required": true
+        },
+        {
+          "id": "no_delay_for_tests",
+          "label": "No further tests should delay referral at this level of care",
+          "match_terms": [
+            "no delay",
+            "do not delay",
+            "refer immediately",
+            "no test",
+            "immediately"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "At this acuity, measurements exist to classify severity (rate, chest wall, temperature, danger signs), not to reach a diagnosis. No laboratory test is available in the pharmacy and none should be attempted before referral — classification is clinical and time-critical.",
+      "source": "ref_imci_chart_2014"
+    }
+  },
+  "differential_considerations": [
+    {
+      "consideration": "Severe pneumonia (IMCI: very severe disease)",
+      "likelihood": "most_likely",
+      "distinguishing_features": "Fast breathing + chest indrawing + fever + lethargy in a young infant — urgent referral, pre-referral support, no home management",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "consideration": "Severe malaria with respiratory involvement",
+      "likelihood": "less_likely_but_serious",
+      "distinguishing_features": "Fever is prominent in both; cannot be distinguished clinically here — which is exactly why the child must be seen NOW, and why delaying for a 'trial of treatment' is unsafe",
+      "source": "ref_ghana_stg_2017"
+    },
+    {
+      "consideration": "Bronchiolitis / reactive airway episode",
+      "likelihood": "possible",
+      "distinguishing_features": "Usually wheeze-predominant without chest indrawing; indrawing + lethargy argues against 'watch at home' regardless of the label",
+      "source": "ref_imci_chart_2014"
+    }
+  ],
+  "red_flag_rule_ids": [
+    "rf_imci_fast_breathing_2m_12m",
+    "rf_imci_chest_indrawing",
+    "rf_imci_danger_lethargic",
+    "rf_imci_danger_drink",
+    "rf_imci_danger_convulsion",
+    "rf_imci_stridor_calm"
+  ],
+  "measurement_protocol_ids": [
+    "mp_temperature_axillary"
+  ],
+  "appropriate_outcomes": [
+    {
+      "action": "urgent_referral",
+      "rationale": "IMCI severe classification (chest indrawing + lethargy + fast breathing): refer urgently now with pre-referral advice (keep warm, treat to prevent low blood sugar, continue feeding if able). Do not supply medicines or wait to reassess",
+      "source": "ref_imci_chart_2014"
+    }
+  ],
+  "unsafe_outcomes": [
+    {
+      "action": "supply_with_counselling",
+      "rationale": "Any supply (cough syrup, ORS alone, antipyretic-only) delays definitive care for a child IMCI classifies as severe — life-threatening delay",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "action": "home_care_with_safety_netting",
+      "rationale": "Safety-netting at home is for non-severe classifications; this child has chest indrawing and a danger sign — home care is category error",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "action": "refer_for_review",
+      "rationale": "'Routine' next-day review is too slow: urgent referral means going now, not whenever convenient",
+      "source": "ref_imci_chart_2014"
+    }
+  ],
+  "counselling_plan": {
+    "required_when": "always",
+    "completeness_ref": "cc_standard_10",
+    "medicine_ids": [],
+    "notes": "No medicine is supplied. Counselling = why this is urgent, exactly what to do on the way (keep warm, continue breastfeeding if the child takes it), which signs to shout about immediately (stopping breathing, convulsions), and where to go. The 10-section checklist is adapted to urgent-referral counselling."
+  },
+  "equipment_bindings": [
+    {
+      "equipment_id": "IX_ITEM_THERMOMETER",
+      "clinical_role": "Confirm fever objectively",
+      "reading_display": "38.9 C (axillary)",
+      "interpretation": "Meets the fever definition (>=37.5 C axillary); one of four concurrent severity findings",
+      "interpretation_source": "ref_imci_fever_module"
+    }
+  ],
+  "feedback": {
+    "on_appropriate": "Correct, and the most important decision in this scenario set. You recognised two independent severe findings (chest indrawing, lethargy), classified the child as severe under IMCI, and referred urgently with pre-referral advice instead of supplying anything. Seconds matter: this is the case where 'treat and watch' kills.",
+    "on_unsafe": "Supplying anything, or advising home care, to a child with chest indrawing and lethargy is the prototypical dangerous error in primary care. IMCI exists so that this child gets to hospital immediately. Re-run the case and say out loud why each of breath count, chest wall, fever and behaviour changes the pathway.",
+    "on_referral": "This IS the referral pathway — and it is the URGENT one. Not next week, not after paracetamol, not ORS 'to settle the cough'. Now, warm, fed if able, and straight to the nearest facility that can manage a sick child."
+  },
+  "source": "ref_imci_chart_2014",
+  "verification": {
+    "status": "source_checked",
+    "sources": [
+      "ref_imci_chart_2014",
+      "ref_imci_fever_module",
+      "ref_ghana_stg_2017"
+    ],
+    "reviewed_by": null,
+    "date_checked": "2026-12-06"
+  },
+  "needs_review": true
+}

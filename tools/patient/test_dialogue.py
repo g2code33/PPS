@@ -472,6 +472,12 @@ def test_validator_mutations(docs: dict) -> None:
         # _mutate asserts internally; nothing more to do here.
         _ = checks_before
     print(f"  {10} mutations exercised")
+    # The mutation harness runs the real validator, which rewrites
+    # docs/production/SCENARIO_VALIDATION.json to the *mutated* result and
+    # never puts back the shipped-state report. Re-run once so the committed
+    # report reflects the shipped scenarios, not the last mutation.
+    code, out = _run_validator()
+    check(code == 0, "shipped scenarios do not validate after mutation harness ran")
 
 
 # --------------------------------------------------------------------------

@@ -1,0 +1,62 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pp://data/clinical/schema/counselling.schema.json",
+  "title": "PPS counselling record (P15)",
+  "description": "Per-medicine counselling content for the medicines actually stocked in the simulation. Demonstration placeholder products are deliberately excluded: inventing dosing or counselling content for them would put unverified claims in front of students.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "medicine_id", "sections", "source", "verification", "needs_review"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^cns_[a-z0-9_]+$" },
+    "medicine_id": {
+      "enum": ["paracetamol_500_tablet", "oral_rehydration_salts_sachet"]
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "use", "dose_and_timing", "administration_technique", "duration",
+        "missed_dose", "common_adverse_effects", "important_warnings",
+        "storage", "follow_up", "when_to_seek_attention"
+      ],
+      "properties": {
+        "use": { "$ref": "#/definitions/section" },
+        "dose_and_timing": { "$ref": "#/definitions/section" },
+        "administration_technique": { "$ref": "#/definitions/section" },
+        "duration": { "$ref": "#/definitions/section" },
+        "missed_dose": { "$ref": "#/definitions/section" },
+        "common_adverse_effects": { "$ref": "#/definitions/section" },
+        "important_warnings": { "$ref": "#/definitions/section" },
+        "storage": { "$ref": "#/definitions/section" },
+        "follow_up": { "$ref": "#/definitions/section" },
+        "when_to_seek_attention": { "$ref": "#/definitions/section" }
+      }
+    },
+    "source": { "type": "string", "minLength": 4 },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "sources", "reviewed_by", "date_checked"],
+      "properties": {
+        "status": { "enum": ["source_checked", "toc_verified", "illustrative"] },
+        "sources": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" } },
+        "reviewed_by": { "type": ["string", "null"] },
+        "date_checked": { "type": ["string", "null"] }
+      }
+    },
+    "needs_review": { "const": true }
+  },
+  "definitions": {
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["content", "evidence", "source"],
+      "properties": {
+        "content": { "type": "string", "minLength": 12 },
+        "evidence": { "enum": ["source_checked", "toc_verified", "illustrative"] },
+        "source": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" },
+        "note": { "type": "string" }
+      }
+    }
+  }
+}

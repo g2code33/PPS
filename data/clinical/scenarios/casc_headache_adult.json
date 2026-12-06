@@ -1,0 +1,332 @@
+{
+  "id": "casc_headache_adult",
+  "title": "Adult with a morning headache, no red flags (tension-type pattern)",
+  "level": "foundation",
+  "patient": {
+    "age_years": 29,
+    "age_display": "29-year-old",
+    "sex": "male",
+    "presentation": "Mild to moderate headache across the forehead and temples since this morning, otherwise well",
+    "fictional": true,
+    "patient_scenario_id": "scn_headache_adult",
+    "pregnancy_status": "not_applicable",
+    "notes": "All patient details are fictional. The linked dialogue scenario scn_headache_adult carries the conversation flow."
+  },
+  "presenting_complaint": {
+    "complaint": "Headache across the forehead and temples, started this morning",
+    "duration": "a few hours, onset today",
+    "severity": "mild"
+  },
+  "history": {
+    "symptom_history": [
+      {
+        "statement": "Headache across forehead and temples, gradual onset this morning",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Scenario-specific teaching detail, not clinical guidance. Ghana STG ch.9 §65 Headache pp.193-196 exists (toc_verified); content not read."
+      },
+      {
+        "statement": "No fever, no vomiting, no visual disturbance, no neurological symptoms",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Absence of red flags is a scenario assumption constructed for teaching; headache red-flag chapters were located but not read."
+      }
+    ],
+    "medical_history": [
+      {
+        "statement": "No previous serious medical problems reported",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "medication_history": [
+      {
+        "statement": "Does not take regular medicines; used paracetamol occasionally in the past without problems",
+        "evidence": "illustrative",
+        "source": "ref_pch_paracetamol",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "allergy_history": [
+      {
+        "statement": "No known drug allergies",
+        "evidence": "illustrative",
+        "source": "ref_pch_paracetamol",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "social_history": [
+      {
+        "statement": "Stressed at work this week; sleeping poorly",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Tension-type headache context detail for teaching; mechanism discussed under reasoning (HOW)."
+      }
+    ]
+  },
+  "risk_factors": [
+    {
+      "factor": "Work stress and poor sleep",
+      "relevance": "Common precipitant of tension-type headache; supports the most likely consideration after red flags are excluded",
+      "source": "ref_ghana_stg_2017"
+    }
+  ],
+  "reasoning": {
+    "what": {
+      "prompt": "WHAT does the patient have? Identify the symptoms and signs.",
+      "accepted_elements": [
+        {
+          "id": "frontal_headache",
+          "label": "Frontal/temple headache, gradual onset",
+          "match_terms": [
+            "frontal",
+            "temple",
+            "forehead"
+          ],
+          "required": true
+        },
+        {
+          "id": "mild_moderate",
+          "label": "Mild-to-moderate severity, functioning",
+          "match_terms": [
+            "mild",
+            "moderate"
+          ],
+          "required": true
+        },
+        {
+          "id": "no_red_flags",
+          "label": "Absence of fever/neurological symptoms/vomiting",
+          "match_terms": [
+            "no fever",
+            "no vomiting",
+            "no neurolog",
+            "afebrile"
+          ],
+          "required": true
+        },
+        {
+          "id": "gradual_onset",
+          "label": "Gradual onset, not sudden",
+          "match_terms": [
+            "gradual",
+            "came on",
+            "this morning",
+            "slow"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "The presenting picture is a mild-to-moderate, gradually-onset frontal/bilateral headache in a well young adult with no fever, vomiting or neurological features. Identifying what is PRESENT and what is ABSENT is the first reasoning step.",
+      "source": "ref_ghana_stg_2017"
+    },
+    "where": {
+      "prompt": "WHERE is the problem? Name the likely body system or organ.",
+      "accepted_elements": [
+        {
+          "id": "nervous_system",
+          "label": "Nervous system / head",
+          "match_terms": [
+            "nerv",
+            "neurolog",
+            "brain",
+            "head"
+          ],
+          "required": true
+        },
+        {
+          "id": "pericranial_muscles",
+          "label": "Pericranial (scalp/neck) muscles in tension-type pain",
+          "match_terms": [
+            "muscle",
+            "scalp",
+            "neck",
+            "pericranial"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "Headache localises to the head; the pain generators in a tension-type pattern include pericranial (scalp and neck) muscles rather than the brain parenchyma itself.",
+      "source": "ref_ghana_stg_2017"
+    },
+    "why": {
+      "prompt": "WHY? Explain the underlying physiological disturbance.",
+      "accepted_elements": [
+        {
+          "id": "muscle_tension",
+          "label": "Sustained pericranial muscle tension / stress response",
+          "match_terms": [
+            "tension",
+            "stress",
+            "tight",
+            "muscle"
+          ],
+          "required": true
+        },
+        {
+          "id": "pain_sensitisation",
+          "label": "Sensitisation of pericranial pain pathways",
+          "match_terms": [
+            "sensitis",
+            "pain pathway",
+            "threshold"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "Tension-type headache is attributed to sustained contraction and sensitisation of pericranial muscles and soft tissues, often triggered by stress and poor sleep — not to raised intracranial pressure or structural brain disease, which this presentation does not suggest.",
+      "source": "ref_ghana_stg_2017"
+    },
+    "how": {
+      "prompt": "HOW? Lay out the clinical reasoning leading to your assessment.",
+      "accepted_elements": [
+        {
+          "id": "exclude_secondary",
+          "label": "Secondary/red-flag causes actively excluded first",
+          "match_terms": [
+            "red flag",
+            "secondary",
+            "rule out",
+            "exclude",
+            "danger"
+          ],
+          "required": true
+        },
+        {
+          "id": "tension_pattern",
+          "label": "Pattern fits tension-type headache (bilateral, pressing, mild, stress-linked)",
+          "match_terms": [
+            "tension",
+            "bilateral",
+            "pressing",
+            "stress",
+            "band"
+          ],
+          "required": true
+        },
+        {
+          "id": "appropriate_otc",
+          "label": "Simple analgesia + counselling is reasonable for a well adult",
+          "match_terms": [
+            "paracetamol",
+            "simple analgesia",
+            "over the counter",
+            "otc",
+            "self-care"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "Reasoning runs: (1) screen for red flags (thunderclap onset, neurological deficit, fever/stiff neck, papilloedema) — none present; (2) the residual pattern — mild, bilateral, frontal/temporal, stress-linked, gradual — fits tension-type headache; (3) therefore simple analgesia with counselling and clear return precautions is appropriate, with reassessment on review.",
+      "source": "ref_ghana_stg_2017"
+    },
+    "dt": {
+      "prompt": "DT: Which tests or measurements, if any, are relevant here?",
+      "accepted_elements": [
+        {
+          "id": "no_routine_tests",
+          "label": "No routine investigations needed when red flags are absent",
+          "match_terms": [
+            "no test",
+            "no investigation",
+            "investigations",
+            "investigation not",
+            "none needed",
+            "no routine",
+            "no further"
+          ],
+          "required": true
+        },
+        {
+          "id": "bp_if_indicated",
+          "label": "BP check reasonable as part of screening, not diagnostic here",
+          "match_terms": [
+            "blood pressure",
+            "bp"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "Tension-type headache without red flags does not require imaging or blood tests. A blood-pressure check is a reasonable cheap screen in an adult, but it is not a diagnostic step for this headache. Tests become relevant only if the history changes (e.g. thunderclap onset, neurological signs, fever with stiff neck).",
+      "source": "ref_ghana_stg_2017"
+    }
+  },
+  "differential_considerations": [
+    {
+      "consideration": "Tension-type headache",
+      "likelihood": "most_likely",
+      "distinguishing_features": "Bilateral, frontal/temporal, pressing, mild-to-moderate, gradual onset, linked to stress and poor sleep, no red flags",
+      "source": "ref_ghana_stg_2017"
+    },
+    {
+      "consideration": "Migraine",
+      "likelihood": "possible",
+      "distinguishing_features": "Usually unilateral and throbbing, often with nausea/photophobia; absent here, but worth asking about",
+      "source": "ref_ghana_stg_2017"
+    },
+    {
+      "consideration": "Secondary (serious) headache — subarachnoid haemorrhage, meningitis, raised intracranial pressure",
+      "likelihood": "excluded_by_red_flags",
+      "distinguishing_features": "Excluded by the absence of thunderclap onset, fever/stiff neck and neurological deficit — the reason red-flag screening comes before any supply",
+      "source": "ref_ghana_stg_2017"
+    }
+  ],
+  "red_flag_rule_ids": [
+    "rf_headache_thunderclap",
+    "rf_headache_neuro_deficit"
+  ],
+  "measurement_protocol_ids": [],
+  "appropriate_outcomes": [
+    {
+      "action": "supply_with_counselling",
+      "rationale": "Red flags screened and absent; mild tension-type pattern in a well adult; simple analgesia with counselling and safety-netting is reasonable",
+      "source": "ref_pch_paracetamol"
+    }
+  ],
+  "unsafe_outcomes": [
+    {
+      "action": "supply_with_counselling",
+      "rationale": "Supply without performing or documenting any red-flag screen — the supply itself is not unsafe, an unscreened supply is. Counselling must also be completed",
+      "source": "ref_ghana_stg_2017"
+    },
+    {
+      "action": "home_care_with_safety_netting",
+      "rationale": "Reassurance alone with no analgesia option and no structured safety-netting is incomplete care for a patient asking for help",
+      "source": "ref_ghana_stg_2017"
+    }
+  ],
+  "counselling_plan": {
+    "required_when": "on_supply",
+    "completeness_ref": "cc_standard_10",
+    "medicine_ids": [
+      "paracetamol_500_tablet"
+    ],
+    "notes": "Counselling must cover all 10 standard sections, including the combination-product warning and clear return precautions."
+  },
+  "equipment_bindings": [
+    {
+      "equipment_id": "IX_CONSULT_COMPUTER",
+      "clinical_role": "Look up formulary/reference and red-flag criteria during assessment",
+      "reading_display": "reference terminal: red-flag screen",
+      "interpretation": "Used to confirm screening questions, not to generate a diagnosis",
+      "interpretation_source": "ref_ghana_stg_2017"
+    }
+  ],
+  "feedback": {
+    "on_appropriate": "Good. You screened for red flags before supplying, recognised a tension-type pattern, supplied with complete counselling and gave clear return precautions. Reasoning was rewarded, not recall — you had to show the screening step happened.",
+    "on_unsafe": "Supplying without a documented red-flag screen (or ignoring a positive answer) is unsafe even when the likely diagnosis is benign. In a real pharmacy the screen is what makes the supply defensible. Re-run the assessment: ask about onset, neurological symptoms, fever and neck stiffness, then decide.",
+    "on_referral": "If any red flag had been present (sudden worst-ever headache, neurological deficit, fever with stiff neck, vision loss), the correct outcome is urgent referral and NO supply — treat that as the rule, not the exception."
+  },
+  "source": "ref_ghana_stg_2017",
+  "verification": {
+    "status": "toc_verified",
+    "sources": [
+      "ref_ghana_stg_2017",
+      "ref_pch_paracetamol"
+    ],
+    "reviewed_by": null,
+    "date_checked": "2026-12-06"
+  },
+  "needs_review": true
+}

@@ -1,0 +1,229 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "pp://data/clinical/schema/clinical_scenario.schema.json",
+  "title": "PPS clinical practice scenario (P15)",
+  "description": "Educational clinical assessment scenario for pharmacy students. NOT a clinical decision support tool, NOT a diagnostic service and NOT a prescribing service. Every clinical claim carries a verification block; illustrative teaching assumptions are labelled as such and are never clinical guidance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "title", "level", "patient", "presenting_complaint", "history",
+    "risk_factors", "reasoning", "differential_considerations",
+    "red_flag_rule_ids", "measurement_protocol_ids", "appropriate_outcomes",
+    "unsafe_outcomes", "counselling_plan", "equipment_bindings",
+    "source", "verification", "needs_review"
+  ],
+  "properties": {
+    "id": { "type": "string", "pattern": "^casc_[a-z0-9_]+$" },
+    "title": { "type": "string", "minLength": 8 },
+    "level": { "enum": ["foundation", "intermediate", "advanced"] },
+    "patient": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["age_years", "presentation", "fictional", "patient_scenario_id"],
+      "properties": {
+        "age_years": { "type": "number", "minimum": 0, "maximum": 130 },
+        "age_display": { "type": "string" },
+        "sex": { "enum": ["female", "male", "undisclosed"] },
+        "presentation": { "type": "string", "minLength": 10 },
+        "fictional": { "const": true },
+        "patient_scenario_id": { "type": ["string", "null"], "pattern": "^scn_[a-z0-9_]+$" },
+        "pregnancy_status": { "enum": ["not_applicable", "not_pregnant", "pregnant", "unknown"] },
+        "notes": { "type": "string" }
+      }
+    },
+    "presenting_complaint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["complaint", "duration", "severity"],
+      "properties": {
+        "complaint": { "type": "string", "minLength": 4 },
+        "duration": { "type": "string", "minLength": 2 },
+        "severity": { "enum": ["mild", "moderate", "severe", "not_assessed"] }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["symptom_history", "medical_history", "medication_history", "allergy_history"],
+      "properties": {
+        "symptom_history": { "type": "array", "minItems": 1, "items": { "$ref": "#/definitions/sourced_statement" } },
+        "medical_history": { "type": "array", "items": { "$ref": "#/definitions/sourced_statement" } },
+        "medication_history": { "type": "array", "items": { "$ref": "#/definitions/sourced_statement" } },
+        "allergy_history": { "type": "array", "items": { "$ref": "#/definitions/sourced_statement" } },
+        "social_history": { "type": "array", "items": { "$ref": "#/definitions/sourced_statement" } },
+        "pregnancy_history": { "type": "array", "items": { "$ref": "#/definitions/sourced_statement" } }
+      }
+    },
+    "risk_factors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["factor", "relevance", "source"],
+        "properties": {
+          "factor": { "type": "string", "minLength": 3 },
+          "relevance": { "type": "string", "minLength": 8 },
+          "source": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" }
+        }
+      }
+    },
+    "reasoning": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["what", "where", "why", "how", "dt"],
+      "properties": {
+        "what": { "$ref": "#/definitions/reasoning_stage" },
+        "where": { "$ref": "#/definitions/reasoning_stage" },
+        "why": { "$ref": "#/definitions/reasoning_stage" },
+        "how": { "$ref": "#/definitions/reasoning_stage" },
+        "dt": { "$ref": "#/definitions/reasoning_stage" }
+      }
+    },
+    "differential_considerations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["consideration", "likelihood", "distinguishing_features", "source"],
+        "properties": {
+          "consideration": { "type": "string", "minLength": 4 },
+          "likelihood": { "enum": ["most_likely", "possible", "less_likely_but_serious", "excluded_by_red_flags"] },
+          "distinguishing_features": { "type": "string", "minLength": 10 },
+          "source": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" }
+        }
+      }
+    },
+    "red_flag_rule_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "pattern": "^rf_[a-z0-9_]+$" }
+    },
+    "measurement_protocol_ids": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^mp_[a-z0-9_]+$" }
+    },
+    "appropriate_outcomes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/outcome" }
+    },
+    "unsafe_outcomes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/outcome" }
+    },
+    "counselling_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required_when", "completeness_ref", "medicine_ids"],
+      "properties": {
+        "required_when": { "enum": ["on_supply", "always", "never"] },
+        "completeness_ref": { "type": "string", "pattern": "^cc_[a-z0-9_]+$" },
+        "medicine_ids": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(paracetamol_500_tablet|oral_rehydration_salts_sachet)$" }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "equipment_bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["equipment_id", "clinical_role", "reading_display", "interpretation"],
+        "properties": {
+          "equipment_id": {
+            "enum": [
+              "IX_BP_MONITOR", "IX_WEIGHING_SCALE", "IX_STADIOMETER",
+              "IX_ITEM_THERMOMETER", "IX_CHAIR_MEASURE", "IX_CONSULT_COMPUTER"
+            ]
+          },
+          "clinical_role": { "type": "string", "minLength": 6 },
+          "reading_display": { "type": "string", "minLength": 2 },
+          "interpretation": { "type": "string", "minLength": 8 },
+          "interpretation_source": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" }
+        }
+      }
+    },
+    "feedback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["on_appropriate", "on_unsafe"],
+      "properties": {
+        "on_appropriate": { "type": "string", "minLength": 20 },
+        "on_unsafe": { "type": "string", "minLength": 20 },
+        "on_referral": { "type": "string", "minLength": 20 }
+      }
+    },
+    "source": { "type": "string", "minLength": 4 },
+    "verification": { "$ref": "#/definitions/verification" },
+    "needs_review": { "const": true }
+  },
+  "definitions": {
+    "sourced_statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "evidence", "source"],
+      "properties": {
+        "statement": { "type": "string", "minLength": 4 },
+        "evidence": { "enum": ["source_checked", "toc_verified", "illustrative"] },
+        "source": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" },
+        "note": { "type": "string" }
+      }
+    },
+    "reasoning_stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt", "accepted_elements", "explanation", "source"],
+      "properties": {
+        "prompt": { "type": "string", "minLength": 8 },
+        "accepted_elements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "match_terms", "required"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]*$" },
+              "label": { "type": "string", "minLength": 3 },
+              "match_terms": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 2 } },
+              "required": { "type": "boolean" }
+            }
+          }
+        },
+        "explanation": { "type": "string", "minLength": 20 },
+        "source": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["action", "rationale", "source"],
+      "properties": {
+        "action": {
+          "enum": [
+            "supply_with_counselling", "home_care_with_safety_netting",
+            "contact_prescriber", "refer_for_review", "urgent_referral",
+            "emergency_referral", "decline_supply", "request_clarification"
+          ]
+        },
+        "rationale": { "type": "string", "minLength": 12 },
+        "source": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "sources", "reviewed_by", "date_checked"],
+      "properties": {
+        "status": { "enum": ["source_checked", "toc_verified", "illustrative"] },
+        "sources": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^ref_[a-z0-9_]+$" } },
+        "reviewed_by": { "type": ["string", "null"] },
+        "date_checked": { "type": ["string", "null"], "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" }
+      }
+    }
+  }
+}

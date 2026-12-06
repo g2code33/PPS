@@ -63,6 +63,8 @@ update it in the same change that alters the thing it describes.
 | [`technical/PATIENT_DIALOGUE.md`](technical/PATIENT_DIALOGUE.md) | **Patient simulation: fact-only dialogue, disclosure rules, arrival/consultation phases, character integration, what it cannot do** |
 | [`production/PATIENT_PRODUCTION_REPORT.md`](production/PATIENT_PRODUCTION_REPORT.md) | **PROMPT 13 report: deliverables vs brief, 9/9 validators, 32/32 lint, unexported cast, runtime gap** |
 | [`production/DISPENSING_PRODUCTION_REPORT.md`](production/DISPENSING_PRODUCTION_REPORT.md) | **PROMPT 14 report: dispensing workflow, 178 tests, 12 validators, 36/36 lint, no runtime** |
+| [`production/CLINICAL_PRODUCTION_REPORT.md`](production/CLINICAL_PRODUCTION_REPORT.md) | **PROMPT 15 report: clinical practice foundation, 372 tests, 0/0 validator, referral-correct scenarios, no runtime** |
+| [`technical/CLINICAL_PRACTICE_FOUNDATION.md`](technical/CLINICAL_PRACTICE_FOUNDATION.md) | The clinical layer: reasoning model, safety gate, evidence grading, equipment binding, referral discipline |
 | [`technical/DISPENSING_WORKFLOW.md`](technical/DISPENSING_WORKFLOW.md) | The dispensing engine: three-state checks, decision policy, sixteen steps, label, audit |
 | [`design/PHARMACY_ENVIRONMENT_AS_BUILT.md`](design/PHARMACY_ENVIRONMENT_AS_BUILT.md) | The room as built: zone table, lighting values, known limitations |
 | [`production/ASSET_REGISTER.md`](production/ASSET_REGISTER.md) | Per-asset provenance. Compulsory, and machine-checked |

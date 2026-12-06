@@ -1,0 +1,74 @@
+{
+  "id": "cns_oral_rehydration_salts_sachet",
+  "medicine_id": "oral_rehydration_salts_sachet",
+  "sections": {
+    "use": {
+      "content": "Rehydration and prevention of dehydration in diarrhoea.",
+      "evidence": "source_checked",
+      "source": "ref_who_ors_new",
+      "note": "Indication carried from the in-repo medicine record oral_rehydration_salts_sachet.json, verified against the WHO/UNICEF reduced-osmolarity ORS document."
+    },
+    "dose_and_timing": {
+      "content": "ORS is not given in a single fixed dose: give small frequent sips often, and keep giving as long as diarrhoea continues. Replace ongoing losses; let thirst and the amount of diarrhoea guide how much is taken. Children should keep breastfeeding or eating as they are able. If the person cannot drink or keeps vomiting everything, this is not suitable for home treatment — seek care.",
+      "evidence": "toc_verified",
+      "source": "ref_imci_chart_2014",
+      "note": "The existence of Plan A for home treatment of diarrhoea (extra fluids, continued feeding, clear return precautions) is verified from the IMCI chart booklet contents. The detailed Plan A text was not read in full; the inability-to-drink and vomiting-everything boundaries are source_checked (IMCI general danger signs)."
+    },
+    "administration_technique": {
+      "content": "Dissolve one whole sachet in the volume of clean water printed on the sachet — never in a smaller amount of water. Stir until fully dissolved. Sip it steadily rather than drinking it all at once.",
+      "evidence": "source_checked",
+      "source": "ref_who_ors_new",
+      "note": "Reconstitution principle from the WHO/UNICEF reduced-osmolarity ORS document and the in-repo medicine record (verification.date_checked 2026-12-06). The exact volume is deliberately not restated because sachet sizes vary by manufacturer."
+    },
+    "duration": {
+      "content": "Continue giving ORS until the diarrhoea settles and normal drinking and eating have resumed. Diarrhoea that continues beyond about two weeks, or keeps recurring, needs a medical review rather than continued self-treatment.",
+      "evidence": "toc_verified",
+      "source": "ref_imci_chart_2014",
+      "note": "The IMCI chart booklet includes persistent diarrhoea as a follow-up category; the 14-day frame is associated with that category. The detailed persistent-diarrhoea guidance was not read; the adult self-treatment limit is illustrative."
+    },
+    "missed_dose": {
+      "content": "ORS has no fixed schedule — if some is not taken or is vomited back, simply offer small frequent sips again as soon as it is tolerated. Never try to 'catch up' by making the solution stronger.",
+      "evidence": "illustrative",
+      "source": "ref_who_ors_new",
+      "note": "Illustrative practical guidance consistent with the reconstitution warning; no catch-up dosing applies to ORS."
+    },
+    "common_adverse_effects": {
+      "content": "The cited ORS sources list no adverse effects for correctly prepared ORS. If the person refuses fluids or keeps vomiting everything, do not force fluids — treat it as a danger sign and seek care urgently.",
+      "evidence": "source_checked",
+      "source": "ref_who_ors_new",
+      "note": "Absence of listed adverse effects in the cited source is reported as such, not as proof of safety. The vomiting-everything boundary is source_checked (IMCI general danger signs, ref_imci_chart_2014)."
+    },
+    "important_warnings": {
+      "content": "Reconstitute in the stated volume of clean water; a stronger or weaker solution is not an improvement and a stronger solution can be harmful. Use clean water. Stop and seek urgent care if the person cannot drink, vomits everything, becomes lethargic or drowsy, has convulsions, or passes blood in the stool.",
+      "evidence": "source_checked",
+      "source": "ref_who_ors_new",
+      "note": "Reconstitution warning source_checked against the WHO/UNICEF ORS document and the in-repo medicine record. Danger signs source_checked against the IMCI chart booklet; blood in stool (dysentery) is toc_verified only (its IMCI classification exists; its content was not read)."
+    },
+    "storage": {
+      "content": "Keep the sachets in the original packaging, in a dry place, out of reach of children, and check the expiry date before use. Follow the sachet label for how long a made-up solution may be kept, and discard it when the label limit is reached or if unsure.",
+      "evidence": "illustrative",
+      "source": "ref_who_ors_new",
+      "note": "Illustrative generic storage advice; no specific discard-after-hours limit is stated because none has been verified from the cited sources."
+    },
+    "follow_up": {
+      "content": "Most acute diarrhoea in children settles with home care and ORS. Arrange review if the child is not improving, if diarrhoea persists beyond about two weeks, or if feeding remains poor despite fluids.",
+      "evidence": "toc_verified",
+      "source": "ref_imci_chart_2014",
+      "note": "Existence of persistent-diarrhoea follow-up guidance is toc_verified from the IMCI chart booklet; the detailed feeding recommendations (booklet pp.33-38) were not read in full."
+    },
+    "when_to_seek_attention": {
+      "content": "Seek urgent care now if the person (especially a child): is unable to drink or breastfeed; vomits everything; has had convulsions or is convulsing; is lethargic or unconscious; breathes fast for their age (>=50 breaths/min at 2-12 months; >=40 breaths/min from 12 months to 5 years); shows chest indrawing; or develops severe or bloody diarrhoea.",
+      "evidence": "source_checked",
+      "source": "ref_imci_chart_2014",
+      "note": "General danger signs, fast-breathing thresholds and chest indrawing are source_checked against the IMCI chart booklet (March 2014)."
+    }
+  },
+  "source": "ref_who_ors_new",
+  "verification": {
+    "status": "source_checked",
+    "sources": ["ref_who_ors_new", "ref_imci_chart_2014"],
+    "reviewed_by": null,
+    "date_checked": "2026-12-06"
+  },
+  "needs_review": true
+}

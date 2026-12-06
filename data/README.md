@@ -105,3 +105,30 @@ delegates a detail instead of stating it (Act 857 s.97(b)–(c) on label particu
 or the text is unreadable (s.98(2)(a)–(b)), the rule is marked
 `completeness: partial` with an explicit `limitation`. Nothing there has been reviewed
 by a lawyer, and the file says so.
+
+---
+
+## `clinical/` — P15 clinical assessment package (2026-12-06)
+
+`schema/` holds the contracts for the clinical practice layer: `clinical_scenario` (the full
+WHAT/WHERE/WHY/HOW/DT reasoning rubric, red-flag and protocol references, equipment bindings,
+graded differentials, outcome tables and feedback), `counselling` (the ten standard sections per
+stocked medicine), `reference_register`, `red_flags` and `measurement_protocol`.
+
+`reference_register.json` is the **only** place a clinical source id may be defined — nine entries,
+each carrying `verification_status` (`source_checked` where the document was read this session,
+`toc_verified` where only existence and page ranges were confirmed from the Ghana STG's published
+contents). Every claim in scenarios, protocols, rules and counselling records resolves to one of
+these ids, and `tools/clinical/validate_clinical.py` fails the build otherwise.
+
+`red_flags.json` is deterministic and sourced per rule; the IMCI fast-breathing bands
+(≥50/min at 2–12 months, ≥40/min at 12 months–5 years) and the axillary fever threshold
+(≥37.5 °C) are pinned by regression tests in the validator and must never drift silently.
+`measurement_protocols.json` covers BP, axillary temperature, weight and height technique —
+readings themselves are always authored scenario data; the equipment never generates a value.
+
+Counselling exists for exactly the two real medicine records (`paracetamol_500_tablet`,
+`oral_rehydration_salts_sachet`). The demonstration placeholder products are validator-enforced to
+stay out of counselling. Nothing here carries dosing guidance, nothing is clinically reviewed
+(`needs_review: true`, `reviewed_by: null` everywhere), and the whole package is explicitly not a
+diagnostic, triage or prescribing service. See `docs/technical/CLINICAL_PRACTICE_FOUNDATION.md`.

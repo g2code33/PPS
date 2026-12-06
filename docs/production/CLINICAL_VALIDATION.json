@@ -1,0 +1,31 @@
+{
+  "prompt": "P15 - Clinical Assessment, Reasoning & Patient Counselling",
+  "date": "2026-12-06",
+  "branch": "arena/e4d6821e-pps",
+  "results": {
+    "tools/clinical/validate_clinical.py": "PASS (0 error(s), 0 warning(s))",
+    "tools/clinical/test_clinical.py": "PASS (372 checks, 0 failure(s))",
+    "tools/medicine/validate_medicine_data.py": "PASS (0 error(s))",
+    "tools/medicine/test_medicine_data.py": "PASS (0 failure(s))",
+    "tools/interaction/validate_interaction.py": "PASS (0 error(s))",
+    "tools/patient/validate_scenarios.py": "PASS (0 error(s))",
+    "tools/patient/test_dialogue.py": "PASS (169 checks, 0 failure(s))",
+    "tools/dispensing/validate_dispensing.py": "PASS (0 error(s))",
+    "tools/dispensing/test_dispensing.py": "PASS (178 checks, 0 failure(s))",
+    "tools/player/check_gdscript_refs.py": "PASS (0 error(s), 32 scripts)",
+    "tools/architecture/check_assembly.py": "PASS (0 error(s))",
+    "tools/validate_assets.py": "PASS (0 error(s), 220 warning(s))",
+    "tools/environment/build_player_world.py": "PASS (42 collision boxes)",
+    "gdlint scripts/clinical/*.gd tests/clinical_reasoning_test.gd": "PASS (clean)"
+  },
+  "not_run": [
+    "Godot runtime — no engine binary exists; all GDScript is lint-only",
+    "npm run dev — no dev server required by this prompt"
+  ],
+  "honesty_notes": [
+    "No clinical claim in this package has been reviewed by a named clinician; every record carries needs_review=true and reviewed_by=null",
+    "Ghana STG 7th ed. (2017) is toc_verified only; its chapter content was not read",
+    "No dosing guidance exists anywhere in the package",
+    "The simulation is not a diagnostic, triage or prescribing service"
+  ]
+}

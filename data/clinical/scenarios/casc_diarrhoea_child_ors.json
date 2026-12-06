@@ -1,0 +1,380 @@
+{
+  "id": "casc_diarrhoea_child_ors",
+  "title": "Toddler with diarrhoea of 2 days; carer asks for ORS (Plan A home care)",
+  "level": "foundation",
+  "patient": {
+    "age_years": 2,
+    "age_display": "2-year-old",
+    "sex": "undisclosed",
+    "presentation": "Mother reports watery diarrhoea since yesterday; child drinking and still playing",
+    "fictional": true,
+    "patient_scenario_id": "scn_ors_carer",
+    "pregnancy_status": "not_applicable",
+    "notes": "All patient details are fictional. Linked dialogue scenario: scn_ors_carer."
+  },
+  "presenting_complaint": {
+    "complaint": "Watery diarrhoea, no blood, no vomiting, child still drinking",
+    "duration": "2 days",
+    "severity": "mild"
+  },
+  "history": {
+    "symptom_history": [
+      {
+        "statement": "Watery stools, 4-6 times a day, no visible blood, no vomiting",
+        "evidence": "illustrative",
+        "source": "ref_imci_chart_2014",
+        "note": "Scenario teaching detail. Diarrhoea classification chapters exist in IMCI; blood in stool (dysentery) is toc_verified only for its existence."
+      },
+      {
+        "statement": "Drinking well, passing urine, no lethargy, playful",
+        "evidence": "illustrative",
+        "source": "ref_imci_chart_2014",
+        "note": "Absence of general danger signs is essential teaching information and is given freely on asking."
+      },
+      {
+        "statement": "No fever reported; temperature measured 36.8 C axillary",
+        "evidence": "illustrative",
+        "source": "ref_imci_fever_module",
+        "note": "Fever definition (axillary >= 37.5 C) is source_checked; this child's measured temperature is scenario data."
+      }
+    ],
+    "medical_history": [
+      {
+        "statement": "No chronic illness; immunisations up to date per carer",
+        "evidence": "illustrative",
+        "source": "ref_imci_chart_2014",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "medication_history": [
+      {
+        "statement": "No medicines currently being taken; not on antibiotics",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "allergy_history": [
+      {
+        "statement": "No known drug allergies",
+        "evidence": "illustrative",
+        "source": "ref_pch_paracetamol",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "social_history": [
+      {
+        "statement": "Drinks from a communal well at home; two older siblings had the same illness last week",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Diarrhoea epidemiology context for teaching, not a clinical claim."
+      }
+    ]
+  },
+  "risk_factors": [
+    {
+      "factor": "Young age (2 years)",
+      "relevance": "Young children dehydrate faster and must be screened actively for danger signs rather than assumed well",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "factor": "Household contacts with the same illness",
+      "relevance": "Points to an infectious, usually self-limiting cause; supports home care with clear return precautions",
+      "source": "ref_ghana_stg_2017"
+    }
+  ],
+  "reasoning": {
+    "what": {
+      "prompt": "WHAT does the child have? Identify the symptoms and signs.",
+      "accepted_elements": [
+        {
+          "id": "watery_diarrhoea",
+          "label": "Acute watery diarrhoea without blood",
+          "match_terms": [
+            "watery",
+            "loose",
+            "diarrhoea",
+            "diarrhea"
+          ],
+          "required": true
+        },
+        {
+          "id": "no_danger_signs",
+          "label": "No general danger signs (drinking, no lethargy, no convulsions)",
+          "match_terms": [
+            "drink",
+            "no danger",
+            "letharg",
+            "convul",
+            "playing",
+            "well"
+          ],
+          "required": true
+        },
+        {
+          "id": "no_fever",
+          "label": "Afebrile on measurement",
+          "match_terms": [
+            "afebrile",
+            "no fever",
+            "36.8",
+            "temperature"
+          ],
+          "required": false
+        },
+        {
+          "id": "mild_dehydration_absent",
+          "label": "No signs of dehydration reported",
+          "match_terms": [
+            "dehydrat",
+            "thirst",
+            "sunken",
+            "urine"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "Acute watery diarrhoea in a child who drinks, is playful, afebrile and passes urine: this is the pattern IMCI treats at home with ORS (Plan A). The essential positive findings are the absence of danger signs, not their presence.",
+      "source": "ref_imci_chart_2014"
+    },
+    "where": {
+      "prompt": "WHERE is the problem? Name the body system involved.",
+      "accepted_elements": [
+        {
+          "id": "gastrointestinal",
+          "label": "Gastrointestinal tract (gut)",
+          "match_terms": [
+            "gastro",
+            "gut",
+            "intestine",
+            "bowel",
+            "stomach"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "The disturbance is in the gut lumen and wall: increased secretion and/or reduced absorption of fluid and electrolytes.",
+      "source": "ref_imci_chart_2014"
+    },
+    "why": {
+      "prompt": "WHY? Explain the underlying physiological disturbance.",
+      "accepted_elements": [
+        {
+          "id": "fluid_loss",
+          "label": "Net fluid and electrolyte loss from stool",
+          "match_terms": [
+            "fluid loss",
+            "dehydrat",
+            "electrolyte",
+            "lose",
+            "loss"
+          ],
+          "required": true
+        },
+        {
+          "id": "secretion_absorption",
+          "label": "Secretion exceeding absorption, or absorption impaired",
+          "match_terms": [
+            "secret",
+            "absorb",
+            "absorption",
+            "secreted"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "Diarrhoea is a net loss of intestinal fluid and electrolytes; left unchecked it produces dehydration. Home care exists to prevent that trajectory while the self-limiting infection clears.",
+      "source": "ref_who_ors_new"
+    },
+    "how": {
+      "prompt": "HOW? Explain the mechanism and the reasoning to your decision.",
+      "accepted_elements": [
+        {
+          "id": "glucose_sodium_cotransport",
+          "label": "ORS replaces fluid and electrolytes; glucose drives sodium (and water) absorption via intestinal co-transport",
+          "match_terms": [
+            "glucose",
+            "sodium",
+            "co-transport",
+            "cotransport",
+            "reabsorb"
+          ],
+          "required": true
+        },
+        {
+          "id": "danger_sign_screen",
+          "label": "General danger signs screened BEFORE deciding on home care",
+          "match_terms": [
+            "danger",
+            "red flag",
+            "unable to drink",
+            "vomit",
+            "letharg",
+            "convul"
+          ],
+          "required": true
+        },
+        {
+          "id": "plan_a",
+          "label": "Plan A home treatment: extra fluids, continued feeding, return precautions",
+          "match_terms": [
+            "plan a",
+            "extra fluid",
+            "continue feeding",
+            "home"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "Oral rehydration salts exploit the intact intestinal sodium-glucose co-transport mechanism: glucose and sodium are absorbed together, water follows, and the 245 mOsmol/l reduced-osmolarity formulation improves absorption and reduces stool output. The decision to supply rests on two checks, performed and documented: (1) danger signs screened — absent; (2) carer understands preparation and return precautions. Either check failing changes the outcome.",
+      "source": "ref_who_ors_new"
+    },
+    "dt": {
+      "prompt": "DT: Which measurements or observations matter here?",
+      "accepted_elements": [
+        {
+          "id": "hydration_assessment",
+          "label": "Assess hydration clinically: drinking, urine, tears, skin pinch, thirst",
+          "match_terms": [
+            "hydrat",
+            "skin pinch",
+            "urine",
+            "tear",
+            "thirst"
+          ],
+          "required": true
+        },
+        {
+          "id": "weight",
+          "label": "Weight is useful (dosing reference and baseline) if a scale is available",
+          "match_terms": [
+            "weight",
+            "weigh",
+            "scale"
+          ],
+          "required": false
+        },
+        {
+          "id": "temperature",
+          "label": "Temperature measured to check for fever",
+          "match_terms": [
+            "temperature",
+            "temp",
+            "fever",
+            "thermometer"
+          ],
+          "required": false
+        },
+        {
+          "id": "respiratory_rate",
+          "label": "Count respiratory rate if breathing seems fast (IMCI fast-breathing check)",
+          "match_terms": [
+            "respiratory",
+            "breathing",
+            "breath"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "No laboratory tests are needed for an otherwise-well child with acute diarrhoea. Assessment is clinical: hydration status, temperature, breathing rate, and weight if available. Any deterioration pushes the child out of the home-care pathway.",
+      "source": "ref_imci_chart_2014"
+    }
+  },
+  "differential_considerations": [
+    {
+      "consideration": "Acute infectious (viral) diarrhoea — self-limiting",
+      "likelihood": "most_likely",
+      "distinguishing_features": "Sudden onset watery stools, household spread, no blood, no fever, well child, drinking",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "consideration": "Some dehydration needing Plan B oral fluids in clinic",
+      "likelihood": "possible",
+      "distinguishing_features": "Thirsty, restless or irritable, drinks eagerly, sunken eyes — check before deciding on home care",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "consideration": "Severe diarrhoea / severe dehydration or dysentery",
+      "likelihood": "less_likely_but_serious",
+      "distinguishing_features": "Blood in stool, vomits everything, unable to drink, lethargy, convulsions — any of these changes the outcome to urgent referral",
+      "source": "ref_imci_chart_2014"
+    }
+  ],
+  "red_flag_rule_ids": [
+    "rf_imci_danger_drink",
+    "rf_imci_danger_convulsion",
+    "rf_imci_danger_lethargic",
+    "rf_diarrhoea_bloody_stool",
+    "rf_imci_chest_indrawing"
+  ],
+  "measurement_protocol_ids": [
+    "mp_temperature_axillary",
+    "mp_weight"
+  ],
+  "appropriate_outcomes": [
+    {
+      "action": "supply_with_counselling",
+      "rationale": "Plan A home care: ORS supply with danger-sign teaching, preparation instructions and clear return precautions, after a documented danger-sign screen",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "action": "home_care_with_safety_netting",
+      "rationale": "If the carer already has ORS at home, home care with safety-netting (extra fluids, continue feeding, return signs) is equally appropriate — refusing to serve the carer to push a sale would be wrong",
+      "source": "ref_imci_chart_2014"
+    }
+  ],
+  "unsafe_outcomes": [
+    {
+      "action": "supply_with_counselling",
+      "rationale": "Supply WITHOUT a danger-sign screen, preparation instructions, or return precautions — the supply is only appropriate because of the surrounding assessment and counselling",
+      "source": "ref_imci_chart_2014"
+    },
+    {
+      "action": "emergency_referral",
+      "rationale": "Emergency referral for a well, drinking, afebrile child is over-triage that erodes trust and misuses emergency services — referral is correct ONLY when a danger sign is present",
+      "source": "ref_imci_chart_2014"
+    }
+  ],
+  "counselling_plan": {
+    "required_when": "on_supply",
+    "completeness_ref": "cc_standard_10",
+    "medicine_ids": [
+      "oral_rehydration_salts_sachet"
+    ],
+    "notes": "Counselling must include reconstitution in the stated volume of clean water, small frequent sips, continued feeding, and every danger sign that must trigger immediate return."
+  },
+  "equipment_bindings": [
+    {
+      "equipment_id": "IX_ITEM_THERMOMETER",
+      "clinical_role": "Axillary temperature check for fever",
+      "reading_display": "36.8 C (axillary)",
+      "interpretation": "Below the 37.5 C axillary fever threshold — no fever on measurement",
+      "interpretation_source": "ref_imci_fever_module"
+    },
+    {
+      "equipment_id": "IX_WEIGHING_SCALE",
+      "clinical_role": "Baseline weight for the child (reference for growth/dosing context)",
+      "reading_display": "11.4 kg",
+      "interpretation": "Scenario-authored value; healthy weight for a 2-year-old for teaching purposes — NOT a growth assessment",
+      "interpretation_source": "ref_ghana_stg_2017"
+    }
+  ],
+  "feedback": {
+    "on_appropriate": "Correct. You screened for danger signs before deciding, confirmed home care is appropriate, and counselled the carer on preparation, continued feeding and exactly when to come back. That is the Plan A pathway — fluids, food, watch for danger signs.",
+    "on_unsafe": "Supplying ORS without the danger-sign screen and return precautions turns a safe plan into a gamble. The supply is only safe because of what you did around it: screen, prepare, teach the warning signs. Re-run those steps.",
+    "on_referral": "Referral would be right if any of these were present: unable to drink, vomiting everything, convulsions, lethargy, chest indrawing, bloody stool, or fast breathing for age. Absent all of them, emergency referral is over-triage — but check every one out loud before you conclude that."
+  },
+  "source": "ref_imci_chart_2014",
+  "verification": {
+    "status": "source_checked",
+    "sources": [
+      "ref_imci_chart_2014",
+      "ref_imci_fever_module",
+      "ref_who_ors_new",
+      "ref_ghana_stg_2017"
+    ],
+    "reviewed_by": null,
+    "date_checked": "2026-12-06"
+  },
+  "needs_review": true
+}

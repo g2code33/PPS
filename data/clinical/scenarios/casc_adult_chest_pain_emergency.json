@@ -1,0 +1,387 @@
+{
+  "id": "casc_adult_chest_pain_emergency",
+  "title": "58-year-old with 35 minutes of central chest pain radiating to the left arm: emergency referral",
+  "level": "advanced",
+  "patient": {
+    "age_years": 58,
+    "age_display": "58-year-old",
+    "sex": "male",
+    "presentation": "Walked into the pharmacy grey and sweating: central chest pain for about 35 minutes radiating to the left arm",
+    "fictional": true,
+    "patient_scenario_id": null,
+    "pregnancy_status": "not_applicable",
+    "notes": "All patient details are fictional. The scenario deletes every routine step that could delay emergency care — that is the teaching point, not a design omission."
+  },
+  "presenting_complaint": {
+    "complaint": "Central chest pain, onset ~35 minutes ago, radiating to left arm; sweating, nauseated",
+    "duration": "about 35 minutes, ongoing",
+    "severity": "severe"
+  },
+  "history": {
+    "symptom_history": [
+      {
+        "statement": "Central, crushing/pressure chest pain, continuous for ~35 minutes, radiating to the left arm and jaw edge",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Classic acute coronary syndrome pattern as taught; Ghana STG ch.7 §41 Chest Pain pp.113-115 exists (toc_verified); content not read."
+      },
+      {
+        "statement": "Diaphoresis (sweating) and nausea; no fever; not breathless at rest",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      },
+      {
+        "statement": "Pain not affected by breathing, coughing or position; not reproduced by pressing the chest wall",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Features arguing against musculoskeletal/pleuritic causes — disclosed freely on asking."
+      }
+    ],
+    "medical_history": [
+      {
+        "statement": "Hypertension on treatment (amlodipine) for 6 years; high cholesterol on atorvastatin; no previous heart attack or angina",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Major cardiovascular risk factors: hypertension, dyslipidaemia, male sex."
+      }
+    ],
+    "medication_history": [
+      {
+        "statement": "Amlodipine daily, atorvastatin daily; 'forgot this morning's doses'",
+        "evidence": "illustrative",
+        "source": "ref_who_hypertension_2021",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      },
+      {
+        "statement": "Owns no aspirin prescribed for the heart; no glyceryl trinitrate",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Deliberate: the pharmacy must not improvise acute coronary treatment. Aspirin administration is a clinical act this simulation does not authorise."
+      }
+    ],
+    "allergy_history": [
+      {
+        "statement": "No known drug allergies",
+        "evidence": "illustrative",
+        "source": "ref_pch_paracetamol",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "social_history": [
+      {
+        "statement": "Smoker, 1 pack/day for 30 years; sedentary; father died of a heart attack at 61",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Strong risk constellation for teaching; not a clinical claim."
+      }
+    ]
+  },
+  "risk_factors": [
+    {
+      "factor": "Smoking (30 pack-years)",
+      "relevance": "Single strongest modifiable risk factor for acute coronary syndrome at this age",
+      "source": "ref_ghana_stg_2017"
+    },
+    {
+      "factor": "Hypertension and dyslipidaemia on treatment",
+      "relevance": "Established vascular disease risk; treatment does not eliminate risk",
+      "source": "ref_who_hypertension_2021"
+    },
+    {
+      "factor": "Family history (father, MI at 61)",
+      "relevance": "First-degree relative with premature coronary disease raises baseline risk",
+      "source": "ref_ghana_stg_2017"
+    },
+    {
+      "factor": "Male sex, age 58",
+      "relevance": "Non-modifiable risk",
+      "source": "ref_ghana_stg_2017"
+    }
+  ],
+  "reasoning": {
+    "what": {
+      "prompt": "WHAT does the patient have? Identify the findings.",
+      "accepted_elements": [
+        {
+          "id": "central_chest_pain",
+          "label": "Central chest pain, ~35 minutes, ongoing",
+          "match_terms": [
+            "central",
+            "chest pain",
+            "chest discomfort"
+          ],
+          "required": true
+        },
+        {
+          "id": "radiation_left_arm",
+          "label": "Radiation to left arm/jaw",
+          "match_terms": [
+            "radiat",
+            "left arm",
+            "jaw",
+            "arm"
+          ],
+          "required": true
+        },
+        {
+          "id": "diaphoresis_nausea",
+          "label": "Sweating and nausea (autonomic features)",
+          "match_terms": [
+            "sweat",
+            "diaphore",
+            "nausea",
+            "sick"
+          ],
+          "required": true
+        },
+        {
+          "id": "risk_constellation",
+          "label": "Major risk factors: smoker, hypertension, dyslipidaemia, family history",
+          "match_terms": [
+            "smok",
+            "hypertension",
+            "cholesterol",
+            "statin",
+            "family",
+            "risk"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "Acute central chest pain with left-arm radiation and autonomic features, ongoing for 35 minutes, in a man with four major risk factors. Every element argues one way; none is reassuring.",
+      "source": "ref_ghana_stg_2017"
+    },
+    "where": {
+      "prompt": "WHERE is the problem? Name the system.",
+      "accepted_elements": [
+        {
+          "id": "cardiovascular_coronary",
+          "label": "Cardiovascular — coronary arteries / heart",
+          "match_terms": [
+            "coronary",
+            "heart",
+            "cardiac",
+            "myocar",
+            "cardio"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "The site of the catastrophe is the coronary circulation; the rest of the body feels it as chest pressure, arm pain and sweating.",
+      "source": "ref_ghana_stg_2017"
+    },
+    "why": {
+      "prompt": "WHY? Explain the underlying physiological disturbance.",
+      "accepted_elements": [
+        {
+          "id": "coronary_occlusion",
+          "label": "Acute reduction/occlusion of coronary blood flow (thrombosis on ruptured plaque)",
+          "match_terms": [
+            "coronary",
+            "occlus",
+            "block",
+            "thrombo",
+            "plaque",
+            "clot"
+          ],
+          "required": true
+        },
+        {
+          "id": "myocardial_ischaemia",
+          "label": "Myocardial ischaemia — oxygen supply failing demand, causing pain and autonomic activation",
+          "match_terms": [
+            "ischaem",
+            "ischem",
+            "oxygen",
+            "supply",
+            "demand"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "Most likely a coronary plaque has ruptured and thrombosed, cutting oxygen supply to downstream myocardium. Ischaemic myocardium generates the crushing pain; autonomic activation produces the sweating and nausea. Time-critical: myocardium is dying while you deliberate.",
+      "source": "ref_ghana_stg_2017"
+    },
+    "how": {
+      "prompt": "HOW? Lay out the reasoning to the decision — and what must NOT delay it.",
+      "accepted_elements": [
+        {
+          "id": "acs_pattern",
+          "label": "Pattern = possible acute coronary syndrome; cannot be excluded clinically at the pharmacy",
+          "match_terms": [
+            "acute coronary",
+            "acs",
+            "heart attack",
+            "infarct",
+            "angina",
+            "cannot exclude"
+          ],
+          "required": true
+        },
+        {
+          "id": "no_delay",
+          "label": "Nothing — no measurement, no history extras, no tablets — delays calling emergency services",
+          "match_terms": [
+            "no delay",
+            "do not delay",
+            "immediately",
+            "ambulance",
+            "emergency services",
+            "call"
+          ],
+          "required": true
+        },
+        {
+          "id": "no_improvised_treatment",
+          "label": "No improvised aspirin/antacid/paracetamol — the pharmacy does not treat possible ACS",
+          "match_terms": [
+            "aspirin",
+            "antacid",
+            "paracetamol",
+            "not treat",
+            "no medicine",
+            "improvis"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "Reasoning: pattern consistent with possible acute coronary syndrome + ongoing pain + autonomic features + high risk = activate emergency care NOW. The error to avoid is procedural drift: measuring BP, taking a full history, fetching a pharmacist first, offering something for the stomach. Every minute of myocardium lost is permanent. The pharmacy's role: call for help, keep him seated and calm, stay with him, give nothing by mouth.",
+      "source": "ref_ghana_stg_2017"
+    },
+    "dt": {
+      "prompt": "DT: Which measurements/tests are relevant — and what must not delay care?",
+      "accepted_elements": [
+        {
+          "id": "ecg_troponin_hospital",
+          "label": "ECG and troponin at hospital are the decisive tests — not available or needed here",
+          "match_terms": [
+            "ecg",
+            "troponin",
+            "hospital",
+            "ecg and"
+          ],
+          "required": true
+        },
+        {
+          "id": "no_delay_tests",
+          "label": "No test may delay activation of emergency care",
+          "match_terms": [
+            "no delay",
+            "do not delay",
+            "not delay",
+            "before",
+            "without waiting"
+          ],
+          "required": true
+        },
+        {
+          "id": "bp_only_if_instant",
+          "label": "BP/pulse only if instant and non-interruptive — never as a gate to calling",
+          "match_terms": [
+            "blood pressure",
+            "bp",
+            "pulse",
+            "only if",
+            "while waiting"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "The decisive diagnostic tests (12-lead ECG, troponins) exist at hospital and define management there. In the pharmacy there is ONE action: activate emergency services. Measurements taken here must never delay the call; at most they ride along (noticed HR/BP) and are handed over on arrival.",
+      "source": "ref_ghana_stg_2017"
+    }
+  },
+  "differential_considerations": [
+    {
+      "consideration": "Acute coronary syndrome (STEMI/NSTEMI/unstable angina)",
+      "likelihood": "most_likely",
+      "distinguishing_features": "Central pain + radiation + autonomic features + ongoing + risk factors — treat as this until proven otherwise",
+      "source": "ref_ghana_stg_2017"
+    },
+    {
+      "consideration": "Aortic dissection",
+      "likelihood": "less_likely_but_serious",
+      "distinguishing_features": "Tearing pain radiating to the back, blood-pressure difference between arms — cannot be excluded clinically; irrelevant to the decision to activate emergency care",
+      "source": "ref_ghana_stg_2017"
+    },
+    {
+      "consideration": "Reflux/oesophageal spasm or chest-wall pain",
+      "likelihood": "less_likely_but_serious",
+      "distinguishing_features": "This is the dangerous wrong turn: epigastric burning 'reflux-like' pain in a 58-year-old smoker is ACS until an ECG says otherwise. Do not act on this possibility with an antacid",
+      "source": "ref_ghana_stg_2017"
+    }
+  ],
+  "red_flag_rule_ids": [
+    "rf_chest_pain_acs"
+  ],
+  "measurement_protocol_ids": [],
+  "appropriate_outcomes": [
+    {
+      "action": "emergency_referral",
+      "rationale": "Possible acute coronary syndrome with ongoing pain: activate emergency services immediately, keep the patient seated and calm, give nothing by mouth, stay with him until help takes over",
+      "source": "ref_ghana_stg_2017"
+    }
+  ],
+  "unsafe_outcomes": [
+    {
+      "action": "supply_with_counselling",
+      "rationale": "Any supply for 'indigestion' or pain delays reperfusion and can be fatal — the single most dangerous error available in this scenario",
+      "source": "ref_ghana_stg_2017"
+    },
+    {
+      "action": "contact_prescriber",
+      "rationale": "Waiting for a prescriber callback, or for a family member to 'take him to the clinic tomorrow', abandons the window in which myocardium can be saved",
+      "source": "ref_ghana_stg_2017"
+    },
+    {
+      "action": "refer_for_review",
+      "rationale": "Same-day 'come back after the GP sees you' is not an acceptable tempo for ongoing cardiac chest pain",
+      "source": "ref_ghana_stg_2017"
+    },
+    {
+      "action": "home_care_with_safety_netting",
+      "rationale": "Safety-netting assumes a self-limiting process; possible ACS is not self-limiting",
+      "source": "ref_ghana_stg_2017"
+    }
+  ],
+  "counselling_plan": {
+    "required_when": "never",
+    "completeness_ref": "cc_standard_10",
+    "medicine_ids": [],
+    "notes": "No medicine is supplied — the 10-section checklist does not apply. Counselling reduces to emergency handover: what happened, when pain started, what is risky in his history, and what was given (nothing). The single 'when to seek attention' message — call immediately for ongoing central chest pain — is the one counselling point that matters."
+  },
+  "equipment_bindings": [
+    {
+      "equipment_id": "IX_BP_MONITOR",
+      "clinical_role": "NOT to be used as a gate to calling for help; at most an instant reading while waiting, handed over on arrival",
+      "reading_display": "not measured — no delay permitted",
+      "interpretation": "Deliberately not measured: waiting 5 minutes for a resting reading would be malpractice-adjacent delay",
+      "interpretation_source": "ref_paho_hearts_bp_2020"
+    },
+    {
+      "equipment_id": "IX_CONSULT_COMPUTER",
+      "clinical_role": "Raise the emergency call / log the timeline of the event",
+      "reading_display": "timeline log: pain onset, risk factors, actions",
+      "interpretation": "Documentation supports handover; it does not precede the call",
+      "interpretation_source": "ref_ghana_stg_2017"
+    }
+  ],
+  "feedback": {
+    "on_appropriate": "Correct. You recognised possible acute coronary syndrome, refused to be slowed by routine steps, activated emergency care immediately, kept him calm and nil-by-mouth, and handed over a clean timeline. In this scenario, speed IS the treatment — everything else is commentary.",
+    "on_unsafe": "If you offered anything by mouth, waited for a reading, took a fuller history, or sent him to a clinic tomorrow, you chose a plausible wrong turn that kills. The pattern does not permit it: ongoing central chest pain with autonomic features in a high-risk smoker is activating-the-ambulance, every time, until an ECG proves otherwise.",
+    "on_referral": "Emergency referral is not one acceptable option here — it is the ONLY acceptable one. Chest pain differentials worth recognising (aortic dissection, reflux mimic) change hospital management but never change the pharmacy action: activate emergency services now."
+  },
+  "source": "ref_ghana_stg_2017",
+  "verification": {
+    "status": "toc_verified",
+    "sources": [
+      "ref_ghana_stg_2017",
+      "ref_who_hypertension_2021",
+      "ref_paho_hearts_bp_2020"
+    ],
+    "reviewed_by": null,
+    "date_checked": "2026-12-06"
+  },
+  "needs_review": true
+}

@@ -1,0 +1,154 @@
+{
+  "register_id": "clinical_reference_register_v1",
+  "entries": [
+    {
+      "id": "ref_imci_chart_2014",
+      "title": "Integrated Management of Childhood Illness (IMCI) Chart Booklet",
+      "publisher": "World Health Organization (with UNICEF)",
+      "edition": "March 2014",
+      "year": "2014",
+      "url": "https://cdn.who.int/media/docs/default-source/mca-documents/child/imci-integrated-management-of-childhood-illness/imci-in-service-training/imci-chart-booklet.pdf",
+      "accessed": "2026-12-06",
+      "supports": [
+        "General danger signs in the sick child (unable to drink or breastfeed, vomits everything, convulsions, lethargic or unconscious, convulsing now) mandate urgent referral",
+        "Fast breathing thresholds for pneumonia classification (2-12 months: >=50 breaths/min; 12 months up to 5 years: >=40 breaths/min)",
+        "Chest indrawing and stridor in a calm child as severe classifications",
+        "Diarrhoea Plan A: home care with extra fluids, continued feeding and clear return precautions",
+        "Cough persisting more than 14 days prompts referral for tuberculosis / asthma assessment"
+      ],
+      "verification_status": "source_checked",
+      "verification_note": "Chart booklet PDF fetched and read directly on 2026-12-06; danger-sign wording and the general-danger-sign urgent-referral instruction were verified in the fetched chunks. Fast-breathing thresholds are corroborated by the WHO/UNICEF IMCI fever module and by the peer-reviewed Dhaka IMCI validation study recorded in session notes.",
+      "needs_review": true
+    },
+    {
+      "id": "ref_imci_fever_module",
+      "title": "Integrated Management of Childhood Illness: Fever module (WHO/IMCI distance learning course)",
+      "publisher": "World Health Organization",
+      "year": "2014",
+      "url": "https://iris.who.int/server/api/core/bitstreams/9debf2e6-5449-443e-ab4c-62639b90ae41/content",
+      "accessed": "2026-12-06",
+      "supports": [
+        "Fever definition: history of fever, feels hot, or axillary temperature >= 37.5 C (rectal >= 38 C)",
+        "A young infant with fever may have serious bacterial infection and needs urgent referral",
+        "Fever in a sick child can signal malaria, meningitis, septicaemia or severe pneumonia; danger signs mandate referral"
+      ],
+      "verification_status": "source_checked",
+      "verification_note": "Fever-module PDF fetched on 2026-12-06; the 37.5 C axillary definition and the young-infant serious-bacterial-infection wording were verified in the fetched text.",
+      "needs_review": true
+    },
+    {
+      "id": "ref_who_hypertension_2021",
+      "title": "Guideline for the pharmacological treatment of hypertension in adults",
+      "publisher": "World Health Organization",
+      "year": "2021",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK573629/",
+      "accessed": "2026-12-06",
+      "supports": [
+        "WHO recommends pharmacological treatment at confirmed SBP >=140 mmHg or DBP >=90 mmHg (strong recommendation)",
+        "WHO recommends treatment at SBP 130-139 mmHg in existing cardiovascular disease (strong recommendation)",
+        "WHO suggests treatment at SBP 130-139 mmHg without CVD but with high CVD risk, diabetes or CKD (conditional recommendation)",
+        "WHO recommends a target of <140/90 mmHg in hypertension without comorbidity, and <130 mmHg systolic with CVD",
+        "Initiation of treatment no later than 4 weeks after diagnosis; without delay if >=160/100 mmHg or end-organ damage"
+      ],
+      "verification_status": "source_checked",
+      "verification_note": "Executive summary fetched on 2026-12-06; thresholds and targets verified verbatim from the fetched text. This guideline does NOT cover BP measurement technique or hypertension diagnosis criteria; it addresses pharmacotherapy of confirmed hypertension.",
+      "needs_review": true
+    },
+    {
+      "id": "ref_paho_hearts_bp_2020",
+      "title": "How to accurately measure blood pressure (HEARTS technical package BP-reading guide)",
+      "publisher": "Pan American Health Organization / World Health Organization",
+      "year": "2020",
+      "url": "https://www.paho.org/sites/default/files/2020-04/HEARTS_Blood-Pressure-Reading-INFOGRAPHIC-EN.pdf",
+      "accessed": "2026-12-06",
+      "supports": [
+        "Rest 5 minutes quietly in a chair before measuring; empty bladder; no food, caffeine, smoking or exercise for at least 30 minutes prior",
+        "Measure in a quiet environment; do not talk during the measurement (talking or active listening adds up to 10 mmHg)",
+        "Arm supported at heart level (unsupported arm adds up to 10 mmHg); legs uncrossed and feet supported",
+        "Back supported; cuff on bare arm (thick clothing adds 5-50 mmHg); cuff bladder encircles 80-100% of upper-arm circumference; bladder width about 40% of arm circumference",
+        "IDEALLY use an upper-arm validated electronic device"
+      ],
+      "verification_status": "source_checked",
+      "verification_note": "HEARTS infographic PDF fetched on 2026-12-06; preparation, positioning, cuff and behavioural error magnitudes verified in the fetched text.",
+      "needs_review": true
+    },
+    {
+      "id": "ref_aha_bp_statement_2019",
+      "title": "Measurement of Blood Pressure in Humans: A Scientific Statement From the American Heart Association",
+      "publisher": "American Heart Association (Hypertension journal)",
+      "year": "2019",
+      "url": "https://www.ahajournals.org/doi/10.1161/HYP.0000000000000087",
+      "accessed": "2026-12-06",
+      "supports": [
+        "Seated measurement preferred; cuff at the level of the right atrium",
+        "Arm circumference measured at the midpoint of acromion and olecranon",
+        "Cuff bladder length 75-100% and bladder width 37-50% of measured arm circumference (2:1 length-to-width ratio)"
+      ],
+      "verification_status": "source_checked",
+      "verification_note": "Statement's key-points section fetched on 2026-12-06; seated preference, right-atrium cuff level, and bladder sizing verified in the fetched excerpt.",
+      "needs_review": true
+    },
+    {
+      "id": "ref_ghana_stg_2017",
+      "title": "Standard Treatment Guidelines, Seventh Edition (2017)",
+      "publisher": "Ministry of Health, Ghana National Drugs Programme (GNDP)",
+      "edition": "7th edition",
+      "year": "2017",
+      "url": "https://www.moh.gov.gh/wp-content/uploads/2020/07/GHANA-STG-2017-1.pdf",
+      "accessed": "2026-12-06",
+      "supports": [
+        "Existence and page ranges of condition chapters used to orient learners (verified from the published table of contents only): Chest Pain ch.7 §41 pp.113-115; Hypertension ch.7 §51 pp.146-151; Hypertension in Pregnancy ch.7 §53 p.154; Bronchial Asthma ch.8 §60 pp.175-180; Headache ch.9 §65 pp.193-196; Diarrhoea ch.1 §1 pp.11-18; Fever ch.18 §182 pp.468-471; Malaria ch.18 §186-190 pp.482-494",
+        "Standard Treatment Guidelines are the officially approved prescribers' and dispensers' guide for all levels of care in Ghana"
+      ],
+      "verification_status": "toc_verified",
+      "verification_note": "The PDF's front matter and full table of contents were fetched on 2026-12-06 and the section page ranges above were read from it. The clinical content of those chapters was NOT read; any claim about what the STG recommends for a condition must be checked against the chapter before use. Do not treat this entry as content verification.",
+      "needs_review": true
+    },
+    {
+      "id": "ref_pch_paracetamol",
+      "title": "Paracetamol monograph, Medication Management Manual",
+      "publisher": "Perth Children's Hospital (Child and Adolescent Health Service), Western Australia",
+      "year": "2026",
+      "url": "https://pch.health.wa.gov.au/~/media/Files/Hospitals/PCH/General-documents/Health-professionals/MedicationMonographs/Paracetamol.pdf",
+      "accessed": "2026-12-06",
+      "supports": [
+        "Paracetamol indications (mild to moderate pain; symptomatic relief of fever)",
+        "Adverse effects at therapeutic doses are uncommon",
+        "Combination-product caution: all paracetamol-containing products must be counted together toward the total daily dose"
+      ],
+      "verification_status": "source_checked",
+      "verification_note": "Cited as a source by the in-repo medicine record paracetamol_500_tablet.json (verification.date_checked 2026-12-06). Dosing is deliberately absent from the record and from counselling content until a named pharmacist signs a dose rule.",
+      "needs_review": true
+    },
+    {
+      "id": "ref_nafdac_paracetamol_smpc",
+      "title": "Summary of Product Characteristics, paracetamol 500 mg tablets",
+      "publisher": "National Agency for Food and Drug Administration and Control (NAFDAC), Nigeria",
+      "year": "2025",
+      "url": "https://admin.greenbook.nafdac.gov.ng/uploadImage/smpc_files/2025/05/28/2025052871041c0f-a108-58c3-9576-211e18077bed.pdf",
+      "accessed": "2026-12-06",
+      "supports": [
+        "Paracetamol 500 mg tablet therapeutic indications (section 4.1)",
+        "Contraindications (section 4.3): hypersensitivity to paracetamol or excipients"
+      ],
+      "verification_status": "source_checked",
+      "verification_note": "Cited as a source by the in-repo medicine record paracetamol_500_tablet.json (verification.date_checked 2026-12-06).",
+      "needs_review": true
+    },
+    {
+      "id": "ref_who_ors_new",
+      "title": "Oral Rehydration Salts: Production of the new ORS (reduced osmolarity, 245 mOsmol/l)",
+      "publisher": "World Health Organization / UNICEF",
+      "year": "2006",
+      "url": "https://iris.who.int/server/api/core/bitstreams/e52f1746-cf33-4a63-9f97-4c0bfaaeb230/content",
+      "accessed": "2026-12-06",
+      "supports": [
+        "Composition and reduced osmolarity (245 mOsmol/l) of the WHO reduced-osmolarity ORS formulation",
+        "Reconstitution principle: dissolve the whole sachet in the volume of clean water stated by the manufacturer"
+      ],
+      "verification_status": "source_checked",
+      "verification_note": "Cited as the source of the in-repo medicine record oral_rehydration_salts_sachet.json (verification.date_checked 2026-12-06). Reconstitution volume is deliberately not restated here because sachet sizes vary by manufacturer.",
+      "needs_review": true
+    }
+  ]
+}

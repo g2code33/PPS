@@ -1,0 +1,175 @@
+{
+  "ruleset_id": "red_flags_v1",
+  "rules": [
+    {
+      "id": "rf_imci_danger_drink",
+      "label": "Sick child unable to drink or breastfeed, or vomits everything",
+      "applies_to": ["child_2m_to_5y"],
+      "trigger": { "type": "any_of", "facts": ["unable_to_drink", "vomits_everything"] },
+      "action": "urgent_referral",
+      "source": "ref_imci_chart_2014",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_imci_danger_convulsion",
+      "label": "Sick child has had convulsions, or is convulsing now",
+      "applies_to": ["child_2m_to_5y"],
+      "trigger": { "type": "any_of", "facts": ["convulsions_history", "convulsing_now"] },
+      "action": "urgent_referral",
+      "source": "ref_imci_chart_2014",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_imci_danger_lethargic",
+      "label": "Sick child is lethargic or unconscious",
+      "applies_to": ["child_2m_to_5y"],
+      "trigger": { "type": "any_of", "facts": ["lethargic_or_unconscious"] },
+      "action": "urgent_referral",
+      "source": "ref_imci_chart_2014",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_imci_fast_breathing_2m_12m",
+      "label": "Fast breathing in an infant aged 2-12 months (>=50 breaths per minute)",
+      "applies_to": ["child_2m_to_5y"],
+      "trigger": { "type": "measurement_gte", "measurement": "respiratory_rate_per_min", "threshold": 50, "age_gte_months": 2, "age_lt_months": 12 },
+      "action": "refer_for_review",
+      "source": "ref_imci_chart_2014",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_imci_fast_breathing_1y_5y",
+      "label": "Fast breathing in a child aged 12 months up to 5 years (>=40 breaths per minute)",
+      "applies_to": ["child_2m_to_5y"],
+      "trigger": { "type": "measurement_gte", "measurement": "respiratory_rate_per_min", "threshold": 40, "age_gte_months": 12, "age_lt_months": 60 },
+      "action": "refer_for_review",
+      "source": "ref_imci_chart_2014",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_imci_chest_indrawing",
+      "label": "Chest indrawing in a sick child (severe classification under IMCI)",
+      "applies_to": ["child_2m_to_5y"],
+      "trigger": { "type": "boolean_fact", "facts": ["chest_indrawing"] },
+      "action": "urgent_referral",
+      "source": "ref_imci_chart_2014",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_imci_stridor_calm",
+      "label": "Stridor in a calm child (severe classification under IMCI)",
+      "applies_to": ["child_2m_to_5y"],
+      "trigger": { "type": "boolean_fact", "facts": ["stridor_at_rest"] },
+      "action": "urgent_referral",
+      "source": "ref_imci_chart_2014",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_imci_fever_young_infant",
+      "label": "Fever in a young infant (under 2 months), possible serious bacterial infection",
+      "applies_to": ["any"],
+      "trigger": { "type": "boolean_fact", "facts": ["fever_present"], "age_lt_months": 2 },
+      "action": "urgent_referral",
+      "source": "ref_imci_fever_module",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_imci_cough_over_14_days",
+      "label": "Cough persisting more than 14 days (refer for tuberculosis / asthma assessment)",
+      "applies_to": ["child_2m_to_5y", "adult"],
+      "trigger": { "type": "boolean_fact", "facts": ["cough_over_14_days"] },
+      "action": "refer_for_review",
+      "source": "ref_imci_chart_2014",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_hypertension_sbp_140",
+      "label": "Confirmed elevated blood pressure at or above the WHO pharmacological treatment threshold (SBP >=140 mmHg) in an untreated adult",
+      "applies_to": ["adult"],
+      "trigger": { "type": "measurement_gte", "measurement": "systolic_bp_mmhg", "threshold": 140 },
+      "action": "refer_for_review",
+      "source": "ref_who_hypertension_2021",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_hypertension_dbp_90",
+      "label": "Confirmed elevated blood pressure at or above the WHO pharmacological treatment threshold (DBP >=90 mmHg) in an untreated adult",
+      "applies_to": ["adult"],
+      "trigger": { "type": "measurement_gte", "measurement": "diastolic_bp_mmhg", "threshold": 90 },
+      "action": "refer_for_review",
+      "source": "ref_who_hypertension_2021",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_hypertension_sbp_160",
+      "label": "Very high blood pressure (SBP >=160 mmHg): WHO advises starting treatment without delay",
+      "applies_to": ["adult"],
+      "trigger": { "type": "measurement_gte", "measurement": "systolic_bp_mmhg", "threshold": 160 },
+      "action": "contact_prescriber",
+      "source": "ref_who_hypertension_2021",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_hypertension_dbp_100",
+      "label": "Very high blood pressure (DBP >=100 mmHg): WHO advises starting treatment without delay",
+      "applies_to": ["adult"],
+      "trigger": { "type": "measurement_gte", "measurement": "diastolic_bp_mmhg", "threshold": 100 },
+      "action": "contact_prescriber",
+      "source": "ref_who_hypertension_2021",
+      "evidence": "source_checked",
+      "needs_review": true
+    },
+    {
+      "id": "rf_chest_pain_acs",
+      "label": "Acute central chest pain, especially with radiation to arm/jaw, sweating, breathlessness or syncope: possible acute coronary syndrome",
+      "applies_to": ["adult"],
+      "trigger": { "type": "any_of", "facts": ["chest_pain_central", "chest_pain_radiating", "sweating_with_chest_pain", "chest_pain_exertional"] },
+      "action": "emergency_referral",
+      "source": "ref_ghana_stg_2017",
+      "evidence": "toc_verified",
+      "needs_review": true
+    },
+    {
+      "id": "rf_headache_thunderclap",
+      "label": "Sudden-onset, worst-ever ('thunderclap') headache: exclude subarachnoid haemorrhage before treating symptomatically",
+      "applies_to": ["adult", "child_2m_to_5y"],
+      "trigger": { "type": "boolean_fact", "facts": ["thunderclap_headache"] },
+      "action": "emergency_referral",
+      "source": "ref_ghana_stg_2017",
+      "evidence": "toc_verified",
+      "needs_review": true
+    },
+    {
+      "id": "rf_headache_neuro_deficit",
+      "label": "Headache with neurological deficit, stiff neck, papilloedema or vision loss",
+      "applies_to": ["adult", "child_2m_to_5y"],
+      "trigger": { "type": "any_of", "facts": ["neurological_deficit", "stiff_neck", "vision_loss", "papilloedema"] },
+      "action": "urgent_referral",
+      "source": "ref_ghana_stg_2017",
+      "evidence": "toc_verified",
+      "needs_review": true
+    },
+    {
+      "id": "rf_diarrhoea_bloody_stool",
+      "label": "Diarrhoea with visible blood in the stool (dysentery): needs assessment for appropriate therapy",
+      "applies_to": ["adult", "child_2m_to_5y"],
+      "trigger": { "type": "boolean_fact", "facts": ["bloody_stools"] },
+      "action": "refer_for_review",
+      "source": "ref_imci_chart_2014",
+      "evidence": "toc_verified",
+      "needs_review": true
+    }
+  ]
+}

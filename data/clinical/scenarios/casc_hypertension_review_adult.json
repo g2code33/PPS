@@ -1,0 +1,384 @@
+{
+  "id": "casc_hypertension_review_adult",
+  "title": "Adult on amlodipine returns for a refill; BP measures 172/104 mmHg",
+  "level": "intermediate",
+  "patient": {
+    "age_years": 52,
+    "age_display": "52-year-old",
+    "sex": "female",
+    "presentation": "Routine refill of her blood-pressure medicine; feels well, no symptoms",
+    "fictional": true,
+    "patient_scenario_id": null,
+    "pregnancy_status": "not_applicable",
+    "notes": "All patient details are fictional. No dialogue scenario is linked: this is an assessment-station style case. Difficulty comes from breadth (technique pitfalls + comorbidity + adherence), never from withholding essential information."
+  },
+  "presenting_complaint": {
+    "complaint": "Requesting a repeat of her antihypertensive; feels fine; BP found elevated on checking",
+    "duration": "on treatment for 3 years, reviewed today",
+    "severity": "not_assessed"
+  },
+  "history": {
+    "symptom_history": [
+      {
+        "statement": "No headache, chest pain, breathlessness, ankle swelling or visual disturbance",
+        "evidence": "illustrative",
+        "source": "ref_who_hypertension_2021",
+        "note": "Symptom screen for hypertensive complications; absence is deliberate teaching information, disclosed freely."
+      }
+    ],
+    "medical_history": [
+      {
+        "statement": "Hypertension diagnosed 3 years ago; type 2 diabetes diagnosed 1 year ago",
+        "evidence": "illustrative",
+        "source": "ref_who_hypertension_2021",
+        "note": "WHO 2021 guideline addresses treatment of confirmed hypertension including in diabetes; the combination diabetes+hypertension strengthens the case for tight control."
+      },
+      {
+        "statement": "No known heart disease or previous stroke",
+        "evidence": "illustrative",
+        "source": "ref_who_hypertension_2021",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "medication_history": [
+      {
+        "statement": "Takes amlodipine once daily for hypertension; metformin twice daily for diabetes; admits missing 'a few' doses most weeks",
+        "evidence": "illustrative",
+        "source": "ref_who_hypertension_2021",
+        "note": "Adherence gap is the single most common reason for uncontrolled hypertension and the key teaching point of this case."
+      }
+    ],
+    "allergy_history": [
+      {
+        "statement": "No known drug allergies",
+        "evidence": "illustrative",
+        "source": "ref_nafdac_paracetamol_smpc",
+        "note": "Illustrative scenario teaching detail, not a clinical claim; constructed for this educational case."
+      }
+    ],
+    "social_history": [
+      {
+        "statement": "Ex-smoker; uses palm wine occasionally; diet high in salt",
+        "evidence": "illustrative",
+        "source": "ref_ghana_stg_2017",
+        "note": "Risk-factor context for counselling; not a clinical claim."
+      }
+    ]
+  },
+  "risk_factors": [
+    {
+      "factor": "Type 2 diabetes",
+      "relevance": "WHO 2021 suggests treatment at SBP 130-139 mmHg with diabetes/CKD/high CVD risk, and a target below that of non-diabetic hypertension",
+      "source": "ref_who_hypertension_2021"
+    },
+    {
+      "factor": "Non-adherence to daily amlodipine",
+      "relevance": "The most likely driver of the elevated reading; addressing it is within the pharmacist's remit",
+      "source": "ref_who_hypertension_2021"
+    },
+    {
+      "factor": "High salt intake",
+      "relevance": "Directly raises blood pressure; counselling point",
+      "source": "ref_ghana_stg_2017"
+    }
+  ],
+  "reasoning": {
+    "what": {
+      "prompt": "WHAT does the patient have? Identify the findings.",
+      "accepted_elements": [
+        {
+          "id": "very_elevated_bp",
+          "label": "BP 172/104 mmHg, well above any treatment threshold",
+          "match_terms": [
+            "172",
+            "104",
+            "high",
+            "elevated",
+            "high blood pressure"
+          ],
+          "required": true
+        },
+        {
+          "id": "asymptomatic",
+          "label": "Asymptomatic — no chest pain, headache, breathlessness",
+          "match_terms": [
+            "asymptomatic",
+            "no symptoms",
+            "feels well",
+            "no chest",
+            "no headache"
+          ],
+          "required": true
+        },
+        {
+          "id": "known_hypertension_diabetes",
+          "label": "Known hypertension + type 2 diabetes on treatment",
+          "match_terms": [
+            "diabetes",
+            "diabetic",
+            "known hypertension",
+            "on treatment"
+          ],
+          "required": true
+        },
+        {
+          "id": "adherence_gap",
+          "label": "Admits missing regular doses of amlodipine",
+          "match_terms": [
+            "adheren",
+            "missing",
+            "miss",
+            "doses",
+            "forget"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "The key findings are the measured pressure (172/104), the absence of acute symptoms, the comorbid diabetes, and the adherence gap. Asymptomatic does NOT mean safe — untreated or uncontrolled hypertension is usually silent.",
+      "source": "ref_who_hypertension_2021"
+    },
+    "where": {
+      "prompt": "WHERE is the problem? Name the system and the organ most at risk.",
+      "accepted_elements": [
+        {
+          "id": "cardiovascular_system",
+          "label": "Cardiovascular system (heart and arteries)",
+          "match_terms": [
+            "cardio",
+            "heart",
+            "arter",
+            "vascular",
+            "blood pressure"
+          ],
+          "required": true
+        },
+        {
+          "id": "end_organs",
+          "label": "Target organs: heart, brain, kidneys, eyes",
+          "match_terms": [
+            "kidney",
+            "brain",
+            "eye",
+            "heart",
+            "end organ",
+            "organ damage"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "Hypertension is a cardiovascular disorder whose damage accumulates silently in the heart, brain, kidneys and retinas.",
+      "source": "ref_who_hypertension_2021"
+    },
+    "why": {
+      "prompt": "WHY? Explain the physiological disturbance and the control problem.",
+      "accepted_elements": [
+        {
+          "id": "inadequate_control",
+          "label": "Blood pressure is not adequately controlled on current therapy",
+          "match_terms": [
+            "control",
+            "uncontrolled",
+            "not controlled",
+            "poorly controlled"
+          ],
+          "required": true
+        },
+        {
+          "id": "vessel_damage",
+          "label": "Sustained high pressure injures arterial walls (risk of stroke, MI, renal damage)",
+          "match_terms": [
+            "arter",
+            "vessel",
+            "stroke",
+            "heart attack",
+            "renal",
+            "damage"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "Sustained intra-arterial pressure injures the endothelium and accelerates atherosclerosis; complications (stroke, myocardial infarction, kidney failure) accrue silently. The management problem today is non-control, driven at least in part by non-adherence.",
+      "source": "ref_who_hypertension_2021"
+    },
+    "how": {
+      "prompt": "HOW? Lay out the reasoning to your decision — including the technique trap.",
+      "accepted_elements": [
+        {
+          "id": "repeat_properly",
+          "label": "First reading technique checked; repeat properly (rest, position, bare arm, no talking) before acting",
+          "match_terms": [
+            "repeat",
+            "technique",
+            "rest",
+            "position",
+            "bare arm",
+            "cuff",
+            "measur"
+          ],
+          "required": true
+        },
+        {
+          "id": "pharmacist_cannot_titrate",
+          "label": "Pharmacist cannot change/start antihypertensive therapy — prescriber decision required",
+          "match_terms": [
+            "prescriber",
+            "doctor",
+            "cannot change",
+            "not authorised",
+            "refer",
+            "adjust"
+          ],
+          "required": true
+        },
+        {
+          "id": "adherence_first",
+          "label": "Adherence counselling is part of the intervention, not an afterthought",
+          "match_terms": [
+            "adheren",
+            "miss",
+            "forget",
+            "compliance",
+            "counsel"
+          ],
+          "required": true
+        }
+      ],
+      "explanation": "Sequence matters: (1) verify the reading with correct technique — a single inflated reading is not a crisis; (2) even repeated correctly, 172/104 is far above the WHO treatment threshold and well above the >=160/100 'start without delay' band, so the prescriber must review — the pharmacist may not titrate the dose; (3) investigate the adherence gap and counsel on it, because it is the most fixable driver here. Supply alone, with no review arranged, abandons the patient.",
+      "source": "ref_who_hypertension_2021"
+    },
+    "dt": {
+      "prompt": "DT: Which measurements matter and how are they used?",
+      "accepted_elements": [
+        {
+          "id": "repeat_bp_technique",
+          "label": "Repeated BP with correct technique; home readings/log guide decisions",
+          "match_terms": [
+            "repeat",
+            "home",
+            "log",
+            "diary",
+            "technique"
+          ],
+          "required": true
+        },
+        {
+          "id": "who_threshold",
+          "label": "WHO treatment thresholds: >=140/90 confirmed hypertension; >=160/100 treat without delay; target <140/90 (<130 with CVD)",
+          "match_terms": [
+            "140",
+            "160",
+            "90",
+            "100",
+            "threshold",
+            "target"
+          ],
+          "required": true
+        },
+        {
+          "id": "organ_screening",
+          "label": "Prescriber should screen for target-organ damage and secondary causes (e.g. kidney function, glucose, lipids)",
+          "match_terms": [
+            "kidney function",
+            "creatinine",
+            "ecg",
+            "lipid",
+            "glucose",
+            "blood test",
+            "organ"
+          ],
+          "required": false
+        }
+      ],
+      "explanation": "The decisive measurement is a correctly repeated BP. WHO 2021 anchors the decision: confirmed >=140/90 defines pharmacological treatment; >=160/100 means act without delay; targets are <140/90 generally and <130 systolic with cardiovascular disease. Baseline organ screening (kidney function, glucose, lipids, ECG) belongs to the prescriber review, not the pharmacy visit.",
+      "source": "ref_who_hypertension_2021"
+    }
+  },
+  "differential_considerations": [
+    {
+      "consideration": "Uncontrolled hypertension due to poor adherence",
+      "likelihood": "most_likely",
+      "distinguishing_features": "Admits missed doses; no symptoms; well tolerated drug; classic pattern",
+      "source": "ref_who_hypertension_2021"
+    },
+    {
+      "consideration": "White-coat effect / measurement error",
+      "likelihood": "possible",
+      "distinguishing_features": "Reading technique faults (no rest, talking, cuff/clothing issues); disappears on repeat under correct conditions — check before escalating",
+      "source": "ref_paho_hearts_bp_2020"
+    },
+    {
+      "consideration": "Secondary or resistant hypertension",
+      "likelihood": "less_likely_but_serious",
+      "distinguishing_features": "BP remains very high despite verified adherence and correct technique; needs prescriber work-up (renal, endocrine causes)",
+      "source": "ref_who_hypertension_2021"
+    }
+  ],
+  "red_flag_rule_ids": [
+    "rf_hypertension_dbp_100",
+    "rf_hypertension_sbp_160",
+    "rf_hypertension_sbp_140",
+    "rf_hypertension_dbp_90"
+  ],
+  "measurement_protocol_ids": [
+    "mp_bp_adult"
+  ],
+  "appropriate_outcomes": [
+    {
+      "action": "contact_prescriber",
+      "rationale": "Verified very high BP on treatment: the prescriber must review therapy (titration, secondary work-up). The pharmacist arranges the review, counsels on adherence and technique, and does not adjust the medicine",
+      "source": "ref_who_hypertension_2021"
+    }
+  ],
+  "unsafe_outcomes": [
+    {
+      "action": "supply_with_counselling",
+      "rationale": "Simply handing over the repeat prescription with a generic chat ignores a verified, very high BP and leaves the patient exposed to stroke and MI without review",
+      "source": "ref_who_hypertension_2021"
+    },
+    {
+      "action": "emergency_referral",
+      "rationale": "No acute symptoms, and BP < emergency thresholds with immediate danger signs absent — routine same-week review is right; the emergency pathway is for symptoms such as chest pain, neurological deficit or breathlessness",
+      "source": "ref_who_hypertension_2021"
+    }
+  ],
+  "counselling_plan": {
+    "required_when": "always",
+    "completeness_ref": "cc_standard_10",
+    "medicine_ids": [],
+    "notes": "No new supply is needed; counselling focuses on adherence (daily, same time), BP technique for home monitoring, salt reduction and what symptoms mean return-immediately (chest pain, sudden weakness, severe headache). The 10-section checklist is adapted to an adherence/review counselling conversation."
+  },
+  "equipment_bindings": [
+    {
+      "equipment_id": "IX_BP_MONITOR",
+      "clinical_role": "Baseline and repeat blood pressure measurement using correct technique",
+      "reading_display": "172/104 mmHg (repeat 168/102 mmHg)",
+      "interpretation": "Very high pressure, sustained on repeat: far above WHO thresholds; prescriber review indicated without delay",
+      "interpretation_source": "ref_who_hypertension_2021"
+    },
+    {
+      "equipment_id": "IX_CONSULT_COMPUTER",
+      "clinical_role": "Look up WHO 2021 thresholds and formulary while counselling",
+      "reading_display": "reference terminal: WHO 2021 thresholds",
+      "interpretation": "Supports the decision; does not make it",
+      "interpretation_source": "ref_who_hypertension_2021"
+    }
+  ],
+  "feedback": {
+    "on_appropriate": "Correct. You verified the reading with proper technique, recognised this is not an emergency but is far above treatment thresholds, respected that the pharmacist cannot titrate amlodipine, and put the patient in front of a prescriber while attacking the actual driver — non-adherence. That is clinical practice, not product supply.",
+    "on_unsafe": "Dispensing the repeat without acting on a verified 172/104 leaves a diabetic patient at immediate risk. Equally, telling her to 'take two' is unlawful and dangerous — the prescriber owns dose decisions. Re-run the case: technique, thresholds, adherence, prescriber review.",
+    "on_referral": "Had she reported chest pain, sudden weakness, worst-ever headache or breathlessness, the right answer would be emergency care, not a refill conversation. The pathway depends on symptoms — always ask, and let the answer set the pace."
+  },
+  "source": "ref_who_hypertension_2021",
+  "verification": {
+    "status": "source_checked",
+    "sources": [
+      "ref_who_hypertension_2021",
+      "ref_paho_hearts_bp_2020",
+      "ref_aha_bp_statement_2019",
+      "ref_ghana_stg_2017"
+    ],
+    "reviewed_by": null,
+    "date_checked": "2026-12-06"
+  },
+  "needs_review": true
+}
