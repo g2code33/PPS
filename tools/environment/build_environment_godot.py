@@ -160,15 +160,14 @@ def environment_scene() -> str:
     spawns = add_ext("Resource", "res://resources/environment/spawn_points.tres", "7_spawn")
     ips = add_ext("Resource", "res://resources/environment/interaction_points.tres", "8_ip")
 
+    # NOTE: comments are NOT legal inside a sub_resource block in .tscn
+    # (Godot's scene comment syntax is ';' at top level only). This block is
+    # emitted verbatim, so it must stay pure key=value.
     sub.append('''[sub_resource type="Environment" id="Env_1"]
 background_mode = 1
 background_color = Color(0.55, 0.62, 0.68, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.62, 0.66, 0.70, 1)
-# The light energy in this scene never reaches filmic's working range: at
-# filmic(0.5) ~= 0.35 the walls crush to near-black and a +0.45 EV nudge
-# flips the room to clipping. Linear tonemap keeps the low end readable;
-# exposure 1.25 is the gain dial on top of it.
 ambient_light_energy = 0.85
 tonemap_mode = 0
 tonemap_exposure = 1.25
