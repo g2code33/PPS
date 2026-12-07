@@ -49,7 +49,7 @@ func _load_engine(path: String) -> Node:
 	if not doc is Dictionary:
 		_fail("%s did not parse to a Dictionary" % path)
 		return null
-	var eng := load(ENGINE).new()
+	var eng: Variant = load(ENGINE).new()
 	root.add_child(eng)
 	var err: String = eng.call("load_scenario", doc)
 	if err != "":
@@ -117,7 +117,7 @@ func _test_session_lifecycle() -> void:
 	var eng := _load_engine(paths[0])
 	if eng == null:
 		return
-	var session := load(SESSION).new()
+	var session: Variant = load(SESSION).new()
 	root.add_child(session)
 	var phases: Array[String] = []
 	session.connect("phase_changed", func(p: String) -> void: phases.append(p))

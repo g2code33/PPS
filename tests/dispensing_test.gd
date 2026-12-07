@@ -134,7 +134,7 @@ func _test_workflow_order() -> void:
 		return
 	var doc := _load_request(paths[0])
 	var result: Dictionary = _rules.call("assess", doc)
-	var wf := load(WORKFLOW).new()
+	var wf: Variant = load(WORKFLOW).new()
 	root.add_child(wf)
 	wf.call("begin", doc, result, "2026-12-06T10:00:00")
 	# Later steps must refuse before their turn.
@@ -157,7 +157,7 @@ func _test_workflow_refuses_non_proceed() -> void:
 		return
 	var doc := _load_request(paths[0])
 	var result: Dictionary = _rules.call("assess", doc)
-	var wf := load(WORKFLOW).new()
+	var wf: Variant = load(WORKFLOW).new()
 	root.add_child(wf)
 	wf.call("begin", doc, result, "2026-12-06T10:00:00")
 	wf.call("receive", "")
@@ -181,7 +181,7 @@ func _test_workflow_refuses_non_proceed() -> void:
 
 
 func _test_label_rules() -> void:
-	var wf := load(WORKFLOW).new()
+	var wf: Variant = load(WORKFLOW).new()
 	root.add_child(wf)
 	var good := {
 		"patient_name": "Kwame", "medicine_name": "Paracetamol",

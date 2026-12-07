@@ -717,7 +717,7 @@ func _check_availability(result: Dictionary, rec: Dictionary,
 	if batch_id != "":
 		_check_named_batch(result, name, mid, batch_id)
 		return
-	var usable := inventory.total_for(mid)
+	var usable: int = inventory.total_for(mid)
 	var report: Dictionary = inventory.expiry_report(inventory.today)
 	var expired := _expired_units(report, mid)
 	if usable <= 0 and expired > 0:
@@ -763,7 +763,7 @@ func _check_named_batch(result: Dictionary, name: String, mid: String,
 	else:
 		_pass(result, "expiry_check", "availability_expiry",
 			"%s: batch %s expires %s and is usable." % [name, batch_id, expiry])
-	var usable := inventory.total_for(mid)
+	var usable: int = inventory.total_for(mid)
 	if usable > 0:
 		_pass(result, "stock_check", "availability_stock",
 			"%s: %d usable units exist elsewhere in stock." % [name, usable])
