@@ -165,10 +165,10 @@ def environment_scene() -> str:
     # emitted verbatim, so it must stay pure key=value.
     sub.append('''[sub_resource type="Environment" id="Env_1"]
 background_mode = 1
-background_color = Color(0.55, 0.62, 0.68, 1)
+background_color = Color(1, 0, 1, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.62, 0.66, 0.70, 1)
-ambient_light_energy = 0.85
+ambient_light_energy = 2.5
 tonemap_mode = 0
 tonemap_exposure = 1.25
 glow_enabled = false
