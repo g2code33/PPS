@@ -190,8 +190,24 @@ def furniture_solids() -> list[dict]:
     return out
 
 
+def floor_line() -> list[dict]:
+    """The floor the player stands on.
+
+    An unrendered slab whose top face is plan z = 0 (walking height), spanning
+    the whole plan. Without it the capsule had nothing to land on: gravity
+    pulled the body through the shopfront until the `bounds_y_min` clamp caught
+    it, which put the first-person eye at ~1.0 m — staring into the counter
+    slab — and let the step-up logic climb over the plinth when walking in.
+    """
+    return [
+        {"id": "BARRIER_FLOOR", "part": "boundary", "surface": "invisible",
+         "note": "walking surface — the ground is not modelled geometry",
+         "x0": 0.0, "x1": 10.0, "y0": 0.0, "y1": 7.0, "z0": -0.25, "z1": 0.0},
+    ]
+
+
 def all_solids() -> list[dict]:
-    return architecture_solids() + furniture_solids() + building_line()
+    return architecture_solids() + furniture_solids() + building_line() + floor_line()
 
 
 def solid_kinds(solids: list[dict] | None = None) -> dict[str, int]:
