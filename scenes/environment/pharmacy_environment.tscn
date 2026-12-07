@@ -14,9 +14,13 @@ background_mode = 1
 background_color = Color(0.55, 0.62, 0.68, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.62, 0.66, 0.70, 1)
+# The light energy in this scene never reaches filmic's working range: at
+# filmic(0.5) ~= 0.35 the walls crush to near-black and a +0.45 EV nudge
+# flips the room to clipping. Linear tonemap keeps the low end readable;
+# exposure 1.25 is the gain dial on top of it.
 ambient_light_energy = 0.85
-tonemap_mode = 2
-tonemap_exposure = 1.0
+tonemap_mode = 0
+tonemap_exposure = 1.25
 glow_enabled = false
 fog_enabled = false
 ssao_enabled = false

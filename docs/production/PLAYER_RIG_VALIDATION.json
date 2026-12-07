@@ -18,12 +18,12 @@
       "height": 1.7
     },
     "eye_height_m": 1.62,
-    "collision_bodies": 42,
+    "collision_bodies": 43,
     "architecture_solids": 16,
     "furniture_solids": 24,
     "spawn_markers": 12,
     "play_scene": {
-      "collision": 42,
+      "collision": 43,
       "local_spawns": 0
     },
     "environment_spawn_markers_grouped": 4,
