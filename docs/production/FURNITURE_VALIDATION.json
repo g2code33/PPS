@@ -1,7 +1,7 @@
 {
   "generated": "tools/furniture/verify_furniture.py",
   "assets": 27,
-  "total_triangles": 7816,
+  "total_triangles": 7900,
   "checks": {
     "STRUCTURE": 27,
     "GEOMETRY": 27,

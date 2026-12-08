@@ -252,6 +252,22 @@ ASSETS: dict[str, dict] = {}
 _W, _D, _H = 3.70, 0.70, 1.05
 
 
+def fielded_front(x0, x1, z0=0.14, z1=0.97):
+    """Raised, fielded panelling for a public counter face.
+
+    The recessed "shadow-gap" insets this replaces sat BEHIND the 18 mm front panel,
+    so the public face rendered as one blank slab. Everything here lives in the
+    20 mm worktop overhang zone (y 0 .. 0.012) so the approved footprint holds:
+    a dark timber frame stands 8 mm proud of the carcass and a lighter field panel
+    4 mm proud of that, giving real shadow lines under raking light.
+    """
+    return [
+        B(x0, 0.004, z0, x1, 0.012, z1, "PPS_MAT_TIMBER_FRAME", "front_frame"),
+        B(x0 + 0.07, 0.0, z0 + 0.07, x1 - 0.07, 0.004, z1 - 0.07,
+          "PPS_MAT_SHELF_BOARD", "front_field"),
+    ]
+
+
 def _dispensing_counter():
     """Staff access is from the NORTH face; the public sees a clean panelled front.
 
@@ -263,11 +279,12 @@ def _dispensing_counter():
     p.append(B(0.0, 0.0, 0.0, _W, _D, 0.10, "PPS_MAT_LAMINATE_CARCASS", "plinth"))
     p.append(plinth(0.0, 0.0, _W, _D))
     # --- public face: a clean panelled front, 18 mm, full height
-    p.append(B(0.0, 0.0, 0.10, _W, 0.018, 1.01, "PPS_MAT_LAMINATE_CARCASS", "front_panel"))
-    # three recessed shadow-gap panels so the front is not one blank slab
+    p.append(B(0.0, 0.012, 0.10, _W, 0.030, 1.01, "PPS_MAT_LAMINATE_CARCASS", "front_panel"))
+    # three fielded panels (see fielded_front) so the front is not one blank slab
     for px in (0.05, 1.275, 2.50):
-        p.append(B(px, 0.038, 0.14, px + 1.19, 0.040, 0.97,
-                   "PPS_MAT_LAMINATE_COUNTER", "front_inset"))
+        p += fielded_front(px, px + 1.19)
+    # brushed-steel kick plate protects the plinth from shoes and mop buckets
+    p.append(B(0.0, 0.0, 0.0, _W, 0.012, 0.10, "PPS_MAT_METAL_BRUSHED", "kick_plate"))
     # --- end panels
     # --- west bay: three lockable drawers, opening north onto the staff side
     p.append(B(0.038, 0.02, 0.10, 1.37, _D - 0.04, 0.60,
@@ -354,7 +371,9 @@ ASSETS["PPS_FURN_COUNTER_END_RETURN"] = {
         "BODY": {"pivot": (0.0, 0.0, 0.0), "kind": "static", "parts": [
             B(0.0, 0.0, 0.0, 1.17, 0.70, 0.10, "PPS_MAT_LAMINATE_CARCASS", "plinth"),
             plinth(0.0, 0.0, 1.17, 0.70),
-            B(0.0, 0.0, 0.10, 1.17, 0.018, 1.01, "PPS_MAT_LAMINATE_CARCASS", "front_panel"),
+            B(0.0, 0.012, 0.10, 1.17, 0.030, 1.01, "PPS_MAT_LAMINATE_CARCASS", "front_panel"),
+            *fielded_front(0.05, 1.12),
+            B(0.0, 0.0, 0.0, 1.17, 0.012, 0.10, "PPS_MAT_METAL_BRUSHED", "kick_plate"),
             B(0.0, 0.682, 0.10, 1.17, 0.70, 1.01, "PPS_MAT_LAMINATE_CARCASS", "end_panel"),
             B(0.0, 0.04, 0.10, 1.17, 0.682, 0.12, "PPS_MAT_LAMINATE_CARCASS", "bay_floor"),
             *shelf_board(0.018, 0.04, 1.152, 0.682, 0.45, label_edge=None),

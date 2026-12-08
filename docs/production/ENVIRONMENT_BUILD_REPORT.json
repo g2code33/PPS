@@ -12,10 +12,10 @@
       "contents": "Architecture: floor, ceiling, walls, partitions, openings, skirting, soffit"
     },
     {
-      "triangles": 8928,
+      "triangles": 9012,
       "nodes": 75,
       "materials": 25,
-      "bytes": 757228,
+      "bytes": 764508,
       "path": "assets/environment/PPS_ENV_PHARMACY_FURNITURE.glb",
       "asset_id": "PPS_ENV_PHARMACY_FURNITURE",
       "contents": "Every approved furniture and equipment row, each part on its own node with its pivot"
@@ -39,7 +39,7 @@
       "contents": "Product packaging instances on the shelving"
     }
   ],
-  "total_triangles": 107908,
+  "total_triangles": 107992,
   "stock_instances": 326,
   "budget_triangles": 150000
 }
