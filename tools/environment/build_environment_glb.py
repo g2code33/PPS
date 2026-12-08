@@ -202,10 +202,13 @@ def _stock_layout() -> list[dict]:
         x0, y0, _, _ = unit["footprint"]
         spec = E.FURNITURE_ASSETS[unit["asset"]]
         boards = []
+        mount_z = unit.get("mount_z", 0.0)
         for nname, nd in spec["nodes"].items():
-            if not nname.startswith("SHELF"):
-                continue
             for p in nd["parts"]:
+                # boards live in SHELF* nodes on shelving and in BODY (role shelf/bottom)
+                # on cabinets
+                if not (nname.startswith("SHELF") or p.get("role") in ("shelf", "bottom")):
+                    continue
                 if not all(k in p for k in ("x0", "x1", "y0", "y1", "z0", "z1")):
                     continue
                 dx, dy, dz = p["x1"] - p["x0"], p["y1"] - p["y0"], p["z1"] - p["z0"]
@@ -242,18 +245,18 @@ def _stock_layout() -> list[dict]:
                         full = True
                         break
                     lo = cursor + w / 2
-                    for row in range(2):
+                    for row in range(1):          # front row only: a hidden back row doubled the triangle cost
                         if along_x:
                             px = lo
                             py = (p["y1"] - 0.06 - row * (d + 0.02)) if toward_neg \
                                 else (p["y0"] + 0.06 + row * (d + 0.02))
-                            at = (x0 + px, y0 + py, board_z)
+                            at = (x0 + px, y0 + py, board_z + mount_z)
                             yaw = 180 if toward_neg else 0
                         else:
                             px = (p["x1"] - 0.06 - row * (d + 0.02)) if toward_neg \
                                 else (p["x0"] + 0.06 + row * (d + 0.02))
                             py = lo
-                            at = (x0 + px, y0 + py, board_z)
+                            at = (x0 + px, y0 + py, board_z + mount_z)
                             yaw = 90 if toward_neg else 270
                         out.append({"asset": fam, "at": tuple(round(v, 4) for v in at),
                                     "yaw": yaw, "unit": plan["unit"], "tier": bi,

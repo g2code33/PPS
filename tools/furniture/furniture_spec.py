@@ -207,7 +207,7 @@ def hinged_leaf(x0, x1, z0, z1, y_face, hinge="left",
 
 
 def shelf_board(x0, y0, x1, y1, z, material="PPS_MAT_SHELF_BOARD", t=0.020,
-                label_edge="south"):
+                label_edge="south", lip=True):
     """A shelf board with an optional shelf-edge label strip (MODULES s2.3)."""
     out = [B(x0, y0, z, x1, y1, z + t, material, "shelf")]
     if label_edge == "south":
@@ -219,6 +219,16 @@ def shelf_board(x0, y0, x1, y1, z, material="PPS_MAT_SHELF_BOARD", t=0.020,
     elif label_edge == "west":
         out.append(B(x0 - 0.006, y0, z + 0.002, x0, y1, z + t - 0.002,
                      "PPS_MAT_LABEL_STRIP", "label"))
+    # retaining lip on the front edge so stock cannot walk off the board
+    h = 0.012
+    if not lip:
+        return out
+    if label_edge == "south":
+        out.append(B(x0, y0, z + t, x1, y0 + 0.008, z + t + h, material, "lip"))
+    elif label_edge == "north":
+        out.append(B(x0, y1 - 0.008, z + t, x1, y1, z + t + h, material, "lip"))
+    elif label_edge == "west":
+        out.append(B(x0, y0, z + t, x0 + 0.008, y1, z + t + h, material, "lip"))
     return out
 
 
@@ -902,6 +912,9 @@ ASSETS["PPS_FURN_MEDICINE_SHELF"] = {
             *upright(0.825, 1.535, 0.10, 1.50),
             B(0.045, 0.03, 1.47, 0.855, 1.57, 1.50,
               "PPS_MAT_METAL_POWDER", "top_cap"),
+            # end gables close each end of the gondola
+            B(0.030, 0.03, 0.10, 0.045, 1.57, 1.47, "PPS_MAT_METAL_POWDER", "end_panel"),
+            B(0.855, 0.03, 0.10, 0.870, 1.57, 1.47, "PPS_MAT_METAL_POWDER", "end_panel"),
             # header band on the end of the top cap, inside the 1.50 m height
             B(0.05, 0.03, 1.44, 0.85, 1.57, 1.49,
               "PPS_MAT_LABEL_STRIP", "header"),
@@ -990,9 +1003,9 @@ ASSETS["PPS_FURN_STORAGE_SHELF"] = {
             *[upright(cx, cy, 0.012, 1.95, w=0.035, d=0.05,
                       material="PPS_MAT_METAL_GALVANISED")
               for cx in (0.065, 0.435) for cy in (0.065, 1.135)],
-            # tie bars at the back so the rack does not rack (twist) under load
-            B(0.065, 0.065, 0.012, 0.083, 1.135, 1.95,
-              "PPS_MAT_METAL_GALVANISED", "tie"),
+            # Back sheet only. An earlier version also put a full-height "tie" plate on the
+            # west face, which is this unit's open front (front = -x): it walled the
+            # stock in, so the shelf rendered empty. The ledgers below carry the racking.
             B(0.417, 0.065, 0.012, 0.435, 1.135, 1.95,
               "PPS_MAT_METAL_GALVANISED", "tie"),
             *[B(0.065, 0.065, z - 0.03, 0.435, 1.135, z,
@@ -1030,7 +1043,8 @@ def _shelf_bay(height, tiers, material):
             f"SHELF_T{i}": {"pivot": (0.30, 0.20, z), "kind": "removable_shelf",
                             "parts": shelf_board(0.035, 0.06, 0.565, 0.34, z,
                                                  material="PPS_MAT_SHELF_BOARD",
-                                                 label_edge="south")}
+                                                 label_edge="south",
+                                                 lip=(z + 0.020 + 0.012 <= height + 1e-9))}
             for i, z in enumerate([t - 0.02 for t in tiers], start=1)
         },
     }

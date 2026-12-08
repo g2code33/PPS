@@ -2,8 +2,8 @@
   "generated": "tools/furniture/build_furniture_glb.py",
   "spec": "tools/furniture/furniture_spec.py",
   "asset_count": 27,
-  "total_triangles": 7540,
-  "total_bytes": 711996,
+  "total_triangles": 7816,
+  "total_bytes": 732704,
   "total_nodes": 101,
   "movable_nodes": 47,
   "assets": [
@@ -13,7 +13,7 @@
       "nodes": 7,
       "movable_parts": 5,
       "materials": 7,
-      "bytes": 55768,
+      "bytes": 55820,
       "parts": 44,
       "path": "assets/furn/PPS_FURN_DISPENSING_COUNTER.glb",
       "category": "FURN",
@@ -91,7 +91,7 @@
       "nodes": 4,
       "movable_parts": 2,
       "materials": 4,
-      "bytes": 18996,
+      "bytes": 19048,
       "parts": 13,
       "path": "assets/furn/PPS_FURN_COUNTER_END_RETURN.glb",
       "category": "FURN",
@@ -139,7 +139,7 @@
       "nodes": 3,
       "movable_parts": 1,
       "materials": 4,
-      "bytes": 18280,
+      "bytes": 18332,
       "parts": 14,
       "path": "assets/furn/PPS_FURN_MOD_COUNTER_1200_DRAWERS.glb",
       "category": "FURN",
@@ -177,7 +177,7 @@
       "nodes": 2,
       "movable_parts": 0,
       "materials": 4,
-      "bytes": 12316,
+      "bytes": 12368,
       "parts": 9,
       "path": "assets/furn/PPS_FURN_MOD_COUNTER_1200_OPEN.glb",
       "category": "FURN",
@@ -205,7 +205,7 @@
       "nodes": 4,
       "movable_parts": 2,
       "materials": 4,
-      "bytes": 19000,
+      "bytes": 19052,
       "parts": 13,
       "path": "assets/furn/PPS_FURN_MOD_COUNTER_1200_CUPBOARD.glb",
       "category": "FURN",
@@ -253,7 +253,7 @@
       "nodes": 3,
       "movable_parts": 1,
       "materials": 7,
-      "bytes": 32180,
+      "bytes": 32232,
       "parts": 21,
       "path": "assets/furn/PPS_FURN_CONSULT_DESK.glb",
       "category": "FURN",
@@ -291,7 +291,7 @@
       "nodes": 4,
       "movable_parts": 2,
       "materials": 7,
-      "bytes": 45364,
+      "bytes": 45416,
       "parts": 33,
       "path": "assets/furn/PPS_FURN_WORKSTATION_DESK.glb",
       "category": "FURN",
@@ -339,7 +339,7 @@
       "nodes": 2,
       "movable_parts": 0,
       "materials": 3,
-      "bytes": 22660,
+      "bytes": 22712,
       "parts": 14,
       "path": "assets/furn/PPS_FURN_MEASURE_TABLE.glb",
       "category": "FURN",
@@ -367,7 +367,7 @@
       "nodes": 3,
       "movable_parts": 1,
       "materials": 5,
-      "bytes": 30424,
+      "bytes": 30476,
       "parts": 21,
       "path": "assets/furn/PPS_FURN_PREP_BENCH.glb",
       "category": "FURN",
@@ -405,7 +405,7 @@
       "nodes": 2,
       "movable_parts": 0,
       "materials": 2,
-      "bytes": 13124,
+      "bytes": 13176,
       "parts": 12,
       "path": "assets/furn/PPS_FURN_WAITING_BENCH.glb",
       "category": "FURN",
@@ -433,7 +433,7 @@
       "nodes": 2,
       "movable_parts": 0,
       "materials": 4,
-      "bytes": 23412,
+      "bytes": 23464,
       "parts": 14,
       "path": "assets/furn/PPS_FURN_WAITING_CHAIR.glb",
       "category": "FURN",
@@ -461,7 +461,7 @@
       "nodes": 2,
       "movable_parts": 0,
       "materials": 4,
-      "bytes": 27704,
+      "bytes": 27756,
       "parts": 19,
       "path": "assets/furn/PPS_FURN_CONSULT_CHAIR.glb",
       "category": "FURN",
@@ -489,7 +489,7 @@
       "nodes": 2,
       "movable_parts": 0,
       "materials": 3,
-      "bytes": 23536,
+      "bytes": 23588,
       "parts": 15,
       "path": "assets/furn/PPS_FURN_MEASURE_CHAIR.glb",
       "category": "FURN",
@@ -517,7 +517,7 @@
       "nodes": 3,
       "movable_parts": 1,
       "materials": 4,
-      "bytes": 33396,
+      "bytes": 33448,
       "parts": 22,
       "path": "assets/furn/PPS_FURN_OFFICE_CHAIR.glb",
       "category": "FURN",
@@ -555,7 +555,7 @@
       "nodes": 4,
       "movable_parts": 2,
       "materials": 5,
-      "bytes": 29688,
+      "bytes": 29740,
       "parts": 25,
       "path": "assets/furn/PPS_FURN_STAFF_LOCKER.glb",
       "category": "FURN",
@@ -599,12 +599,12 @@
     },
     {
       "asset_id": "PPS_FURN_MEDICINE_SHELF",
-      "triangles": 348,
+      "triangles": 444,
       "nodes": 8,
       "movable_parts": 6,
       "materials": 6,
-      "bytes": 39916,
-      "parts": 29,
+      "bytes": 46664,
+      "parts": 37,
       "path": "assets/shelf/PPS_FURN_MEDICINE_SHELF.glb",
       "category": "SHELF",
       "size_m": [
@@ -616,7 +616,7 @@
         {
           "name": "BODY",
           "kind": "static",
-          "parts": 17,
+          "parts": 19,
           "pivot": [
             0.0,
             0.0,
@@ -626,7 +626,7 @@
         {
           "name": "SHELF_S_T1",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.45,
             0.42,
@@ -636,7 +636,7 @@
         {
           "name": "SHELF_N_T1",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.45,
             1.18,
@@ -646,7 +646,7 @@
         {
           "name": "SHELF_S_T2",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.45,
             0.42,
@@ -656,7 +656,7 @@
         {
           "name": "SHELF_N_T2",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.45,
             1.18,
@@ -666,7 +666,7 @@
         {
           "name": "SHELF_S_T3",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.45,
             0.42,
@@ -676,7 +676,7 @@
         {
           "name": "SHELF_N_T3",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.45,
             1.18,
@@ -687,12 +687,12 @@
     },
     {
       "asset_id": "PPS_FURN_SHELF_WALL",
-      "triangles": 228,
+      "triangles": 276,
       "nodes": 6,
       "movable_parts": 4,
       "materials": 4,
-      "bytes": 26524,
-      "parts": 19,
+      "bytes": 29936,
+      "parts": 23,
       "path": "assets/shelf/PPS_FURN_SHELF_WALL.glb",
       "category": "SHELF",
       "size_m": [
@@ -714,7 +714,7 @@
         {
           "name": "SHELF_T1",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.175,
             1.1,
@@ -724,7 +724,7 @@
         {
           "name": "SHELF_T2",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.175,
             1.1,
@@ -734,7 +734,7 @@
         {
           "name": "SHELF_T3",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.175,
             1.1,
@@ -744,7 +744,7 @@
         {
           "name": "SHELF_T4",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.175,
             1.1,
@@ -755,12 +755,12 @@
     },
     {
       "asset_id": "PPS_FURN_STORAGE_SHELF",
-      "triangles": 264,
+      "triangles": 300,
       "nodes": 6,
       "movable_parts": 4,
       "materials": 3,
-      "bytes": 28312,
-      "parts": 22,
+      "bytes": 30888,
+      "parts": 25,
       "path": "assets/shelf/PPS_FURN_STORAGE_SHELF.glb",
       "category": "SHELF",
       "size_m": [
@@ -772,7 +772,7 @@
         {
           "name": "BODY",
           "kind": "static",
-          "parts": 14,
+          "parts": 13,
           "pivot": [
             0.0,
             0.0,
@@ -782,7 +782,7 @@
         {
           "name": "SHELF_T1",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.25,
             0.6,
@@ -792,7 +792,7 @@
         {
           "name": "SHELF_T2",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.25,
             0.6,
@@ -802,7 +802,7 @@
         {
           "name": "SHELF_T3",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.25,
             0.6,
@@ -812,7 +812,7 @@
         {
           "name": "SHELF_T4",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.25,
             0.6,
@@ -823,12 +823,12 @@
     },
     {
       "asset_id": "PPS_FURN_MOD_SHELF_600_1500",
-      "triangles": 204,
+      "triangles": 228,
       "nodes": 5,
       "movable_parts": 3,
       "materials": 4,
-      "bytes": 22808,
-      "parts": 17,
+      "bytes": 24544,
+      "parts": 19,
       "path": "assets/shelf/PPS_FURN_MOD_SHELF_600_1500.glb",
       "category": "SHELF",
       "size_m": [
@@ -850,7 +850,7 @@
         {
           "name": "SHELF_T1",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.3,
             0.2,
@@ -860,7 +860,7 @@
         {
           "name": "SHELF_T2",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.3,
             0.2,
@@ -881,12 +881,12 @@
     },
     {
       "asset_id": "PPS_FURN_MOD_SHELF_600_1800",
-      "triangles": 240,
+      "triangles": 276,
       "nodes": 6,
       "movable_parts": 4,
       "materials": 4,
-      "bytes": 26972,
-      "parts": 20,
+      "bytes": 29544,
+      "parts": 23,
       "path": "assets/shelf/PPS_FURN_MOD_SHELF_600_1800.glb",
       "category": "SHELF",
       "size_m": [
@@ -908,7 +908,7 @@
         {
           "name": "SHELF_T1",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.3,
             0.2,
@@ -918,7 +918,7 @@
         {
           "name": "SHELF_T2",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.3,
             0.2,
@@ -928,7 +928,7 @@
         {
           "name": "SHELF_T3",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.3,
             0.2,
@@ -949,12 +949,12 @@
     },
     {
       "asset_id": "PPS_FURN_MOD_SHELF_600_1950",
-      "triangles": 240,
+      "triangles": 276,
       "nodes": 6,
       "movable_parts": 4,
       "materials": 4,
-      "bytes": 26980,
-      "parts": 20,
+      "bytes": 29552,
+      "parts": 23,
       "path": "assets/shelf/PPS_FURN_MOD_SHELF_600_1950.glb",
       "category": "SHELF",
       "size_m": [
@@ -976,7 +976,7 @@
         {
           "name": "SHELF_T1",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.3,
             0.2,
@@ -986,7 +986,7 @@
         {
           "name": "SHELF_T2",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.3,
             0.2,
@@ -996,7 +996,7 @@
         {
           "name": "SHELF_T3",
           "kind": "removable_shelf",
-          "parts": 2,
+          "parts": 3,
           "pivot": [
             0.3,
             0.2,
@@ -1021,7 +1021,7 @@
       "nodes": 2,
       "movable_parts": 0,
       "materials": 3,
-      "bytes": 8292,
+      "bytes": 8344,
       "parts": 5,
       "path": "assets/shelf/PPS_FURN_SHELF_UPRIGHT.glb",
       "category": "SHELF",
@@ -1049,7 +1049,7 @@
       "nodes": 4,
       "movable_parts": 2,
       "materials": 4,
-      "bytes": 26760,
+      "bytes": 26812,
       "parts": 22,
       "path": "assets/furn/PPS_FURN_STORAGE_CABINET.glb",
       "category": "FURN",
@@ -1097,7 +1097,7 @@
       "nodes": 4,
       "movable_parts": 2,
       "materials": 5,
-      "bytes": 25672,
+      "bytes": 25724,
       "parts": 20,
       "path": "assets/furn/PPS_FURN_WALL_CABINET.glb",
       "category": "FURN",
@@ -1145,7 +1145,7 @@
       "nodes": 3,
       "movable_parts": 1,
       "materials": 4,
-      "bytes": 19972,
+      "bytes": 20024,
       "parts": 11,
       "path": "assets/furn/PPS_FURN_FRIDGE_HOUSING.glb",
       "category": "FURN",
@@ -1183,7 +1183,7 @@
       "nodes": 2,
       "movable_parts": 0,
       "materials": 5,
-      "bytes": 28876,
+      "bytes": 28928,
       "parts": 23,
       "path": "assets/prop/PPS_PROP_SINK.glb",
       "category": "PROP",
@@ -1211,7 +1211,7 @@
       "nodes": 2,
       "movable_parts": 0,
       "materials": 4,
-      "bytes": 25064,
+      "bytes": 25116,
       "parts": 16,
       "path": "assets/furn/PPS_FURN_MOD_DESK_1200.glb",
       "category": "FURN",

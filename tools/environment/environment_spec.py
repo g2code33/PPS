@@ -186,6 +186,24 @@ def _furniture_instances():
 
 FURNITURE_INSTANCES = _furniture_instances()
 
+#: Glazed wall cabinets on the north wall of the staff area, above the prep bench
+#: and workstation, stocked so the dispensary reads as a working pharmacy. These
+#: are NOT in the approved F-series table: positions are PROVISIONAL and need owner
+#: sign-off (same status furniture_spec already records for PPS_FURN_WALL_CABINET).
+#: Back to the wall (y = 7.0 less the 0.23 wall thickness), doors facing south.
+WALL_CABINET_Z = 1.75   # clears the 1.70 m refrigerator below W03
+for _i, _x0 in enumerate((5.15, 6.40, 7.65), start=1):
+    _o = FURNITURE_ASSETS["PPS_FURN_WALL_CABINET"]["origin"]
+    FURNITURE_INSTANCES.append({
+        "id": f"W{_i:02d}", "asset": "PPS_FURN_WALL_CABINET",
+        "at": (round(_x0 + _o[0], 4), round(6.77 - 0.322 + _o[1], 4), WALL_CABINET_Z),
+        "yaw": 0, "zone": "Z9", "collection": ZONE_COLLECTION["Z9"],
+        "kind": "wall_cabinet",
+        "footprint": (_x0, 6.77 - 0.322, _x0 + 1.2, 6.77),
+        "collides": False, "interactive": False, "height": 0.8,
+        "asset_kind": "furniture", "mount_z": WALL_CABINET_Z,
+    })
+
 #: Notes on orientation. Every furniture asset is authored in room orientation
 #: (front axis recorded per asset in furniture_spec), so placement yaw is 0 for
 #: the whole set — the "no per-object rotation" rule from furniture_spec's
@@ -211,6 +229,11 @@ STOCKING = [
     {"unit": "F06", "rows": 4, "per_row": 9, "facing": "west",
      "families": ["PPS_PROD_CARTON_B", "PPS_PROD_BOTTLE_CAPSULE",
                   "PPS_PROD_SACHET", "PPS_PROD_EYEDROP", "PPS_PROD_INHALER"]},
+    *[{"unit": f"W{i:02d}", "rows": 2, "per_row": 0, "facing": "south",
+       "families": fams}
+      for i, fams in ((1, ["PPS_PROD_CARTON_A", "PPS_PROD_BOTTLE_A", "PPS_PROD_CARTON_B"]),
+                      (2, ["PPS_PROD_SYRUP_BOTTLE", "PPS_PROD_CARTON_A", "PPS_PROD_CREAM_TUBE"]),
+                      (3, ["PPS_PROD_BOTTLE_CAPSULE", "PPS_PROD_CARTON_B", "PPS_PROD_SUSPENSION_BOTTLE"]))],
     {"unit": "F22", "rows": 4, "per_row": 5, "facing": "west",
      "families": ["PPS_PROD_CARTON_A", "PPS_PROD_CARTON_B",
                   "PPS_PROD_SUSPENSION_BOTTLE", "PPS_PROD_STORAGE_CONTAINER"]},

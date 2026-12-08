@@ -1,12 +1,12 @@
 {
   "result": "PASS",
   "checks": {
-    "distinct_assets_placed": 53,
-    "footprint_pairs_tested": 276,
+    "distinct_assets_placed": 54,
+    "footprint_pairs_tested": 351,
     "corridors_checked": 9,
     "corridors_with_overlap": 0,
-    "stock_instances": 196,
-    "stock_on_board": 196,
+    "stock_instances": 326,
+    "stock_on_board": 326,
     "zone_nav_cover": {
       "Z2": [
         "NAV_PUBLIC"
@@ -37,16 +37,16 @@
       ]
     },
     "glb_totals": {
-      "triangles": 65800,
-      "nodes": 121,
-      "materials": 24,
-      "bytes": 4403512
+      "triangles": 107908,
+      "nodes": 130,
+      "materials": 25,
+      "bytes": 7082376
     },
     "glb_index_buffers": "all index buffers in range",
-    "draw_calls_estimate": 131,
+    "draw_calls_estimate": 140,
     "shadow_casters": 1,
-    "triangles": 65800,
-    "triangle_budget_pct": 43.9,
+    "triangles": 107908,
+    "triangle_budget_pct": 71.9,
     "godot_resource_refs": 8,
     "godot_missing_refs": []
   },
