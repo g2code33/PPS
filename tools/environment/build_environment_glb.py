@@ -219,38 +219,51 @@ def _stock_layout() -> list[dict]:
                 break
             along_x = (p["x1"] - p["x0"]) > (p["y1"] - p["y0"])
             long0, long1 = ((p["x0"], p["x1"]) if along_x else (p["y0"], p["y1"]))
-            span = long1 - long0 - 0.08
-            count = plan["per_row"]
-            pitch = span / max(1, count - 1) if count > 1 else 0.0
             # facing: which short edge of the board is the aisle side
             if along_x:
                 # gondola: aisles on -Y and +Y; a wall unit faces -X
-                face_neg = plan["facing"] == "south"
                 aisle_towards_neg_y = p["y0"] < 0.9
                 toward_neg = aisle_towards_neg_y if plan["unit"] != "F06" else True
             else:
                 toward_neg = plan["facing"] == "west"
-            for k in range(count):
-                fam = plan["families"][(bi * 5 + k) % len(plan["families"])]
-                spec_p = E.PRODUCT_ASSETS[fam]
-                w, d, h = spec_p["size"]
-                lo = long0 + 0.04 + pitch * k
-                for row in range(2):
-                    if along_x:
-                        px = lo
-                        py = (p["y1"] - 0.06 - row * (d + 0.02)) if toward_neg                             else (p["y0"] + 0.06 + row * (d + 0.02))
-                        # local +X is the product's width axis when yaw = 180
-                        at = (x0 + px, y0 + py, board_z)
-                        yaw = 180 if toward_neg else 0
-                    else:
-                        px = (p["x1"] - 0.06 - row * (d + 0.02)) if toward_neg \
-                            else (p["x0"] + 0.06 + row * (d + 0.02))
-                        py = lo
-                        at = (x0 + px, y0 + py, board_z)
-                        yaw = 90 if toward_neg else 270
-                    out.append({"asset": fam, "at": tuple(round(v, 4) for v in at),
-                                "yaw": yaw, "unit": plan["unit"],
-                                "tier": bi, "index": k, "row": row})
+            # Dense merchandising: a real board is full. Walk the board end to end
+            # and lay contiguous "facings" - runs of 3-6 of one product - so the
+            # shelf reads as stocked, with each run a different pack and colourway.
+            fams = [f for f in plan["families"] if f != "PPS_PROD_BLISTER"]
+            cursor, end, k, run = long0 + 0.03, long1 - 0.03, 0, 0
+            while cursor < end:
+                fam = fams[(bi * 3 + run * 2) % len(fams)]
+                w, d, h = E.PRODUCT_ASSETS[fam]["size"]
+                run_len = 3 + ((bi * 7 + run * 5) % 4)
+                variant = (bi + run) % 4
+                full = False
+                for _ in range(run_len):
+                    if cursor + w > end:
+                        full = True
+                        break
+                    lo = cursor + w / 2
+                    for row in range(2):
+                        if along_x:
+                            px = lo
+                            py = (p["y1"] - 0.06 - row * (d + 0.02)) if toward_neg \
+                                else (p["y0"] + 0.06 + row * (d + 0.02))
+                            at = (x0 + px, y0 + py, board_z)
+                            yaw = 180 if toward_neg else 0
+                        else:
+                            px = (p["x1"] - 0.06 - row * (d + 0.02)) if toward_neg \
+                                else (p["x0"] + 0.06 + row * (d + 0.02))
+                            py = lo
+                            at = (x0 + px, y0 + py, board_z)
+                            yaw = 90 if toward_neg else 270
+                        out.append({"asset": fam, "at": tuple(round(v, 4) for v in at),
+                                    "yaw": yaw, "unit": plan["unit"], "tier": bi,
+                                    "index": k, "row": row, "variant": variant})
+                    cursor += w + 0.004
+                    k += 1
+                if full:
+                    break
+                cursor += 0.012          # small gap between facings
+                run += 1
     return out
 
 
@@ -448,6 +461,9 @@ def stock_node_name(s: dict) -> str:
     return f"STK_{s['unit']}_{s['tier']}_{s['index']:02d}r{s['row']}"
 
 
+BRAND_CYCLE = ("PPS_MAT_BRAND_ZURI", "PPS_MAT_BRAND_KANTA",
+               "PPS_MAT_BRAND_BENUE", "PPS_MAT_BRAND_ADWOA")
+
 #: Stock is baked into two merged meshes in the exported GLB (matt = facing +Y).
 STOCK_MERGE = ("PPS_ENV_STOCK_BATCH_A", "PPS_ENV_STOCK_BATCH_B")
 
@@ -489,10 +505,20 @@ def stock_batches(nodes):
         dst.normals.extend(src.normals)
         dst.uvs.extend(src.uvs)
         dst.indices.extend(i + base for i in src.indices)
-        dst.material_of_tri.extend(src.material_of_tri)
+        # Map each source material to its slot in the merged mesh BY NAME. The old
+        # code copied the source's slot numbers straight across, which is only
+        # right when every source lists its materials in the same order.
+        # Brand-band materials rotate through the four fictional houses per
+        # facing ("variant"), so one carton mesh yields four colourways.
+        variant = nd.get("variant", 0)
+        remap = []
         for m in src.materials:
+            if m in BRAND_CYCLE:
+                m = BRAND_CYCLE[(BRAND_CYCLE.index(m) + variant) % len(BRAND_CYCLE)]
             if m not in dst.materials:
                 dst.materials.append(m)
+            remap.append(dst.materials.index(m))
+        dst.material_of_tri.extend(remap[mi] for mi in src.material_of_tri)
         table.append({"name": nd["name"], "asset_id": nd["extras"]["asset_id"],
                       "translation": list(nd["translation"]), "yaw": yaw})
 
@@ -530,7 +556,7 @@ def stock_nodes():
             shared[s["asset"]] = _product_mesh(s["asset"])
         nodes.append({"name": pid, "parent": None,
                       "translation": s["at"], "yaw": s["yaw"],
-                      "mesh": shared[s["asset"]],
+                      "mesh": shared[s["asset"]], "variant": s.get("variant", 0),
                       "extras": {"asset_id": s["asset"], "placement": pid,
                                  "unit": s["unit"], "tier": s["tier"]}})
     return nodes

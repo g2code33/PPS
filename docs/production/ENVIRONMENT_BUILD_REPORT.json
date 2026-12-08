@@ -30,16 +30,16 @@
       "contents": "Environmental props placed on walls, counters and floors"
     },
     {
-      "triangles": 54640,
+      "triangles": 134432,
       "nodes": 3,
-      "materials": 17,
-      "bytes": 3448536,
+      "materials": 15,
+      "bytes": 8467692,
       "path": "assets/environment/PPS_ENV_PHARMACY_STOCK.glb",
       "asset_id": "PPS_ENV_PHARMACY_STOCK",
       "contents": "Product packaging instances on the shelving"
     }
   ],
-  "total_triangles": 65800,
-  "stock_instances": 196,
+  "total_triangles": 145592,
+  "stock_instances": 476,
   "budget_triangles": 150000
 }
