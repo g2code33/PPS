@@ -165,12 +165,12 @@ def environment_scene() -> str:
     # emitted verbatim, so it must stay pure key=value.
     sub.append('''[sub_resource type="Environment" id="Env_1"]
 background_mode = 1
-background_color = Color(1, 0, 1, 1)
+background_color = Color(0.55, 0.62, 0.68, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.62, 0.66, 0.70, 1)
-ambient_light_energy = 2.5
-tonemap_mode = 0
-tonemap_exposure = 1.25
+ambient_light_energy = 1.0
+tonemap_mode = 2
+tonemap_exposure = 1.0
 glow_enabled = false
 fog_enabled = false
 ssao_enabled = false''')
@@ -224,7 +224,9 @@ size = Vector3({x1 - x0:.3f}, {h:.3f}, {y1 - y0:.3f})''')
     sun = next(l for l in E.LIGHTS if l["type"] == "directional")
     sc = light_color(sun["color_k"])
     body.append('[node name="Light_Sun" type="DirectionalLight3D" parent="Lighting"]')
-    body.append('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)')
+    # a DirectionalLight3D shines along its local -Z; the identity basis made the sun
+    # shine horizontally. This basis tips it ~52 deg below horizontal, yawed 28 deg.
+    body.append('transform = Transform3D(0.88295, -0.36995, 0.28904, 0, 0.61566, 0.78801, -0.46947, -0.69577, 0.5436, 0, 6, 0)')
     body.append(f'light_color = Color({sc[0]}, {sc[1]}, {sc[2]}, 1)')
     body.append('light_energy = 1.4')
     body.append('shadow_enabled = true')

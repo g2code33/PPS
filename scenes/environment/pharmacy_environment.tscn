@@ -11,12 +11,12 @@
 
 [sub_resource type="Environment" id="Env_1"]
 background_mode = 1
-background_color = Color(1, 0, 1, 1)
+background_color = Color(0.55, 0.62, 0.68, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.62, 0.66, 0.70, 1)
-ambient_light_energy = 2.5
-tonemap_mode = 0
-tonemap_exposure = 1.25
+ambient_light_energy = 1.0
+tonemap_mode = 2
+tonemap_exposure = 1.0
 glow_enabled = false
 fog_enabled = false
 ssao_enabled = false
@@ -305,7 +305,7 @@ shape = SubResource("Box_F23")
 [node name="Lighting" type="Node3D" parent="."]
 
 [node name="Light_Sun" type="DirectionalLight3D" parent="Lighting"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, 0)
+transform = Transform3D(0.88295, -0.36995, 0.28904, 0, 0.61566, 0.78801, -0.46947, -0.69577, 0.5436, 0, 6, 0)
 light_color = Color(1.0, 0.931, 0.872, 1)
 light_energy = 1.4
 shadow_enabled = true
