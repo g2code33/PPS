@@ -125,3 +125,7 @@ carry={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":81), Object(InputEventJoypadButton,"button_index":2)]
 }
+
+[autoload]
+
+GraphicsQuality="*res://scripts/graphics/graphics_quality.gd"
