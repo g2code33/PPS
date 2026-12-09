@@ -37,16 +37,16 @@
       ]
     },
     "glb_totals": {
-      "triangles": 107908,
+      "triangles": 107992,
       "nodes": 130,
       "materials": 25,
-      "bytes": 7082376
+      "bytes": 7089772
     },
     "glb_index_buffers": "all index buffers in range",
     "draw_calls_estimate": 140,
     "shadow_casters": 1,
-    "triangles": 107908,
-    "triangle_budget_pct": 71.9,
+    "triangles": 107992,
+    "triangle_budget_pct": 72.0,
     "godot_resource_refs": 8,
     "godot_missing_refs": []
   },
