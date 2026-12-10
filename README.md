@@ -6,35 +6,45 @@ students, set in a Ghanaian community pharmacy.
 - **Engine:** Godot 4.7.x (target `4.7.2-stable`), GL Compatibility renderer
 - **3D production:** parametric Blender → glTF 2.0 (GLB) → Godot
 - **Target hardware:** Intel HD 520 / 16 GB RAM / Ubuntu Linux
-- **Status:** All production prompts (1–18) executed on the audit branch — audit done,
-  **not release-ready**; no engine has ever executed here. See
+- **Status:** Playable pharmacy scene and practice flow are in place; this is an
+  early educational prototype, **not release-ready**. See
   `docs/production/RELEASE_READINESS_REPORT.md`.
 
 ## Layout
 
 ```
-project.godot          Godot project (root — unchanged, res:// paths intact)
+project.godot          Godot project and launch scene
 docs/                  Documentation — start at docs/README.md
   project/ design/ technical/ production/
-scenes/                Godot scenes (boot/ self-test only)
-scripts/               Gameplay GDScript (empty — Phase 5)
-data/                  Clinical data records (empty — awaits clinical reviewer)
-assets/                Shipped runtime assets (empty — Phase 3)
+scenes/                Menus, gameplay, pharmacy environment and test scenes
+scripts/               Player, interaction, patient, learning and UI systems
+data/                  Clinical, scenario, inventory and learning records
+assets/                Runtime GLB, audio and UI assets
 theme/                 UI design tokens
-tools/                 Non-runtime tooling (asset validation)
-tests/                 Test scenes and headless smoke tests
-production_assets/     Editable sources, OUTSIDE res:// (never imported/exported)
-  source_files/blender/ ai_generated/ references/
+tools/                 Asset builders, validators and production tooling
+tests/                 Headless gameplay checks and domain tests
+production_assets/     Editable sources, outside `res://`
 ```
 
-## Verify the foundation
+## Run and verify
 
-**Project self-test** — open the folder in Godot 4.7.2 and press **F5**. The window
-reports engine version, renderer, all 12 input bindings, design tokens and physics
-layers, and prints `RESULT: PASS` or names the failing check (exit code reflects it).
+**Play the game** — open this folder in Godot 4.7.2 and press **F5**. From the splash
+screen, choose **Enter the pharmacy**, a learning mode, level, and scenario.
 
-**Asset validation** — `python3 tools/validate_assets.py`
-(exit 2 = nothing to validate yet, which is expected until Phase 3).
+**Controls** — WASD/arrows move, mouse looks, Shift briskly walks, E interacts, V
+switches first/third person, and Esc opens camera settings. The in-game **Menu**
+button opens pause options.
+
+**Player test** — run
+`godot --headless --path . res://scenes/tests/player_test_room.tscn --quit-after 900`
+to check routes, collision, camera perspective, avatar animation and modal UI. The
+foundation self-test remains available by opening
+`scenes/boot/foundation_check.tscn` and pressing **F6**.
+
+**UI test** — run `godot --headless --path . --script res://tests/ui_test.gd` to
+instantiate every UI scene and check the HUD, pause panel and results screen.
+
+**Asset validation** — `python3 tools/validate_assets.py`.
 
 ## Read before contributing
 

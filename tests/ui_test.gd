@@ -1,17 +1,6 @@
-## P17 UI smoke tests — lint-only, never executed in this workspace.
-##
-## There is no Godot binary here, so nothing in this file has run. The static
-## checks that CAN run live in tools/ui/validate_ui.py (all green). Do not
-## claim this file passes until Godot can execute it.
-##
-## What this file encodes: the UI contract the playable scene relies on.
-##   * every UI scene instantiates;
-##   * the HUD exposes set_objective / clear_objective / show_feedback;
-##   * the pause menu opens and closes through bind(router) without a router;
-##   * the results screen fills from a schema-1 assessment dictionary without
-##     asserting anything — it renders, it does not decide;
-##   * the help and progress scenes contain no accreditation claims;
-##   * menu scenes reference only scenes that exist on disk.
+extends SceneTree
+## UI smoke tests. Run with:
+##   godot --headless --path . --script res://tests/ui_test.gd
 
 const SCENES := [
 	"res://scenes/ui/splash.tscn",
@@ -29,39 +18,83 @@ const SCENES := [
 	"res://scenes/ui/medicine_info.tscn",
 	"res://scenes/ui/inventory_panel.tscn",
 	"res://scenes/ui/measurements_card.tscn",
+	"res://scenes/ui/dispensing_panel.tscn",
+	"res://scenes/ui/player_settings.tscn",
 ]
+
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+
+func _run_tests() -> void:
+	test_every_ui_scene_instantiates()
+	test_hud_contract()
+	test_pause_menu_opens_without_router()
+	test_results_screen_renders_schema1_assessment()
+	test_disclaimers_present()
+	print("UI TESTS — %d checks, %d failed" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(condition: bool, description: String) -> void:
+	_checks += 1
+	if condition:
+		print("TEST %s PASS" % description)
+	else:
+		_failures += 1
+		push_error("TEST %s FAIL" % description)
 
 
 func test_every_ui_scene_instantiates() -> void:
 	for path in SCENES:
-		var packed: PackedScene = load(path)
-		assert(packed != null, "scene failed to load: %s" % path)
+		var packed := load(path) as PackedScene
+		if packed == null:
+			_check(false, "scene loads: %s" % path)
+			continue
 		var instance: Node = packed.instantiate()
-		assert(instance != null, "scene failed to instantiate: %s" % path)
+		if instance == null:
+			_check(false, "scene instantiates: %s" % path)
+			continue
+		root.add_child(instance)
+		_check(is_instance_valid(instance), "scene instantiates: %s" % path)
 		instance.free()
 
 
 func test_hud_contract() -> void:
 	var packed: PackedScene = load("res://scenes/ui/hud.tscn")
-	var hud: Node = packed.instantiate()
-	assert(hud.has_method("set_objective"))
-	assert(hud.has_method("clear_objective"))
-	assert(hud.has_method("show_feedback"))
-	hud.queue_free()
+	var hud := packed.instantiate()
+	root.add_child(hud)
+	_check(hud.has_method("set_objective"), "HUD sets objectives")
+	_check(hud.has_method("clear_objective"), "HUD clears objectives")
+	_check(hud.has_method("show_feedback"), "HUD shows feedback")
+	_check(hud.has_method("set_perspective"), "HUD updates perspective control")
+	_check(hud.has_signal("perspective_requested"), "HUD exposes perspective control")
+	hud.free()
 
 
 func test_pause_menu_opens_without_router() -> void:
 	var packed: PackedScene = load("res://scenes/ui/pause_menu.tscn")
-	var menu: Variant = packed.instantiate()
+	var menu := packed.instantiate()
+	root.add_child(menu)
 	# No bind() call: standalone preview path must not crash.
 	menu.open()
+	_check(menu.get_node("Panel").visible, "pause menu opens without a router")
+	_check(menu.get_node("Scrim").visible, "pause scrim opens with its panel")
 	menu.close()
-	menu.queue_free()
+	_check(not menu.get_node("Panel").visible, "pause menu closes")
+	_check(not menu.get_node("Scrim").visible, "pause scrim closes with its panel")
+	menu.free()
 
 
 func test_results_screen_renders_schema1_assessment() -> void:
 	var packed: PackedScene = load("res://scenes/ui/results_screen.tscn")
 	var screen: CanvasLayer = packed.instantiate()
+	root.add_child(screen)
 	var assessment := {
 		"schema_version": 1,
 		"rubric_id": "pp_wf_rubric_v1",
@@ -80,14 +113,18 @@ func test_results_screen_renders_schema1_assessment() -> void:
 	}
 	screen.call("set_context", "lern_headache_guided_foundation", "guided", "foundation")
 	screen.call("set_assessment", assessment)
-	screen.queue_free()
+	_check(screen.get_node("Panel/Margin/Column/Header/ScoreBlock/Score").text == "38",
+		"results show the assessment score")
+	_check(screen.get_node("Panel/Margin/Column/SafetyBanner").visible,
+		"results show the safety cap")
+	_check(screen.get_node("Panel/Margin/Column/Scroll/Body/MissedList").get_child_count() == 1,
+		"results render missed criteria")
+	screen.free()
 
 
 func test_disclaimers_present() -> void:
-	# Positive check, mirrored in tools/ui/validate_ui.py: both screens must
-	# carry the non-accreditation wording. A missing disclaimer fails loudly.
 	var help_text := FileAccess.get_file_as_string("res://scenes/ui/help.tscn").to_lower()
 	var results_text := FileAccess.get_file_as_string("res://scenes/ui/results_screen.tscn").to_lower()
-	assert("accredit" in help_text)
-	assert("diagnostic" in help_text)
-	assert("accredit" in results_text)
+	_check("accredit" in help_text, "help screen disclaims accreditation")
+	_check("diagnostic" in help_text, "help screen disclaims diagnostics")
+	_check("accredit" in results_text, "results screen disclaims accreditation")

@@ -67,6 +67,8 @@ var _prev_state: State = State.WAITING
 
 func _ready() -> void:
 	_anim = _find_anim(self)
+	if _anim == null and get_parent() != null:
+		_anim = _find_anim(get_parent())
 	if _anim == null:
 		push_warning("PatientActor '%s': no AnimationPlayer; the patient will slide" % name)
 	else:

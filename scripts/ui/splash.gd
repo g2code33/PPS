@@ -10,6 +10,13 @@ const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 
 func _ready() -> void:
 	get_tree().root.content_scale_factor = UiSettings.ui_scale()
+	$Column.modulate.a = 0.0
+	$Column.scale = Vector2(0.94, 0.94)
+	$Column.pivot_offset = $Column.size * 0.5
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property($Column, "modulate:a", 1.0, 1.0).set_ease(Tween.EASE_OUT)
+	tween.tween_property($Column, "scale", Vector2.ONE, 1.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -51,7 +51,7 @@ vertical_alignment = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -108.0
+offset_left = -112.0
 offset_top = 16.0
 offset_right = -24.0
 offset_bottom = 60.0
@@ -60,6 +60,37 @@ custom_minimum_size = Vector2(44, 44)
 theme = ExtResource("2_theme")
 tooltip_text = "Open the pause menu"
 
+[node name="PerspectiveButton" type="Button" parent="Root"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -244.0
+offset_top = 16.0
+offset_right = -124.0
+offset_bottom = 60.0
+text = "3rd person"
+custom_minimum_size = Vector2(100, 44)
+theme = ExtResource("2_theme")
+tooltip_text = "Switch camera perspective"
+
+[node name="ControlsPanel" type="PanelContainer" parent="Root"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -54.0
+offset_right = 650.0
+offset_bottom = -18.0
+theme = ExtResource("2_theme")
+mouse_filter = 2
+
+[node name="Controls" type="Label" parent="Root/ControlsPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "WASD Move   ·   Mouse Look   ·   Shift Run   ·   E Interact   ·   V View   ·   Esc Settings"
+vertical_alignment = 1
+
 [node name="FeedbackBanner" parent="Root" instance=ExtResource("3_banner")]
 
 [connection signal="pressed" from="Root/MenuButton" to="." method="_on_menu_button_pressed"]
+[connection signal="pressed" from="Root/PerspectiveButton" to="." method="_on_perspective_button_pressed"]

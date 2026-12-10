@@ -190,10 +190,11 @@ the scene's exported values, node hierarchy, collision shape, the eight walkable
 routes and the third-person boom's maximum reach against the room's own
 dimensions. 42 collision boxes are cross-checked against the plan.
 
-**Behavioural (`tests/player_walk_test.gd`).** A Godot test scene that drives the
-real capsule with `move_and_collide` in 5 cm steps: the eight passages, counter
-clearance to capsule radius, camera collision, perspective switch, and spawn
-resolution. **It has not been run** — no engine binary was available.
+**Behavioural (`tests/player_walk_test.gd`).** A Godot test scene that checks the
+real capsule against the eight passages, counter clearance, camera collision,
+perspective switching, spawn resolution, walk/run acceleration, stopping,
+avatar animation and modal scrim visibility. Executed with Godot 4.7.2:
+**33 checks, 0 failures**.
 
 **Static.** `tools/player/check_gdscript_refs.py` (7 player-side scripts, 0 errors) catches
 `call()`/`has()` targets and settings keys that do not exist on the node they are
@@ -202,17 +203,17 @@ sent to. It was itself mutation-tested: renaming `toggle_perspective`,
 the checker originally passed and had to be tightened.
 
 **What is *not* covered, and must be before this phase can be called done:**
-frame-rate stability, input feel, animation blend quality, and every claim above
-that needs a running game.
+manual input feel, animation blend quality, frame-rate stability, and device
+coverage. The headless checks are not a substitute for hands-on playtesting.
 
 ## 8. Known limitations
 
-1. **Not playtested.** No engine binary. See the production report §6.
+1. **Not manually playtested.** Headless behavior checks now pass, but interaction
+   feel and visual quality still need a hands-on playtest.
 2. **Mobile touch is not implemented.** The intent boundary is in place and a
    touch source would be a new branch in `InputRouter`; nothing more is claimed.
 3. **Controller support is partial** — sticks are read, button prompts are not.
 4. **No foot IK.** Stride is speed-matched, which is not the same thing, and
    walking into a wall at an angle will show it.
-5. **`tests/player_walk_test.gd` has never executed.** Its route table now
-   derives from the same DCS→Godot formula as `world_spec`, but a table that is
-   *conceptually* right and a test that *passes* are different claims.
+5. **No target-device pass.** `tests/player_walk_test.gd` passes in Godot 4.7.2
+   headless; the target GPU, frame rate and visual presentation remain unverified.

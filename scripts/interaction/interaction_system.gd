@@ -68,6 +68,10 @@ var _prompted_actions: Array = []
 
 
 func _ready() -> void:
+	call_deferred("_validate_dependencies")
+
+
+func _validate_dependencies() -> void:
 	if sensor == null:
 		push_error("InteractionSystem: sensor not injected")
 

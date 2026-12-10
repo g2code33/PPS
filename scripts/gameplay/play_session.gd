@@ -37,6 +37,12 @@ func _ready() -> void:
 	# the HUD never owns a screen of its own.
 	if _hud.has_signal("menu_requested"):
 		_hud.connect("menu_requested", Callable(_pause, "toggle"))
+	if _hud.has_signal("perspective_requested"):
+		_hud.connect("perspective_requested", Callable(self, "_on_perspective_requested"))
+	var rig: Node = _player.get_node_or_null("Body/CameraRig")
+	if rig != null and rig.has_signal("perspective_changed"):
+		rig.connect("perspective_changed", Callable(_hud, "set_perspective"))
+		_hud.call("set_perspective", bool(rig.get("is_first_person")))
 
 	# Footsteps are observed, never commanded: the tracker reads the body's
 	# public speed and asks the room's audio kit to play the next step.
@@ -68,6 +74,12 @@ func set_perspective(first_person: bool) -> void:
 	if rig == null:
 		return
 	if bool(rig.get("is_first_person")) != first_person:
+		rig.call("toggle_perspective")
+
+
+func _on_perspective_requested() -> void:
+	var rig: Node = _player.get_node_or_null("Body/CameraRig")
+	if rig != null:
 		rig.call("toggle_perspective")
 
 

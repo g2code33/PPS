@@ -24,10 +24,12 @@ const FIELDS := [
 
 @onready var _grid: GridContainer = $Panel/Margin/VBox/Grid
 @onready var _panel: PanelContainer = $Panel
+@onready var _scrim: ColorRect = $Scrim
 
 
 func _ready() -> void:
 	_panel.visible = false
+	_scrim.visible = false
 	for field in FIELDS:
 		_grid.add_child(_row(str(field[1])))
 		_grid.add_child(_value_label())
@@ -47,6 +49,7 @@ func set_measurements(values: Dictionary) -> void:
 			value_label.text = "—"
 			value_label.add_theme_color_override("font_color", Color(0.31, 0.357, 0.384, 1))
 	_panel.visible = true
+	_scrim.visible = true
 
 
 func _row(label_text: String) -> Label:
@@ -69,10 +72,12 @@ func _value_label() -> Label:
 
 func open() -> void:
 	_panel.visible = true
+	_scrim.visible = true
 
 
 func close() -> void:
 	_panel.visible = false
+	_scrim.visible = false
 	closed.emit()
 
 
