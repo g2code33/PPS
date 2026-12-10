@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 ; Splash: product identity only — no clinical content, no claims. Any input
 ; continues to the main menu. Reduced-motion users see no fade.
@@ -7,6 +7,7 @@
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://icon.svg" id="3_logo"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="4_kit"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="5_backdrop"]
 
 [node name="Splash" type="Control"]
 anchors_preset = 15
@@ -19,28 +20,28 @@ script = ExtResource("1_splash")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.059, 0.42, 0.31, 1)
+color = Color(0.01, 0.025, 0.022, 1)
+
+[node name="CinematicBackdrop" parent="." instance=ExtResource("5_backdrop")]
 
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("4_kit")
 
 [node name="Column" type="VBoxContainer" parent="."]
-anchors_preset = 8
-anchor_left = 0.5
+anchors_preset = 0
+anchor_left = 0.0
 anchor_top = 0.5
-anchor_right = 0.5
+anchor_right = 0.0
 anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -190.0
-offset_right = 260.0
-offset_bottom = 190.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 20
+offset_left = 76.0
+offset_top = -220.0
+offset_right = 610.0
+offset_bottom = 220.0
+theme_override_constants/separation = 14
 alignment = 1
 
 [node name="Logo" type="TextureRect" parent="Column"]
-custom_minimum_size = Vector2(96, 96)
+custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 texture = ExtResource("3_logo")
 expand_mode = 1
@@ -49,12 +50,11 @@ stretch_mode = 4
 [node name="Title" type="Label" parent="Column"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 40
-text = "PPS — The Practice"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 82
+text = "PPS"
 
 [node name="Rule" type="ColorRect" parent="Column"]
-custom_minimum_size = Vector2(140, 4)
+custom_minimum_size = Vector2(128, 3)
 layout_mode = 2
 color = Color(0.949, 0.788, 0.298, 1)
 
@@ -62,29 +62,35 @@ color = Color(0.949, 0.788, 0.298, 1)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.918, 0.945, 0.933, 1)
 theme_override_font_sizes/font_size = 16
-text = "Pharmacy Practice Simulator"
-horizontal_alignment = 1
+text = "PHARMACY PRACTICE SIMULATOR"
 
-[node name="Hint" type="Label" parent="Column"]
+[node name="Invitation" type="Label" parent="Column"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.8, 0.87, 0.84, 1)
-theme_override_font_sizes/font_size = 13
-text = "Press any key or click to continue"
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "Your next shift starts here."
+
+[node name="Continue" type="Button" parent="Column"]
+custom_minimum_size = Vector2(300, 54)
+layout_mode = 2
+text = "BEGIN YOUR SHIFT"
+size_flags_horizontal = 4
 
 [node name="Legal" type="Label" parent="."]
-anchors_preset = 12
-anchor_left = 0.5
+anchors_preset = 0
+anchor_left = 0.0
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 0.0
 anchor_bottom = 1.0
-offset_left = -400.0
+offset_left = 76.0
 offset_top = -96.0
-offset_right = 400.0
+offset_right = 610.0
 offset_bottom = -28.0
 grow_horizontal = 2
 theme_override_colors/font_color = Color(0.75, 0.84, 0.8, 1)
 theme_override_font_sizes/font_size = 12
 text = "An educational simulation. Not a diagnostic service, not accredited training."
-horizontal_alignment = 1
+horizontal_alignment = 0
 autowrap_mode = 2
+
+[connection signal="pressed" from="Column/Continue" to="." method="_on_continue_pressed"]

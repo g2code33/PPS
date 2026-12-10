@@ -48,6 +48,8 @@ func _ready() -> void:
 	_test_counter_clearance()
 	_test_camera_collision()
 	_test_perspective_switch()
+	await _test_shoulder_swap()
+	_test_camera_zoom()
 	_test_bounds()
 	_test_animation_binding()
 	await _test_controller_movement()
@@ -223,6 +225,53 @@ func _test_perspective_switch() -> void:
 	input_router.set("move_enabled", true)
 
 
+func _test_shoulder_swap() -> void:
+	var was_first_person: bool = bool(_rig.get("is_first_person"))
+	if was_first_person:
+		_rig.call("toggle_perspective")
+	var pivot := _rig.get_node("PitchPivot") as Node3D
+	await get_tree().process_frame
+	var player_pos: Vector3 = _body.global_position
+	var first_side: float = pivot.position.x
+	_rig.call("toggle_shoulder_side")
+	for _i in 20:
+		await get_tree().process_frame
+	for _i in 20:
+		await get_tree().process_frame
+	var second_side: float = pivot.position.x
+	_check("camera shoulder swaps smoothly without moving player",
+		first_side * second_side < 0.0 and absf(first_side - second_side) > 0.5
+			and _body.global_position.distance_to(player_pos) < 0.001,
+		"shoulder %.2f -> %.2f" % [first_side, second_side])
+	_rig.call("toggle_shoulder_side")
+	if was_first_person:
+		_rig.call("toggle_perspective")
+
+
+func _test_camera_zoom() -> void:
+	var was_first_person: bool = bool(_rig.get("is_first_person"))
+	if was_first_person:
+		_rig.call("toggle_perspective")
+	var original_distance: float = float(_rig.get("boom_distance"))
+	var router := _body.get_node("InputRouter")
+	var zoom_in := InputEventAction.new()
+	zoom_in.action = "zoom_in"
+	zoom_in.pressed = true
+	router.call("_unhandled_input", zoom_in)
+	var zoomed_in: float = float(_rig.get("boom_distance"))
+	var zoom_out := InputEventAction.new()
+	zoom_out.action = "zoom_out"
+	zoom_out.pressed = true
+	router.call("_unhandled_input", zoom_out)
+	_check("mouse-wheel zoom changes camera distance in deliberate steps",
+		is_equal_approx(zoomed_in, original_distance - float(router.get("zoom_step")))
+			and is_equal_approx(float(_rig.get("boom_distance")), original_distance),
+		"%.2f -> %.2f -> %.2f" % [
+			original_distance, zoomed_in, float(_rig.get("boom_distance"))])
+	if was_first_person:
+		_rig.call("toggle_perspective")
+
+
 # --- 6. bounds -------------------------------------------------------------
 
 func _test_bounds() -> void:
@@ -251,7 +300,10 @@ func _test_animation_binding() -> void:
 		"" if has_model else "the GLB may not have imported; see IMPORT note")
 	if not has_model:
 		return
-	visual.call("set_locomotion", 1.15, true, 0.016)
+	var has_run_clip := "PPS_CHAR_ANIM_RUN" in _find_anim(visual).get_animation_list()
+	_check("pharmacist model includes a run cycle", has_run_clip,
+		"animations %s" % _find_anim(visual).get_animation_list())
+	visual.call("set_locomotion", float(visual.get("walk_reference_speed")), true, 0.016)
 	await get_tree().process_frame
 	var anim: AnimationPlayer = _find_anim(visual)
 	var playing: String = anim.current_animation if anim != null else ""
@@ -266,42 +318,49 @@ func _test_animation_binding() -> void:
 
 func _test_controller_movement() -> void:
 	var input_router := _body.get_node("InputRouter")
-	input_router.set_process(false)
 	input_router.set("move_enabled", true)
-	input_router.set("is_sprinting", false)
-	input_router.set("move_intent", Vector2(0.0, 1.0))
 	_body.global_position = Vector3(0.4, 0.05, 2.15)
 	_body.velocity = Vector3.ZERO
 	var start_z := _body.global_position.z
+	Input.action_press("move_forward")
 	for _i in 30:
 		await get_tree().physics_frame
+	Input.action_release("move_forward")
 	var walk_speed := float(_body.get("planar_speed"))
 	_check("keyboard movement advances the player", _body.global_position.z < start_z - 0.1,
 		"z %.2f -> %.2f" % [start_z, _body.global_position.z])
 	_check("walking stays at the configured indoor pace",
-		walk_speed > 0.8 and walk_speed <= float(_body.get("walk_speed")) + 0.05,
+		walk_speed > 1.8 and walk_speed <= float(_body.get("walk_speed")) + 0.05,
 		"planar speed %.2f m/s" % walk_speed)
 
-	input_router.set("is_sprinting", true)
-	for _i in 30:
+	# Reset to clear space: sprinting from the previous test's end position
+	# put the player against the counter and measured collision braking.
+	_body.global_position = Vector3(0.4, 0.05, 2.15)
+	_body.velocity = Vector3.ZERO
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	for _i in 14:
 		await get_tree().physics_frame
+	Input.action_release("sprint")
+	Input.action_release("move_forward")
 	var sprint_speed := float(_body.get("planar_speed"))
 	_check("sprint accelerates above walking pace", sprint_speed > walk_speed,
 		"walk %.2f m/s, sprint %.2f m/s" % [walk_speed, sprint_speed])
+	var anim := _find_anim(_player.get_node("Body/Visual"))
+	_check("sprint switches to the run cycle",
+		anim != null and "RUN" in anim.current_animation.to_upper(),
+		"playing '%s'" % (anim.current_animation if anim != null else "no animation player"))
 
-	input_router.set("move_intent", Vector2.ZERO)
-	input_router.set("is_sprinting", false)
 	for _i in 30:
 		await get_tree().physics_frame
 	await get_tree().create_timer(0.3).timeout
-	var anim := _find_anim(_player.get_node("Body/Visual"))
+	anim = _find_anim(_player.get_node("Body/Visual"))
 	var idle_playing := anim != null and "IDLE" in anim.current_animation.to_upper()
 	_check("player decelerates after releasing movement",
 		float(_body.get("planar_speed")) < walk_speed,
 		"speed %.2f -> %.2f m/s" % [walk_speed, float(_body.get("planar_speed"))])
 	_check("character returns to idle after stopping", idle_playing,
 		"playing '%s'" % (anim.current_animation if anim != null else "no animation player"))
-	input_router.set_process(true)
 
 
 func _test_modal_scrims() -> void:

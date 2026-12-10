@@ -73,9 +73,22 @@ enters `assets/` without being registered.
 | `danger` | `#B53333` | Critical safety error |
 | `success` | `#0F6B4F` | Correct action |
 
-**Interface must not compete with the environment.** White panels, thin borders,
-no drop shadows beyond a 2 px soft edge, no gradients except a subtle top-down
-shade on modal headers.
+**The playable HUD and clinical tools must not compete with the environment.**
+Keep those surfaces light, readable and restrained. The title, setup and options
+screens are a separate game-space shell: full-bleed pharmacy imagery, a dark
+cinematic grade, warm gold focus, and short action-led copy. Never apply the
+cinematic treatment to clinical readings or assessment feedback.
+
+### 4.3 Launch and setup shell
+
+- The first launch screen is a visible start point, not an unexplained click-anywhere
+  prompt. Keyboard, mouse and touch can all enter the main menu.
+- Menu and setup screens share the authored pharmacy image and a restrained
+  fade-through-black transition. Reduced motion skips those transitions.
+- Choices are presented as focusable game controls over the scene; guided and
+  independent practice, and all competency levels, retain equal visual weight.
+- Keep detailed explanations in help. On the launch path, use concise labels and
+  let the selected action be the visual focus.
 
 ## 5. Typography
 

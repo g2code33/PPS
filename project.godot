@@ -97,6 +97,10 @@ toggle_perspective={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":86), Object(InputEventJoypadButton,"button_index":3)]
 }
+camera_shoulder={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"physical_keycode":67)]
+}
 sprint={
 "deadzone": 0.5,
 "events": [Object(InputEventKey,"physical_keycode":4194325), Object(InputEventJoypadButton,"button_index":1)]

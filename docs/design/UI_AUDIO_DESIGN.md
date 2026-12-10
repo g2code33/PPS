@@ -1,35 +1,34 @@
 # UI & Audio Design — PPS, PROMPT 17
 
-**Status: built and statically validated; never run in an engine.**
-No Godot binary exists in this workspace, so nothing in this document has been
-verified by rendering, playing sounds, or measuring draw calls. Everything below is
-design intent plus machine-checked structure (`tools/ui/validate_ui.py`, `gdlint`).
-Claims are limited to what was checked.
+**Status: launch/setup shell updated; Godot headless scene and UI tests pass.
+Manual desktop playtest and audio review remain outstanding.**
 
 ---
 
 ## 1. Visual identity
 
-A pharmacy, not an arcade. The identity is clinical-warm: white surfaces, a deep
-pharmacy green, a restrained yellow accent, honest neutrals, and typography sized for
-reading across a counter — never decorative.
+A pharmacy, not a website. The title and setup flow is an in-game presentation:
+full-bleed pharmacy art, a dark translucent grade, warm gold focus states and short,
+action-led labels. The pharmacy green remains the brand anchor. Clinical panels and
+readouts keep the separate light, high-legibility treatment.
 
 ### Palette (as implemented in `theme/tokens.tres` and scene overrides)
 
 | Role | Value (linear RGBA) | Approx. hex | Use |
 | --- | --- | --- | --- |
-| Background | `(1.0, 1.0, 1.0, 1)` | `#FFFFFF` | Window, page background |
-| Surface / card | theme `panel` style | `#FFFFFF` | Cards and panels |
-| Pharmacy green | `(0.059, 0.42, 0.31, 1)` | `#0F6B4F` | Primary actions, headings, brand panel |
-| Yellow accent | `(0.949, 0.788, 0.298, 1)` | `#F2C94C` | Rule lines, the cross in the mark, focus accents — never large fills |
-| Ink | `(0.122, 0.149, 0.165, 1)` | `#1F262A` | Body text |
-| Muted | `(0.31, 0.357, 0.384, 1)` | `#4F5B62` | Captions, secondary text |
+| Launch backdrop | authored pharmacy render + dark shader grade | varies | Splash, menu and setup flow |
+| Launch surface | deep green-black translucent panel | `#07110F` | Choice cards and options |
+| Paper | `(0.94, 0.95, 0.91, 1)` | `#F0F2E8` | Launch-screen copy |
+| Gold accent | `(0.94, 0.76, 0.30, 1)` | `#F0C24D` | Selection, focus and primary action |
+| Pharmacy green | `(0.059, 0.42, 0.31, 1)` | `#0F6B4F` | Brand and navigation icons |
+| Clinical surface | theme `panel` style | `#FFFFFF` | In-play clinical panels |
+| Ink | `(0.122, 0.149, 0.165, 1)` | `#1F262A` | Clinical body text |
 | Divider | `(0.902, 0.914, 0.922, 1)` | `#E6E9EB` | Hairlines |
 | Danger / safety | `(0.71, 0.2, 0.2, 1)` | `#B53333` | Safety-cap notices only |
 | Warning text | `(0.788, 0.471, 0.055, 1)` | `#C9780E` | Warnings; large text only |
 
-Contrast: body text on white is ~14:1; muted on white is ~7:1; green on white is ~6.5:1;
-yellow is never used for text. All exceed WCAG AA (4.5:1) for normal text.
+The backdrop is darkened behind navigation and text. Gold is used for emphasis, not
+small body copy; clinical readouts retain the existing light theme.
 
 ### Typography
 
@@ -41,9 +40,9 @@ selected today, deliberately.
 
 ### Shape language
 
-- Cards and panels: theme `panel` StyleBoxFlat, white fill, 1 px `#E6E9EB` border,
-  modest corner radius, no shadows, no glow.
-- Buttons: theme defaults; default minimum height 44–52 px; primary buttons green.
+- Launch cards: dark translucent fill, fine neutral edge, modest radius.
+- Launch buttons: 44 px minimum targets; gold primary action and high-contrast focus.
+- Clinical panels: theme `panel` StyleBoxFlat, white fill and restrained borders.
 - Focus: engine focus ring plus 44 px+ targets; every screen's first control is focused
   on entry so keyboard/gamepad works without the mouse.
 - One panel visible at a time. The HUD shows at most the objective line and a Menu
@@ -51,10 +50,9 @@ selected today, deliberately.
 
 ### Motion budget
 
-≤180 ms ease-out fades, and only where motion communicates state. Nothing loops,
-blinks, pulses or breathes. There is no entrance animation today. Reduced motion
-(`pps_ui_settings.cfg [display] reduced_motion`) is persisted and read by settings;
-no current animation exists to suppress, and any added later must honour the flag.
+The launch path uses a short fade/slide entrance and a fade-through-black scene change.
+Nothing loops, blinks or pulses. Reduced motion skips both entrance and scene
+transitions; the preference is persisted in `pps_ui_settings.cfg`.
 
 ## 2. Screen inventory and flow
 
@@ -63,12 +61,12 @@ New practice → `learning_mode.tscn` (Step 1/3) → `level_select.tscn` (2/3) �
 
 | Screen | File | Purpose | Back behaviour |
 | --- | --- | --- | --- |
-| Splash | `splash.tscn` | Brand, one line, advances on input/timer | n/a (first screen) |
+| Splash | `splash.tscn` | Cinematic brand entry with visible start action | Any key, click or start button |
 | Main menu | `main_menu.tscn` | New / Continue / Progress / Settings / Help / Quit | n/a (root) |
 | Learning mode | `learning_mode.tscn` | Guided vs Independent, equally weighted | Escape → menu |
 | Level select | `level_select.tscn` | Foundation / Intermediate / Advanced profiles | Escape → learning mode |
 | Scenario select | `scenario_select.tscn` | Encounters filtered by mode/level from `lern_*.json` | Escape → level |
-| Settings | `settings_menu.tscn` | Audio (Master/Ambience/SFX/Mute), display (UI scale, reduced motion), controls reference | Escape → menu |
+| Settings | `settings_menu.tscn` | Game-style Sound / Display / Controls tabs; changes apply live | Escape → menu |
 | Progress | `progress_screen.tscn` | Encounters, average score, safety-capped count, milestones | Escape → menu |
 | Help | `help.tscn` | Modes, levels, 13 workflow steps, disclaimers | Escape → menu |
 | Pause | `pause_menu.tscn` | Resume / restart / return to menu / quit | Menu button; no Escape (Escape stays with mouse settings) |

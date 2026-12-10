@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 ; Learning mode selection. Two choices, equally weighted — no dark patterns.
 
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_guided.svg" id="4_i_guided"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_independent.svg" id="5_i_indep"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="6_i_back"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="7_backdrop"]
 
 [node name="LearningMode" type="Control"]
 anchors_preset = 15
@@ -20,7 +21,9 @@ script = ExtResource("1_mode")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.973, 0.976, 0.98, 1)
+color = Color(0.01, 0.025, 0.022, 1)
+
+[node name="CinematicBackdrop" parent="." instance=ExtResource("7_backdrop")]
 
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_kit")
@@ -62,7 +65,7 @@ text = "How would you like to practise?"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 13
-text = "Step 1 of 3 · Learning mode"
+text = "01 / 03 · APPROACH"
 
 [node name="Rule" type="ColorRect" parent="SafeArea/Column"]
 custom_minimum_size = Vector2(0, 2)
@@ -103,16 +106,16 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "Step-by-step instructions, hints when you need them, demonstrations of the dispensing workflow, and feedback after each important decision."
+text = "A coach in your corner."
 autowrap_mode = 3
-custom_minimum_size = Vector2(0, 88)
+custom_minimum_size = Vector2(0, 36)
 horizontal_alignment = 1
 
 [node name="Fits" type="Label" parent="SafeArea/Column/Cards/GuidedCard/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "Best for: first encounters, new workflows, rebuilding confidence."
+text = "PROMPTS · HINTS · FEEDBACK"
 autowrap_mode = 3
 horizontal_alignment = 1
 
@@ -153,16 +156,16 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "A realistic encounter: no hints, no coaching, independent reasoning across the full workflow — evaluated at the end, exactly as practice feels."
+text = "Your call. Your pace."
 autowrap_mode = 3
-custom_minimum_size = Vector2(0, 88)
+custom_minimum_size = Vector2(0, 36)
 horizontal_alignment = 1
 
 [node name="Fits" type="Label" parent="SafeArea/Column/Cards/IndependentCard/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "Best for: consolidating skills you already have. Not a difficulty ranking."
+text = "NO HINTS · FULL-WORKFLOW REVIEW"
 autowrap_mode = 3
 horizontal_alignment = 1
 
@@ -179,7 +182,7 @@ text = "Select Independent Practice"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 12
-text = "Both modes practise the same skills and are scored identically. The difference is scaffolding, not difficulty — and not a shortcut in either direction."
+text = "Same skills. Same scoring. Different coaching."
 autowrap_mode = 2
 horizontal_alignment = 1
 

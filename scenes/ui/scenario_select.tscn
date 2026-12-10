@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 ; Scenario selection — built at runtime from data/learning/scenarios/*.json.
 ; No clinical content is duplicated here: the rows show title, objectives and
@@ -9,6 +9,7 @@
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="4_i_back"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="5_backdrop"]
 
 [node name="ScenarioSelect" type="Control"]
 anchors_preset = 15
@@ -21,7 +22,9 @@ script = ExtResource("1_scenario")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.973, 0.976, 0.98, 1)
+color = Color(0.01, 0.025, 0.022, 1)
+
+[node name="CinematicBackdrop" parent="." instance=ExtResource("5_backdrop")]
 
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_kit")

@@ -1,16 +1,13 @@
 # Player Control — movement, camera and character integration
 
-**Phase:** PROMPT 10 · **Status:** implemented, statically validated, **not playtested**
+**Phase:** PROMPT 10 · **Status:** implemented, headless-validated, **not manually playtested**
 **Scope:** walking, running, both camera perspectives, collision, bounds, settings, animation sync.
 **Out of scope by instruction:** patient AI, dispensing logic, clinical interaction.
 **Constraint observed:** mobile touch controls are *architected for* but **not implemented and not claimed to work**.
 
-> **Verification honesty.** No Godot binary could be obtained in this environment
-> (see `docs/production/PLAYER_PRODUCTION_REPORT.md` §6). Everything below was
-> validated by static analysis, geometric checks against the exported assets,
-> and renders produced outside the engine. Nothing here has been driven by a
-> real input device on a real frame. Read every "works" below as "is built this
-> way and passes the checks that can be run without the engine".
+> **Verification honesty.** Godot 4.7.2 headless import and player/UI suites pass;
+> the player test drives mapped movement and sprint actions. No human has yet
+> reviewed the look and feel in the desktop game window.
 
 ---
 
@@ -46,21 +43,20 @@ decision to move is the script's.
 
 | Quantity | Value | Why |
 |---|---|---|
-| Walk speed | 1.15 m/s | relaxed indoor pace; 3 m/s reads as a racetrack in a 10 × 7 m shop |
-| Run speed | 2.25 m/s | brisk walk to cross the room, not a jog |
-| Acceleration | 9.0 m/s² | reaches walk speed in ~0.13 s — responsive without snapping |
-| Deceleration | 12.0 m/s² | stops faster than it starts, which is what feet do |
-| Turn rate | 10.0 | fast enough to feel direct, slow enough not to snap-pivot in third person |
+| Walk speed | 2.4 m/s | responsive pace across the compact shop |
+| Run speed | 4.0 m/s | brisk sprint, available while holding Shift |
+| Acceleration | 18.0 m/s² | fast response without instant velocity snapping |
+| Deceleration | 22.0 m/s² | stops promptly when movement is released |
+| Turn rate | 14.0 | responsive turning while preserving a visible third-person turn |
 | Gravity | 9.8 m/s² | |
 | Step height | 0.30 m | tallest walkable lip; applied by `_apply_step_up`, since Godot's CharacterBody3D has no built-in step |
 | Floor max angle | 45° | nothing in the pharmacy is a ramp; this rejects the odd bevelled edge |
 | Floor snap | 0.25 m | keeps the capsule glued over the 5 mm floor seams |
 
-**Damping is exponential, not a constant lerp.** Camera smoothing and velocity
-smoothing both use `1 - exp(-rate * delta)`, so behaviour is identical at 30 and
-at 144 fps. A raw `lerp(a, b, 0.2)` per frame does not have that property, and
-"feels different on the other machine" is one of the hardest bugs to argue about
-after the fact.
+**Input is sampled on the physics tick that moves the body.** This avoids an
+extra render-frame of stale movement input at low or uneven frame rates. Body
+acceleration is bounded in m/s²; camera rotation and boom smoothing use
+`1 - exp(-rate * delta)` so they settle consistently across frame rates.
 
 **Bounds.** `bounds_x`/`bounds_z` clamp the capsule to the walkable envelope
 (x ±4.69, z ±3.49 in Godot space). These are a safety net for a physics glitch,
@@ -70,6 +66,9 @@ before any of them.
 ## 3. Camera
 
 ### 3.1 First person
+
+First person remains available with **V**, but the game now starts in third
+person so the player can immediately see and orient the full 3D character.
 
 | Setting | Value |
 |---|---|
@@ -93,10 +92,10 @@ is a very visible bug for a two-line fix.
 
 | Setting | Value |
 |---|---|
-| FOV | 68° vertical (narrower: a boom frame crops more) |
+| FOV | 72° vertical |
 | Pivot height | 1.50 m (just below the eyes) |
-| Shoulder offset | 0.35 m |
-| Boom length | 2.60 m default, 1.20–3.60 m adjustable |
+| Shoulder offset | 0.42 m; **C** swaps sides smoothly |
+| Boom length | 2.80 m default, 0.90–4.20 m in 0.30 m mouse-wheel steps |
 | Collision probe | 0.20 m sphere, layer 1 only |
 | Probe margin | 0.20 m |
 | Minimum boom | 0.35 m (never collapses to zero) |
@@ -124,16 +123,16 @@ The player capsule is on collision layer 2 and the probe mask is layer 1 only,
 so the boom can never collide with the player it is following.
 
 **Renders.** `tools/player/render_player_views.py` reproduces the rig geometry
-outside the engine and writes five views to `docs/design/diagrams/player/`:
+as a geometry preview and writes five views to `docs/design/diagrams/player/`:
 `fp_entrance`, `fp_counter`, `tp_behind`, `tp_wall`, `tp_aisle`. The third-person
-views apply the same shoulder offset and the same ray probe as the script, so the
-`tp_wall` frame is evidence about the real boom behaviour rather than an
-idealised orbiting camera.
+views apply the same shoulder offset and ray probe parameters as the script;
+they are a composition check, not a substitute for in-engine playtesting.
 
 ## 4. Input architecture
 
-`InputRouter` is the only place a device is read. Everything downstream consumes
-*intents*:
+`InputRouter` is the only place a device is read. `PlayerController` asks it to
+sample movement immediately before the physics step; everything downstream
+consumes *intents*:
 
 | Intent | Producer (today) | Producer (later, no downstream change) |
 |---|---|---|
@@ -148,7 +147,8 @@ camera never has to know whether it is being driven by a mouse, a stick or a
 finger.
 
 Existing project input mappings were extended, not replaced: `jump`, `zoom_in`,
-`zoom_out` and `camera_reset` were added; every pre-existing action is untouched.
+`zoom_out`, `camera_reset` and `camera_shoulder` were added; every pre-existing
+action is untouched.
 
 ### 4.1 Settings
 
@@ -169,9 +169,11 @@ that a later scene which *does* want a jump is a value change, not a rewrite.
 
 ## 6. Animation
 
-`CharacterVisual` drives the approved cast clips from locomotion state:
+`CharacterVisual` drives the pharmacist's approved cast clips from locomotion
+state:
 
-- **Idle** below 0.10 m/s, **walk** above 0.25 m/s, with hysteresis between —
+- **Idle** below 0.10 m/s, **walk** above 0.25 m/s, and a distinct run cycle
+  while sprinting, with hysteresis between —
   a single threshold at exactly walk speed makes the cycle chatter between idle
   and walk whenever the player nudges the stick.
 - **Playback rate is tied to real speed** against the clip's reference speed, so
@@ -183,20 +185,21 @@ that a later scene which *does* want a jump is a value change, not a rewrite.
 
 ## 7. Test coverage
 
-Two layers, both runnable without the engine.
+Three complementary layers: geometric and reference checks run without the
+engine, while the behavioral and UI suites run in Godot headless.
 
-**Geometric (`tools/player/validate_player_rig.py`, 22 check groups).** Asserts
+**Geometric (`tools/player/validate_player_rig.py`, 24 check groups).** Asserts
 the scene's exported values, node hierarchy, collision shape, the eight walkable
 routes and the third-person boom's maximum reach against the room's own
-dimensions. 42 collision boxes are cross-checked against the plan.
+dimensions. Collision boxes are cross-checked against the plan.
 
 **Behavioural (`tests/player_walk_test.gd`).** A Godot test scene that checks the
 real capsule against the eight passages, counter clearance, camera collision,
-perspective switching, spawn resolution, walk/run acceleration, stopping,
-avatar animation and modal scrim visibility. Executed with Godot 4.7.2:
-**33 checks, 0 failures**.
+perspective switching, shoulder swap and zoom, spawn resolution, walk/run
+acceleration, stopping, avatar animation and modal scrim visibility. Executed
+with Godot 4.7.2: **37 checks, 0 failures**. The UI suite passed **32 checks**.
 
-**Static.** `tools/player/check_gdscript_refs.py` (7 player-side scripts, 0 errors) catches
+**Static.** `tools/player/check_gdscript_refs.py` (52 scripts, 0 errors) catches
 `call()`/`has()` targets and settings keys that do not exist on the node they are
 sent to. It was itself mutation-tested: renaming `toggle_perspective`,
 `apply_settings` and `invert_y` each produced a failure, including one case where

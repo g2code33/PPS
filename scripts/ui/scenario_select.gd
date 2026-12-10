@@ -16,6 +16,7 @@ const SCENARIOS_DIR := "res://data/learning/scenarios/"
 const ENC_CFG := "user://pps_encounter.cfg"
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
 var _mode := ""
 var _level := ""
@@ -27,12 +28,14 @@ var _level := ""
 
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
+	MenuStyle.apply(self)
 	var cfg := ConfigFile.new()
 	if cfg.load(ENC_CFG) == OK:
 		_mode = str(cfg.get_value("encounter", "mode", ""))
 		_level = str(cfg.get_value("encounter", "level", ""))
 	_summary.text = _summary_text()
 	_build_rows()
+	MenuStyle.fade_in(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -83,6 +86,7 @@ func _load_scenario(path: String) -> Dictionary:
 
 func _add_row(scenario: Dictionary) -> void:
 	var card := PanelContainer.new()
+	MenuStyle.style_panel(card)
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 6)
 	card.add_child(vbox)
@@ -90,7 +94,7 @@ func _add_row(scenario: Dictionary) -> void:
 	var title := Label.new()
 	title.text = str(scenario.get("title", scenario.get("scenario_id", "Untitled encounter")))
 	title.add_theme_font_size_override("font_size", 19)
-	title.add_theme_color_override("font_color", Color(0.059, 0.42, 0.31, 1))
+	title.add_theme_color_override("font_color", MenuStyle.GOLD)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(title)
 
@@ -99,7 +103,7 @@ func _add_row(scenario: Dictionary) -> void:
 	var mode_text := str(scenario.get("mode", "?")).capitalize()
 	meta.text = "%s · %s" % [level_text, mode_text]
 	meta.add_theme_font_size_override("font_size", 12)
-	meta.add_theme_color_override("font_color", Color(0.31, 0.357, 0.384, 1))
+	meta.add_theme_color_override("font_color", MenuStyle.MUTED)
 	vbox.add_child(meta)
 
 	var objectives := (scenario.get("learning_objectives", []) as Array).slice(0, 3)
@@ -107,13 +111,14 @@ func _add_row(scenario: Dictionary) -> void:
 		var line := Label.new()
 		line.text = "•  %s" % str(objective)
 		line.add_theme_font_size_override("font_size", 13)
-		line.add_theme_color_override("font_color", Color(0.122, 0.149, 0.165, 1))
+		line.add_theme_color_override("font_color", MenuStyle.PAPER)
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		vbox.add_child(line)
 
 	var begin := Button.new()
 	begin.custom_minimum_size = Vector2(0, 44)
 	begin.text = "Begin this encounter"
+	MenuStyle.style_button(begin, true)
 	begin.pressed.connect(_begin.bind(str(scenario.get("scenario_id", ""))))
 	vbox.add_child(begin)
 	_rows.add_child(card)
@@ -127,10 +132,10 @@ func _begin(scenario_id: String) -> void:
 		push_warning("scenario_select: could not persist selection to %s" % ENC_CFG)
 	if _kit != null:
 		_kit.call("play", "ui_confirm")
-	get_tree().change_scene_to_file(PLAY)
+	await MenuStyle.transition_to(get_tree(), PLAY)
 
 
 func _on_back_pressed() -> void:
 	if _kit != null:
 		_kit.call("play", "ui_back")
-	get_tree().change_scene_to_file(BACK)
+	await MenuStyle.transition_to(get_tree(), BACK)

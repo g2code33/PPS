@@ -20,6 +20,8 @@ signal look_delta(delta: Vector2)
 signal zoom_requested(delta: float)
 ## Emitted when the player wants to change perspective.
 signal perspective_toggled
+## Emitted when the player swaps the over-shoulder camera side.
+signal shoulder_swapped
 ## Emitted on any sprint state change, so the controller can react.
 signal sprint_changed(active: bool)
 ## Emitted when the player asks to activate the addressed object. Carries no
@@ -37,6 +39,7 @@ var mouse_sensitivity: float = 0.0022
 var sensitivity_scale: float = 1.0
 ## Stick yaw rate in radians per second at full deflection.
 var stick_sensitivity: float = 2.4
+@export var zoom_step: float = 0.3
 var invert_y: bool = false
 var deadzone: float = 0.20
 
@@ -71,6 +74,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("toggle_perspective"):
 		perspective_toggled.emit()
 		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("camera_shoulder"):
+		shoulder_swapped.emit()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("zoom_in"):
+		zoom_requested.emit(-zoom_step)
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("zoom_out"):
+		zoom_requested.emit(zoom_step)
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("carry"):
 		carry_pressed.emit()
 		get_viewport().set_input_as_handled()
@@ -84,9 +96,6 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	_update_move_intent()
-	_update_sprint()
-
 	if look_enabled:
 		var stick := Vector2(
 			Input.get_axis("look_left", "look_right"),
@@ -104,21 +113,19 @@ func _process(delta: float) -> void:
 		look_delta.emit(_look_accum)
 		_look_accum = Vector2.ZERO
 
-	var wheel := Input.get_axis("zoom_in", "zoom_out")
-	if wheel != 0.0:
-		zoom_requested.emit(-wheel * delta * 6.0)
-
-
-func _update_move_intent() -> void:
+## Sample movement at the start of the physics tick that consumes it. Sampling
+## in _process can leave the body using the previous frame's input at low FPS.
+func sample_movement_intent() -> void:
 	if not move_enabled:
 		move_intent = Vector2.ZERO
-		return
-	var v := Vector2(
-		Input.get_axis("move_left", "move_right"),
-		Input.get_axis("move_forward", "move_back"))
-	# Input actions are defined with +Y backward, but a movement intent reads
-	# better with +Y forward, so the camera can use it without a sign flip.
-	move_intent = _apply_deadzone(Vector2(v.x, -v.y))
+	else:
+		# Input.get_axis returns positive_action - negative_action: passing
+		# back before forward makes W produce +Y (forward) without a later flip.
+		var raw := Vector2(
+			Input.get_axis("move_left", "move_right"),
+			Input.get_axis("move_back", "move_forward"))
+		move_intent = _apply_deadzone(raw)
+	_update_sprint()
 
 
 func _update_sprint() -> void:

@@ -47,7 +47,7 @@ TEST_SCENE = ROOT / "scenes" / "tests" / "player_test_room.tscn"
 PLAY_SCENE = ROOT / "scenes" / "gameplay" / "pharmacy_play.tscn"
 ENV_SCENE = ROOT / "scenes" / "environment" / "pharmacy_environment.tscn"
 SCRIPTS = ROOT / "scripts" / "player"
-CHAR_GLB = ROOT / "production_assets" / "exports" / "characters" / "PPS_CHAR_PATIENT_ADULT_M.glb"
+CHAR_GLB = ROOT / "production_assets" / "exports" / "characters" / "PPS_CHAR_PHARMACIST.glb"
 REPORT = ROOT / "docs" / "production" / "PLAYER_RIG_VALIDATION.json"
 
 errors: list[str] = []
@@ -283,9 +283,9 @@ def check_player_scene() -> Tscn:
     if scene.prop("Player/Body/CameraRig/PitchPivot/Camera3D", "current") != "true":
         error("player.tscn", "Camera3D is not marked current")
 
-    # first person must start on: the rig's exported default must be true
-    if scene.prop("Player/Body/CameraRig", "start_first_person") != "true":
-        warn("player.tscn", "start_first_person is not true; the brief expects FP by default")
+    expected_first_person = str(bool(W.CAMERA["start_first_person"])).lower()
+    if scene.prop("Player/Body/CameraRig", "start_first_person") != expected_first_person:
+        error("player.tscn", "start_first_person drifted from world_spec")
     return scene
 
 
@@ -473,7 +473,7 @@ def check_character() -> None:
     doc = json.loads(blob[20:20 + length])
 
     names = {a["name"] for a in doc.get("animations", [])}
-    required = {"PPS_CHAR_ANIM_IDLE", "PPS_CHAR_ANIM_WALK"}
+    required = {"PPS_CHAR_ANIM_IDLE", "PPS_CHAR_ANIM_WALK", "PPS_CHAR_ANIM_RUN"}
     missing = {r for r in required if not any(r in n for n in names)}
     if missing:
         error("character", f"GLB missing clips {sorted(missing)}")
@@ -511,7 +511,7 @@ def check_input_map() -> None:
     text = (ROOT / "project.godot").read_text()
     required = ["move_forward", "move_back", "move_left", "move_right",
                 "look_up", "look_down", "look_left", "look_right",
-                "interact", "toggle_perspective", "sprint", "pause",
+                "interact", "toggle_perspective", "camera_shoulder", "sprint", "pause",
                 "jump", "zoom_in", "zoom_out"]
     missing = [a for a in required if not re.search(rf"^{a}=\{{", text, re.M)]
     if missing:

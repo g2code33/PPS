@@ -2,7 +2,7 @@
   "generated": "tools/player/validate_player_rig.py",
   "result": "PASS",
   "checks": {
-    "input_actions": 15,
+    "input_actions": 16,
     "legacy_actions_intact": true,
     "scripts": [
       "camera_rig",
@@ -11,7 +11,7 @@
       "player",
       "player_controller"
     ],
-    "signals_declared": 7,
+    "signals_declared": 8,
     "generated_numbers_checked": 12,
     "capsule": {
       "radius": 0.3,
@@ -63,6 +63,7 @@
       "PPS_CHAR_ANIM_LISTENING",
       "PPS_CHAR_ANIM_POINT",
       "PPS_CHAR_ANIM_RECEIVE",
+      "PPS_CHAR_ANIM_RUN",
       "PPS_CHAR_ANIM_SITTING",
       "PPS_CHAR_ANIM_STAND_UP",
       "PPS_CHAR_ANIM_TALKING",
@@ -73,8 +74,8 @@
       "LINEAR"
     ],
     "walk_keys": 32,
-    "character_bytes": 968252,
-    "character_triangles": 3476
+    "character_bytes": 1157796,
+    "character_triangles": 8866
   },
   "errors": [],
   "warnings": [],

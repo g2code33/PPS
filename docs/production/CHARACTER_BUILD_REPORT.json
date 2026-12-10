@@ -1,27 +1,27 @@
 {
  "assets": [
   {
-   "asset_id": "PPS_CHAR_PATIENT_ADULT_M",
-   "height_m": 1.705,
-   "measured_height_m": 1.713,
-   "triangles": 3476,
-   "vertices": 1932,
+   "asset_id": "PPS_CHAR_PHARMACIST",
+   "height_m": 1.655,
+   "measured_height_m": 1.675,
+   "triangles": 8866,
+   "vertices": 5089,
    "bones": 23,
    "deform_bones": 20,
-   "actions": 14,
-   "materials": 8,
+   "actions": 15,
+   "materials": 10,
    "bbox_min": [
-    -0.234,
-    -0.173,
-    0.0
+    -0.218,
+    -0.214,
+    -0.018
    ],
    "bbox_max": [
-    0.234,
-    0.107,
-    1.713
+    0.218,
+    0.126,
+    1.657
    ],
-   "blend_bytes": 200548,
-   "glb_bytes": 384656
+   "blend_bytes": 304999,
+   "glb_bytes": 1157796
   }
  ]
 }

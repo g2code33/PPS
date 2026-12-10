@@ -1,4 +1,4 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 ; Settings: audio (Master / Ambience / SFX + mute), display (UI scale,
 ; reduced motion), controls. Persists to user://pps_ui_settings.cfg.
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="4_i_back"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_sound.svg" id="5_i_sound"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="6_backdrop"]
 
 [node name="SettingsMenu" type="Control"]
 anchors_preset = 15
@@ -20,7 +21,9 @@ script = ExtResource("1_settings")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.973, 0.976, 0.98, 1)
+color = Color(0.01, 0.025, 0.022, 1)
+
+[node name="CinematicBackdrop" parent="." instance=ExtResource("6_backdrop")]
 
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_kit")
@@ -56,18 +59,43 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
 theme_override_font_sizes/font_size = 26
-text = "Settings"
+text = "Options"
 
 [node name="Sub" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 13
-text = "Saved on this device only. No account, no sync."
+text = "Changes apply instantly."
 
 [node name="Rule" type="ColorRect" parent="SafeArea/Column"]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
 color = Color(0.949, 0.788, 0.298, 1)
+
+[node name="Tabs" type="HBoxContainer" parent="SafeArea/Column"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SoundTab" type="Button" parent="SafeArea/Column/Tabs"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "SOUND"
+
+[node name="DisplayTab" type="Button" parent="SafeArea/Column/Tabs"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "DISPLAY"
+
+[node name="ControlsTab" type="Button" parent="SafeArea/Column/Tabs"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "CONTROLS"
 
 [node name="Scroll" type="ScrollContainer" parent="SafeArea/Column"]
 layout_mode = 2
@@ -77,13 +105,17 @@ horizontal_scroll_mode = 4
 [node name="Body" type="VBoxContainer" parent="SafeArea/Column/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 18
 
 [node name="AudioCard" type="PanelContainer" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Scroll/Body/AudioCard"]
 layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
 theme_override_constants/separation = 10
 
 [node name="AudioTitle" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
@@ -172,13 +204,16 @@ text = "Mute all audio"
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "Every sound in PPS is generated in-repo; there is no music and no voice yet."
+text = "Adjust the sound mix."
 
 [node name="DisplayCard" type="PanelContainer" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard"]
 layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
 theme_override_constants/separation = 10
 
 [node name="DisplayTitle" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
@@ -211,13 +246,16 @@ text = "Reduce motion"
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "PPS has no animations today; the toggle is honoured by banner and panel transitions and will govern anything added later."
+text = "Softens animated menu and panel transitions."
 
 [node name="ControlsCard" type="PanelContainer" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Scroll/Body/ControlsCard"]
 layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
 theme_override_constants/separation = 8
 
 [node name="ControlsTitle" type="Label" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox"]
@@ -230,10 +268,13 @@ text = "Controls"
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "WASD / arrow keys — walk\nMouse — look\nE — interact with the counter, shelves and equipment\nV — first / third person\nEscape — pause panel (mouse and camera) / back in menus\nShift — brisk walk"
+text = "W A S D     MOVE\nMOUSE       LOOK\nSHIFT       SPRINT\nE           INTERACT\nV           CAMERA VIEW\nC           SHOULDER\nESC         BACK / PAUSE"
 autowrap_mode = 2
 
 [connection signal="pressed" from="SafeArea/Column/Header/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Tabs/SoundTab" to="." method="_on_sound_tab_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Tabs/DisplayTab" to="." method="_on_display_tab_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Tabs/ControlsTab" to="." method="_on_controls_tab_pressed"]
 [connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow/MasterSlider" to="." method="_on_master_changed"]
 [connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow/AmbienceSlider" to="." method="_on_ambience_changed"]
 [connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow/SfxSlider" to="." method="_on_sfx_changed"]

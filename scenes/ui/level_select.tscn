@@ -1,8 +1,7 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 ; Competency level selection — configurable profiles from data/learning/levels.json,
-; never a hardcoded academic year. Cards mirror the shipped profiles; the
-; validator pins the copy to the data file so they cannot drift silently.
+; never a hardcoded academic year. Card copy summarizes the shipped profiles.
 
 [ext_resource type="Script" path="res://scripts/ui/level_select.gd" id="1_level"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
@@ -11,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_intermediate.svg" id="5_i_inter"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_advanced.svg" id="6_i_adv"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="7_i_back"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="8_backdrop"]
 
 [node name="LevelSelect" type="Control"]
 anchors_preset = 15
@@ -23,7 +23,9 @@ script = ExtResource("1_level")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.973, 0.976, 0.98, 1)
+color = Color(0.01, 0.025, 0.022, 1)
+
+[node name="CinematicBackdrop" parent="." instance=ExtResource("8_backdrop")]
 
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_kit")
@@ -59,13 +61,13 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
 theme_override_font_sizes/font_size = 26
-text = "Where are you starting from?"
+text = "Choose your level"
 
 [node name="Step" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 13
-text = "Step 2 of 3 · Competency level"
+text = "02 / 03 · CHALLENGE"
 
 [node name="Rule" type="ColorRect" parent="SafeArea/Column"]
 custom_minimum_size = Vector2(0, 2)
@@ -106,7 +108,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "Single self-limiting cases, complete information offered up front, one medicine at a time, core workflow steps."
+text = "Core cases · clear information · one medicine at a time"
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 80)
 horizontal_alignment = 1
@@ -155,7 +157,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "Cases with a twist, some information must be elicited, realistic OTC and caution flags, full workflow in realistic order."
+text = "More ambiguity · caution flags · realistic workflow"
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 80)
 horizontal_alignment = 1
@@ -204,7 +206,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "Comorbidity and emergency cases, incomplete or conflicting information, high-risk medicines, practise under realistic pressure."
+text = "Complex cases · high-risk choices · real pressure"
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 80)
 horizontal_alignment = 1
@@ -229,7 +231,7 @@ text = "Start at Advanced"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 12
-text = "Levels are practice profiles, not course years. You can switch level at any time — nothing here is locked, graded or certificated."
+text = "Practice profiles, not course years. Change your level anytime."
 autowrap_mode = 2
 horizontal_alignment = 1
 

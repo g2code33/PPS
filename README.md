@@ -31,9 +31,10 @@ production_assets/     Editable sources, outside `res://`
 **Play the game** — open this folder in Godot 4.7.2 and press **F5**. From the splash
 screen, choose **Enter the pharmacy**, a learning mode, level, and scenario.
 
-**Controls** — WASD/arrows move, mouse looks, Shift briskly walks, E interacts, V
-switches first/third person, and Esc opens camera settings. The in-game **Menu**
-button opens pause options.
+**Controls** — WASD/arrows move, mouse looks, Shift sprints, mouse wheel zooms,
+C swaps the third-person shoulder, E interacts, V switches first/third person,
+and Esc opens camera settings. The game starts in third person so the 3D player
+is visible immediately. The in-game **Menu** button opens pause options.
 
 **Player test** — run
 `godot --headless --path . res://scenes/tests/player_test_room.tscn --quit-after 900`

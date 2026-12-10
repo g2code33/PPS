@@ -4,12 +4,17 @@ extends Control
 
 const MENU := "res://scenes/ui/main_menu.tscn"
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
 @onready var _kit: Node = $AudioKit
 
 
 func _ready() -> void:
-	get_tree().root.content_scale_factor = UiSettings.ui_scale()
+	UiSettings.apply_ui_scale(get_tree())
+	MenuStyle.apply(self)
+	MenuStyle.style_button($Column/Continue, true)
+	if UiSettings.reduced_motion():
+		return
 	$Column.modulate.a = 0.0
 	$Column.scale = Vector2(0.94, 0.94)
 	$Column.pivot_offset = $Column.size * 0.5
@@ -35,4 +40,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _continue() -> void:
 	if _kit != null:
 		_kit.call("play", "ui_confirm")
-	get_tree().change_scene_to_file(MENU)
+	await MenuStyle.transition_to(get_tree(), MENU)
+
+
+func _on_continue_pressed() -> void:
+	_continue()

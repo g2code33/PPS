@@ -8,6 +8,7 @@ extends Control
 const BACK := "res://scenes/ui/main_menu.tscn"
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
 const AUDIO_CARD := "SafeArea/Column/Scroll/Body/AudioCard/VBox"
 const DISPLAY_CARD := "SafeArea/Column/Scroll/Body/DisplayCard/VBox"
@@ -24,10 +25,23 @@ var _loading := true
 @onready var _mute: CheckButton = $SafeArea/Column/Scroll/Body/AudioCard/VBox/MuteRow/Mute
 @onready var _scale: OptionButton = get_node(DISPLAY_CARD + "/ScaleRow/ScaleOption")
 @onready var _reduced_motion: CheckButton = get_node(DISPLAY_CARD + "/MotionRow/ReducedMotion")
+@onready var _section_cards: Array[Control] = [
+	$SafeArea/Column/Scroll/Body/AudioCard,
+	$SafeArea/Column/Scroll/Body/DisplayCard,
+	$SafeArea/Column/Scroll/Body/ControlsCard,
+]
+@onready var _section_tabs: Array[Button] = [
+	$SafeArea/Column/Tabs/SoundTab,
+	$SafeArea/Column/Tabs/DisplayTab,
+	$SafeArea/Column/Tabs/ControlsTab,
+]
 
 
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
+	MenuStyle.apply(self)
+	MenuStyle.style_button($SafeArea/Column/Header/Back)
+	_show_section(0)
 	var saved: Dictionary = _kit.call("saved_volumes")
 	_master.value = float(saved.get("master_percent", 100.0))
 	_ambience.value = float(saved.get("ambience_percent", 70.0))
@@ -41,6 +55,25 @@ func _ready() -> void:
 	_reduced_motion.button_pressed = UiSettings.reduced_motion()
 	_loading = false
 	$SafeArea/Column/Header/Back.grab_focus()
+	MenuStyle.fade_in(self)
+
+
+func _show_section(selected: int) -> void:
+	for index in _section_cards.size():
+		_section_cards[index].visible = index == selected
+		_section_tabs[index].button_pressed = index == selected
+
+
+func _on_sound_tab_pressed() -> void:
+	_show_section(0)
+
+
+func _on_display_tab_pressed() -> void:
+	_show_section(1)
+
+
+func _on_controls_tab_pressed() -> void:
+	_show_section(2)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -97,4 +130,4 @@ func _on_reduced_motion_toggled(pressed: bool) -> void:
 func _on_back_pressed() -> void:
 	if _kit != null:
 		_kit.call("play", "ui_back")
-	get_tree().change_scene_to_file(BACK)
+	await MenuStyle.transition_to(get_tree(), BACK)

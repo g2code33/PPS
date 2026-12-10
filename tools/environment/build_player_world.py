@@ -41,7 +41,7 @@ PLAY_OUT = SCENES / "gameplay" / "pharmacy_play.tscn"
 IX_TEST_OUT = SCENES / "tests" / "interaction_test_room.tscn"
 MED_TEST_OUT = SCENES / "tests" / "medicine_test_room.tscn"
 
-CHARACTER_GLB = "res://production_assets/exports/characters/PPS_CHAR_PATIENT_ADULT_M.glb"
+CHARACTER_GLB = "res://production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb"
 ENV_SCENE = "res://scenes/environment/pharmacy_environment.tscn"
 SETTINGS_SCENE = "res://scenes/ui/player_settings.tscn"
 
@@ -166,6 +166,7 @@ shape = SubResource("Capsule_body")
 script = ExtResource("3_input")
 mouse_sensitivity = {_f(i["mouse_sensitivity"])}
 stick_sensitivity = {_f(i["stick_sensitivity"])}
+zoom_step = {_f(i["zoom_step"])}
 invert_y = {str(bool(i["invert_y"])).lower()}
 deadzone = {_f(i["deadzone"])}
 
@@ -178,7 +179,7 @@ far_plane = {_f(c["far"])}
 pitch_min_deg = {_f(c["pitch_min"])}
 pitch_max_deg = {_f(c["pitch_max"])}
 smoothing = {_f(c["smoothing"])}
-start_first_person = true
+start_first_person = {str(bool(c["start_first_person"])).lower()}
 first_person_height = {_f(p["eye_height"])}
 third_person_pivot_height = {_f(p["tp_pivot_height"])}
 boom_distance = {_f(c["tp_distance"])}

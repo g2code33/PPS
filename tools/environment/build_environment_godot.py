@@ -156,6 +156,7 @@ def environment_scene() -> str:
     env_props = add_ext("PackedScene", "res://assets/environment/PPS_ENV_PHARMACY_PROPS.glb", "3_props")
     env_stock = add_ext("PackedScene", "res://assets/environment/PPS_ENV_PHARMACY_STOCK.glb", "4_stock")
     panel = add_ext("PackedScene", "res://scenes/environment/components/light_panel.tscn", "5_panel")
+    tile_shader = add_ext("Shader", "res://resources/environment/tile_floor.gdshader", "9_tile_shader")
     nav_regions = add_ext("Resource", "res://resources/environment/nav_regions.tres", "6_nav")
     spawns = add_ext("Resource", "res://resources/environment/spawn_points.tres", "7_spawn")
     ips = add_ext("Resource", "res://resources/environment/interaction_points.tres", "8_ip")
@@ -163,17 +164,118 @@ def environment_scene() -> str:
     # NOTE: comments are NOT legal inside a sub_resource block in .tscn
     # (Godot's scene comment syntax is ';' at top level only). This block is
     # emitted verbatim, so it must stay pure key=value.
-    sub.append('''[sub_resource type="Environment" id="Env_1"]
-background_mode = 1
-background_color = Color(0.55, 0.62, 0.68, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.62, 0.66, 0.70, 1)
-ambient_light_energy = 1.0
+    sub.append('''[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_1"]
+sky_top_color = Color(0.27, 0.49, 0.68, 1)
+sky_horizon_color = Color(0.76, 0.84, 0.87, 1)
+ground_bottom_color = Color(0.23, 0.27, 0.24, 1)
+ground_horizon_color = Color(0.67, 0.73, 0.69, 1)
+sun_angle_max = 18.0
+sun_curve = 0.12
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("SkyMaterial_1")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_color = Color(0.78, 0.83, 0.85, 1)
+ambient_light_energy = 0.7
 tonemap_mode = 2
-tonemap_exposure = 1.0
+tonemap_exposure = 0.9
 glow_enabled = false
 fog_enabled = false
 ssao_enabled = false''')
+    sub.append('''[sub_resource type="ShaderMaterial" id="Mat_FloorTiles"]
+shader = ExtResource("9_tile_shader")
+
+[sub_resource type="PlaneMesh" id="Mesh_FloorTiles"]
+size = Vector2(10, 7)
+subdivide_width = 1
+subdivide_depth = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_InteriorSign"]
+albedo_color = Color(0.055, 0.24, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="Mesh_InteriorSign"]
+size = Vector3(3.2, 0.5, 0.1)''')
+    sub.append('''[sub_resource type="StandardMaterial3D" id="Mat_Sidewalk"]
+albedo_color = Color(0.68, 0.65, 0.59, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_Road"]
+albedo_color = Color(0.14, 0.17, 0.18, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="Mat_Curb"]
+albedo_color = Color(0.78, 0.75, 0.68, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_Lane"]
+albedo_color = Color(0.92, 0.78, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Mat_Facade"]
+albedo_color = Color(0.72, 0.48, 0.34, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Mat_FacadeTrim"]
+albedo_color = Color(0.91, 0.83, 0.69, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Mat_StreetGlass"]
+albedo_color = Color(0.17, 0.34, 0.40, 1)
+roughness = 0.28
+metallic = 0.12
+
+[sub_resource type="StandardMaterial3D" id="Mat_Planter"]
+albedo_color = Color(0.16, 0.34, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_Trunk"]
+albedo_color = Color(0.31, 0.21, 0.13, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_Sign"]
+albedo_color = Color(0.055, 0.24, 0.18, 1)
+roughness = 0.52
+
+[sub_resource type="BoxMesh" id="Mesh_Sidewalk"]
+size = Vector3(16, 0.12, 3.8)
+
+[sub_resource type="BoxMesh" id="Mesh_Road"]
+size = Vector3(20, 0.1, 9.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Curb"]
+size = Vector3(16, 0.2, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_Lane"]
+size = Vector3(0.14, 0.015, 1.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Facade"]
+size = Vector3(6, 4.2, 0.55)
+
+[sub_resource type="BoxMesh" id="Mesh_Window"]
+size = Vector3(1.7, 1.15, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_Planter"]
+size = Vector3(1.2, 0.48, 0.8)
+
+[sub_resource type="CylinderMesh" id="Mesh_TreeTrunk"]
+top_radius = 0.12
+bottom_radius = 0.19
+height = 2.3
+radial_segments = 8
+
+[sub_resource type="SphereMesh" id="Mesh_TreeCanopy"]
+radius = 0.92
+height = 1.65
+radial_segments = 10
+rings = 6
+
+[sub_resource type="BoxMesh" id="Mesh_Sign"]
+size = Vector3(3.2, 0.48, 0.12)''')
 
     # collision boxes: one per plan row that collides
     shape_ids = []
@@ -194,6 +296,65 @@ size = Vector3({x1 - x0:.3f}, {h:.3f}, {y1 - y0:.3f})''')
     body.append('environment = SubResource("Env_1")')
     body.append('')
     body.append('[node name="Room" type="Node3D" parent="."]')
+    body.append('')
+    body.append('[node name="Exterior" type="Node3D" parent="."]')
+    body.append('')
+    body.append('[node name="FloorTileDetail" type="MeshInstance3D" parent="Room"]')
+    body.append('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)')
+    body.append('mesh = SubResource("Mesh_FloorTiles")')
+    body.append('surface_material_override/0 = SubResource("Mat_FloorTiles")')
+    body.append('')
+    body.append('[node name="InteriorSignPanel" type="MeshInstance3D" parent="Room"]')
+    body.append('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.87, -3.28)')
+    body.append('mesh = SubResource("Mesh_InteriorSign")')
+    body.append('surface_material_override/0 = SubResource("Mat_InteriorSign")')
+    body.append('')
+    body.append('[node name="InteriorSignText" type="Label3D" parent="Room"]')
+    body.append('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.87, -3.21)')
+    body.append('text = "THE PRACTICE"')
+    body.append('font_size = 38')
+    body.append('pixel_size = 0.008')
+    body.append('modulate = Color(0.96, 0.92, 0.78, 1)')
+    body.append('')
+    exterior_meshes = [
+        ("Sidewalk", "Mesh_Sidewalk", "Mat_Sidewalk", (0.0, -0.02, 5.35)),
+        ("Road", "Mesh_Road", "Mat_Road", (0.0, -0.09, 11.85)),
+        ("Curb", "Mesh_Curb", "Mat_Curb", (0.0, 0.02, 7.30)),
+        ("NeighbourWest", "Mesh_Facade", "Mat_Facade", (-7.0, 2.1, 19.2)),
+        ("NeighbourEast", "Mesh_Facade", "Mat_FacadeTrim", (7.0, 2.1, 19.2)),
+        ("NeighbourWestWindow", "Mesh_Window", "Mat_StreetGlass", (-7.0, 2.4, 18.88)),
+        ("NeighbourEastWindow", "Mesh_Window", "Mat_StreetGlass", (7.0, 2.4, 18.88)),
+        ("PlanterWest", "Mesh_Planter", "Mat_Planter", (-6.5, 0.24, 5.15)),
+        ("PlanterEast", "Mesh_Planter", "Mat_Planter", (6.5, 0.24, 5.15)),
+        ("TreeWestTrunk", "Mesh_TreeTrunk", "Mat_Trunk", (-6.5, 1.55, 5.15)),
+        ("TreeEastTrunk", "Mesh_TreeTrunk", "Mat_Trunk", (6.5, 1.55, 5.15)),
+        ("TreeWestCanopy", "Mesh_TreeCanopy", "Mat_Planter", (-6.5, 2.75, 5.15)),
+        ("TreeEastCanopy", "Mesh_TreeCanopy", "Mat_Planter", (6.5, 2.75, 5.15)),
+    ]
+    for name, mesh_id, material_id, at in exterior_meshes:
+        body.append(f'[node name="{name}" type="MeshInstance3D" parent="Exterior"]')
+        body.append(f'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, '
+                    f'{at[0]:g}, {at[1]:g}, {at[2]:g})')
+        body.append(f'mesh = SubResource("{mesh_id}")')
+        body.append(f'surface_material_override/0 = SubResource("{material_id}")')
+        body.append('')
+    for index, x in enumerate((-7.0, -4.2, -1.4, 1.4, 4.2, 7.0), start=1):
+        body.append(f'[node name="LaneMarking_{index:02d}" type="MeshInstance3D" parent="Exterior"]')
+        body.append(f'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, {x:g}, -0.03, 10.1)')
+        body.append('mesh = SubResource("Mesh_Lane")')
+        body.append('surface_material_override/0 = SubResource("Mat_Lane")')
+        body.append('')
+    body.append('[node name="PharmacySign" type="MeshInstance3D" parent="Exterior"]')
+    body.append('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 2.72, 3.68)')
+    body.append('mesh = SubResource("Mesh_Sign")')
+    body.append('surface_material_override/0 = SubResource("Mat_Sign")')
+    body.append('')
+    body.append('[node name="SignText" type="Label3D" parent="Exterior"]')
+    body.append('transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 2.72, 3.75)')
+    body.append('text = "PPS  |  COMMUNITY PHARMACY"')
+    body.append('font_size = 34')
+    body.append('pixel_size = 0.008')
+    body.append('modulate = Color(0.96, 0.92, 0.78, 1)')
     body.append('')
     body.append(f'[node name="StaticShell" parent="Room" instance=ExtResource("{env_static}")]')
     body.append('')

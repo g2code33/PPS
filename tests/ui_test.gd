@@ -33,6 +33,8 @@ func _initialize() -> void:
 
 func _run_tests() -> void:
 	test_every_ui_scene_instantiates()
+	test_opening_flow_has_cinematic_backdrop()
+	test_settings_categories_toggle()
 	test_hud_contract()
 	test_pause_menu_opens_without_router()
 	test_results_screen_renders_schema1_assessment()
@@ -63,6 +65,44 @@ func test_every_ui_scene_instantiates() -> void:
 		root.add_child(instance)
 		_check(is_instance_valid(instance), "scene instantiates: %s" % path)
 		instance.free()
+
+
+func test_opening_flow_has_cinematic_backdrop() -> void:
+	for path in [
+		"res://scenes/ui/splash.tscn",
+		"res://scenes/ui/main_menu.tscn",
+		"res://scenes/ui/learning_mode.tscn",
+		"res://scenes/ui/level_select.tscn",
+		"res://scenes/ui/scenario_select.tscn",
+		"res://scenes/ui/settings_menu.tscn",
+	]:
+		var scene := (load(path) as PackedScene).instantiate()
+		_check(scene.get_node_or_null("CinematicBackdrop") != null,
+			"opening screen has cinematic pharmacy backdrop: %s" % path)
+		if path.ends_with("splash.tscn"):
+			_check(scene.get_node_or_null("Column/Continue") is Button,
+				"splash exposes a visible continue action")
+		scene.free()
+
+
+func test_settings_categories_toggle() -> void:
+	var settings: Control = (load("res://scenes/ui/settings_menu.tscn") as PackedScene).instantiate()
+	root.add_child(settings)
+	var audio := settings.get_node("SafeArea/Column/Scroll/Body/AudioCard") as Control
+	var display := settings.get_node("SafeArea/Column/Scroll/Body/DisplayCard") as Control
+	var controls := settings.get_node("SafeArea/Column/Scroll/Body/ControlsCard") as Control
+	_check(audio.visible and not display.visible and not controls.visible,
+		"settings opens on the sound tab")
+	settings.get_node("SafeArea/Column/Tabs/DisplayTab").emit_signal("pressed")
+	_check(display.visible and not audio.visible and not controls.visible,
+		"display tab shows only display options")
+	settings.get_node("SafeArea/Column/Tabs/ControlsTab").emit_signal("pressed")
+	_check(controls.visible and not audio.visible and not display.visible,
+		"controls tab shows only the controls reference")
+	settings.get_node("SafeArea/Column/Tabs/SoundTab").emit_signal("pressed")
+	_check(audio.visible and not display.visible and not controls.visible,
+		"sound tab returns to audio options")
+	settings.free()
 
 
 func test_hud_contract() -> void:

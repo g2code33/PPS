@@ -245,15 +245,15 @@ stage-3 in-engine import, which is the other condition for `integrated`.
 
 ## 9. Characters and animation
 
-> **P08 is paused, not complete.** The rows below are seeded from the animation plan and
-> carry provisional Mixamo licences. Placeholder body geometry built during P08 exists in
-> `assets/char/`, but the characters are **not** finished: their appearance pass was
-> still in progress when the phase was paused. None is `integrated`. No raw Mixamo file is
-> committed.
+> **P08 patient-cast production is paused, not complete.** The playable pharmacist is a
+> self-authored Blender model with procedural animation and is integrated separately.
+> The remaining rows below are seeded from the animation plan and carry provisional
+> Mixamo licences. Placeholder geometry in `assets/char/` is not a finished patient
+> cast. No raw Mixamo file is committed.
 
 | asset_id | Name | Category | Source | Creator | Location | Licence | Attribution | Commercial | Modifications | Acquired | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `PPS_CHAR_PHARMACIST` | Pharmacist | CHAR | mixamo.com (Adobe) | PPS | `assets/char/PPS_CHAR_PHARMACIST.glb` | self-authored + Mixamo anim | No (in-build use only) | Yes | none yet | 2026-12-06 | pending |
+| `PPS_CHAR_PHARMACIST` | Pharmacist | CHAR | n/a — procedural Blender | PPS | `production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb` | self-authored | No | Yes | rigged and animated in Blender; Godot import and movement tests pass | 2026-12-10 | integrated |
 | `PPS_CHAR_PATIENT_ADULT` | Adult patient | CHAR | local production | PPS | `assets/char/PPS_CHAR_PATIENT_ADULT.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
 | `PPS_CHAR_PATIENT_ELDERLY` | Elderly patient | CHAR | local production | PPS | `assets/char/PPS_CHAR_PATIENT_ELDERLY.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
 | `PPS_CHAR_PATIENT_CHILD` | Child patient (accompanied) | CHAR | local production | PPS | `assets/char/PPS_CHAR_PATIENT_CHILD.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |

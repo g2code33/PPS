@@ -20,13 +20,16 @@ extends Node3D
 ## clip naming might differ) can be dropped in without touching this script.
 @export var idle_clip: String = "PPS_CHAR_ANIM_IDLE"
 @export var walk_clip: String = "PPS_CHAR_ANIM_WALK"
+@export var run_clip: String = "PPS_CHAR_ANIM_RUN"
 @export var turn_clip: String = "PPS_CHAR_ANIM_TURN"
 
-## Speed at which the walk clip plays at its authored rate. The clip is a 32-frame
-## cycle at 24 fps; matching it to 1.15 m/s keeps the stride plausible.
-@export var walk_reference_speed: float = 1.15
+## Reference speeds match the stride length of the authored walk and run cycles.
+@export var walk_reference_speed: float = 2.4
+@export var run_reference_speed: float = 4.0
 @export var walk_clip_min_rate: float = 0.75
-@export var walk_clip_max_rate: float = 1.6
+@export var walk_clip_max_rate: float = 2.2
+@export var run_clip_min_rate: float = 0.8
+@export var run_clip_max_rate: float = 1.3
 ## Below this speed the character is standing.
 @export var idle_threshold: float = 0.08
 ## Above this speed the walk cycle is engaged (hysteresis pairs with the above).
@@ -51,6 +54,7 @@ func _ready() -> void:
 		return
 	_bind_clip(idle_clip)
 	_bind_clip(walk_clip)
+	_bind_clip(run_clip)
 	_bind_clip(turn_clip)
 	set_body_visible(body_visible)
 	_play(idle_clip, 0.0)
@@ -111,19 +115,31 @@ func set_locomotion(speed: float, grounded: bool, _delta: float) -> void:
 
 	# Hysteresis: leave idle only above walk_threshold, return below idle_threshold.
 	var want: String = _locomotion
-	if _locomotion == "idle" and speed > walk_threshold:
+	var run_enter_speed := run_reference_speed * 0.68
+	var run_exit_speed := run_enter_speed * 0.82
+	if speed < idle_threshold:
+		want = "idle"
+	elif _locomotion == "run":
+		want = "run" if speed >= run_exit_speed else "walk"
+	elif speed >= run_enter_speed:
+		want = "run"
+	elif speed > walk_threshold:
 		want = "walk"
-	elif _locomotion == "walk" and speed < idle_threshold:
+	else:
 		want = "idle"
 
 	if want != _locomotion:
 		_locomotion = want
-		_play(walk_clip if want == "walk" else idle_clip, blend_time)
+		var clip := run_clip if want == "run" else (walk_clip if want == "walk" else idle_clip)
+		_play(clip, blend_time)
 
 	if _locomotion == "walk":
 		var rate: float = clampf(speed / maxf(walk_reference_speed, 0.01),
 			walk_clip_min_rate, walk_clip_max_rate)
 		_anim.speed_scale = rate
+	elif _locomotion == "run":
+		_anim.speed_scale = clampf(speed / maxf(run_reference_speed, 0.01),
+			run_clip_min_rate, run_clip_max_rate)
 	else:
 		_anim.speed_scale = 1.0
 

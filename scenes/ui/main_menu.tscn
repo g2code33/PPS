@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_settings.svg" id="7_i_sett"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_help.svg" id="8_i_help"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_quit.svg" id="9_i_quit"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="10_backdrop"]
 
 [node name="MainMenu" type="Control"]
 anchors_preset = 15
@@ -21,63 +22,25 @@ script = ExtResource("1_menu")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.035, 0.075, 0.067, 1)
+color = Color(0.01, 0.025, 0.022, 1)
 
-[node name="Atmosphere" type="Control" parent="."]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="ShelfGlow" type="ColorRect" parent="Atmosphere"]
-offset_right = 720.0
-offset_bottom = 720.0
-color = Color(0.075, 0.18, 0.145, 0.78)
-
-[node name="ShelfLine1" type="ColorRect" parent="Atmosphere"]
-offset_left = 62.0
-offset_top = 150.0
-offset_right = 650.0
-offset_bottom = 156.0
-color = Color(0.949, 0.788, 0.298, 0.16)
-
-[node name="ShelfLine2" type="ColorRect" parent="Atmosphere"]
-offset_left = 62.0
-offset_top = 310.0
-offset_right = 650.0
-offset_bottom = 316.0
-color = Color(0.949, 0.788, 0.298, 0.12)
-
-[node name="ShelfLine3" type="ColorRect" parent="Atmosphere"]
-offset_left = 62.0
-offset_top = 470.0
-offset_right = 650.0
-offset_bottom = 476.0
-color = Color(0.949, 0.788, 0.298, 0.10)
-
-[node name="LightBeam" type="ColorRect" parent="Atmosphere"]
-offset_left = 720.0
-offset_top = -80.0
-offset_right = 920.0
-offset_bottom = 760.0
-rotation = 0.12
-color = Color(0.949, 0.788, 0.298, 0.035)
+[node name="CinematicBackdrop" parent="." instance=ExtResource("10_backdrop")]
 
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_kit")
 
 [node name="BrandColumn" type="VBoxContainer" parent="."]
-anchors_preset = 9
+anchors_preset = 0
 anchor_left = 0.0
 anchor_top = 0.0
 anchor_right = 0.0
-anchor_bottom = 1.0
+anchor_bottom = 0.0
 offset_left = 68.0
-offset_top = 64.0
+offset_top = 42.0
 offset_right = 620.0
-offset_bottom = -64.0
-theme_override_constants/separation = 18
-alignment = 1
+offset_bottom = 232.0
+theme_override_constants/separation = 6
+alignment = 0
 
 [node name="Eyebrow" type="Label" parent="BrandColumn"]
 layout_mode = 2
@@ -88,13 +51,13 @@ text = "COMMUNITY PHARMACY"
 [node name="BrandName" type="Label" parent="BrandColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 72
+theme_override_font_sizes/font_size = 64
 text = "PPS"
 
 [node name="BrandSub" type="Label" parent="BrandColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 18
 text = "THE PRACTICE"
 
 [node name="BrandRule" type="ColorRect" parent="BrandColumn"]
@@ -107,36 +70,36 @@ color = Color(0.949, 0.788, 0.298, 1)
 custom_minimum_size = Vector2(480, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.87, 0.92, 0.89, 1)
-theme_override_font_sizes/font_size = 18
-text = "Step behind the counter. Meet your patients.
-Make every decision count."
+theme_override_font_sizes/font_size = 14
+text = "The counter is open.
+Your next shift starts now."
 autowrap_mode = 2
 
 [node name="Edition" type="Label" parent="BrandColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.62, 0.72, 0.68, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "GHANA  •  EDUCATIONAL SIMULATION  •  v0.1"
+visible = false
 
 [node name="MenuColumn" type="VBoxContainer" parent="."]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = 160.0
-offset_top = -278.0
-offset_right = 572.0
-offset_bottom = 278.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 12
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 68.0
+offset_top = 250.0
+offset_right = 520.0
+offset_bottom = -32.0
+theme_override_constants/separation = 8
 
 [node name="MenuTitle" type="Label" parent="MenuColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 28
-text = "Welcome, Pharmacist"
+theme_override_font_sizes/font_size = 18
+text = "YOUR PHARMACY"
+visible = false
 
 [node name="MenuSub" type="Label" parent="MenuColumn"]
 layout_mode = 2
@@ -144,9 +107,10 @@ theme_override_colors/font_color = Color(0.72, 0.79, 0.75, 1)
 theme_override_font_sizes/font_size = 14
 text = "Choose how you want to begin."
 autowrap_mode = 2
+visible = false
 
 [node name="NewPractice" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 64)
+custom_minimum_size = Vector2(412, 56)
 layout_mode = 2
 icon = ExtResource("4_i_new")
 text = "Enter the pharmacy"
@@ -154,7 +118,7 @@ alignment = 0
 theme_override_font_sizes/font_size = 18
 
 [node name="ContinuePractice" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 52)
+custom_minimum_size = Vector2(412, 48)
 layout_mode = 2
 icon = ExtResource("5_i_cont")
 text = "Continue practice"
@@ -162,7 +126,7 @@ alignment = 0
 theme_override_font_sizes/font_size = 17
 
 [node name="Progress" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 52)
+custom_minimum_size = Vector2(412, 48)
 layout_mode = 2
 icon = ExtResource("6_i_prog")
 text = "Progress & milestones"
@@ -170,7 +134,7 @@ alignment = 0
 theme_override_font_sizes/font_size = 17
 
 [node name="Settings" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 52)
+custom_minimum_size = Vector2(412, 48)
 layout_mode = 2
 icon = ExtResource("7_i_sett")
 text = "Settings"
@@ -178,7 +142,7 @@ alignment = 0
 theme_override_font_sizes/font_size = 17
 
 [node name="Help" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 52)
+custom_minimum_size = Vector2(412, 48)
 layout_mode = 2
 icon = ExtResource("8_i_help")
 text = "How to practise"
@@ -186,7 +150,7 @@ alignment = 0
 theme_override_font_sizes/font_size = 17
 
 [node name="Quit" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 52)
+custom_minimum_size = Vector2(412, 48)
 layout_mode = 2
 icon = ExtResource("9_i_quit")
 text = "Quit"

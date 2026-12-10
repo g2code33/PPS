@@ -1,25 +1,129 @@
-[gd_scene load_steps=34 format=3]
+[gd_scene load_steps=37 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/environment/PPS_ENV_PHARMACY_STATIC.glb" id="1_static"]
 [ext_resource type="PackedScene" path="res://assets/environment/PPS_ENV_PHARMACY_FURNITURE.glb" id="2_furn"]
 [ext_resource type="PackedScene" path="res://assets/environment/PPS_ENV_PHARMACY_PROPS.glb" id="3_props"]
 [ext_resource type="PackedScene" path="res://assets/environment/PPS_ENV_PHARMACY_STOCK.glb" id="4_stock"]
 [ext_resource type="PackedScene" path="res://scenes/environment/components/light_panel.tscn" id="5_panel"]
+[ext_resource type="Shader" path="res://resources/environment/tile_floor.gdshader" id="9_tile_shader"]
 [ext_resource type="Resource" path="res://resources/environment/nav_regions.tres" id="6_nav"]
 [ext_resource type="Resource" path="res://resources/environment/spawn_points.tres" id="7_spawn"]
 [ext_resource type="Resource" path="res://resources/environment/interaction_points.tres" id="8_ip"]
 
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_1"]
+sky_top_color = Color(0.27, 0.49, 0.68, 1)
+sky_horizon_color = Color(0.76, 0.84, 0.87, 1)
+ground_bottom_color = Color(0.23, 0.27, 0.24, 1)
+ground_horizon_color = Color(0.67, 0.73, 0.69, 1)
+sun_angle_max = 18.0
+sun_curve = 0.12
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("SkyMaterial_1")
+
 [sub_resource type="Environment" id="Env_1"]
-background_mode = 1
-background_color = Color(0.55, 0.62, 0.68, 1)
-ambient_light_source = 2
-ambient_light_color = Color(0.62, 0.66, 0.70, 1)
-ambient_light_energy = 1.0
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_color = Color(0.78, 0.83, 0.85, 1)
+ambient_light_energy = 0.7
 tonemap_mode = 2
-tonemap_exposure = 1.0
+tonemap_exposure = 0.9
 glow_enabled = false
 fog_enabled = false
 ssao_enabled = false
+
+[sub_resource type="ShaderMaterial" id="Mat_FloorTiles"]
+shader = ExtResource("9_tile_shader")
+
+[sub_resource type="PlaneMesh" id="Mesh_FloorTiles"]
+size = Vector2(10, 7)
+subdivide_width = 1
+subdivide_depth = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_InteriorSign"]
+albedo_color = Color(0.055, 0.24, 0.18, 1)
+roughness = 0.55
+
+[sub_resource type="BoxMesh" id="Mesh_InteriorSign"]
+size = Vector3(3.2, 0.5, 0.1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Sidewalk"]
+albedo_color = Color(0.68, 0.65, 0.59, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_Road"]
+albedo_color = Color(0.14, 0.17, 0.18, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="Mat_Curb"]
+albedo_color = Color(0.78, 0.75, 0.68, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_Lane"]
+albedo_color = Color(0.92, 0.78, 0.38, 1)
+roughness = 0.75
+
+[sub_resource type="StandardMaterial3D" id="Mat_Facade"]
+albedo_color = Color(0.72, 0.48, 0.34, 1)
+roughness = 0.86
+
+[sub_resource type="StandardMaterial3D" id="Mat_FacadeTrim"]
+albedo_color = Color(0.91, 0.83, 0.69, 1)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Mat_StreetGlass"]
+albedo_color = Color(0.17, 0.34, 0.40, 1)
+roughness = 0.28
+metallic = 0.12
+
+[sub_resource type="StandardMaterial3D" id="Mat_Planter"]
+albedo_color = Color(0.16, 0.34, 0.24, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_Trunk"]
+albedo_color = Color(0.31, 0.21, 0.13, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_Sign"]
+albedo_color = Color(0.055, 0.24, 0.18, 1)
+roughness = 0.52
+
+[sub_resource type="BoxMesh" id="Mesh_Sidewalk"]
+size = Vector3(16, 0.12, 3.8)
+
+[sub_resource type="BoxMesh" id="Mesh_Road"]
+size = Vector3(20, 0.1, 9.0)
+
+[sub_resource type="BoxMesh" id="Mesh_Curb"]
+size = Vector3(16, 0.2, 0.18)
+
+[sub_resource type="BoxMesh" id="Mesh_Lane"]
+size = Vector3(0.14, 0.015, 1.4)
+
+[sub_resource type="BoxMesh" id="Mesh_Facade"]
+size = Vector3(6, 4.2, 0.55)
+
+[sub_resource type="BoxMesh" id="Mesh_Window"]
+size = Vector3(1.7, 1.15, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_Planter"]
+size = Vector3(1.2, 0.48, 0.8)
+
+[sub_resource type="CylinderMesh" id="Mesh_TreeTrunk"]
+top_radius = 0.12
+bottom_radius = 0.19
+height = 2.3
+radial_segments = 8
+
+[sub_resource type="SphereMesh" id="Mesh_TreeCanopy"]
+radius = 0.92
+height = 1.65
+radial_segments = 10
+rings = 6
+
+[sub_resource type="BoxMesh" id="Mesh_Sign"]
+size = Vector3(3.2, 0.48, 0.12)
 
 [sub_resource type="BoxShape3D" id="Box_F01"]
 size = Vector3(0.530, 0.950, 1.900)
@@ -99,6 +203,132 @@ size = Vector3(0.650, 0.950, 0.700)
 environment = SubResource("Env_1")
 
 [node name="Room" type="Node3D" parent="."]
+
+[node name="Exterior" type="Node3D" parent="."]
+
+[node name="FloorTileDetail" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.006, 0)
+mesh = SubResource("Mesh_FloorTiles")
+surface_material_override/0 = SubResource("Mat_FloorTiles")
+
+[node name="InteriorSignPanel" type="MeshInstance3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.87, -3.28)
+mesh = SubResource("Mesh_InteriorSign")
+surface_material_override/0 = SubResource("Mat_InteriorSign")
+
+[node name="InteriorSignText" type="Label3D" parent="Room"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.87, -3.21)
+text = "THE PRACTICE"
+font_size = 38
+pixel_size = 0.008
+modulate = Color(0.96, 0.92, 0.78, 1)
+
+[node name="Sidewalk" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 5.35)
+mesh = SubResource("Mesh_Sidewalk")
+surface_material_override/0 = SubResource("Mat_Sidewalk")
+
+[node name="Road" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 11.85)
+mesh = SubResource("Mesh_Road")
+surface_material_override/0 = SubResource("Mat_Road")
+
+[node name="Curb" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 7.3)
+mesh = SubResource("Mesh_Curb")
+surface_material_override/0 = SubResource("Mat_Curb")
+
+[node name="NeighbourWest" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.1, 19.2)
+mesh = SubResource("Mesh_Facade")
+surface_material_override/0 = SubResource("Mat_Facade")
+
+[node name="NeighbourEast" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.1, 19.2)
+mesh = SubResource("Mesh_Facade")
+surface_material_override/0 = SubResource("Mat_FacadeTrim")
+
+[node name="NeighbourWestWindow" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 2.4, 18.88)
+mesh = SubResource("Mesh_Window")
+surface_material_override/0 = SubResource("Mat_StreetGlass")
+
+[node name="NeighbourEastWindow" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 2.4, 18.88)
+mesh = SubResource("Mesh_Window")
+surface_material_override/0 = SubResource("Mat_StreetGlass")
+
+[node name="PlanterWest" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 0.24, 5.15)
+mesh = SubResource("Mesh_Planter")
+surface_material_override/0 = SubResource("Mat_Planter")
+
+[node name="PlanterEast" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.24, 5.15)
+mesh = SubResource("Mesh_Planter")
+surface_material_override/0 = SubResource("Mat_Planter")
+
+[node name="TreeWestTrunk" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 1.55, 5.15)
+mesh = SubResource("Mesh_TreeTrunk")
+surface_material_override/0 = SubResource("Mat_Trunk")
+
+[node name="TreeEastTrunk" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.55, 5.15)
+mesh = SubResource("Mesh_TreeTrunk")
+surface_material_override/0 = SubResource("Mat_Trunk")
+
+[node name="TreeWestCanopy" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 2.75, 5.15)
+mesh = SubResource("Mesh_TreeCanopy")
+surface_material_override/0 = SubResource("Mat_Planter")
+
+[node name="TreeEastCanopy" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2.75, 5.15)
+mesh = SubResource("Mesh_TreeCanopy")
+surface_material_override/0 = SubResource("Mat_Planter")
+
+[node name="LaneMarking_01" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, -0.03, 10.1)
+mesh = SubResource("Mesh_Lane")
+surface_material_override/0 = SubResource("Mat_Lane")
+
+[node name="LaneMarking_02" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, -0.03, 10.1)
+mesh = SubResource("Mesh_Lane")
+surface_material_override/0 = SubResource("Mat_Lane")
+
+[node name="LaneMarking_03" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, -0.03, 10.1)
+mesh = SubResource("Mesh_Lane")
+surface_material_override/0 = SubResource("Mat_Lane")
+
+[node name="LaneMarking_04" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, -0.03, 10.1)
+mesh = SubResource("Mesh_Lane")
+surface_material_override/0 = SubResource("Mat_Lane")
+
+[node name="LaneMarking_05" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, -0.03, 10.1)
+mesh = SubResource("Mesh_Lane")
+surface_material_override/0 = SubResource("Mat_Lane")
+
+[node name="LaneMarking_06" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, -0.03, 10.1)
+mesh = SubResource("Mesh_Lane")
+surface_material_override/0 = SubResource("Mat_Lane")
+
+[node name="PharmacySign" type="MeshInstance3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 2.72, 3.68)
+mesh = SubResource("Mesh_Sign")
+surface_material_override/0 = SubResource("Mat_Sign")
+
+[node name="SignText" type="Label3D" parent="Exterior"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 2.72, 3.75)
+text = "PPS  |  COMMUNITY PHARMACY"
+font_size = 34
+pixel_size = 0.008
+modulate = Color(0.96, 0.92, 0.78, 1)
 
 [node name="StaticShell" parent="Room" instance=ExtResource("1_static")]
 

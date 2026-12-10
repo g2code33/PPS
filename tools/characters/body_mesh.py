@@ -683,6 +683,17 @@ def _garments(m, char, loft, J, H, girth, sides, limb_sides, lod):
         for side, sgn in (("Left", 1.0), ("Right", -1.0)):
             sleeve(m, side, sgn, J, H, mat, True, arm_side, stand_off=0.015,
                    cap_top=True)
+        if char.get("staff"):
+            badge_z = H * 0.715
+            box(m, (-0.112, -0.139, badge_z - 0.034),
+                (-0.052, -0.116, badge_z + 0.034),
+                "PPS_MAT_GARMENT_UNIFORM_GREEN", {"Chest": 1.0})
+            box(m, (-0.087, -0.145, badge_z - 0.012),
+                (-0.077, -0.141, badge_z + 0.012),
+                "PPS_MAT_EYE_WHITE", {"Chest": 1.0})
+            box(m, (-0.096, -0.145, badge_z - 0.004),
+                (-0.068, -0.141, badge_z + 0.004),
+                "PPS_MAT_EYE_WHITE", {"Chest": 1.0})
 
     leg_key = gs.get("trousers") or gs.get("jeans")
     if leg_key:
@@ -1134,27 +1145,33 @@ def _hair(m, char, loft, H, c, sides, mat):
             r = loft.at(z)
             # standoff: thickest at the hairline, thin at the crown where the
             # head is already rounded
-            off = H * (0.0072 - 0.0032 * t)
+            off = H * (0.016 - 0.006 * t)
             y = sa * (r["ry"] + off)
             if y < 0:
                 y *= r["flat"]
             ring.append(m.add_vert((ca * (r["rx"] + off), r["cy"] + y, z),
                                    {"Head": 1.0}))
         loops.append(ring)
-    for a, b in zip(loops, loops[1:]):
-        for i in range(sides):
-            j = (i + 1) % sides
-            m.add_face([a[i], a[j], b[j], b[i]], mat)
-    m.add_face(list(loops[-1]), mat)
+    if style != "braided_up":
+        for a, b in zip(loops, loops[1:]):
+            for i in range(sides):
+                j = (i + 1) % sides
+                m.add_face([a[i], a[j], b[j], b[i]], mat)
+        m.add_face(list(loops[-1]), mat)
 
     r = loft.at(chin_z + head_h * 0.80)
+    if style == "braided_up":
+        cap = loft.at(chin_z + head_h * 0.60)
+        sphere(m, (0.0, r["cy"] + head_h * 0.025, chin_z + head_h * 0.83),
+               cap["rx"] * 0.76, cap["ry"] * 0.85, head_h * 0.18, mat,
+               {"Head": 1.0}, segs=20, rings=12)
     if style in ("braided_up", "plaited", "locs_up"):
         # gathered hair: a low mass at the back of the crown, where plaited
         # hair sits when it is tied up
-        cz = chin_z + head_h * 0.60
+        cz = chin_z + head_h * 0.76
         rr = loft.at(cz)
         sphere(m, (0.0, rr["cy"] + rr["ry"] * 0.55, cz),
-               rr["rx"] * 0.88, rr["ry"] * 0.62, head_h * 0.17, mat,
+               rr["rx"] * 0.76, rr["ry"] * 0.72, head_h * 0.18, mat,
                {"Head": 1.0}, segs=14, rings=8)
         if style in ("plaited", "locs_up"):
             for sgn in (-1.0, 1.0):

@@ -15,15 +15,15 @@ extends CharacterBody3D
 ## cannot disagree.
 
 @export_group("Movement")
-## Relaxed indoor walking pace. A pharmacy at 3 m/s feels like a racetrack.
-@export var walk_speed: float = 1.15
-## Brisk walk for crossing the room, not a jog.
-@export var run_speed: float = 2.25
-@export var acceleration: float = 9.0
-@export var deceleration: float = 12.0
+## Responsive indoor pace for an easy-to-control third-person character.
+@export var walk_speed: float = 2.4
+## Sprint speed, available while the sprint action is held.
+@export var run_speed: float = 4.0
+@export var acceleration: float = 18.0
+@export var deceleration: float = 22.0
 ## How fast the body turns to face travel. High enough to feel responsive,
 ## low enough that the character does not snap-pivot in third person.
-@export var turn_speed: float = 10.0
+@export var turn_speed: float = 14.0
 
 @export_group("Physics")
 @export var gravity: float = 9.8
@@ -75,6 +75,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_input.call("sample_movement_intent")
 	_apply_gravity(delta)
 	_apply_jump()
 	_apply_movement(delta)

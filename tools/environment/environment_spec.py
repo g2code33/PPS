@@ -69,6 +69,7 @@ COLLECTIONS = {
     "07_Characters": "",
     "08_Lighting": "",
     "09_Markers": "",
+    "10_Exterior": "",
 }
 
 #: Zone -> furniture collection. Keeps each zone's contents separable in both the

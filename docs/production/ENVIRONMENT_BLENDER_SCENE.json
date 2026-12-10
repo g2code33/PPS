@@ -1,12 +1,12 @@
 {
   "blend": "production_assets/source_files/blender/environment/PPS_ENV_PHARMACY_MASTER.blend",
   "spec": "tools/environment/environment_spec.py",
-  "objects": 377,
-  "meshes": 302,
-  "empties": 58,
+  "objects": 538,
+  "meshes": 459,
+  "empties": 61,
   "lights": 10,
   "cameras": 7,
-  "materials": 52,
-  "collections": 18,
-  "triangles": 65800
+  "materials": 62,
+  "collections": 19,
+  "triangles": 108344
 }

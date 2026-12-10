@@ -13,7 +13,7 @@
 [ext_resource type="Script" path="res://scripts/player/input_router.gd" id="3_input"]
 [ext_resource type="Script" path="res://scripts/player/camera_rig.gd" id="4_rig"]
 [ext_resource type="Script" path="res://scripts/player/character_visual.gd" id="5_visual"]
-[ext_resource type="PackedScene" path="res://production_assets/exports/characters/PPS_CHAR_PATIENT_ADULT_M.glb" id="6_model"]
+[ext_resource type="PackedScene" path="res://production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb" id="6_model"]
 [ext_resource type="Script" path="res://scripts/interaction/interaction_system.gd" id="7_ixsys"]
 [ext_resource type="Script" path="res://scripts/interaction/interaction_sensor.gd" id="8_ixsen"]
 
@@ -33,11 +33,11 @@ floor_snap_length = 0.25
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("2_body")
-walk_speed = 1.15
-run_speed = 2.25
-acceleration = 9
-deceleration = 12
-turn_speed = 10
+walk_speed = 2.4
+run_speed = 4
+acceleration = 18
+deceleration = 22
+turn_speed = 14
 gravity = 9.8
 jump_velocity = 0
 coyote_time = 0.12
@@ -55,25 +55,26 @@ shape = SubResource("Capsule_body")
 script = ExtResource("3_input")
 mouse_sensitivity = 0.0022
 stick_sensitivity = 2.4
+zoom_step = 0.3
 invert_y = false
 deadzone = 0.2
 
 [node name="CameraRig" type="Node3D" parent="Body"]
 script = ExtResource("4_rig")
 fov_first_person = 75
-fov_third_person = 68
+fov_third_person = 72
 near_plane = 0.05
 far_plane = 60
 pitch_min_deg = -85
 pitch_max_deg = 80
-smoothing = 12
-start_first_person = true
+smoothing = 16
+start_first_person = false
 first_person_height = 1.62
 third_person_pivot_height = 1.5
-boom_distance = 2.6
-boom_distance_min = 1.2
-boom_distance_max = 3.6
-shoulder_offset = 0.35
+boom_distance = 2.8
+boom_distance_min = 0.9
+boom_distance_max = 4.2
+shoulder_offset = 0.42
 probe_margin = 0.2
 camera_radius = 0.2
 collision_mask = 1

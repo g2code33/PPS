@@ -19,26 +19,26 @@ signal perspective_changed(is_first_person: bool)
 
 @export_group("Common")
 @export var fov_first_person: float = 75.0
-@export var fov_third_person: float = 68.0
+@export var fov_third_person: float = 72.0
 @export var near_plane: float = 0.05
 @export var far_plane: float = 60.0
 ## Looking fully vertical is disorienting and, in third person, buries the
 ## camera in the character's head. These limits keep the horizon recoverable.
 @export var pitch_min_deg: float = -85.0
 @export var pitch_max_deg: float = 80.0
-@export var smoothing: float = 12.0
+@export var smoothing: float = 16.0
 
 @export_group("Perspectives")
-@export var start_first_person: bool = true
+@export var start_first_person: bool = false
 @export var first_person_height: float = 1.62
 @export var third_person_pivot_height: float = 1.50
 
 @export_group("Third person boom")
-@export var boom_distance: float = 2.60
-@export var boom_distance_min: float = 1.20
-@export var boom_distance_max: float = 3.60
+@export var boom_distance: float = 2.80
+@export var boom_distance_min: float = 0.90
+@export var boom_distance_max: float = 4.20
 ## Keeps the body off the crosshair centre line so it does not hide its own view.
-@export var shoulder_offset: float = 0.35
+@export var shoulder_offset: float = 0.42
 ## The camera stops this far short of whatever it hit, so it never touches it.
 @export var probe_margin: float = 0.20
 @export var camera_radius: float = 0.20
@@ -50,8 +50,10 @@ signal perspective_changed(is_first_person: bool)
 var yaw: float = 0.0
 var pitch: float = 0.0
 var is_first_person: bool = true
+var shoulder_side: float = 1.0
 
 var _boom_current: float = 2.60
+var _shoulder_current: float = 0.35
 var _target_fov: float = 75.0
 var _current_fov: float = 75.0
 
@@ -91,18 +93,20 @@ func toggle_perspective() -> void:
 	perspective_changed.emit(is_first_person)
 
 
+func toggle_shoulder_side() -> void:
+	shoulder_side = -shoulder_side
+
+
 func _apply_perspective(snap: bool) -> void:
 	var height: float = first_person_height if is_first_person \
 		else third_person_pivot_height
-	# The shoulder offset exists only in third person: in first person it would
-	# slide the eye sideways out of the head.
-	var offset: Vector3 = Vector3(shoulder_offset, 0.0, 0.0) \
-		if not is_first_person else Vector3.ZERO
-	_pitch_pivot.position = Vector3(0.0, height, 0.0) + offset
+	_pitch_pivot.position.y = height
 	_target_fov = fov_first_person if is_first_person else fov_third_person
 	if is_first_person:
 		_boom_current = 0.0
 	if snap:
+		_shoulder_current = shoulder_offset * shoulder_side if not is_first_person else 0.0
+		_pitch_pivot.position.x = _shoulder_current
 		_current_fov = _target_fov
 		_camera.fov = _target_fov
 
@@ -114,6 +118,9 @@ func _process(delta: float) -> void:
 	var t: float = 1.0 - exp(-smoothing * delta)
 	rotation.y = lerp_angle(rotation.y, yaw, t)
 	_pitch_pivot.rotation.x = lerpf(_pitch_pivot.rotation.x, pitch, t)
+	var target_shoulder := shoulder_offset * shoulder_side if not is_first_person else 0.0
+	_shoulder_current = lerpf(_shoulder_current, target_shoulder, t)
+	_pitch_pivot.position.x = _shoulder_current
 
 	var desired: float = 0.0 if is_first_person else _resolve_boom(boom_distance)
 	# Pull in fast, extend slowly: a camera that snaps back out as soon as a
@@ -161,6 +168,9 @@ func _resolve_boom(desired: float) -> float:
 func snap_to_target() -> void:
 	rotation.y = yaw
 	_pitch_pivot.rotation.x = pitch
+	_pitch_pivot.position.y = first_person_height if is_first_person else third_person_pivot_height
+	_shoulder_current = shoulder_offset * shoulder_side if not is_first_person else 0.0
+	_pitch_pivot.position.x = _shoulder_current
 	_boom_current = 0.0 if is_first_person else _resolve_boom(boom_distance)
 	_camera.position = Vector3(0.0, 0.0, _boom_current)
 	_camera.fov = fov_first_person if is_first_person else fov_third_person
