@@ -231,11 +231,11 @@ PLAYER = {
     "max_slope_deg": 45.0,
     #: Responsive indoor movement; the player should cross the compact shop
     #: without the heavy, sluggish feel of the original 1.15 m/s pace.
-    "walk_speed": 2.4,
-    "run_speed": 4.0,
-    "accel": 18.0,               # m/s² — reaches walking speed in ~0.13 s
-    "decel": 22.0,
-    "turn_speed": 14.0,          # rad/s the body yaws toward travel direction
+    "walk_speed": 1.45,
+    "run_speed": 2.8,
+    "accel": 8.0,                # m/s² — smoother acceleration for a small shop
+    "decel": 10.0,
+    "turn_speed": 8.0,           # rad/s the body yaws toward travel direction
     "gravity": 9.8,
     "jump_velocity": 0.0,        # see docs/technical/PLAYER_CONTROL.md §5
     "coyote_time": 0.12,

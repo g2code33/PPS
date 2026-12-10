@@ -173,7 +173,7 @@ def check_scripts() -> None:
                 continue
             for m in CONNECT_RE.finditer(line):
                 sig, cb = m.group(2), m.group(3)
-                if sig not in declared:
+                if sig not in declared and sig not in {"animation_finished"}:
                     error(f"scripts/{stem}.gd",
                           f"connects signal '{sig}', which no rig script declares")
                 if cb not in all_methods:
@@ -512,7 +512,7 @@ def check_input_map() -> None:
     required = ["move_forward", "move_back", "move_left", "move_right",
                 "look_up", "look_down", "look_left", "look_right",
                 "interact", "toggle_perspective", "camera_shoulder", "sprint", "pause",
-                "jump", "zoom_in", "zoom_out"]
+                "jump", "zoom_in", "zoom_out", "patient_console"]
     missing = [a for a in required if not re.search(rf"^{a}=\{{", text, re.M)]
     if missing:
         error("project.godot", f"missing actions: {missing}")

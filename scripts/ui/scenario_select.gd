@@ -1,9 +1,7 @@
 extends Control
 ## Step 3 of the practice flow: scenario selection.
 ##
-## Rows are built at runtime from res://data/learning/scenarios/lern_*.json.
-## The clinical content stays in the data package; this screen shows title,
-## objectives and the mode/level badge only.
+## Compact case cards are built from res://data/learning/scenarios/lern_*.json.
 ##
 ## What "Begin practice" does today: persists mode/level/scenario_id to
 ## user://pps_encounter.cfg and opens the pharmacy. Nothing in the runtime
@@ -22,7 +20,7 @@ var _mode := ""
 var _level := ""
 
 @onready var _kit: Node = $AudioKit
-@onready var _rows: VBoxContainer = $SafeArea/Column/Scroll/Rows
+@onready var _rows: GridContainer = $SafeArea/Column/Scroll/CardCenter/Rows
 @onready var _empty: Label = $SafeArea/Column/EmptyState
 @onready var _summary: Label = $SafeArea/Column/Header/TitleBlock/ModeSummary
 
@@ -86,6 +84,7 @@ func _load_scenario(path: String) -> Dictionary:
 
 func _add_row(scenario: Dictionary) -> void:
 	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(280, 190)
 	MenuStyle.style_panel(card)
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 6)
@@ -93,31 +92,26 @@ func _add_row(scenario: Dictionary) -> void:
 
 	var title := Label.new()
 	title.text = str(scenario.get("title", scenario.get("scenario_id", "Untitled encounter")))
-	title.add_theme_font_size_override("font_size", 19)
+	title.add_theme_font_size_override("font_size", 20)
 	title.add_theme_color_override("font_color", MenuStyle.GOLD)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.custom_minimum_size = Vector2(0, 64)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	vbox.add_child(title)
 
 	var meta := Label.new()
 	var level_text := str(scenario.get("student_level", "?")).capitalize()
 	var mode_text := str(scenario.get("mode", "?")).capitalize()
-	meta.text = "%s · %s" % [level_text, mode_text]
+	meta.text = "%s  /  %s" % [level_text, mode_text]
 	meta.add_theme_font_size_override("font_size", 12)
 	meta.add_theme_color_override("font_color", MenuStyle.MUTED)
+	meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vbox.add_child(meta)
-
-	var objectives := (scenario.get("learning_objectives", []) as Array).slice(0, 3)
-	for objective in objectives:
-		var line := Label.new()
-		line.text = "•  %s" % str(objective)
-		line.add_theme_font_size_override("font_size", 13)
-		line.add_theme_color_override("font_color", MenuStyle.PAPER)
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		vbox.add_child(line)
 
 	var begin := Button.new()
 	begin.custom_minimum_size = Vector2(0, 44)
-	begin.text = "Begin this encounter"
+	begin.text = "PLAY"
 	MenuStyle.style_button(begin, true)
 	begin.pressed.connect(_begin.bind(str(scenario.get("scenario_id", ""))))
 	vbox.add_child(begin)

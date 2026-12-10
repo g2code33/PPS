@@ -33,11 +33,11 @@ floor_snap_length = 0.25
 collision_layer = 2
 collision_mask = 1
 script = ExtResource("2_body")
-walk_speed = 2.4
-run_speed = 4
-acceleration = 18
-deceleration = 22
-turn_speed = 14
+walk_speed = 1.45
+run_speed = 2.8
+acceleration = 8
+deceleration = 10
+turn_speed = 8
 gravity = 9.8
 jump_velocity = 0
 coyote_time = 0.12
@@ -96,7 +96,7 @@ script = ExtResource("5_visual")
 [node name="Model" parent="Body/Visual/ModelSlot" instance=ExtResource("6_model")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="InteractionSystem" type="Node" parent="Body"]
+[node name="InteractionSystem" type="Node3D" parent="Body"]
 script = ExtResource("7_ixsys")
 reach_scale = 1.0
 qualified_prompts = true

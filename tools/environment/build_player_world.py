@@ -207,7 +207,7 @@ script = ExtResource("5_visual")
 [node name="Model" parent="Body/Visual/ModelSlot" instance=ExtResource("6_model")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
 
-[node name="InteractionSystem" type="Node" parent="Body"]
+[node name="InteractionSystem" type="Node3D" parent="Body"]
 script = ExtResource("7_ixsys")
 reach_scale = 1.0
 qualified_prompts = true

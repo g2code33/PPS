@@ -47,6 +47,7 @@ var deadzone: float = 0.20
 var look_enabled: bool = true
 ## When false, movement is ignored but look keeps working (e.g. focused inspect).
 var move_enabled: bool = true
+var mouse_captured: bool = false
 
 var move_intent: Vector2 = Vector2.ZERO
 var is_sprinting: bool = false
@@ -57,11 +58,18 @@ var _sprint_was_down: bool = false
 
 func _ready() -> void:
 	# Mouse capture is a player-facing decision, so it lives with the input owner.
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	capture_mouse()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_LEFT:
+		if not mouse_captured:
+			capture_mouse()
+		else:
+			interact_pressed.emit()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseMotion and mouse_captured:
 		if not look_enabled:
 			return
 		var sens := mouse_sensitivity * sensitivity_scale
@@ -165,8 +173,10 @@ func current_settings() -> Dictionary:
 
 
 func release_mouse() -> void:
+	mouse_captured = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func capture_mouse() -> void:
+	mouse_captured = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED

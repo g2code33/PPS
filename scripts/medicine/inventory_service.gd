@@ -269,7 +269,7 @@ func deduct(batch_id: String, amount: int, reason: String = "dispensed",
 	if amount <= 0:
 		return _reject("deduct() needs a positive amount")
 	if reason not in ["dispensed", "damaged", "expired_removed", "stocktake",
-			"correction", "returned"]:
+			"correction", "returned", "picked_for_dispensing"]:
 		return _reject("unknown deduction reason '%s'" % reason)
 	if quantity_of(batch_id) - amount < 0:
 		return _reject("batch %s has %d, cannot remove %d"

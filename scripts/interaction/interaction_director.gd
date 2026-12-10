@@ -75,28 +75,13 @@ func _place(row: Dictionary, host: Node3D) -> void:
 		warnings.append("%s: script %s could not be loaded" % [id, script_path])
 		return
 
-	var anchor := Node3D.new()
-	anchor.name = "IX_" + id
-	anchor.set_script(script)
-	# Properties must be set before add_child, so _ready sees its final values.
-	apply_row_properties(anchor, row)
-	_inject_services(anchor)
-	add_child(anchor)
-
 	var instance := str(row.get("instance", ""))
-	if instance != "":
-		var target := find_instance(host, instance)
-		if target == null:
-			warnings.append("%s: instance '%s' not found in the environment"
-				% [id, instance])
-		else:
-			# Parent the behaviour to the object it describes, so moving the room
-			# moves the interaction with it and the reach test measures from the
-			# real thing rather than from a world-space guess.
-			anchor.reparent(target, false)
-			anchor.transform = Transform3D(Basis(), Vector3.ZERO)
-	var part := str(row.get("part", ""))
+	var target := find_instance(host, instance)
+	if instance != "" and target == null:
+		warnings.append("%s: instance '%s' not found in the environment"
+			% [id, instance])
 	var leaf: Node3D = null
+	var part := str(row.get("part", ""))
 	if part != "":
 		leaf = find_instance(host, instance + "/" + part)
 		if leaf == null:
@@ -105,14 +90,28 @@ func _place(row: Dictionary, host: Node3D) -> void:
 			warnings.append("%s: part '%s' not found (the object will report state "
 				% [id, part] + "without moving)")
 		else:
-			_rehome_part(leaf, str(row.get("motion", "hinge")))
-	# The detection volume must be measured from *geometry*, and the anchor is an
-	# empty Node3D, so measuring the anchor itself yields an empty box and no probe
-	# is ever created — the object is then placed correctly and can never be
-	# found. Measure the part if there is one, otherwise the whole instance.
+			leaf = _rehome_part(leaf, str(row.get("motion", "hinge")))
+
+	var anchor := Node3D.new()
+	anchor.name = id
+	anchor.set_script(script)
+	# Properties and world placement must be final before add_child so _ready can
+	# capture the right home transform and initialise the linked model part.
+	apply_row_properties(anchor, row)
+	anchor.set("interaction_id", id)
+	_inject_services(anchor)
+	if leaf != null and anchor.has_method("set_leaf_node"):
+		anchor.call("set_leaf_node", leaf)
+	if target != null:
+		anchor.transform = Transform3D(Basis(), Vector3.ZERO)
+		target.add_child(anchor)
+	else:
+		add_child(anchor)
+
+	# Measure the probe from geometry, not the empty anchor.
 	var geometry: Node3D = leaf
 	if geometry == null:
-		geometry = find_instance(host, instance)
+		geometry = target
 	_add_probe(anchor, geometry)
 	placed[id] = anchor
 
@@ -159,12 +158,12 @@ func _find_service(node_name: String) -> Node:
 ## to a fresh pivot placed on the correct edge, and let the anchor drive that
 ## pivot instead. Sliding parts are left alone, because a drawer that slides does
 ## not care where its origin is.
-func _rehome_part(leaf: Node3D, motion: String) -> void:
+func _rehome_part(leaf: Node3D, motion: String) -> Node3D:
 	if motion != "hinge":
-		return
+		return leaf
 	var box := _world_bounds(leaf)
 	if box.size == Vector3.ZERO:
-		return
+		return leaf
 	# Hinge edge: the leaf's thinnest horizontal axis is its thickness; the
 	# hinge sits at -X of the leaf's own frame, which for every leaf in this room
 	# is the edge nearest the frame. Measured, not assumed: the pivot is placed at
@@ -185,6 +184,7 @@ func _rehome_part(leaf: Node3D, motion: String) -> void:
 	var world := leaf.global_transform
 	leaf.reparent(pivot, false)
 	leaf.global_transform = world
+	return pivot
 
 
 ## Give an anchor a small trigger volume so the sensor's area query can find it.
@@ -226,7 +226,11 @@ func _add_probe(anchor: Node3D, geometry: Node3D) -> void:
 func _world_bounds(node: Node3D) -> AABB:
 	var found := false
 	var out := AABB()
-	for child in node.find_children("*", "MeshInstance3D", true, false):
+	var meshes: Array[Node] = []
+	if node is MeshInstance3D:
+		meshes.append(node)
+	meshes.append_array(node.find_children("*", "MeshInstance3D", true, false))
+	for child in meshes:
 		var mi := child as MeshInstance3D
 		if mi.mesh == null:
 			continue

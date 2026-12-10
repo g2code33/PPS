@@ -27,6 +27,10 @@ func is_carryable() -> bool:
 	return not is_carried
 
 
+func set_home_transform() -> void:
+	home_transform = global_transform
+
+
 func actions() -> Array[Dictionary]:
 	if is_carried:
 		return [make_action("put_down", "Put down"),

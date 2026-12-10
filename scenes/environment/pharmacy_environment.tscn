@@ -197,7 +197,7 @@ size = Vector3(0.500, 0.950, 1.200)
 [sub_resource type="BoxShape3D" id="Box_F23"]
 size = Vector3(0.650, 0.950, 0.700)
 
-[node name="PharmacyEnvironment" type="Node3D"]
+[node name="PharmacyEnvironment" type="Node3D" groups=["pharmacy_environment"]]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_1")
@@ -331,12 +331,16 @@ pixel_size = 0.008
 modulate = Color(0.96, 0.92, 0.78, 1)
 
 [node name="StaticShell" parent="Room" instance=ExtResource("1_static")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 3.5)
 
 [node name="Fixtures" parent="." instance=ExtResource("2_furn")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 3.5)
 
 [node name="Props" parent="." instance=ExtResource("3_props")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 3.5)
 
 [node name="Stock" parent="." instance=ExtResource("4_stock")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 3.5)
 
 [node name="Collision" type="Node3D" parent="."]
 

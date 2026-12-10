@@ -60,13 +60,13 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
 theme_override_font_sizes/font_size = 26
-text = "Choose an encounter"
+text = "SELECT CASE"
 
 [node name="Step" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 13
-text = "Step 3 of 3 · Scenario"
+text = "03 / 03"
 
 [node name="ModeSummary" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
@@ -84,16 +84,22 @@ layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 4
 
-[node name="Rows" type="VBoxContainer" parent="SafeArea/Column/Scroll"]
+[node name="CardCenter" type="CenterContainer" parent="SafeArea/Column/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+size_flags_vertical = 3
+
+[node name="Rows" type="GridContainer" parent="SafeArea/Column/Scroll/CardCenter"]
+layout_mode = 2
+columns = 3
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 18
 
 [node name="EmptyState" type="Label" parent="SafeArea/Column"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "No scenarios match this combination yet. Try the other mode or level — nothing here is locked."
+text = "NO CASES AVAILABLE"
 autowrap_mode = 2
 visible = false
 horizontal_alignment = 1

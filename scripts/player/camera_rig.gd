@@ -56,6 +56,8 @@ var _boom_current: float = 2.60
 var _shoulder_current: float = 0.35
 var _target_fov: float = 75.0
 var _current_fov: float = 75.0
+var _is_seated: bool = false
+var _seated_eye_height: float = 1.20
 
 @onready var _pitch_pivot: Node3D = $PitchPivot
 @onready var _camera: Camera3D = $PitchPivot/Camera3D
@@ -97,9 +99,16 @@ func toggle_shoulder_side() -> void:
 	shoulder_side = -shoulder_side
 
 
+func set_seated(seated: bool, eye_height: float) -> void:
+	_is_seated = seated
+	if seated:
+		_seated_eye_height = eye_height
+	_apply_perspective(false)
+
+
 func _apply_perspective(snap: bool) -> void:
-	var height: float = first_person_height if is_first_person \
-		else third_person_pivot_height
+	var height: float = _seated_eye_height if _is_seated else (
+		first_person_height if is_first_person else third_person_pivot_height)
 	_pitch_pivot.position.y = height
 	_target_fov = fov_first_person if is_first_person else fov_third_person
 	if is_first_person:
@@ -118,6 +127,9 @@ func _process(delta: float) -> void:
 	var t: float = 1.0 - exp(-smoothing * delta)
 	rotation.y = lerp_angle(rotation.y, yaw, t)
 	_pitch_pivot.rotation.x = lerpf(_pitch_pivot.rotation.x, pitch, t)
+	var target_height: float = _seated_eye_height if _is_seated else (
+		first_person_height if is_first_person else third_person_pivot_height)
+	_pitch_pivot.position.y = lerpf(_pitch_pivot.position.y, target_height, t)
 	var target_shoulder := shoulder_offset * shoulder_side if not is_first_person else 0.0
 	_shoulder_current = lerpf(_shoulder_current, target_shoulder, t)
 	_pitch_pivot.position.x = _shoulder_current
@@ -168,7 +180,8 @@ func _resolve_boom(desired: float) -> float:
 func snap_to_target() -> void:
 	rotation.y = yaw
 	_pitch_pivot.rotation.x = pitch
-	_pitch_pivot.position.y = first_person_height if is_first_person else third_person_pivot_height
+	_pitch_pivot.position.y = _seated_eye_height if _is_seated else (
+		first_person_height if is_first_person else third_person_pivot_height)
 	_shoulder_current = shoulder_offset * shoulder_side if not is_first_person else 0.0
 	_pitch_pivot.position.x = _shoulder_current
 	_boom_current = 0.0 if is_first_person else _resolve_boom(boom_distance)

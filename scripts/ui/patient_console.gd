@@ -62,6 +62,7 @@ const CATEGORY_TITLES := {
 
 var _spawner: Node = null
 var _session: Node = null
+var _input_router: Node = null
 
 var _root: Control
 var _panel: PanelContainer
@@ -86,8 +87,10 @@ var _blocked: Array[String] = []
 func _ready() -> void:
 	layer = 6
 	_build()
+	close_requested.connect(_request_close)
 	visible = true
 	_show_reception()
+	visible = false
 
 
 func _build() -> void:
@@ -221,6 +224,26 @@ func bind(spawner: Node) -> void:
 	_show_reception()
 
 
+func bind_input_router(router: Node) -> void:
+	_input_router = router
+
+
+func open_reception() -> void:
+	if _session != null:
+		visible = true
+		_release_mouse()
+		return
+	_show_reception()
+	visible = true
+	_release_mouse()
+
+
+func dismiss() -> void:
+	visible = false
+	if _input_router != null and _input_router.has_method("capture_mouse"):
+		_input_router.call("capture_mouse")
+
+
 func _on_patient_blocked(_slot: String, character_id: String, reason: String) -> void:
 	# Surfaced in the panel rather than only in the log: a missing export is a
 	# content bug that a student should not have to read a console to discover.
@@ -236,9 +259,30 @@ func _on_ready_to_serve(session: Node) -> void:
 	open(session)
 
 
+func _request_close() -> void:
+	if _session == null:
+		dismiss()
+		return
+	if not bool(_session.call("request_close")):
+		_status.text = "Complete the required questions first."
+		return
+	_refresh_status()
+
+
+func _on_session_phase_changed(phase: String) -> void:
+	if phase == "DONE":
+		_session = null
+		dismiss()
+		return
+	_refresh_status()
+
+
 ## Show the console for one consultation.
 func open(session: Node) -> void:
 	_session = session
+	if _session.has_signal("phase_changed") \
+			and not _session.is_connected("phase_changed", _on_session_phase_changed):
+		_session.connect("phase_changed", _on_session_phase_changed)
 	var engine: Node = session.get("engine") as Node
 	var doc: Dictionary = engine.get("scenario") as Dictionary
 	var patient: Dictionary = doc.get("patient", {})
@@ -465,8 +509,11 @@ func _refresh_status() -> void:
 				int(summary.get("danger_signs_total", 0))])
 	_status.text = "  ".join(lines)
 	var complete := bool(summary.get("complete", false))
-	_close_button.disabled = not complete
-	if complete:
+	var phase := str(status.get("phase", ""))
+	_close_button.disabled = not complete or phase != "CONSULTING"
+	if phase in ["CLOSING", "LEAVING"]:
+		_close_button.text = "Patient is leaving"
+	elif complete:
 		_close_button.text = "End the consultation"
 	else:
 		_close_button.text = "End the consultation (requirements not yet met)"
@@ -493,14 +540,14 @@ func _ask_free(text: String) -> void:
 # --- input ------------------------------------------------------------------
 
 func _release_mouse() -> void:
-	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	if _input_router != null and _input_router.has_method("release_mouse"):
+		_input_router.call("release_mouse")
+	else:
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_open():
-		return
-	# Escape closes the panel only; the patient stays at the counter and the
-	# consultation is untouched, so a student can look away and come back.
-	if event.is_action_pressed("ui_cancel"):
-		close()
+	if visible and event.is_action_pressed("ui_cancel"):
+		# The patient session remains active; hiding the panel never discards it.
+		dismiss()
 		get_viewport().set_input_as_handled()

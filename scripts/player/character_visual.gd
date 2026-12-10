@@ -16,16 +16,20 @@ extends Node3D
 ## the feet do not skate when the player walks slower than the reference. That
 ## is the cheapest honest substitute for proper root-motion foot IK.
 
+signal posture_transition_finished(seated: bool)
+
 ## Which animation names to bind. Overridable so a different character (whose
 ## clip naming might differ) can be dropped in without touching this script.
 @export var idle_clip: String = "PPS_CHAR_ANIM_IDLE"
 @export var walk_clip: String = "PPS_CHAR_ANIM_WALK"
 @export var run_clip: String = "PPS_CHAR_ANIM_RUN"
 @export var turn_clip: String = "PPS_CHAR_ANIM_TURN"
+@export var sitting_clip: String = "PPS_CHAR_ANIM_SITTING"
+@export var stand_up_clip: String = "PPS_CHAR_ANIM_STAND_UP"
 
 ## Reference speeds match the stride length of the authored walk and run cycles.
-@export var walk_reference_speed: float = 2.4
-@export var run_reference_speed: float = 4.0
+@export var walk_reference_speed: float = 1.45
+@export var run_reference_speed: float = 2.8
 @export var walk_clip_min_rate: float = 0.75
 @export var walk_clip_max_rate: float = 2.2
 @export var run_clip_min_rate: float = 0.8
@@ -45,6 +49,7 @@ extends Node3D
 var _anim: AnimationPlayer
 var _current: String = ""
 var _locomotion: String = "idle"
+var _posture_mode: String = ""
 
 
 func _ready() -> void:
@@ -56,6 +61,9 @@ func _ready() -> void:
 	_bind_clip(walk_clip)
 	_bind_clip(run_clip)
 	_bind_clip(turn_clip)
+	_bind_clip(sitting_clip)
+	_bind_clip(stand_up_clip)
+	_anim.animation_finished.connect(_on_animation_finished)
 	set_body_visible(body_visible)
 	_play(idle_clip, 0.0)
 
@@ -105,6 +113,8 @@ func _play(clip_name: String, blend: float) -> void:
 func set_locomotion(speed: float, grounded: bool, _delta: float) -> void:
 	if _anim == null:
 		return
+	if _posture_mode != "":
+		return
 	if not grounded:
 		# There is no jump or fall clip in the approved set, and inventing one
 		# would be fabricated animation. Idle is the least wrong pose and this
@@ -142,6 +152,34 @@ func set_locomotion(speed: float, grounded: bool, _delta: float) -> void:
 			run_clip_min_rate, run_clip_max_rate)
 	else:
 		_anim.speed_scale = 1.0
+
+
+func set_seated(seated: bool) -> void:
+	if _anim == null:
+		posture_transition_finished.emit(seated)
+		return
+	if seated:
+		_posture_mode = "sitting"
+		_locomotion = "sitting"
+		_play(sitting_clip if _resolve(sitting_clip) != "" else idle_clip, blend_time)
+	else:
+		if _resolve(stand_up_clip) == "":
+			_posture_mode = ""
+			_locomotion = "idle"
+			_play(idle_clip, blend_time)
+			posture_transition_finished.emit(false)
+			return
+		_posture_mode = "standing_up"
+		_play(stand_up_clip, blend_time)
+
+
+func _on_animation_finished(animation_name: StringName) -> void:
+	if _posture_mode != "standing_up" or str(animation_name) != _resolve(stand_up_clip):
+		return
+	_posture_mode = ""
+	_locomotion = "idle"
+	_play(idle_clip, blend_time)
+	posture_transition_finished.emit(false)
 
 
 func set_body_visible(is_visible: bool) -> void:

@@ -52,6 +52,7 @@ func _ready() -> void:
 	_test_camera_zoom()
 	_test_bounds()
 	_test_animation_binding()
+	await _test_hardware_input_events()
 	await _test_controller_movement()
 	await _test_modal_scrims()
 	_report()
@@ -330,7 +331,7 @@ func _test_controller_movement() -> void:
 	_check("keyboard movement advances the player", _body.global_position.z < start_z - 0.1,
 		"z %.2f -> %.2f" % [start_z, _body.global_position.z])
 	_check("walking stays at the configured indoor pace",
-		walk_speed > 1.8 and walk_speed <= float(_body.get("walk_speed")) + 0.05,
+		walk_speed > 1.0 and walk_speed <= float(_body.get("walk_speed")) + 0.05,
 		"planar speed %.2f m/s" % walk_speed)
 
 	# Reset to clear space: sprinting from the previous test's end position
@@ -339,7 +340,7 @@ func _test_controller_movement() -> void:
 	_body.velocity = Vector3.ZERO
 	Input.action_press("move_forward")
 	Input.action_press("sprint")
-	for _i in 14:
+	for _i in 20:
 		await get_tree().physics_frame
 	Input.action_release("sprint")
 	Input.action_release("move_forward")
@@ -361,6 +362,50 @@ func _test_controller_movement() -> void:
 		"speed %.2f -> %.2f m/s" % [walk_speed, float(_body.get("planar_speed"))])
 	_check("character returns to idle after stopping", idle_playing,
 		"playing '%s'" % (anim.current_animation if anim != null else "no animation player"))
+
+
+func _test_hardware_input_events() -> void:
+	var input_router := _body.get_node("InputRouter")
+	input_router.set("move_enabled", true)
+	_body.global_position = Vector3(0.4, 0.05, 2.15)
+	_body.velocity = Vector3.ZERO
+	var start_z := _body.global_position.z
+	var key := InputEventKey.new()
+	key.keycode = KEY_W
+	key.physical_keycode = KEY_W
+	key.pressed = true
+	Input.parse_input_event(key)
+	for _i in 24:
+		await get_tree().physics_frame
+	key.pressed = false
+	Input.parse_input_event(key)
+	for _i in 24:
+		await get_tree().physics_frame
+	_check("physical W key moves the player",
+		_body.global_position.z < start_z - 0.1,
+		"z %.2f -> %.2f" % [start_z, _body.global_position.z])
+
+	_body.global_position = Vector3(0.4, 0.05, 2.15)
+	_body.velocity = Vector3.ZERO
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	input_router.call("capture_mouse")
+	var start_yaw: float = float(_rig.get("yaw"))
+	var motion := InputEventMouseMotion.new()
+	motion.screen_relative = Vector2(45.0, 0.0)
+	input_router.call("_unhandled_input", motion)
+	input_router.call("_process", 1.0 / 60.0)
+	_check("captured mouse motion rotates the camera",
+		absf(wrapf(float(_rig.get("yaw")) - start_yaw, -PI, PI)) > 0.05,
+		"yaw %.3f -> %.3f" % [start_yaw, float(_rig.get("yaw"))])
+
+	input_router.call("release_mouse")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	input_router.call("_unhandled_input", click)
+	_check("world click re-captures the mouse",
+		bool(input_router.get("mouse_captured")),
+		"captured %s" % input_router.get("mouse_captured"))
 
 
 func _test_modal_scrims() -> void:

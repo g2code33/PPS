@@ -2,7 +2,7 @@
   "generated": "tools/player/validate_player_rig.py",
   "result": "PASS",
   "checks": {
-    "input_actions": 16,
+    "input_actions": 17,
     "legacy_actions_intact": true,
     "scripts": [
       "camera_rig",
@@ -11,7 +11,7 @@
       "player",
       "player_controller"
     ],
-    "signals_declared": 8,
+    "signals_declared": 9,
     "generated_numbers_checked": 12,
     "capsule": {
       "radius": 0.3,
@@ -74,7 +74,7 @@
       "LINEAR"
     ],
     "walk_keys": 32,
-    "character_bytes": 1157796,
+    "character_bytes": 1158296,
     "character_triangles": 8866
   },
   "errors": [],

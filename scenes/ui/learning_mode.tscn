@@ -39,6 +39,7 @@ theme_override_constants/margin_bottom = 28
 
 [node name="Column" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
+alignment = 1
 theme_override_constants/separation = 18
 
 [node name="Header" type="HBoxContainer" parent="SafeArea/Column"]
@@ -59,13 +60,13 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
 theme_override_font_sizes/font_size = 26
-text = "How would you like to practise?"
+text = "SELECT MODE"
 
 [node name="Step" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 13
-text = "01 / 03 · APPROACH"
+text = "01 / 03"
 
 [node name="Rule" type="ColorRect" parent="SafeArea/Column"]
 custom_minimum_size = Vector2(0, 2)
@@ -74,21 +75,19 @@ color = Color(0.949, 0.788, 0.298, 1)
 
 [node name="Cards" type="HBoxContainer" parent="SafeArea/Column"]
 layout_mode = 2
-size_flags_vertical = 3
 theme_override_constants/separation = 24
 alignment = 1
 
 [node name="GuidedCard" type="PanelContainer" parent="SafeArea/Column/Cards"]
 layout_mode = 2
-custom_minimum_size = Vector2(440, 340)
-size_flags_vertical = 3
+custom_minimum_size = Vector2(330, 250)
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Cards/GuidedCard"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="SafeArea/Column/Cards/GuidedCard/VBox"]
-custom_minimum_size = Vector2(56, 56)
+custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
 texture = ExtResource("4_i_guided")
 expand_mode = 1
@@ -99,14 +98,14 @@ size_flags_horizontal = 4
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
-text = "Guided Learning"
+text = "GUIDED"
 horizontal_alignment = 1
 
 [node name="Desc" type="Label" parent="SafeArea/Column/Cards/GuidedCard/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "A coach in your corner."
+text = ""
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 36)
 horizontal_alignment = 1
@@ -115,7 +114,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "PROMPTS · HINTS · FEEDBACK"
+text = ""
 autowrap_mode = 3
 horizontal_alignment = 1
 
@@ -126,19 +125,18 @@ size_flags_vertical = 3
 [node name="Select" type="Button" parent="SafeArea/Column/Cards/GuidedCard/VBox"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "Select Guided Learning"
+text = "START"
 
 [node name="IndependentCard" type="PanelContainer" parent="SafeArea/Column/Cards"]
 layout_mode = 2
-custom_minimum_size = Vector2(440, 340)
-size_flags_vertical = 3
+custom_minimum_size = Vector2(330, 250)
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Cards/IndependentCard"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="SafeArea/Column/Cards/IndependentCard/VBox"]
-custom_minimum_size = Vector2(56, 56)
+custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
 texture = ExtResource("5_i_indep")
 expand_mode = 1
@@ -149,14 +147,14 @@ size_flags_horizontal = 4
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
-text = "Independent Practice"
+text = "FREE"
 horizontal_alignment = 1
 
 [node name="Desc" type="Label" parent="SafeArea/Column/Cards/IndependentCard/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "Your call. Your pace."
+text = ""
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 36)
 horizontal_alignment = 1
@@ -165,7 +163,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "NO HINTS · FULL-WORKFLOW REVIEW"
+text = ""
 autowrap_mode = 3
 horizontal_alignment = 1
 
@@ -176,13 +174,13 @@ size_flags_vertical = 3
 [node name="Select" type="Button" parent="SafeArea/Column/Cards/IndependentCard/VBox"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "Select Independent Practice"
+text = "START"
 
 [node name="Footnote" type="Label" parent="SafeArea/Column"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 12
-text = "Same skills. Same scoring. Different coaching."
+text = ""
 autowrap_mode = 2
 horizontal_alignment = 1
 

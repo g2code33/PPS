@@ -1,4 +1,4 @@
-extends Node
+extends Node3D
 ## InteractionSystem — the single arbiter between "the player pressed use" and
 ## "an object did something".
 ##
@@ -153,6 +153,24 @@ func pick_up() -> Dictionary:
 	return result
 
 
+func pick_up_specific(obj: Node3D) -> Dictionary:
+	if obj == null or not is_instance_valid(obj):
+		return {"ok": false, "reason": "item no longer exists"}
+	if carried != null:
+		return {"ok": false, "reason": "hands are full"}
+	if carry_anchor == null:
+		return {"ok": false, "reason": "carry anchor unavailable"}
+	if not bool(obj.call("is_carryable")):
+		return {"ok": false, "reason": "this cannot be picked up"}
+	var result: Dictionary = obj.call("activate", player, "pick_up")
+	if bool(result.get("ok", false)):
+		carried = obj
+		_attach(carried)
+		carrying_changed.emit(carried)
+		action_completed.emit(obj, "pick_up", result)
+	return result
+
+
 ## Put the carried object down. `where` defaults to the object's own put_down
 ## action, which decides whether it returns to its slot or drops at the feet.
 func put_down() -> Dictionary:
@@ -248,7 +266,9 @@ func _attach(obj: Node3D) -> void:
 	# parent recorded so put_down can restore it exactly.
 	if carry_anchor == null:
 		return
-	var original: Variant = obj.get_meta("carry_origin", null)
+	var original: Variant = null
+	if obj.has_meta("carry_origin"):
+		original = obj.get_meta("carry_origin")
 	if original == null:
 		obj.set_meta("carry_origin", obj.get_parent())
 	obj.reparent(carry_anchor, false)
@@ -258,9 +278,11 @@ func _attach(obj: Node3D) -> void:
 
 
 func _detach(obj: Node3D) -> void:
-	var original: Node = obj.get_meta("carry_origin", null)
+	var original: Node = null
+	if obj.has_meta("carry_origin"):
+		original = obj.get_meta("carry_origin")
 	if original != null and is_instance_valid(original):
-		obj.reparent(original, false)
+		obj.reparent(original, true)
 	obj.remove_meta("carried")
 	_set_carried_visual(obj, false)
 

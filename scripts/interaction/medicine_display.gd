@@ -22,6 +22,8 @@ extends "res://scripts/interaction/interactable.gd"
 
 ## Restrict this display to a storage location id. Empty means "all stock".
 @export var location_id: String = ""
+## A physical shelf may cover both faces of one gondola.
+@export var location_ids: PackedStringArray = PackedStringArray()
 ## Restrict to a category ("rehydration", …). Empty means any.
 @export var category_filter: String = ""
 ## Behind the counter. The *prompt* says so; role enforcement is not this phase.
@@ -103,6 +105,8 @@ func _deselect() -> Dictionary:
 func select_medicine(medicine_id: String) -> Dictionary:
 	if database == null or not bool(database.call("has", medicine_id)):
 		return {"ok": false, "reason": "no such medicine"}
+	if not listed.has(medicine_id):
+		return {"ok": false, "reason": "medicine is not stocked on this shelf"}
 	selected = database.call("get_record", medicine_id)
 	actions_changed.emit()
 	return {"ok": true, "selected": medicine_id}
@@ -112,13 +116,22 @@ func _browse() -> Dictionary:
 	if database == null or inventory == null:
 		return {"ok": false, "reason": "stock records unavailable"}
 	var ids := PackedStringArray()
-	for mid in inventory.call("stocked_medicine_ids", location_id):
+	var locations := _allowed_locations()
+	if locations.is_empty():
+		locations.append_array(inventory.call("stocked_medicine_ids", ""))
+	else:
+		for shelf_location in locations:
+			for mid in inventory.call("stocked_medicine_ids", str(shelf_location)):
+				if not ids.has(str(mid)):
+					ids.append(str(mid))
+	for mid in ids.duplicate():
 		var rec: Resource = database.call("get_record", str(mid))
 		if rec == null:
+			ids.erase(str(mid))
 			continue
 		if category_filter != "" and str(rec.get("category")) != category_filter:
+			ids.erase(str(mid))
 			continue
-		ids.append(str(mid))
 	listed = ids
 	if ids.is_empty():
 		# Empty is a real answer. Say which shelf is empty rather than a blank.
@@ -170,12 +183,23 @@ func _check_stock() -> Dictionary:
 	if selected == null or inventory == null:
 		return {"ok": false, "reason": "nothing selected"}
 	var mid := str(selected.get("medicine_id"))
+	var total := 0
+	var available_batches: Array[Dictionary] = []
+	for batch in inventory.call("batches_of", mid):
+		var batch_id := str(batch.get("batch_id", ""))
+		if not _batch_is_here(batch_id):
+			continue
+		var quantity := int(inventory.call("quantity_of", batch_id))
+		if quantity <= 0:
+			continue
+		total += quantity
+		available_batches.append(batch)
 	return {
 		"ok": true,
 		"medicine_id": mid,
-		"total": int(inventory.call("total_for", mid)),
-		"locations": Array(inventory.call("locations_of", mid)),
-		"batches": inventory.call("batches_of", mid),
+		"total": total,
+		"locations": Array(_allowed_locations()),
+		"batches": available_batches,
 	}
 
 
@@ -188,7 +212,7 @@ func _check_expiry() -> Dictionary:
 	var out := {"expired": [], "expiring": []}
 	for bucket in ["expired", "expiring"]:
 		for entry in report.get(bucket, []):
-			if location_id == "" or _batch_is_here(str(entry.get("batch_id"))):
+			if _batch_is_here(str(entry.get("batch_id"))):
 				out[bucket].append(entry)
 	var found: int = out["expired"].size() + out["expiring"].size()
 	return {"ok": true, "expired": out["expired"], "expiring": out["expiring"],
@@ -214,7 +238,45 @@ func _batch_is_here(batch_id: String) -> bool:
 	# `batches` is a property, not a method: call() would fail at runtime.
 	var all: Dictionary = inventory.get("batches")
 	var b = all.get(batch_id, null)
-	return b != null and str(b.get("location_id")) == location_id
+	return b != null and _location_is_here(str(b.get("location_id", "")))
+
+
+func batch_for(medicine_id: String) -> String:
+	if inventory == null or not listed.has(medicine_id):
+		return ""
+	for batch in inventory.call("batches_of", medicine_id):
+		var batch_id := str(batch.get("batch_id", ""))
+		if _batch_is_here(batch_id) and int(inventory.call("quantity_of", batch_id)) > 0:
+			return batch_id
+	return ""
+
+
+func stock_count_for(medicine_id: String) -> int:
+	if inventory == null:
+		return 0
+	var count := 0
+	for batch in inventory.call("batches_of", medicine_id):
+		var batch_id := str(batch.get("batch_id", ""))
+		if _batch_is_here(batch_id):
+			count += int(inventory.call("quantity_of", batch_id))
+	return count
+
+
+func check_stock() -> Dictionary:
+	return _check_stock()
+
+
+func _allowed_locations() -> PackedStringArray:
+	if not location_ids.is_empty():
+		return location_ids
+	if location_id != "":
+		return PackedStringArray([location_id])
+	return PackedStringArray()
+
+
+func _location_is_here(candidate: String) -> bool:
+	var allowed := _allowed_locations()
+	return allowed.is_empty() or allowed.has(candidate)
 
 
 ## "" when the selected record may be shown clinically, otherwise the refusal.

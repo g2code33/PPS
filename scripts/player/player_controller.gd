@@ -16,14 +16,14 @@ extends CharacterBody3D
 
 @export_group("Movement")
 ## Responsive indoor pace for an easy-to-control third-person character.
-@export var walk_speed: float = 2.4
+@export var walk_speed: float = 1.45
 ## Sprint speed, available while the sprint action is held.
-@export var run_speed: float = 4.0
-@export var acceleration: float = 18.0
-@export var deceleration: float = 22.0
+@export var run_speed: float = 2.8
+@export var acceleration: float = 8.0
+@export var deceleration: float = 10.0
 ## How fast the body turns to face travel. High enough to feel responsive,
 ## low enough that the character does not snap-pivot in third person.
-@export var turn_speed: float = 14.0
+@export var turn_speed: float = 8.0
 
 @export_group("Physics")
 @export var gravity: float = 9.8
@@ -57,16 +57,27 @@ var visual: Variant = null
 var planar_speed: float = 0.0
 ## True while the capsule is standing on something.
 var is_grounded: bool = true
+var is_sitting: bool = false
 
 var _facing_yaw: float = 0.0
 var _airborne_time: float = 0.0
 var _was_grounded: bool = true
+var _saved_position: Vector3
+var _saved_visual_position: Vector3
+var _saved_visual_yaw: float
+var _saved_collision_layer: int
+var _saved_collision_mask: int
+var _standup_pending: bool = false
 
 @onready var _input: Variant = $InputRouter
 
 
 func _ready() -> void:
 	_facing_yaw = rotation.y
+	_saved_collision_layer = collision_layer
+	_saved_collision_mask = collision_mask
+	if visual != null and visual.has_signal("posture_transition_finished"):
+		visual.connect("posture_transition_finished", _on_posture_transition_finished)
 	# Invisible walls are a safety net, not a gameplay feature: the room's own
 	# collision should stop the player long before these clamp.
 	floor_max_angle = deg_to_rad(45.0)
@@ -75,6 +86,13 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if is_sitting:
+		velocity = Vector3.ZERO
+		planar_speed = 0.0
+		is_grounded = true
+		if visual != null and visual.has_method("set_locomotion"):
+			visual.set_locomotion(0.0, true, delta)
+		return
 	_input.call("sample_movement_intent")
 	_apply_gravity(delta)
 	_apply_jump()
@@ -83,6 +101,59 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_apply_step_up(delta)
 	_update_state(delta)
+
+
+func sit_at(seat_anchor: Node3D, eye_height: float) -> Dictionary:
+	if is_sitting or _standup_pending:
+		return {"ok": false, "reason": "already seated"}
+	_saved_position = global_position
+	_saved_visual_position = visual.position if visual != null else Vector3.ZERO
+	_saved_visual_yaw = visual.rotation.y if visual != null else 0.0
+	global_position = seat_anchor.global_position
+	if visual != null:
+		if visual.has_signal("posture_transition_finished") \
+				and not visual.is_connected("posture_transition_finished",
+					_on_posture_transition_finished):
+			visual.connect("posture_transition_finished", _on_posture_transition_finished)
+		visual.position.y -= 0.45
+		visual.rotation.y = seat_anchor.global_rotation.y - rotation.y
+	collision_layer = 0
+	collision_mask = 0
+	velocity = Vector3.ZERO
+	is_sitting = true
+	_input.move_enabled = false
+	if camera_rig != null and camera_rig.has_method("set_seated"):
+		camera_rig.call("set_seated", true, eye_height)
+	if visual != null and visual.has_method("set_seated"):
+		visual.call("set_seated", true)
+	return {"ok": true}
+
+
+func stand_from_seat() -> Dictionary:
+	if not is_sitting:
+		return {"ok": false, "reason": "not seated"}
+	global_position = _saved_position
+	if visual != null:
+		visual.position = _saved_visual_position
+		visual.rotation.y = _saved_visual_yaw
+	collision_layer = _saved_collision_layer
+	collision_mask = _saved_collision_mask
+	velocity = Vector3.ZERO
+	is_sitting = false
+	_standup_pending = true
+	if camera_rig != null and camera_rig.has_method("set_seated"):
+		camera_rig.call("set_seated", false, 0.0)
+	if visual != null and visual.has_method("set_seated"):
+		visual.call("set_seated", false)
+	else:
+		_on_posture_transition_finished(false)
+	return {"ok": true}
+
+
+func _on_posture_transition_finished(_seated: bool) -> void:
+	if _standup_pending:
+		_standup_pending = false
+		_input.move_enabled = true
 
 
 ## Climb a lip no taller than `step_height` without leaving the floor.
