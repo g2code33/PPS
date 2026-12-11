@@ -99,6 +99,18 @@ func toggle_shoulder_side() -> void:
 	shoulder_side = -shoulder_side
 
 
+## Apply player-facing view options from the settings overlay.
+func set_player_preferences(first_person: bool, fov: float) -> void:
+	fov_first_person = clampf(fov, 60.0, 95.0)
+	fov_third_person = clampf(fov, 60.0, 95.0)
+	if is_first_person != first_person:
+		is_first_person = first_person
+		_apply_perspective(false)
+		perspective_changed.emit(is_first_person)
+	else:
+		_apply_perspective(false)
+
+
 func set_seated(seated: bool, eye_height: float) -> void:
 	_is_seated = seated
 	if seated:

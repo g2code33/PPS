@@ -10,27 +10,27 @@ extends Node
 ##   * Saved player choice (user://graphics.cfg) always wins.
 ##   * Otherwise the tier is picked from the GPU name: integrated Intel HD/UHD 5xx-6xx
 ##     starts at LOW, a mid-range GPU at HIGH, and a discrete high-end GPU at ULTRA.
-##   * Any tier can be chosen by the player; "ULTRA_4K" renders at native 4K output
-##     and is only offered as an option, never picked automatically.
+##   * Any tier can be chosen by the player; display resolution is selected
+##     independently in the options menu.
 ##
 ## Tiers are not verified in Godot in this environment; the numbers are conservative
 ## starting points to be tuned on real hardware.
 
 signal tier_changed(tier: int)
 
-enum Tier { LOW, MEDIUM, HIGH, ULTRA, ULTRA_4K }
+enum Tier { LOW, MEDIUM, HIGH, ULTRA, ULTRA_PLUS }
 
-const TIER_NAMES := ["Low (Intel HD 520)", "Medium", "High", "Ultra", "Ultra 4K"]
+const TIER_NAMES := ["Low · Intel HD 520", "Medium", "High", "Ultra", "Ultra+"]
 const SAVE_PATH := "user://graphics.cfg"
 
 # scale: 3D render scale (1.0 = native). msaa: 0/2/4. shadow: atlas px, 0 = off.
 # shadow_filter: 0 none, 1 PCF5, 2 PCF13. fps: frame cap (0 = uncapped/vsync).
 const SETTINGS := {
-	Tier.LOW:      {"scale": 0.75, "msaa": 0, "shadow": 1024, "shadow_filter": 0, "fps": 30},
+	Tier.LOW:      {"scale": 0.75, "msaa": 0, "shadow": 1024, "shadow_filter": 0, "fps": 60},
 	Tier.MEDIUM:   {"scale": 0.85, "msaa": 0, "shadow": 2048, "shadow_filter": 1, "fps": 60},
 	Tier.HIGH:     {"scale": 1.00, "msaa": 2, "shadow": 2048, "shadow_filter": 1, "fps": 60},
 	Tier.ULTRA:    {"scale": 1.00, "msaa": 4, "shadow": 4096, "shadow_filter": 2, "fps": 0},
-	Tier.ULTRA_4K: {"scale": 1.00, "msaa": 4, "shadow": 4096, "shadow_filter": 2, "fps": 0},
+	Tier.ULTRA_PLUS: {"scale": 1.00, "msaa": 4, "shadow": 4096, "shadow_filter": 2, "fps": 0},
 }
 
 var tier: int = Tier.MEDIUM
@@ -66,6 +66,7 @@ func set_tier(new_tier: int) -> void:
 
 
 func apply(new_tier: int) -> void:
+	new_tier = clampi(new_tier, Tier.LOW, Tier.ULTRA_PLUS)
 	tier = new_tier
 	var s: Dictionary = SETTINGS[new_tier]
 	var vp := get_viewport()
@@ -96,7 +97,7 @@ func _load_saved() -> int:
 	if cfg.load(SAVE_PATH) != OK:
 		return -1
 	var t: int = cfg.get_value("graphics", "tier", -1)
-	return t if t >= 0 and t <= Tier.ULTRA_4K else -1
+	return t if t >= 0 and t <= Tier.ULTRA_PLUS else -1
 
 
 func _save(t: int) -> void:

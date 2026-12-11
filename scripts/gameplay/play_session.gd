@@ -32,10 +32,11 @@ var _shelf_panel: CanvasLayer
 
 func _ready() -> void:
 	# The overlay lives outside the player, so it is given the router explicitly
-	# rather than reaching into another scene's internals by node path.
-	var router: Node = _player.get_node_or_null("Body/InputRouter")
-	if router != null:
-		_settings.call("bind", router)
+		# rather than reaching into another scene's internals by node path.
+		var router: Node = _player.get_node_or_null("Body/InputRouter")
+		var rig: Node = _player.get_node_or_null("Body/CameraRig")
+		if router != null:
+			_settings.call("bind", router, rig)
 		_pause.call("bind", router)
 		_patients.call("bind_input_router", router)
 	else:
@@ -52,10 +53,9 @@ func _ready() -> void:
 	# the HUD never owns a screen of its own.
 	if _hud.has_signal("menu_requested"):
 		_hud.connect("menu_requested", Callable(_pause, "toggle"))
-	if _hud.has_signal("perspective_requested"):
-		_hud.connect("perspective_requested", Callable(self, "_on_perspective_requested"))
-	var rig: Node = _player.get_node_or_null("Body/CameraRig")
-	if rig != null and rig.has_signal("perspective_changed"):
+		if _hud.has_signal("perspective_requested"):
+			_hud.connect("perspective_requested", Callable(self, "_on_perspective_requested"))
+		if rig != null and rig.has_signal("perspective_changed"):
 		rig.connect("perspective_changed", Callable(_hud, "set_perspective"))
 		_hud.call("set_perspective", bool(rig.get("is_first_person")))
 

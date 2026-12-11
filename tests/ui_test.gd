@@ -102,7 +102,25 @@ func test_settings_categories_toggle() -> void:
 	settings.get_node("SafeArea/Column/Tabs/SoundTab").emit_signal("pressed")
 	_check(audio.visible and not display.visible and not controls.visible,
 		"sound tab returns to audio options")
+	_check(settings.get_node("SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow/QualityOption") is OptionButton,
+		"display settings expose graphics quality")
+	var graphics_quality: Node = root.get_node("GraphicsQuality")
+	var initial_tier: int = int(graphics_quality.get("tier"))
+	settings.call("_on_quality_selected", 2)
+	_check(int(graphics_quality.get("tier")) == 2,
+		"graphics quality selection applies at runtime")
+	graphics_quality.call("set_tier", initial_tier)
+	_check(settings.get_node("SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow/WindowOption") is OptionButton,
+		"display settings expose window mode")
+	_check(settings.get_node("SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow/ResolutionOption") is OptionButton,
+		"display settings expose resolution")
 	settings.free()
+	var player_settings := (load("res://scenes/ui/player_settings.tscn") as PackedScene).instantiate()
+	_check(player_settings.get_node_or_null("Panel/Margin/VBox/ViewRow/DefaultView") is OptionButton,
+		"gameplay camera settings expose perspective preference")
+	_check(player_settings.get_node_or_null("Panel/Margin/VBox/FovRow/FovSlider") is HSlider,
+		"gameplay camera settings expose field of view")
+	player_settings.free()
 
 
 func test_hud_contract() -> void:

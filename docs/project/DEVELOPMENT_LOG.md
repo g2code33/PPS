@@ -5,6 +5,22 @@ verified** — never what was intended.
 
 ---
 
+## 2026-12-11 — Gameplay presentation and real settings uplift
+
+**Goal.** Make player-facing graphics and camera options functional, and simplify the pharmacy light rig to improve material definition within the Compatibility-renderer budget.
+
+**Done.** Created branch `manus/pps-visual-settings-uplift`. Added live graphics-quality, fullscreen/windowed, and window-resolution controls to the display menu; fixed the misleading “Ultra 4K” preset label (display resolution is now independent) and aligned Low's cap with the documented 60 fps target; preserved unrelated saved UI/display preferences when changing UI scale or reduced motion; added persisted, live first-/third-person default and field-of-view controls to the gameplay camera overlay; connected the overlay to the camera rig; disabled seven redundant hand-placed lights so the scene uses its five fixture emitters, two focused clinical/consultation accents, and one directional sun; extended UI regression assertions.
+
+**Verified.** `tests/ui_test.gd` → **49 checks, 0 failed**, including runtime tier selection and presence of the new display/camera controls. `tools/validate_assets.py` → **PASS, 0 errors, 229 existing warnings**.
+
+**Not verified.** The headless engine has an empty `.godot/imported/` cache, so resource/scene errors occur despite the source assets being present; the editor import also reports no Blender executable. The player walk test therefore cannot establish gameplay/render correctness in this environment. `tools/ui/validate_ui.py` reports one existing false-positive on the dynamic medicine path `res://assets/pack/%s.glb` plus parser-unavailable warnings. No in-engine visual review, owner-hardware frame-time measurement, or performance claim was made. The light balance requires a manual visual check after opening the project in Godot with its assets imported.
+
+**Measured.** No GPU measurements. No frame rate or draw-call improvement is claimed.
+
+**Next.** Open the branch in Godot 4.7.2 with Blender configured; inspect the public aisle, dispensing counter, and consultation zone; confirm the light balance and window controls; then profile on Intel HD 520 and iterate the 3D asset/material pass based on those captures.
+
+---
+
 ## 2026-12-06 — Phase 1: Repository audit & foundation establishment
 
 ### A. Repository audit

@@ -222,6 +222,62 @@ theme_override_font_sizes/font_size = 19
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
 text = "Display & motion"
 
+[node name="QualityRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="QualityLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Graphics quality"
+
+[node name="QualityOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(220, 40)
+size_flags_horizontal = 3
+
+[node name="QualityNote" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+text = "Choose a preset for your hardware. Low is recommended for integrated graphics."
+autowrap_mode = 2
+
+[node name="WindowRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="WindowLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Window mode"
+
+[node name="WindowOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(220, 40)
+size_flags_horizontal = 3
+
+[node name="ResolutionRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ResolutionLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow"]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+text = "Window resolution"
+
+[node name="ResolutionOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow"]
+layout_mode = 2
+custom_minimum_size = Vector2(220, 40)
+size_flags_horizontal = 3
+
+[node name="ResolutionNote" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+text = "Select a display size. Higher resolutions need more GPU power."
+autowrap_mode = 2
+
 [node name="ScaleRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
 layout_mode = 2
 theme_override_constants/separation = 12
@@ -281,3 +337,6 @@ autowrap_mode = 2
 [connection signal="toggled" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/MuteRow/Mute" to="." method="_on_mute_toggled"]
 [connection signal="item_selected" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ScaleRow/ScaleOption" to="." method="_on_scale_selected"]
 [connection signal="toggled" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/MotionRow/ReducedMotion" to="." method="_on_reduced_motion_toggled"]
+[connection signal="item_selected" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow/QualityOption" to="." method="_on_quality_selected"]
+[connection signal="item_selected" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow/WindowOption" to="." method="_on_window_mode_selected"]
+[connection signal="item_selected" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow/ResolutionOption" to="." method="_on_resolution_selected"]

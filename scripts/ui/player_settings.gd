@@ -24,6 +24,9 @@ const SETTINGS_PATH := "user://player_settings.cfg"
 const SCHEMA_VERSION := 1
 
 var _input: Node = null
+var _rig: Node = null
+var _default_first_person: bool = false
+var _camera_fov: float = 72.0
 var _restore_look_enabled: bool = true
 var _restore_move_enabled: bool = true
 var _restore_mouse_mode: int = Input.MOUSE_MODE_CAPTURED
@@ -36,6 +39,9 @@ var _restore_mouse_mode: int = Input.MOUSE_MODE_CAPTURED
 @onready var _close: Button = $Panel/Margin/VBox/Buttons/Resume
 @onready var _reset: Button = $Panel/Margin/VBox/Buttons/Reset
 @onready var _status: Label = $Panel/Margin/VBox/Status
+@onready var _default_view: OptionButton = $Panel/Margin/VBox/ViewRow/DefaultView
+@onready var _fov: HSlider = $Panel/Margin/VBox/FovRow/FovSlider
+@onready var _fov_value: Label = $Panel/Margin/VBox/FovRow/FovValue
 
 
 func _ready() -> void:
@@ -47,8 +53,17 @@ func _ready() -> void:
 	_stick.min_value = 0.5
 	_stick.max_value = 6.0
 	_stick.step = 0.1
+	_fov.min_value = 60.0
+	_fov.max_value = 95.0
+	_fov.step = 1.0
+	_default_view.add_item("Third-person")
+	_default_view.add_item("First-person")
+	_fov.set_value_no_signal(_camera_fov)
+	_default_view.select(1 if _default_first_person else 0)
 	_sensitivity.value_changed.connect(_on_value_changed)
 	_stick.value_changed.connect(_on_value_changed)
+	_fov.value_changed.connect(_on_camera_option_changed)
+	_default_view.item_selected.connect(_on_camera_option_changed)
 	_invert.toggled.connect(_on_invert_toggled)
 	_close.pressed.connect(close)
 	_reset.pressed.connect(_on_reset_pressed)
@@ -57,8 +72,9 @@ func _ready() -> void:
 
 ## The router is injected by the player scene, so this layer has no node-path
 ## dependency on the rig and can be dropped into any scene that owns a router.
-func bind(router: Node) -> void:
+func bind(router: Node, camera_rig: Node = null) -> void:
 	_input = router
+	_rig = camera_rig
 	if _input != null:
 		var settings: Dictionary = _input.call("current_settings")
 		_sensitivity.set_value_no_signal(float(settings.get("mouse_sensitivity", 1.0)))
@@ -66,6 +82,7 @@ func bind(router: Node) -> void:
 		_invert.set_pressed_no_signal(bool(settings.get("invert_y", false)))
 		_refresh_labels()
 		_status.text = ""
+	_apply_camera_preferences()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -122,14 +139,34 @@ func _on_reset_pressed() -> void:
 	_sensitivity.set_value_no_signal(1.0)
 	_stick.set_value_no_signal(2.4)
 	_invert.set_pressed_no_signal(false)
+	_default_first_person = false
+	_camera_fov = 72.0
+	_default_view.select(0)
+	_fov.set_value_no_signal(_camera_fov)
 	_status.text = "Defaults restored."
 	if _input != null:
 		_input.call("apply_settings", _current())
+	_apply_camera_preferences()
 
 
 func _refresh_labels() -> void:
 	# A number, not a bar: "1.4x" is actionable, "two thirds along" is not.
 	_sensitivity_value.text = "%.2fx" % _sensitivity.value
+	_fov_value.text = "%d°" % int(_fov.value)
+
+
+func _on_camera_option_changed(_value: Variant = null) -> void:
+	if _rig == null:
+		return
+	_default_first_person = _default_view.selected == 1
+	_camera_fov = _fov.value
+	_refresh_labels()
+	_apply_camera_preferences()
+
+
+func _apply_camera_preferences() -> void:
+	if _rig != null:
+		_rig.call("set_player_preferences", _default_first_person, _camera_fov)
 
 
 func _current() -> Dictionary:
@@ -137,6 +174,8 @@ func _current() -> Dictionary:
 		"mouse_sensitivity": _sensitivity.value,
 		"invert_y": _invert.button_pressed,
 		"stick_sensitivity": _stick.value,
+		"first_person_default": _default_view.selected == 1,
+		"fov": _fov.value,
 	}
 
 
@@ -166,10 +205,16 @@ func load_settings() -> void:
 		"mouse_sensitivity": float(cfg.get_value("camera", "mouse_sensitivity", 1.0)),
 		"invert_y": bool(cfg.get_value("camera", "invert_y", false)),
 		"stick_sensitivity": float(cfg.get_value("camera", "stick_sensitivity", 2.4)),
+		"first_person_default": bool(cfg.get_value("camera", "first_person_default", false)),
+		"fov": float(cfg.get_value("camera", "fov", 72.0)),
 	}
 	_sensitivity.set_value_no_signal(clampf(float(settings["mouse_sensitivity"]), 0.2, 3.0))
 	_stick.set_value_no_signal(clampf(float(settings["stick_sensitivity"]), 0.5, 6.0))
 	_invert.set_pressed_no_signal(bool(settings["invert_y"]))
+	_default_first_person = bool(settings["first_person_default"])
+	_camera_fov = clampf(float(settings["fov"]), 60.0, 95.0)
+	_default_view.select(1 if _default_first_person else 0)
+	_fov.set_value_no_signal(_camera_fov)
 	_refresh_labels()
 	if _input != null:
 		_input.call("apply_settings", settings)

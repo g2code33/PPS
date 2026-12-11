@@ -538,6 +538,8 @@ shape = SubResource("Box_F23")
 
 [node name="Lighting" type="Node3D" parent="."]
 
+; Keep the five fixture lights plus two task accents and the sun as the full rig.
+; These legacy fill copies overlap the fixture emitters and flatten material detail.
 [node name="Light_Sun" type="DirectionalLight3D" parent="Lighting"]
 transform = Transform3D(0.88295, -0.36995, 0.28904, 0, 0.61566, 0.78801, -0.46947, -0.69577, 0.5436, 0, 6, 0)
 light_color = Color(1.0, 0.931, 0.872, 1)
@@ -547,6 +549,7 @@ directional_shadow_mode = 0
 
 [node name="Light_L2_ceiling_public_west" type="OmniLight3D" parent="Lighting"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 3.05, 1.7)
+visible = false
 light_color = Color(1.0, 0.894, 0.808, 1)
 light_energy = 1.600
 omni_range = 6.5
@@ -554,6 +557,7 @@ shadow_enabled = false
 
 [node name="Light_L3_ceiling_public_east" type="OmniLight3D" parent="Lighting"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 3.05, 1.7)
+visible = false
 light_color = Color(1.0, 0.894, 0.808, 1)
 light_energy = 1.600
 omni_range = 6.5
@@ -561,6 +565,7 @@ shadow_enabled = false
 
 [node name="Light_L4_ceiling_dispensing" type="OmniLight3D" parent="Lighting"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.85, -1.15)
+visible = false
 light_color = Color(1.0, 0.909, 0.834, 1)
 light_energy = 2.027
 omni_range = 5.5
@@ -568,6 +573,7 @@ shadow_enabled = false
 
 [node name="Light_L5_ceiling_dispensing_west" type="OmniLight3D" parent="Lighting"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 2.85, -1.15)
+visible = false
 light_color = Color(1.0, 0.909, 0.834, 1)
 light_energy = 1.600
 omni_range = 5
@@ -591,6 +597,7 @@ shadow_enabled = false
 
 [node name="Light_L8_otc_accent" type="SpotLight3D" parent="Lighting"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 3.55, 2.95, 1.7)
+visible = false
 light_color = Color(1.0, 0.894, 0.808, 1)
 light_energy = 1.913
 spot_range = 4.4
@@ -599,6 +606,7 @@ shadow_enabled = false
 
 [node name="Light_L9_staff_workspace" type="OmniLight3D" parent="Lighting"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 2.95, -2.6)
+visible = false
 light_color = Color(1.0, 0.894, 0.808, 1)
 light_energy = 1.173
 omni_range = 4.6
@@ -606,6 +614,7 @@ shadow_enabled = false
 
 [node name="Light_L10_storage" type="OmniLight3D" parent="Lighting"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.95, -2.6)
+visible = false
 light_color = Color(1.0, 0.894, 0.808, 1)
 light_energy = 0.960
 omni_range = 4
