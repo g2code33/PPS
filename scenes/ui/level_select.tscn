@@ -62,13 +62,13 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
 theme_override_font_sizes/font_size = 26
-text = "SELECT LEVEL"
+text = "CHOOSE YOUR CHALLENGE"
 
 [node name="Step" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 13
-text = "02 / 03"
+text = "02 / 03  ·  YOUR SUPPORT CAN CHANGE ANY TIME"
 
 [node name="Rule" type="ColorRect" parent="SafeArea/Column"]
 custom_minimum_size = Vector2(0, 2)
@@ -107,7 +107,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = ""
+text = "Build confidence with focused cases and clear, guided support."
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 80)
 horizontal_alignment = 1
@@ -155,7 +155,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = ""
+text = "Handle layered histories and competing details with steady support."
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 80)
 horizontal_alignment = 1
@@ -203,7 +203,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = ""
+text = "Work through complex cases and high-stakes decisions with less support."
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 80)
 horizontal_alignment = 1
@@ -228,7 +228,7 @@ text = "START"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 12
-text = ""
+text = "Profiles describe case complexity, not academic year. You can switch levels whenever you like."
 autowrap_mode = 2
 horizontal_alignment = 1
 

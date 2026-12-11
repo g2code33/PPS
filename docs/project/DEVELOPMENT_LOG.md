@@ -5,6 +5,22 @@ verified** — never what was intended.
 
 ---
 
+## 2026-12-11 — Game-centered cinematic UI follow-up
+
+**Goal.** Give the practice flow a stronger game identity, clearer choices and more immediate interaction feedback.
+
+**Done.** Added a generated pharmacy backdrop (`assets/ui/pps_menu_backdrop_cinematic.jpg`) to the shared cinematic screen shell and tuned its dark grade; refreshed common panels, gold focus/hover states, pointer cues, short button scaling and UI hover/confirm/back sounds; rewrote the title, mode, level and encounter-selection prompts and descriptions; made the level hint allowance reflect Guided versus Independent mode; rebuilt scenario cards as brief-led case files with a `BEGIN CASE` action and first-action focus; carried the game shell and palette into Help and Progress. Recorded the artwork generator, free-tier/date provenance and the official Manus Help Center use-rights statement in `production/ASSET_REGISTER.md`. Added UI smoke assertions for the game-first prompt, backdrop reference, mode-specific hints, case actions and initial focus.
+
+**Verified.** `godot --headless --path . --script res://tests/ui_test.gd` ran under Godot 4.7.2 and reported **57 checks, 0 failed**; the new guided/independent hint and case-focus assertions passed. `tools/validate_assets.py` → **PASS, 0 errors, 229 warnings** (the existing primitive-count warnings). `git diff --check` was clean at review.
+
+**Not verified.** Godot's headless `--import` did not populate the empty `.godot/imported/` cache, even after a clean-cache retry. The UI test run therefore logged missing imported `.ctex` resources for existing icons and could not load the new JPEG as a `Texture2D`; the 57 assertion passes are not an image-import or rendered-appearance sign-off. No screenshot, visual layout/contrast check, audio playback check, full game launch, input-device test or gameplay/performance validation was completed. The static UI validator still reports its known false positive for `res://assets/pack/%s.glb` and parser-unavailable warnings; `gdlint` is not installed. The editor's import scan also reports that Blender is not configured.
+
+**Measured.** Backdrop: **1600 × 900**, **315,500 bytes**. No frame-time, rendering or performance measurement.
+
+**Next.** Import and preview the branch in Godot 4.7.2 with a populated resource cache; visually inspect the 1280 × 720 menu flow and confirm keyboard/controller focus, hover/click feedback and readability before calling the artwork integrated.
+
+---
+
 ## 2026-12-11 — Gameplay presentation and real settings uplift
 
 **Goal.** Make player-facing graphics and camera options functional, and simplify the pharmacy light rig to improve material definition within the Compatibility-renderer budget.

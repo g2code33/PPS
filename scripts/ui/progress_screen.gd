@@ -11,6 +11,7 @@ const MILESTONES_PATH := "res://data/learning/milestones.json"
 const RECENT_ROWS := 8
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
 const COMPETENCY_AREAS := [
 	"information_gathering", "communication", "clinical_reasoning", "medicine_knowledge",
@@ -27,6 +28,7 @@ const COMPETENCY_AREAS := [
 
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
+	MenuStyle.apply(self)
 	$SafeArea/Column/Header/Back.grab_focus()
 	var record := _load_json(PROGRESS_PATH)
 	var attempts: Array = record.get("attempts", [])
@@ -34,11 +36,14 @@ func _ready() -> void:
 	_build_summary(attempts, record)
 	_build_milestones(attempts)
 	_build_recent(attempts)
+	MenuStyle.fade_in(self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
+		if _kit != null:
+			_kit.call("play", "ui_back")
 		_on_back_pressed()
 
 
@@ -58,6 +63,7 @@ func _clear(container: Container) -> void:
 func _stat_card(title: String, value: String, caption: String) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	MenuStyle.style_panel(card)
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 2)
 	card.add_child(vbox)
@@ -65,19 +71,19 @@ func _stat_card(title: String, value: String, caption: String) -> PanelContainer
 	var heading := Label.new()
 	heading.text = title.to_upper()
 	heading.add_theme_font_size_override("font_size", 11)
-	heading.add_theme_color_override("font_color", Color(0.31, 0.357, 0.384, 1))
+	heading.add_theme_color_override("font_color", MenuStyle.MUTED)
 	vbox.add_child(heading)
 
 	var body := Label.new()
 	body.text = value
 	body.add_theme_font_size_override("font_size", 26)
-	body.add_theme_color_override("font_color", Color(0.059, 0.42, 0.31, 1))
+	body.add_theme_color_override("font_color", MenuStyle.GOLD)
 	vbox.add_child(body)
 
 	var foot := Label.new()
 	foot.text = caption
 	foot.add_theme_font_size_override("font_size", 11)
-	foot.add_theme_color_override("font_color", Color(0.31, 0.357, 0.384, 1))
+	foot.add_theme_color_override("font_color", MenuStyle.MUTED)
 	foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(foot)
 	return card
@@ -118,28 +124,29 @@ func _milestone_card(milestone: Dictionary, achieved: bool) -> PanelContainer:
 	var card := PanelContainer.new()
 	card.custom_minimum_size = Vector2(250, 120)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	MenuStyle.style_panel(card)
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 4)
 	card.add_child(vbox)
 
 	var badge := Label.new()
-	badge.text = "ACHIEVED" if achieved else "NOT YET"
+	badge.text = "EARNED" if achieved else "NOT YET"
 	badge.add_theme_font_size_override("font_size", 10)
 	badge.add_theme_color_override("font_color",
-		Color(0.059, 0.42, 0.31, 1) if achieved else Color(0.31, 0.357, 0.384, 1))
+		MenuStyle.GOLD if achieved else MenuStyle.MUTED)
 	vbox.add_child(badge)
 
 	var title := Label.new()
 	title.text = str(milestone.get("label", "Milestone"))
 	title.add_theme_font_size_override("font_size", 14)
-	title.add_theme_color_override("font_color", Color(0.122, 0.149, 0.165, 1))
+	title.add_theme_color_override("font_color", MenuStyle.PAPER)
 	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(title)
 
 	var desc := Label.new()
 	desc.text = str(milestone.get("description", ""))
 	desc.add_theme_font_size_override("font_size", 11)
-	desc.add_theme_color_override("font_color", Color(0.31, 0.357, 0.384, 1))
+	desc.add_theme_color_override("font_color", MenuStyle.MUTED)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	vbox.add_child(desc)
 	return card
@@ -229,7 +236,7 @@ func _build_recent(attempts: Array) -> void:
 		var line := Label.new()
 		line.text = "Complete any encounter to see it here."
 		line.add_theme_font_size_override("font_size", 13)
-		line.add_theme_color_override("font_color", Color(0.31, 0.357, 0.384, 1))
+		line.add_theme_color_override("font_color", MenuStyle.MUTED)
 		_recent.add_child(line)
 		return
 	var shown := 0
@@ -242,6 +249,7 @@ func _build_recent(attempts: Array) -> void:
 
 func _attempt_row(attempt: Dictionary) -> PanelContainer:
 	var card := PanelContainer.new()
+	MenuStyle.style_panel(card)
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 18)
 	card.add_child(hbox)
@@ -255,7 +263,7 @@ func _attempt_row(attempt: Dictionary) -> PanelContainer:
 	score_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	score_label.add_theme_font_size_override("font_size", 22)
 	score_label.add_theme_color_override("font_color",
-		Color(0.71, 0.2, 0.2, 1) if capped else Color(0.059, 0.42, 0.31, 1))
+		Color(1.0, 0.42, 0.36, 1) if capped else MenuStyle.GOLD)
 	hbox.add_child(score_label)
 
 	var meta := VBoxContainer.new()
@@ -266,7 +274,7 @@ func _attempt_row(attempt: Dictionary) -> PanelContainer:
 	var title := Label.new()
 	title.text = str(attempt.get("scenario_id", "encounter"))
 	title.add_theme_font_size_override("font_size", 14)
-	title.add_theme_color_override("font_color", Color(0.122, 0.149, 0.165, 1))
+	title.add_theme_color_override("font_color", MenuStyle.PAPER)
 	meta.add_child(title)
 
 	var caption := Label.new()
@@ -277,12 +285,10 @@ func _attempt_row(attempt: Dictionary) -> PanelContainer:
 	caption.text = "%s · %s · %s%s" % [mode, level, when, flag]
 	caption.add_theme_font_size_override("font_size", 11)
 	caption.add_theme_color_override("font_color",
-		Color(0.71, 0.2, 0.2, 1) if capped else Color(0.31, 0.357, 0.384, 1))
+		Color(1.0, 0.42, 0.36, 1) if capped else MenuStyle.MUTED)
 	meta.add_child(caption)
 	return card
 
 
 func _on_back_pressed() -> void:
-	if _kit != null:
-		_kit.call("play", "ui_back")
-	get_tree().change_scene_to_file(BACK)
+	await MenuStyle.transition_to(get_tree(), BACK)

@@ -60,13 +60,13 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
 theme_override_font_sizes/font_size = 26
-text = "SELECT MODE"
+text = "CHOOSE YOUR PRACTICE"
 
 [node name="Step" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 13
-text = "01 / 03"
+text = "01 / 03  ·  HOW DO YOU WANT TO PLAY?"
 
 [node name="Rule" type="ColorRect" parent="SafeArea/Column"]
 custom_minimum_size = Vector2(0, 2)
@@ -98,14 +98,14 @@ size_flags_horizontal = 4
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
-text = "GUIDED"
+text = "GUIDED PRACTICE"
 horizontal_alignment = 1
 
 [node name="Desc" type="Label" parent="SafeArea/Column/Cards/GuidedCard/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = ""
+text = "Take the shift one decision at a time, with prompts and hints along the way."
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 36)
 horizontal_alignment = 1
@@ -114,7 +114,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = ""
+text = "STEP-BY-STEP SUPPORT  ·  HINTS INCLUDED"
 autowrap_mode = 3
 horizontal_alignment = 1
 
@@ -125,7 +125,7 @@ size_flags_vertical = 3
 [node name="Select" type="Button" parent="SafeArea/Column/Cards/GuidedCard/VBox"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "START"
+text = "CHOOSE GUIDED"
 
 [node name="IndependentCard" type="PanelContainer" parent="SafeArea/Column/Cards"]
 layout_mode = 2
@@ -147,14 +147,14 @@ size_flags_horizontal = 4
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
-text = "FREE"
+text = "INDEPENDENT PRACTICE"
 horizontal_alignment = 1
 
 [node name="Desc" type="Label" parent="SafeArea/Column/Cards/IndependentCard/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = ""
+text = "Run the encounter your way. Make your calls independently, then review a full debrief."
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 36)
 horizontal_alignment = 1
@@ -163,7 +163,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = ""
+text = "NO HINTS  ·  FULL DEBRIEF AFTER THE SHIFT"
 autowrap_mode = 3
 horizontal_alignment = 1
 
@@ -174,13 +174,13 @@ size_flags_vertical = 3
 [node name="Select" type="Button" parent="SafeArea/Column/Cards/IndependentCard/VBox"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "START"
+text = "GO INDEPENDENT"
 
 [node name="Footnote" type="Label" parent="SafeArea/Column"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 12
-text = ""
+text = "Both modes develop the same competencies. Choose a style that fits your practice today."
 autowrap_mode = 2
 horizontal_alignment = 1
 

@@ -16,7 +16,7 @@ Single source of truth for asset provenance and licensing.
 | --- | --- |
 | `asset_id` | Canonical ID per `ASSET_STANDARD.md` §3 |
 | `name` | Human-readable name |
-| `category` | `ARCH` `FLOOR` `DOOR` `FURN` `SHELF` `PACK` `EQUIP` `ELEC` `CHAR` `PROP` `LIGHT` `SIGN` `SW` `AUD` |
+| `category` | `ARCH` `FLOOR` `DOOR` `FURN` `SHELF` `PACK` `EQUIP` `ELEC` `CHAR` `PROP` `LIGHT` `SIGN` `SW` `AUD` `UI` |
 | `source` | URL or library the asset came from |
 | `creator` | Generator, artist or provider |
 | `location` | File path in this repository |
@@ -379,3 +379,14 @@ changes, the obligation is recorded here immediately and honoured on the Credits
    neutral stand-ins.
 3. **Public source release** — if the repository is ever made public, raw Mixamo files must
    be absent from history, not merely deleted in a later commit.
+
+
+## UI artwork (game shell)
+
+| asset_id | Name | Category | Source | Creator | Location | Licence | Attribution | Commercial | Modifications | Acquired | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `PPS_UI_MENU_BACKDROP` | Cinematic community-pharmacy menu backdrop | UI | Manus image generator (Seedream 5.5; free tier; generated 2026-12-11) | Manus image model, directed by PPS project owner | `assets/ui/pps_menu_backdrop_cinematic.jpg` | Manus Help Center says users own generated outputs and may use them personally or commercially, subject to applicable law and third-party rights; not a Creative Commons licence | No (the cited FAQ identifies no credit requirement; no reference image was supplied) | Yes per the official FAQ, subject to law and third-party rights | AI-generated from a text brief; downscaled to 1600 × 900 and saved as quality-90 JPEG | 2026-12-11 | approved |
+
+**Terms checked 2026-12-11.** The official Manus Help Center article [“Do I own the assets (websites/images/videos/slides) generated via Manus?”](https://help.manus.im/en/articles/13125514-do-i-own-the-assets-websites-images-videos-slides-generated-via-manus) states that users own generated content for personal or commercial use, while cautioning that AI outputs may not be unique or legally protectable and need review for copyright/legal compliance. This entry records those stated output rights, not a legal opinion; re-check the service terms before a commercial release.
+
+**Engine check outstanding:** Godot 4.7.2's headless import cache could not be generated in this environment, so texture import and rendered appearance have not been verified; `approved` here records source/use-term clearance only.

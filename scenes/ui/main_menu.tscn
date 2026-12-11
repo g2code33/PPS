@@ -98,19 +98,19 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 18
-text = "YOUR PHARMACY"
-visible = false
+text = "READY FOR YOUR SHIFT?"
+visible = true
 
 [node name="MenuSub" type="Label" parent="MenuColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.72, 0.79, 0.75, 1)
 theme_override_font_sizes/font_size = 14
-text = "Choose how you want to begin."
+text = "Step into a community pharmacy and work the counter."
 autowrap_mode = 2
-visible = false
+visible = true
 
 [node name="NewPractice" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 56)
+custom_minimum_size = Vector2(412, 60)
 layout_mode = 2
 icon = ExtResource("4_i_new")
 text = "Enter the pharmacy"

@@ -1,9 +1,8 @@
 extends Control
 ## Main menu — the front door of the practice.
 ##
-## Navigation is plain: every button is focusable, Escape does nothing here
-## (there is nowhere "back" from the menu), and every transition plays one
-## quiet click. Settings, help and progress are separate scenes.
+## Every action is focusable, transitions are short and skippable, and the
+## continue action is enabled only when a previous practice exists.
 
 const LEARNING_MODE := "res://scenes/ui/learning_mode.tscn"
 const PLAY := "res://scenes/gameplay/pharmacy_play.tscn"
@@ -17,7 +16,6 @@ const PROGRESS_JSON := "user://progress.json"
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
-@onready var _kit: Node = $AudioKit
 @onready var _continue_button: Button = $MenuColumn/ContinuePractice
 
 
@@ -31,7 +29,7 @@ func _ready() -> void:
 
 func _style_menu() -> void:
 	MenuStyle.apply(self)
-	MenuStyle.style_button($MenuColumn/NewPractice, true)
+	MenuStyle.style_button($MenuColumn/NewPractice, true, $AudioKit)
 
 
 func _play_intro() -> void:
@@ -49,12 +47,6 @@ func _play_intro() -> void:
 	tween.tween_property($BrandColumn, "position", brand_position, 0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
-## Continue is only meaningful once the student has something to continue: a
-## chosen encounter (pps_encounter.cfg) or at least one recorded attempt
-## (progress.json). There is no mid-encounter save yet — continuing means
-## "re-enter the practice room with your last selection", not resuming a
-## half-finished consultation. When there is nothing, say so instead of
-## offering a button that does the same as New practice.
 func _refresh_continue() -> void:
 	var has_selection := false
 	var cfg := ConfigFile.new()
@@ -63,14 +55,12 @@ func _refresh_continue() -> void:
 	var has_progress := FileAccess.file_exists(PROGRESS_JSON)
 	_continue_button.disabled = not (has_selection or has_progress)
 	if _continue_button.disabled:
-		_continue_button.tooltip_text = "Nothing to continue yet — choose New practice first."
+		_continue_button.tooltip_text = "Nothing to continue yet — choose Start a shift first."
 	else:
 		_continue_button.tooltip_text = "Re-enter the practice room with your last selection."
 
 
 func _go(path: String) -> void:
-	if _kit != null:
-		_kit.call("play", "ui_confirm")
 	await MenuStyle.transition_to(get_tree(), path)
 
 
@@ -95,6 +85,4 @@ func _on_help_pressed() -> void:
 
 
 func _on_quit_pressed() -> void:
-	if _kit != null:
-		_kit.call("play", "ui_back")
 	get_tree().quit()

@@ -34,6 +34,8 @@ func _initialize() -> void:
 func _run_tests() -> void:
 	test_every_ui_scene_instantiates()
 	test_opening_flow_has_cinematic_backdrop()
+	test_game_first_menu_copy_and_backdrop_asset()
+	test_level_hints_and_case_card_focus()
 	test_settings_categories_toggle()
 	test_hud_contract()
 	test_pause_menu_opens_without_router()
@@ -83,6 +85,67 @@ func test_opening_flow_has_cinematic_backdrop() -> void:
 			_check(scene.get_node_or_null("Column/Continue") is Button,
 				"splash exposes a visible continue action")
 		scene.free()
+
+
+func test_game_first_menu_copy_and_backdrop_asset() -> void:
+	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	var title := menu.get_node("MenuColumn/MenuTitle") as Label
+	_check(title.visible and title.text == "READY FOR YOUR SHIFT?",
+		"main menu opens on an explicit game-first shift prompt")
+	var backdrop := menu.get_node("CinematicBackdrop/Pharmacy") as TextureRect
+	var backdrop_scene := FileAccess.get_file_as_string("res://scenes/ui/cinematic_backdrop.tscn")
+	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop_cinematic.jpg")
+		and "pps_menu_backdrop_cinematic.jpg" in backdrop_scene,
+		"cinematic backdrop references the checked-in pharmacy artwork")
+	_check(backdrop != null, "main menu contains the cinematic pharmacy image layer")
+	menu.free()
+
+
+func test_level_hints_and_case_card_focus() -> void:
+	const ENCOUNTER_PATH := "user://pps_encounter.cfg"
+	var had_original := FileAccess.file_exists(ENCOUNTER_PATH)
+	var original_text := FileAccess.get_file_as_string(ENCOUNTER_PATH) if had_original else ""
+	var config := ConfigFile.new()
+	config.set_value("encounter", "mode", "guided")
+	config.set_value("encounter", "level", "foundation")
+	config.save(ENCOUNTER_PATH)
+	var guided := (load("res://scenes/ui/level_select.tscn") as PackedScene).instantiate()
+	root.add_child(guided)
+	_check(guided.get_node("SafeArea/Column/Cards/FoundationCard/VBox/Hints").text == "6 HINTS",
+		"guided foundation practice displays its hint allowance")
+	guided.free()
+
+	config.set_value("encounter", "mode", "independent")
+	config.save(ENCOUNTER_PATH)
+	var independent := (load("res://scenes/ui/level_select.tscn") as PackedScene).instantiate()
+	root.add_child(independent)
+	_check(independent.get_node("SafeArea/Column/Cards/FoundationCard/VBox/Hints").text
+		== "NO HINTS  ·  INDEPENDENT",
+		"independent practice clearly removes hints")
+	independent.free()
+
+	config.set_value("encounter", "mode", "")
+	config.set_value("encounter", "level", "")
+	config.save(ENCOUNTER_PATH)
+	var cases := (load("res://scenes/ui/scenario_select.tscn") as PackedScene).instantiate()
+	root.add_child(cases)
+	var rows := cases.get_node("SafeArea/Column/Scroll/CardCenter/Rows") as GridContainer
+	_check(rows.get_child_count() > 0, "case selection builds scenario cards from data")
+	if rows.get_child_count() > 0:
+		var begin := rows.get_child(0).find_child("BeginCase", true, false) as Button
+		_check(begin != null and begin.text == "BEGIN CASE",
+			"case cards expose a clear begin action")
+		_check(begin != null and root.gui_get_focus_owner() == begin,
+			"keyboard focus starts on the first case action")
+	cases.free()
+
+	if had_original:
+		var restore := FileAccess.open(ENCOUNTER_PATH, FileAccess.WRITE)
+		if restore != null:
+			restore.store_string(original_text)
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(ENCOUNTER_PATH))
 
 
 func test_settings_categories_toggle() -> void:

@@ -1,9 +1,9 @@
 [gd_scene load_steps=4 format=3]
 
-[ext_resource type="Texture2D" path="res://assets/ui/pps_menu_backdrop.png" id="1_image"]
+[ext_resource type="Texture2D" path="res://assets/ui/pps_menu_backdrop_cinematic.jpg" id="1_image"]
 
 [sub_resource type="Shader" id="Shader_grade"]
-code = "shader_type canvas_item;\n\nvoid fragment() {\n\tfloat left_panel = 1.0 - smoothstep(0.24, 0.82, UV.x);\n\tfloat vignette = smoothstep(0.30, 0.96, distance(UV, vec2(0.5)));\n\tfloat alpha = 0.24 + left_panel * 0.54 + vignette * 0.16;\n\tCOLOR = vec4(0.008, 0.018, 0.016, clamp(alpha, 0.0, 0.92));\n}"
+code = "shader_type canvas_item;\n\nvoid fragment() {\n\tfloat left_panel = 1.0 - smoothstep(0.24, 0.82, UV.x);\n\tfloat vignette = smoothstep(0.30, 0.96, distance(UV, vec2(0.5)));\n\tfloat alpha = 0.50 + left_panel * 0.27 + vignette * 0.08;\n\tCOLOR = vec4(0.008, 0.018, 0.016, clamp(alpha, 0.0, 0.82));\n}"
 
 [sub_resource type="ShaderMaterial" id="Material_grade"]
 shader = SubResource("Shader_grade")

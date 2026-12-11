@@ -60,13 +60,13 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
 theme_override_font_sizes/font_size = 26
-text = "SELECT CASE"
+text = "CHOOSE YOUR ENCOUNTER"
 
 [node name="Step" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 13
-text = "03 / 03"
+text = "03 / 03  ·  CHOOSE THE CASE YOU WANT TO RUN"
 
 [node name="ModeSummary" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
@@ -99,7 +99,7 @@ theme_override_constants/v_separation = 18
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "NO CASES AVAILABLE"
+text = "NO CASES MATCH THIS PRACTICE SETUP"
 autowrap_mode = 2
 visible = false
 horizontal_alignment = 1

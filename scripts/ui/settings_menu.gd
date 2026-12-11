@@ -97,6 +97,8 @@ func _on_controls_tab_pressed() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		get_viewport().set_input_as_handled()
+		if _kit != null:
+			_kit.call("play", "ui_back")
 		_on_back_pressed()
 
 
@@ -201,6 +203,4 @@ func _save_display_preferences() -> void:
 
 
 func _on_back_pressed() -> void:
-	if _kit != null:
-		_kit.call("play", "ui_back")
 	await MenuStyle.transition_to(get_tree(), BACK)
