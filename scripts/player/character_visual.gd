@@ -1,10 +1,9 @@
 extends Node3D
 ## CharacterVisual — plays the approved PPS animation clips from locomotion state.
 ##
-## The clips are authored in `tools/characters/rig_spec.py` and exported as glTF
-## animations named `PPS_CHAR_ANIM_<CLIP>`. The cast shares one skeleton, so the
-## same clip set drives every character; this script only ever needs the subset a
-## *player* needs — idle, walk, turn — plus a fallback for the rest.
+## Imported glTF clips may use PPS canonical names or source names such as `idle`.
+## This controller resolves either form, and forces the three locomotion clips to
+## loop because glTF imports do not reliably preserve loop flags.
 ##
 ## Clip choice is by speed band with hysteresis, not by a single threshold. A
 ## single threshold at exactly walk speed makes the cycle chatter between idle
@@ -57,12 +56,12 @@ func _ready() -> void:
 	if _anim == null:
 		push_warning("CharacterVisual: no AnimationPlayer under the character model")
 		return
-	_bind_clip(idle_clip)
-	_bind_clip(walk_clip)
-	_bind_clip(run_clip)
-	_bind_clip(turn_clip)
-	_bind_clip(sitting_clip)
-	_bind_clip(stand_up_clip)
+	_bind_clip(idle_clip, true)
+	_bind_clip(walk_clip, true)
+	_bind_clip(run_clip, true)
+	_bind_clip(turn_clip, false, false)
+	_bind_clip(sitting_clip, false, false)
+	_bind_clip(stand_up_clip, false, false)
 	_anim.animation_finished.connect(_on_animation_finished)
 	set_body_visible(body_visible)
 	_play(idle_clip, 0.0)
@@ -81,22 +80,31 @@ func _find_animation_player(node: Node) -> AnimationPlayer:
 ## Imported glTF animations arrive either under their authored name or with the
 ## resource's prefix. Accept both rather than guessing, and say so loudly if a
 ## clip is genuinely absent — a silently missing walk cycle is a T-pose slide.
-func _bind_clip(clip_name: String) -> bool:
-	if _anim.has_animation(clip_name):
+func _bind_clip(clip_name: String, loop: bool = false, required: bool = true) -> bool:
+	var resolved := _resolve(clip_name)
+	if resolved != "":
+		if loop:
+			var animation := _anim.get_animation(resolved)
+			animation.loop_mode = Animation.LOOP_LINEAR
 		return true
-	for candidate in _anim.get_animation_list():
-		if clip_name in candidate:
-			return true
-	push_warning("CharacterVisual: clip '%s' not found in %s"
-		% [clip_name, _anim.get_animation_list()])
+	if required:
+		push_warning("CharacterVisual: clip '%s' not found in %s"
+			% [clip_name, _anim.get_animation_list()])
 	return false
 
 
 func _resolve(clip_name: String) -> String:
 	if _anim != null and _anim.has_animation(clip_name):
 		return clip_name
+	var canonical := clip_name.to_lower()
+	var wanted := clip_name.to_lower()
+	if wanted.begins_with("pps_char_anim_"):
+		wanted = wanted.trim_prefix("pps_char_anim_")
 	for candidate in _anim.get_animation_list():
-		if clip_name in candidate:
+		var normalized := candidate.to_lower()
+		if normalized == canonical or normalized.ends_with("::" + canonical) \
+				or normalized == wanted or normalized.ends_with("::" + wanted) \
+				or normalized.ends_with("/" + wanted):
 			return candidate
 	return ""
 

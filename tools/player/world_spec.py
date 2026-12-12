@@ -241,6 +241,16 @@ PLAYER = {
     "coyote_time": 0.12,
 }
 
+# The supplied pharmacist GLB is Z-up and exported at a larger scale than PPS.
+# These values were checked with Godot GLTFDocument parsing; the resulting model
+# bounds are approximately 1.649 m tall. Keep them in the shared spec so the
+# generated player scene and its validator cannot silently drift apart.
+CHARACTER_VISUAL = {
+    "rotation_degrees": (-90.0, 180.0, 0.0),
+    "scale": 0.2,
+    "measured_height_m": 1.649,
+}
+
 CAMERA = {
     "start_first_person": False, # show the full 3D avatar immediately
     "fp_fov": 75.0,              # comfortable at 1.62 m in a 10x7 m room

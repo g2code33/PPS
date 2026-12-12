@@ -245,15 +245,16 @@ stage-3 in-engine import, which is the other condition for `integrated`.
 
 ## 9. Characters and animation
 
-> **P08 patient-cast production is paused, not complete.** The playable pharmacist is a
-> self-authored Blender model with procedural animation and is integrated separately.
+> **P08 patient-cast production is paused, not complete.** The playable pharmacist is
+> sourced from the owner's Drive: a Tripo-generated skinned model with embedded
+> Mixamo-style locomotion clips. Its import, scale and clip structure are being checked.
 > The remaining rows below are seeded from the animation plan and carry provisional
 > Mixamo licences. Placeholder geometry in `assets/char/` is not a finished patient
 > cast. No raw Mixamo file is committed.
 
 | asset_id | Name | Category | Source | Creator | Location | Licence | Attribution | Commercial | Modifications | Acquired | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `PPS_CHAR_PHARMACIST` | Pharmacist | CHAR | n/a — procedural Blender | PPS | `production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb` | self-authored | No | Yes | rigged and animated in Blender; Godot import and movement tests pass | 2026-12-10 | integrated |
+| `PPS_CHAR_PHARMACIST` | Pharmacist | CHAR | Tripo Starter (paid), exported 2026-12-12; owner Drive `PPS/MANUS/GAME PPS` | PPS owner via Tripo; Adobe Mixamo clips | `production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb` | Tripo Terms §5.2.2 (paid content); Adobe Mixamo FAQ | No attribution required per cited terms | Yes | 65-joint skinned mesh; 18,891 triangles; 3 embedded 1024 px textures; idle/walk/run; measured 1.649 m after scene transform. Direct Godot GLTFDocument parse passed; no rendered validation claimed. | 2026-12-12 | integrated — owner confirmed Starter tier, export date, and repository/game use |
 | `PPS_CHAR_PATIENT_ADULT` | Adult patient | CHAR | local production | PPS | `assets/char/PPS_CHAR_PATIENT_ADULT.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
 | `PPS_CHAR_PATIENT_ELDERLY` | Elderly patient | CHAR | local production | PPS | `assets/char/PPS_CHAR_PATIENT_ELDERLY.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
 | `PPS_CHAR_PATIENT_CHILD` | Child patient (accompanied) | CHAR | local production | PPS | `assets/char/PPS_CHAR_PATIENT_CHILD.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
