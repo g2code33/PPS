@@ -62,6 +62,7 @@ ENGINE_METHODS = {
     "has_animation", "get_animation_list", "play", "stop", "seek", "queue",
     "is_playing", "current_animation", "animation_finished",
     "get_children", "get_child", "get_node", "get_node_or_null", "has_method",
+    "get_animation", "has_signal", "is_connected",
     "get_meta", "set_meta", "is_in_group", "add_to_group", "get_tree", "call",
     "set", "get", "connect", "emit_signal", "move_and_slide", "move_and_collide",
     "is_on_floor", "snap_to_target", "global_transform", "translated",
@@ -322,4 +323,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
-

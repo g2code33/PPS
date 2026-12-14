@@ -2,11 +2,13 @@ extends SceneTree
 ## UI smoke tests. Run with:
 ##   godot --headless --path . --script res://tests/ui_test.gd
 
+const SPLASH_SCENE := "res://scenes/ui/splash.tscn"
+const LEVEL_SELECT_SCENE := "res://scenes/ui/level_select.tscn"
 const SCENES := [
-	"res://scenes/ui/splash.tscn",
+	SPLASH_SCENE,
 	"res://scenes/ui/main_menu.tscn",
 	"res://scenes/ui/learning_mode.tscn",
-	"res://scenes/ui/level_select.tscn",
+	LEVEL_SELECT_SCENE,
 	"res://scenes/ui/scenario_select.tscn",
 	"res://scenes/ui/settings_menu.tscn",
 	"res://scenes/ui/help.tscn",
@@ -21,6 +23,7 @@ const SCENES := [
 	"res://scenes/ui/dispensing_panel.tscn",
 	"res://scenes/ui/player_settings.tscn",
 ]
+const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 
 
 var _checks: int = 0
@@ -34,6 +37,7 @@ func _initialize() -> void:
 func _run_tests() -> void:
 	test_every_ui_scene_instantiates()
 	test_opening_flow_has_cinematic_backdrop()
+	await test_splash_transition_guard_and_reduced_motion()
 	test_game_first_menu_copy_and_backdrop_asset()
 	test_level_hints_and_case_card_focus()
 	test_settings_categories_toggle()
@@ -71,7 +75,7 @@ func test_every_ui_scene_instantiates() -> void:
 
 func test_opening_flow_has_cinematic_backdrop() -> void:
 	for path in [
-		"res://scenes/ui/splash.tscn",
+		SPLASH_SCENE,
 		"res://scenes/ui/main_menu.tscn",
 		"res://scenes/ui/learning_mode.tscn",
 		"res://scenes/ui/level_select.tscn",
@@ -85,6 +89,35 @@ func test_opening_flow_has_cinematic_backdrop() -> void:
 			_check(scene.get_node_or_null("Column/Continue") is Button,
 				"splash exposes a visible continue action")
 		scene.free()
+
+
+func test_splash_transition_guard_and_reduced_motion() -> void:
+	var previous_motion := UiSettings.reduced_motion()
+	UiSettings.set_reduced_motion(false)
+	var splash := (load(SPLASH_SCENE) as PackedScene).instantiate()
+	root.add_child(splash)
+	await process_frame
+	var continue_button := splash.get_node("Column/Continue") as Button
+	_check(root.gui_get_focus_owner() == continue_button,
+		"splash focuses Continue after entering the scene tree")
+	_check(bool(splash.call("_try_start_transition")),
+		"splash accepts its first transition request")
+	_check(not bool(splash.call("_try_start_transition")),
+		"splash rejects repeated transition requests")
+	_check((splash.get_node("Column/Continue") as Button).disabled,
+		"splash disables Continue while transitioning")
+	splash.free()
+
+	UiSettings.set_reduced_motion(true)
+	var reduced := (load(SPLASH_SCENE) as PackedScene).instantiate()
+	root.add_child(reduced)
+	await process_frame
+	var reduced_column := reduced.get_node("Column") as Control
+	_check(reduced_column.modulate.a == 1.0
+		and reduced_column.scale.is_equal_approx(Vector2.ONE),
+		"reduced motion keeps the splash entrance static and readable")
+	reduced.free()
+	UiSettings.set_reduced_motion(previous_motion)
 
 
 func test_game_first_menu_copy_and_backdrop_asset() -> void:
@@ -110,7 +143,7 @@ func test_level_hints_and_case_card_focus() -> void:
 	config.set_value("encounter", "mode", "guided")
 	config.set_value("encounter", "level", "foundation")
 	config.save(ENCOUNTER_PATH)
-	var guided := (load("res://scenes/ui/level_select.tscn") as PackedScene).instantiate()
+	var guided := (load(LEVEL_SELECT_SCENE) as PackedScene).instantiate()
 	root.add_child(guided)
 	_check(guided.get_node("SafeArea/Column/Cards/FoundationCard/VBox/Hints").text == "6 HINTS",
 		"guided foundation practice displays its hint allowance")
@@ -118,7 +151,7 @@ func test_level_hints_and_case_card_focus() -> void:
 
 	config.set_value("encounter", "mode", "independent")
 	config.save(ENCOUNTER_PATH)
-	var independent := (load("res://scenes/ui/level_select.tscn") as PackedScene).instantiate()
+	var independent := (load(LEVEL_SELECT_SCENE) as PackedScene).instantiate()
 	root.add_child(independent)
 	_check(independent.get_node("SafeArea/Column/Cards/FoundationCard/VBox/Hints").text
 		== "NO HINTS  ·  INDEPENDENT",
@@ -165,7 +198,8 @@ func test_settings_categories_toggle() -> void:
 	settings.get_node("SafeArea/Column/Tabs/SoundTab").emit_signal("pressed")
 	_check(audio.visible and not display.visible and not controls.visible,
 		"sound tab returns to audio options")
-	_check(settings.get_node("SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow/QualityOption") is OptionButton,
+	_check(settings.get_node(
+		"SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow/QualityOption") is OptionButton,
 		"display settings expose graphics quality")
 	var graphics_quality: Node = root.get_node("GraphicsQuality")
 	var initial_tier: int = int(graphics_quality.get("tier"))
@@ -173,9 +207,11 @@ func test_settings_categories_toggle() -> void:
 	_check(int(graphics_quality.get("tier")) == 2,
 		"graphics quality selection applies at runtime")
 	graphics_quality.call("set_tier", initial_tier)
-	_check(settings.get_node("SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow/WindowOption") is OptionButton,
+	_check(settings.get_node(
+		"SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow/WindowOption") is OptionButton,
 		"display settings expose window mode")
-	_check(settings.get_node("SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow/ResolutionOption") is OptionButton,
+	_check(settings.get_node(
+		"SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow/ResolutionOption") is OptionButton,
 		"display settings expose resolution")
 	settings.free()
 	var player_settings := (load("res://scenes/ui/player_settings.tscn") as PackedScene).instantiate()

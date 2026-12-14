@@ -77,6 +77,14 @@ class Report:
         self.warnings.append(f"{where}: {msg}")
 
 
+def resource_path_exists(root: Path, ref: str) -> bool:
+    relative = ref.removeprefix("res://")
+    if "%s" in relative:
+        pattern = relative.replace("%s", "*")
+        return any(root.glob(pattern))
+    return (root / relative).exists()
+
+
 def check_scene(path: Path, report: Report, root: Path) -> None:
     text = path.read_text(encoding="utf-8")
     rel = path.relative_to(root)
@@ -151,8 +159,7 @@ def check_script(path: Path, report: Report, root: Path) -> None:
     rel = path.relative_to(root)
     text = path.read_text(encoding="utf-8")
     for ref in set(RES_REF.findall(text)):
-        target = root / ref[len("res://"):]
-        if not target.exists():
+        if not resource_path_exists(root, ref):
             report.error(rel, f"referenced path does not exist: {ref}")
 
     gdparse = shutil.which("gdparse")

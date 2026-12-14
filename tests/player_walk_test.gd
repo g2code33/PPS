@@ -217,7 +217,7 @@ func _test_perspective_switch() -> void:
 	_check("toggle does not move the player", moved < 0.001, "moved %.4f m" % moved)
 
 	var body_visible: bool = _player.get_node("Body/Visual/ModelSlot").visible
-	_check("body hidden in first person, shown in third", body_visible == not current,
+	_check("body hidden in first person, shown in third", body_visible == (not current),
 		"visual visible=%s" % body_visible)
 
 	_rig.call("toggle_perspective")

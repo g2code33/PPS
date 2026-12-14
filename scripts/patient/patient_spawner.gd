@@ -88,10 +88,10 @@ func _ready() -> void:
 		var err := register_scenario(str(sid))
 		if err != "":
 			push_error("PatientSpawner: cannot register '%s': %s" % [str(sid), err])
-	stage_all()
 	var console := get_node_or_null(console_path)
 	if console != null and console.has_method("bind"):
 		console.call("bind", self)
+	stage_all()
 	# The first patient is already standing in the waiting area; the student calls
 	# them over. Calling automatically would start a conversation the student has
 	# not walked up to.
@@ -197,7 +197,9 @@ func _make_session(doc: Dictionary, visible_now: bool) -> Node:
 	view.set_script(load(VIEW_SCRIPT))
 	view.name = "Patient_" + str(doc.get("patient", {}).get("patient_id", "unknown"))
 	add_child(view)
-	var bind_err: String = view.call("bind", str(doc.get("hero_character", "")))
+	var profile: Dictionary = doc.get("patient", {})
+	var bind_err: String = view.call(
+		"bind", str(doc.get("hero_character", "")), profile)
 	if bind_err != "":
 		# Report and drop the slot. A placeholder body would be a lie about who is
 		# standing there, so there is no fallback model.

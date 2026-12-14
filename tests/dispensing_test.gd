@@ -1,19 +1,9 @@
 extends SceneTree
 ## GDScript-side tests for the dispensing engine and workflow.
 ##
-## **These have never been executed.** There is no Godot binary in the build
-## environment for this phase, so this file is written against the engines' APIs
-## and reviewed by hand, but no run has happened. Do not cite it as passing.
-##
-## Its Python counterpart `tools/dispensing/test_dispensing.py` *has* run: 178
-## checks, 11 mutation tests. This file exists so the same behaviour can be
-## re-checked the moment a Godot binary is available, and so a divergence between
-## the two implementations shows up as a failure rather than as a wrong answer to a
-## student.
-##
-## Run (when Godot exists):
-##   godot --headless --script tests/dispensing_test.gd
-## and expect `DISPENSING TESTS: PASS`.
+## The setup is deferred until the SceneTree is ready so the medicine and inventory
+## services load their JSON data before the rules are exercised.
+## Run with: godot --headless --path . --script res://tests/dispensing_test.gd
 
 const RULES := "res://scripts/dispensing/dispensing_rules.gd"
 const WORKFLOW := "res://scripts/dispensing/dispensing_workflow.gd"
@@ -30,7 +20,11 @@ var _inv: Node
 var _rules: Node
 
 
-func _init() -> void:
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+
+func _run_tests() -> void:
 	_db = load(MEDICINE_DB).new()
 	root.add_child(_db)
 	_inv = load(INVENTORY).new()
@@ -44,6 +38,7 @@ func _init() -> void:
 	_check(_inv.get("batches").size() > 0, "no inventory batches loaded")
 
 	_test_every_request()
+	_test_prescription_shape_and_route_evidence()
 	_test_legal_rules_have_quotes()
 	_test_workflow_order()
 	_test_workflow_refuses_non_proceed()
@@ -102,6 +97,152 @@ func _test_every_request() -> void:
 				or str(f.get("category", "")) == "documentation"
 			_check(traceable, "%s: finding '%s' has no basis"
 				% [path, str(f.get("check_id", ""))])
+
+
+func _test_prescription_shape_and_route_evidence() -> void:
+	var source_records: Dictionary = _db.get("source_records")
+	var records: Dictionary = _db.get("records")
+	_check(source_records.size() == records.size() and not source_records.is_empty(),
+		"medicine database retains one source record per normalized medicine")
+	var source_medicine: Dictionary = source_records.get("paracetamol_500_tablet", {})
+	_check(source_medicine.get("route", []) is Array,
+		"source record preserves its original route evidence")
+	var approved_routes: Array = source_medicine.get("route", [])
+	if approved_routes.is_empty():
+		_fail("paracetamol source record has no route evidence for route tests")
+		return
+
+	var fixture_record := {
+		"medicine_id": "route_fixture",
+		"strength_text": "",
+		"dosage_form": "",
+		"route": approved_routes,
+	}
+	var matching := {"findings": []}
+	_rules.call("_check_strength_and_form", matching,
+		{"line": 1, "route": str(approved_routes[0])}, fixture_record)
+	var matched_route := _route_finding(matching["findings"])
+	_check(matched_route.get("severity") == "ok" and bool(matched_route.get("passed", false)),
+		"a route listed in the source record passes")
+
+	var mismatched := {"findings": []}
+	_rules.call("_check_strength_and_form", mismatched,
+		{"line": 1, "route": "route-not-approved"}, fixture_record)
+	var mismatched_route := _route_finding(mismatched["findings"])
+	_check(mismatched_route.get("severity") == "blocking"
+		and not bool(mismatched_route.get("passed", true)),
+		"a route absent from the source record is blocked")
+
+	var omitted := {"findings": []}
+	_rules.call("_check_strength_and_form", omitted, {"line": 1}, fixture_record)
+	var omitted_route := _route_finding(omitted["findings"])
+	_check(omitted_route.get("severity") == "not_checked"
+		and not bool(omitted_route.get("passed", true)),
+		"a missing prescription route is unresolved")
+
+	var no_evidence_record := {"medicine_id": "route_fixture", "route": []}
+	var no_evidence := {"findings": []}
+	_rules.call("_check_strength_and_form", no_evidence,
+		{"line": 1, "route": str(approved_routes[0])}, no_evidence_record)
+	var no_evidence_route := _route_finding(no_evidence["findings"])
+	_check(no_evidence_route.get("severity") == "not_checked"
+		and not bool(no_evidence_route.get("passed", true)),
+		"a missing approved-route list is unresolved")
+
+	var malformed := {
+		"request_id": "malformed-line-regression",
+		"request_type": "prescription",
+		"prescription": {"items": ["not a medicine object"]},
+	}
+	var malformed_result: Dictionary = _rules.call("assess", malformed)
+	_check(str(malformed_result.get("outcome", "")) == "request_clarification",
+		"malformed prescription structure returns for clarification")
+	var structure_found := false
+	var legality_found := false
+	var downstream_unresolved := false
+	for finding in malformed_result.get("findings", []):
+		if str(finding.get("check_id", "")) == "rx_structure" and not bool(finding.get("passed", true)):
+			structure_found = true
+		if str(finding.get("category", "")) == "legality":
+			legality_found = true
+		if (str(finding.get("check_id", "")) == "dose_check"
+				and str(finding.get("severity", "")) == "not_checked"):
+			downstream_unresolved = true
+	_check(structure_found, "malformed line produces a structural finding")
+	_check(not legality_found, "malformed prescription does not reach legality dereferences")
+	_check(downstream_unresolved, "malformed prescription leaves dose check unresolved")
+	var malformed_nested := {
+		"request_id": "malformed-nested-line-regression",
+		"request_type": "prescription",
+		"prescription": {"items": [{
+			"medicine_id": "paracetamol_500_tablet",
+			"dose": "not a dose object",
+		}]},
+	}
+	var nested_result: Dictionary = _rules.call("assess", malformed_nested)
+	var nested_structure_found := false
+	var nested_legality_found := false
+	for finding in nested_result.get("findings", []):
+		if str(finding.get("check_id", "")) == "rx_structure":
+			nested_structure_found = true
+		if str(finding.get("category", "")) == "legality":
+			nested_legality_found = true
+	_check(nested_structure_found,
+		"malformed nested dose field produces a structural finding")
+	_check(not nested_legality_found,
+		"nested malformed prescription does not reach legality checks")
+	var malformed_numeric := {
+		"request_id": "malformed-numeric-regression",
+		"request_type": "prescription",
+		"prescription": {"items": [{
+			"medicine_id": "paracetamol_500_tablet",
+			"dose": {"amount": "not-a-number", "unit": "tablets"},
+			"quantity": {"value": 20, "unit": "tablets"},
+			"frequency": {"times_per_day": 1},
+			"duration": {"days": 20},
+		}]},
+	}
+	var numeric_result: Dictionary = _rules.call("assess", malformed_numeric)
+	var numeric_structure_found := false
+	var numeric_legality_found := false
+	for finding in numeric_result.get("findings", []):
+		if str(finding.get("check_id", "")) == "rx_structure":
+			numeric_structure_found = true
+		if str(finding.get("category", "")) == "legality":
+			numeric_legality_found = true
+	_check(numeric_structure_found, "nonnumeric dose amount is rejected in preflight")
+	_check(not numeric_legality_found,
+		"nonnumeric nested dose does not reach legality checks")
+
+	var incomplete := _load_request(REQ_DIR + "/req_rx_incomplete_amoxicillin.json")
+	var invalid_rx: Dictionary = incomplete.get("prescription", {})
+	invalid_rx["signed"] = false
+	incomplete["prescription"] = invalid_rx
+	var invalid_result: Dictionary = _rules.call("assess", incomplete)
+	var legality_index := -1
+	var validity_index := -1
+	var invalid_dose_unresolved := false
+	var invalid_findings: Array = invalid_result.get("findings", [])
+	for i in invalid_findings.size():
+		var finding: Dictionary = invalid_findings[i]
+		if str(finding.get("category", "")) == "legality" and legality_index < 0:
+			legality_index = i
+		if str(finding.get("category", "")) == "validity" and validity_index < 0:
+			validity_index = i
+		if (str(finding.get("check_id", "")) == "dose_check"
+				and str(finding.get("severity", "")) == "not_checked"):
+			invalid_dose_unresolved = true
+	_check(legality_index >= 0 and validity_index > legality_index,
+		"well-shaped prescription still checks legality before validity")
+	_check(invalid_dose_unresolved,
+		"well-shaped but invalid prescription does not reach dose checks")
+
+
+func _route_finding(findings: Array) -> Dictionary:
+	for finding in findings:
+		if finding is Dictionary and str(finding.get("check_id", "")) == "route_is_approved":
+			return finding
+	return {}
 
 
 ## Every legal rule must carry a verbatim quote and a source that exists.

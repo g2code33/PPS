@@ -37,6 +37,9 @@ SCN_DIR = ROOT / "data" / "scenarios" / "records"
 SCHEMA = ROOT / "data" / "scenarios" / "schema" / "scenario.schema.json"
 EXPORTS = ROOT / "production_assets" / "exports" / "characters"
 REPORT = ROOT / "docs" / "production" / "SCENARIO_VALIDATION.json"
+CHARACTER_PROFILES = {
+    "PPS_CHAR_PATIENT_ADULT_M": {"sex": "male", "age_min": 18, "age_max": 64},
+}
 
 sys.path.insert(0, str(ROOT / "tools" / "medicine"))
 import validate_medicine_data as MV  # noqa: E402
@@ -196,6 +199,19 @@ def check_scenario(doc: dict) -> None:
     for field in ("patient_id", "display_name", "age", "sex"):
         if field not in pat:
             error(where, f"patient.{field} is missing")
+    model_profile = CHARACTER_PROFILES.get(hero)
+    age = pat.get("age")
+    age_matches = (
+        isinstance(age, int) and not isinstance(age, bool)
+        and model_profile is not None
+        and model_profile["age_min"] <= age <= model_profile["age_max"]
+    )
+    if model_profile is not None and (
+            pat.get("sex") != model_profile["sex"]
+            or pat.get("age_unit", "years") != "years"
+            or not age_matches):
+        warn(where, f"hero_character '{hero}' does not match patient sex/age; "
+                    "the runtime will leave this scenario unstaged until a matching model exists")
     if pat.get("sex") == "not_stated" and doc.get("academic_level", 100) >= 200:
         warn(where, "sex is 'not_stated' on a level 200+ scenario; confirm it is "
                     "genuinely irrelevant rather than omitted")

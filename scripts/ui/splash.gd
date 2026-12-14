@@ -6,13 +6,17 @@ const MENU := "res://scenes/ui/main_menu.tscn"
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
+var _transitioning: bool = false
+
 @onready var _kit: Node = $AudioKit
+@onready var _continue_button: Button = $Column/Continue
 
 
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
-	MenuStyle.style_button($Column/Continue, true)
+	MenuStyle.style_button(_continue_button, true)
+	_continue_button.grab_focus()
 	if UiSettings.reduced_motion():
 		return
 	$Column.modulate.a = 0.0
@@ -21,7 +25,8 @@ func _ready() -> void:
 	var tween := create_tween()
 	tween.set_parallel(true)
 	tween.tween_property($Column, "modulate:a", 1.0, 1.0).set_ease(Tween.EASE_OUT)
-	tween.tween_property($Column, "scale", Vector2.ONE, 1.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property($Column, "scale", Vector2.ONE, 1.0) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -38,9 +43,19 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _continue() -> void:
+	if not _try_start_transition():
+		return
 	if _kit != null:
 		_kit.call("play", "ui_confirm")
 	await MenuStyle.transition_to(get_tree(), MENU)
+
+
+func _try_start_transition() -> bool:
+	if _transitioning:
+		return false
+	_transitioning = true
+	_continue_button.disabled = true
+	return true
 
 
 func _on_continue_pressed() -> void:

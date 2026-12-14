@@ -1,18 +1,9 @@
 #!/usr/bin/env python3
 """Behavioural tests for the dispensing engine, workflow and label.
 
-What this executes and what it does not
----------------------------------------
-The rules here are exercised through `dispensing_rules.py` and `workflow.py`, the
-Python reference implementations. The game runs
-`scripts/dispensing/dispensing_rules.gd` and
-`scripts/dispensing/dispensing_workflow.gd`, which **have never been executed**
-because there is no Godot binary in this environment.
-
-`check_parity()` closes part of that gap: it greps the GDScript for the same
-constants, the same category->outcome table and the same down-stream step list.
-If either implementation drifts, a test fails. That is correspondence checking,
-not equivalence, and it is labelled as such.
+The Python tests exercise the reference rules and workflow. The companion Godot
+tests execute the GDScript implementations. `check_parity()` also checks shared
+constants, decision categories, and downstream step lists between the two.
 
 The mutation tests exist because a validator that only ever says PASS is
 indistinguishable from one that does nothing. Each one breaks a shipped record in
@@ -164,6 +155,100 @@ def test_incomplete_prescription(reqs: dict, meds: dict, legal: dict,
           "clinical checks were run on an invalid prescription")
     check("stock_check" in downstream,
           "availability was checked on an invalid prescription")
+
+
+def test_malformed_prescription_and_route_evidence(reqs: dict, meds: dict,
+                                                   legal: dict, ledger: dict) -> None:
+    malformed = {
+        "request_id": "malformed-line-regression",
+        "request_type": "prescription",
+        "prescription": {"items": ["not a medicine object"]},
+    }
+    result = R.assess(malformed, medicines=meds, legal=legal, ledger=ledger)
+    check(result.outcome == "request_clarification",
+          "malformed prescription structure was not returned for clarification")
+    check(any(f.check_id == "rx_structure" and not f.passed
+              for f in result.findings),
+          "malformed line did not produce a structural validity finding")
+    check(not any(f.category == "legality" and f.severity != "not_applicable"
+                  for f in result.findings),
+          "legality dereferenced malformed prescription content")
+    check(any(f.check_id == "dose_check" and f.severity == "not_checked"
+              for f in result.findings),
+          "downstream dose check was not marked unresolved for malformed structure")
+
+    malformed_nested = {
+        "request_id": "malformed-nested-line-regression",
+        "request_type": "prescription",
+        "prescription": {"items": [{"medicine_id": "paracetamol_500_tablet",
+                                     "dose": "not a dose object"}]},
+    }
+    nested_result = R.assess(malformed_nested, medicines=meds, legal=legal,
+                             ledger=ledger)
+    check(any(f.check_id == "rx_structure" and not f.passed
+              for f in nested_result.findings),
+          "malformed nested dose object was not rejected before legality checks")
+    check(not any(f.category == "legality" and f.severity != "not_applicable"
+                  for f in nested_result.findings),
+          "nested malformed line reached legality checks")
+
+    malformed_numeric = {
+        "request_id": "malformed-numeric-regression",
+        "request_type": "prescription",
+        "prescription": {"items": [{
+            "medicine_id": "paracetamol_500_tablet",
+            "dose": {"amount": "not-a-number", "unit": "tablets"},
+            "quantity": {"value": 20, "unit": "tablets"},
+            "frequency": {"times_per_day": 1},
+            "duration": {"days": 20},
+        }]},
+    }
+    numeric_result = R.assess(malformed_numeric, medicines=meds, legal=legal,
+                              ledger=ledger)
+    check(any(f.check_id == "rx_structure" and not f.passed
+              for f in numeric_result.findings),
+          "nonnumeric dose amount was not rejected during prescription preflight")
+    check(not any(f.category == "legality" and f.severity != "not_applicable"
+                  for f in numeric_result.findings),
+          "nonnumeric nested dose reached legality checks")
+
+    incomplete = json.loads(json.dumps(reqs["req_rx_incomplete_amoxicillin"]))
+    incomplete["prescription"]["signed"] = False
+    valid_shape = R.assess(incomplete, medicines=meds, legal=legal, ledger=ledger)
+    legality_at = next((i for i, f in enumerate(valid_shape.findings)
+                        if f.category == "legality"), -1)
+    validity_at = next((i for i, f in enumerate(valid_shape.findings)
+                        if f.category == "validity"), -1)
+    check(legality_at >= 0 and validity_at >= 0 and legality_at < validity_at,
+          "validly shaped prescriptions no longer assess legality before validity")
+    check(any(f.check_id == "dose_check" and f.severity == "not_checked"
+              for f in valid_shape.findings),
+          "invalid but well-shaped prescription reached downstream dose checks")
+
+    record = dict(meds["paracetamol_500_tablet"])
+    approved_routes = record.get("route", [])
+    known_route = approved_routes[0] if approved_routes else "oral"
+
+    def route_finding(item: dict, rec: dict) -> R.Finding | None:
+        assessment = R.Assessment()
+        R._check_strength_and_form(assessment, item, rec)
+        return next((f for f in assessment.findings
+                     if f.check_id == "route_is_approved"), None)
+
+    passed_route = route_finding({"line": 1, "route": known_route}, record)
+    check(passed_route is not None and passed_route.passed,
+          "a route in the medicine record did not pass")
+    blocked_route = route_finding({"line": 1, "route": "route-not-approved"}, record)
+    check(blocked_route is not None and not blocked_route.passed
+          and blocked_route.severity == "blocking",
+          "a route absent from the medicine record was not blocked")
+    missing_route = route_finding({"line": 1}, record)
+    check(missing_route is not None and missing_route.severity == "not_checked",
+          "a missing prescription route was treated as verified")
+    no_route_record = {**record, "route": []}
+    missing_evidence = route_finding({"line": 1, "route": known_route}, no_route_record)
+    check(missing_evidence is not None and missing_evidence.severity == "not_checked",
+          "a missing approved-route list was treated as verified")
 
 
 def test_quantity_mismatch(reqs: dict, meds: dict, legal: dict, ledger: dict) -> None:
@@ -568,6 +653,7 @@ def main() -> int:
     test_unreviewed_is_not_a_pass(reqs, meds, legal, ledger)
     test_evidence_label_is_honest(reqs, meds, legal, ledger)
     test_incomplete_prescription(reqs, meds, legal, ledger)
+    test_malformed_prescription_and_route_evidence(reqs, meds, legal, ledger)
     test_quantity_mismatch(reqs, meds, legal, ledger)
     test_unavailable_and_short(reqs, meds, legal, ledger)
     test_expired_stock(reqs, meds, legal, ledger)

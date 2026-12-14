@@ -134,11 +134,15 @@ func call_to_counter() -> bool:
 	return true
 
 
-func _on_actor_arrived(_state: String) -> void:
+func _on_actor_arrived(actor_state: String) -> void:
 	# Only an arrival while APPROACHING starts the consultation; an arrival while
 	# LEAVING means the patient reached the exit.
-	if phase == Phase.ARRIVING:
+	if phase == Phase.ARRIVING and actor_state == "AT_COUNTER":
 		begin_consultation()
+	elif phase == Phase.LEAVING and actor_state == "GONE":
+		_elapsed = 0.0
+		_stall_reported = false
+		_set_phase(Phase.DONE)
 
 
 # --- consultation -----------------------------------------------------------
@@ -178,7 +182,7 @@ func ask(intent_id: String, free_text: String = "") -> Dictionary:
 	turn["spoken"] = true
 	if actor != null:
 		if actor.has_method("on_patient_speaking"):
-			actor.call("on_patient_speaking")
+			actor.call("on_patient_speaking", str(turn.get("text", "")))
 		if actor.has_method("on_turn_end"):
 			actor.call("on_turn_end")
 	return turn

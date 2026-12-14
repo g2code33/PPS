@@ -245,19 +245,21 @@ stage-3 in-engine import, which is the other condition for `integrated`.
 
 ## 9. Characters and animation
 
-> **P08 patient-cast production is paused, not complete.** The playable pharmacist is
-> sourced from the owner's Drive: a Tripo-generated skinned model with embedded
-> Mixamo-style locomotion clips. Its import, scale and clip structure are being checked.
-> The remaining rows below are seeded from the animation plan and carry provisional
-> Mixamo licences. Placeholder geometry in `assets/char/` is not a finished patient
-> cast. No raw Mixamo file is committed.
+> **The patient cast is still incomplete.** One existing adult-male patient GLB is
+> present in the repository. It has 23 joints, 3,476 triangles and 14 embedded clips.
+> The adult-male model is only staged for compatible adult-male scenarios. The tracked
+> Blender source exists, but the model's original creator, export date and licence are
+> not recorded. Its status remains conditional pending provenance confirmation. The
+> owner-authorized Drive folder contained no patient model files. No raw animation FBX
+> files are committed.
 
 | asset_id | Name | Category | Source | Creator | Location | Licence | Attribution | Commercial | Modifications | Acquired | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `PPS_CHAR_PHARMACIST` | Pharmacist | CHAR | Tripo Starter (paid), exported 2026-12-12; owner Drive `PPS/MANUS/GAME PPS` | PPS owner via Tripo; Adobe Mixamo clips | `production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb` | Tripo Terms §5.2.2 (paid content); Adobe Mixamo FAQ | No attribution required per cited terms | Yes | 65-joint skinned mesh; 18,891 triangles; 3 embedded 1024 px textures; idle/walk/run; measured 1.649 m after scene transform. Direct Godot GLTFDocument parse passed; no rendered validation claimed. | 2026-12-12 | integrated — owner confirmed Starter tier, export date, and repository/game use |
-| `PPS_CHAR_PATIENT_ADULT` | Adult patient | CHAR | local production | PPS | `assets/char/PPS_CHAR_PATIENT_ADULT.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
-| `PPS_CHAR_PATIENT_ELDERLY` | Elderly patient | CHAR | local production | PPS | `assets/char/PPS_CHAR_PATIENT_ELDERLY.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
-| `PPS_CHAR_PATIENT_CHILD` | Child patient (accompanied) | CHAR | local production | PPS | `assets/char/PPS_CHAR_PATIENT_CHILD.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
+| `PPS_CHAR_PATIENT_ADULT_M` | Adult male patient | CHAR | pre-existing repository asset; original source not recorded | unknown | `production_assets/exports/characters/PPS_CHAR_PATIENT_ADULT_M.glb`; authoring source `production_assets/source_files/blender/characters/PPS_CHAR_PATIENT_ADULT_M.blend` | unrecorded | unknown | unknown | 23 joints; 3,476 triangles; 14 animation clips; no embedded images; runtime accepts adult male profiles only | unknown | conditional — source rights and creator need confirmation |
+| `PPS_CHAR_PATIENT_ADULT_F` | Adult female patient | CHAR | no model on disk | n/a | planned only | n/a | n/a | n/a | not produced; no substitution with the adult-male model | n/a | blocked |
+| `PPS_CHAR_PATIENT_ELDERLY` | Elderly patient | CHAR | no model on disk | n/a | planned only | n/a | n/a | n/a | not produced | n/a | blocked |
+| `PPS_CHAR_PATIENT_CHILD` | Child patient (accompanied) | CHAR | no model on disk | n/a | planned only | n/a | n/a | n/a | not produced | n/a | blocked |
 | `PPS_CHAR_STAFF_TECH` | Pharmacy technician | CHAR | local production | PPS | `assets/char/PPS_CHAR_STAFF_TECH.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
 | `PPS_CHAR_RIG` | Shared humanoid rig | CHAR | local production | PPS | `assets/char/PPS_CHAR_RIG.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
 | `PPS_CHAR_ANIM_IDLE` | Animation: idle / shift weight | CHAR | mixamo.com (Adobe) | PPS | `assets/char/PPS_CHAR_ANIM_IDLE.glb` | Mixamo | No (in-build use only) | Yes | none yet | 2026-12-06 | pending |

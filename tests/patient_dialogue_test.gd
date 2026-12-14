@@ -1,19 +1,14 @@
 extends SceneTree
 ## GDScript-side tests for the patient systems.
 ##
-## **These have never been executed.** There is no Godot binary in the build
-## environment for this phase, so this file is written against the engine's API
-## and reviewed by hand, but no run has happened. Do not cite it as passing.
-## Its Python counterpart `tools/patient/test_dialogue.py` *has* run and covers the
-## same disclosure rules; this file exists so the rules can be re-checked the
-## moment a Godot binary is available, and so a divergence is caught then.
-##
-## Run (when Godot exists):
-##   godot --headless --script tests/patient_dialogue_test.gd
-## and expect `PATIENT TESTS: PASS`.
+## Run with Godot 4.7.2 or newer:
+##   godot --headless --path . --script res://tests/patient_dialogue_test.gd
 
 const ENGINE := "res://scripts/dialogue/dialogue_engine.gd"
 const SESSION := "res://scripts/patient/patient_session.gd"
+const ACTOR := "res://scripts/patient/patient_actor.gd"
+const VIEW := "res://scripts/patient/patient_view.gd"
+const SPAWNER := "res://scripts/patient/patient_spawner.gd"
 const SCN_DIR := "res://data/scenarios/records"
 
 var _checks := 0
@@ -21,6 +16,10 @@ var _failures: Array[String] = []
 
 
 func _init() -> void:
+	call_deferred("_run_tests")
+
+
+func _run_tests() -> void:
 	var paths := _scenario_paths()
 	if paths.is_empty():
 		_fail("no scenario records found in %s" % SCN_DIR)
@@ -29,7 +28,135 @@ func _init() -> void:
 	_test_every_scenario(paths)
 	_test_dialogue_rules()
 	_test_session_lifecycle()
+	_test_patient_identity_guard()
+	_test_spawner_identity_staging()
+	await _test_patient_speech_animation()
 	_finish()
+
+
+func _test_patient_identity_guard() -> void:
+	var view := Node3D.new()
+	view.set_script(load(VIEW))
+	root.add_child(view)
+	var err: String = view.call("bind", "PPS_CHAR_PATIENT_ADULT_M", {
+		"sex": "female", "age": 22, "age_unit": "years"})
+	_check(err != "", "adult-male character refuses an incompatible female profile")
+	_check(not bool(view.call("has_model")),
+		"incompatible patient profile does not instance a stand-in model")
+	err = view.call("bind", "PPS_CHAR_PATIENT_ADULT_M", {
+		"sex": "male", "age": 34, "age_unit": "years"})
+	_check(err == "" and bool(view.call("has_model")),
+		"adult-male character binds for a matching adult-male profile")
+	var player := view.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	_check(player != null and player.has_animation("PPS_CHAR_ANIM_IDLE")
+		and player.has_animation("PPS_CHAR_ANIM_WALK")
+		and player.has_animation("PPS_CHAR_ANIM_TALKING")
+		and player.has_animation("PPS_CHAR_ANIM_LISTENING"),
+		"imported patient model exposes idle, walk, talk and listen clips")
+	view.free()
+
+
+func _test_spawner_identity_staging() -> void:
+	var console := CanvasLayer.new()
+	console.name = "PatientConsole"
+	console.set_script(load("res://scripts/ui/patient_console.gd"))
+	root.add_child(console)
+	var spawner := Node3D.new()
+	spawner.set_script(load(SPAWNER))
+	spawner.set("slots_root", NodePath("Markers"))
+	spawner.set("counter_speaker_path", NodePath("Speaker"))
+	spawner.set("scenarios", PackedStringArray([
+		"scn_headache_adult", "scn_cough_adult", "scn_headache_adult"]))
+	var markers := Node3D.new()
+	markers.name = "Markers"
+	spawner.add_child(markers)
+	for slot_name in ["CharSlot_PATIENT_ADULT_M", "CharSlot_PATIENT_ADULT_F"]:
+		var marker := Node3D.new()
+		marker.name = slot_name
+		markers.add_child(marker)
+	var speaker := Node3D.new()
+	speaker.name = "Speaker"
+	spawner.add_child(speaker)
+	var blocked: Array[String] = []
+	spawner.connect("patient_blocked", func(
+		_slot: String, character_id: String, _reason: String) -> void:
+			blocked.append(character_id))
+	root.add_child(spawner)
+	var sessions: Array = spawner.get("sessions")
+	_check(sessions.size() == 2,
+		"staging includes compatible patients and excludes the mismatched profile")
+	var staged_actor: Node3D = sessions[0].get("actor")
+	var staged_view: Node3D = staged_actor.get_parent()
+	_check(staged_view.get_node_or_null("Model") != null,
+		"compatible patient staging instances the imported 3D model")
+	_check(blocked == ["PPS_CHAR_PATIENT_ADULT_M"],
+		"staging reports the incompatible adult-male model without substituting it")
+	var reception: Label = console.get("_reception_label")
+	_check(reception != null and "Not staged:" in reception.text
+		and "adult male" in reception.text,
+		"reception UI explains why the incompatible patient is not staged")
+	var queue_finished := [false]
+	spawner.connect("queue_finished", func() -> void: queue_finished[0] = true)
+	for index in range(2):
+		_check(bool(spawner.call("call_next")),
+			"queue refused compatible patient %d" % (index + 1))
+		var current: Node = spawner.call("current_session")
+		var actor := current.get("actor") as CharacterBody3D
+		actor.global_position = current.get("exit_point")
+		current.call("_begin_leaving")
+		actor.call("_step_travel", 0.1)
+		_check(bool(current.call("is_done")),
+			"exit arrival did not complete patient session %d" % (index + 1))
+		spawner.call("_process", 0.1)
+		if index == 0:
+			_check(not queue_finished[0] and spawner.call("current_session") == null,
+				"first exit did not release the counter for the next patient")
+		else:
+			_check(queue_finished[0] and spawner.call("current_session") == null,
+				"queue did not finish after the last patient's exit")
+	spawner.free()
+	console.free()
+
+
+func _test_patient_speech_animation() -> void:
+	var actor := CharacterBody3D.new()
+	actor.set_script(load(ACTOR))
+	var player := AnimationPlayer.new()
+	var library := AnimationLibrary.new()
+	for clip in [
+		"PPS_CHAR_ANIM_IDLE", "PPS_CHAR_ANIM_GREETING",
+		"PPS_CHAR_ANIM_TALKING", "PPS_CHAR_ANIM_LISTENING",
+	]:
+		var animation := Animation.new()
+		animation.length = 1.0
+		animation.loop_mode = Animation.LOOP_LINEAR
+		library.add_animation(StringName(clip), animation)
+	player.add_animation_library("", library)
+	actor.add_child(player)
+	root.add_child(actor)
+	await process_frame
+	actor.call("begin_consultation", null)
+	actor.call("on_patient_speaking", "Hello there")
+	actor.call("on_turn_end")
+	_check(player.current_animation == "PPS_CHAR_ANIM_TALKING",
+		"patient remains in the talking pose after the response is returned")
+	await create_timer(0.15).timeout
+	_check(player.current_animation == "PPS_CHAR_ANIM_TALKING",
+		"patient speech animation is not immediately overwritten")
+	await create_timer(0.9).timeout
+	_check(player.current_animation == "PPS_CHAR_ANIM_LISTENING",
+		"short patient response automatically returns to listening")
+	actor.call("on_student_speaking")
+	_check(player.current_animation == "PPS_CHAR_ANIM_LISTENING",
+		"patient switches to listening when the student speaks")
+	actor.call("on_patient_speaking", "I have taken medicine since last week")
+	await create_timer(1.0).timeout
+	_check(player.current_animation == "PPS_CHAR_ANIM_TALKING",
+		"longer response holds the talking animation longer than a short response")
+	await create_timer(1.8).timeout
+	_check(player.current_animation == "PPS_CHAR_ANIM_LISTENING",
+		"longer patient response eventually returns to listening")
+	actor.free()
 
 
 func _scenario_paths() -> Array[String]:
@@ -119,9 +246,12 @@ func _test_session_lifecycle() -> void:
 		return
 	var session: Variant = load(SESSION).new()
 	root.add_child(session)
+	var actor := Node3D.new()
+	root.add_child(actor)
 	var phases: Array[String] = []
 	session.connect("phase_changed", func(p: String) -> void: phases.append(p))
 	session.set("engine", eng)
+	session.set("actor", actor)
 	session.set("auto_leave_on_complete", true)
 	session.set("close_delay", 0.0)
 
@@ -133,7 +263,7 @@ func _test_session_lifecycle() -> void:
 	_check(bool(early.get("spoken", true)) == false, "a queued patient answered a question")
 
 	_check(bool(session.call("call_to_counter")), "call_to_counter was refused from QUEUED")
-	# no actor is assigned in this harness, so drive the transition directly
+	# The lightweight actor has no movement API, so drive arrival directly.
 	session.call("begin_consultation")
 	_check(bool(session.call("is_live")), "begin_consultation did not start consulting")
 	# closing is refused before the requirements are met
@@ -149,6 +279,7 @@ func _test_session_lifecycle() -> void:
 		"session status does not report completion")
 	_check(phases.size() >= 2, "phase_changed never fired")
 	session.queue_free()
+	actor.queue_free()
 	eng.queue_free()
 
 

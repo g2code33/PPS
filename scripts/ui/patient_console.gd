@@ -344,7 +344,7 @@ func _refresh_reception() -> void:
 		return
 	var text := "Waiting to be seen: %d patient(s)." % (remaining + 1)
 	if not _blocked.is_empty():
-		text += "\nNot staged (no exported model): " + ", ".join(_blocked)
+		text += "\nNot staged: " + ", ".join(_blocked)
 	_reception_label.text = text
 	_call_button.disabled = false
 

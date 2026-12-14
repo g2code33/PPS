@@ -30,6 +30,8 @@ const BUNDLE_PATH := "res://data/medicines/bundle.json"
 
 ## medicine_id -> MedicineRecord
 var records: Dictionary = {}
+## medicine_id -> validated source JSON, retained for rules that read nested fields.
+var source_records: Dictionary = {}
 ## Every problem found while loading. Non-empty is not fatal: one bad file must
 ## not take the pharmacy down, but it must not be invisible either.
 var problems: Array[String] = []
@@ -43,6 +45,7 @@ func _ready() -> void:
 
 func load_all() -> int:
 	records.clear()
+	source_records.clear()
 	problems.clear()
 	for path in _list_records():
 		_load_one(path)
@@ -91,6 +94,7 @@ func _load_one(path: String) -> void:
 		_report("%s: duplicate medicine_id '%s' (already loaded)" % [path, id])
 		return
 	records[id] = record
+	source_records[id] = parsed.duplicate(true)
 
 
 func _report(message: String) -> void:
