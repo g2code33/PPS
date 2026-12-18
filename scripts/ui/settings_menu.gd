@@ -184,7 +184,7 @@ func _load_display_preferences() -> void:
 			selected = i
 			break
 	_resolution.select(selected)
-	var fullscreen := bool(cfg.get_value("display", "fullscreen", false)) if err == OK else false
+	var fullscreen := bool(cfg.get_value("display", "fullscreen", true)) if err == OK else true
 	_window_mode.select(1 if fullscreen else 0)
 	_resolution.disabled = fullscreen
 	_resolution_note.text = "Resolution selection is available in windowed mode." if fullscreen else "Select a display size. Higher resolutions need more GPU power."

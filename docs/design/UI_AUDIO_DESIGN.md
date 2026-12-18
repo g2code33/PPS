@@ -40,8 +40,15 @@ selected today, deliberately.
 
 ### Shape language
 
-- Launch cards: dark translucent fill, fine neutral edge, modest radius.
-- Launch buttons: 44 px minimum targets; gold primary action and high-contrast focus.
+- Launch cards: dark translucent glass, warm-gold keyline and a soft, static shadow.
+- Buttons: deep pharmacy-green surfaces, beveled gold edge, warm hover lift,
+  gold pressed state and a distinct high-contrast keyboard-focus ring. Primary
+  actions use the bright gold face. Hover/focus motion is short and stops when
+  reduced motion is enabled.
+- Interactive targets remain at least 44 px high; cinematic menu actions use
+  larger targets. Buttons, toggles, dropdowns and sliders share the project
+  theme so in-game overlays and dynamically built controls do not fall back to
+  unrelated engine-default styling.
 - Clinical panels: theme `panel` StyleBoxFlat, white fill and restrained borders.
 - Focus: engine focus ring plus 44 px+ targets; every screen's first control is focused
   on entry so keyboard/gamepad works without the mouse.

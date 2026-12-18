@@ -11,6 +11,8 @@ extends CanvasLayer
 signal menu_requested()
 signal perspective_requested()
 
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+
 @onready var _objective_panel: PanelContainer = $Root/ObjectivePanel
 @onready var _objective_text: Label = $Root/ObjectivePanel/ObjectiveRow/ObjectiveText
 @onready var _banner: Control = $Root/FeedbackBanner
@@ -24,30 +26,18 @@ func _ready() -> void:
 
 
 func _style_menu_button() -> void:
-	var button := $Root/MenuButton as Button
-	button.add_theme_color_override("font_color", Color(0.06, 0.09, 0.08, 1))
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.949, 0.788, 0.298, 1)
-	normal.set_corner_radius_all(8)
-	button.add_theme_stylebox_override("normal", normal)
-	var hover := StyleBoxFlat.new()
-	hover.bg_color = Color(1, 0.86, 0.42, 1)
-	hover.set_corner_radius_all(8)
-	button.add_theme_stylebox_override("hover", hover)
+	MenuStyle.style_button($Root/MenuButton as Button, false)
+	MenuStyle.style_button(_perspective_button, false)
 
 
 func _style_controls() -> void:
-	var panel_style := StyleBoxFlat.new()
-	panel_style.bg_color = Color(0.035, 0.075, 0.067, 0.84)
-	panel_style.border_color = Color(1, 1, 1, 0.14)
-	panel_style.set_border_width_all(1)
-	panel_style.set_corner_radius_all(8)
-	panel_style.content_margin_left = 12
-	panel_style.content_margin_right = 12
-	panel_style.content_margin_top = 4
-	panel_style.content_margin_bottom = 4
-	_controls_panel.add_theme_stylebox_override("panel", panel_style)
-	$Root/ControlsPanel/Controls.add_theme_color_override("font_color", Color(0.91, 0.95, 0.93, 1))
+	MenuStyle.style_panel(_objective_panel)
+	MenuStyle.style_panel(_controls_panel)
+	_objective_text.add_theme_color_override("font_color", Color(0.94, 0.95, 0.91, 1))
+	$Root/ObjectivePanel/ObjectiveRow/ObjectiveTag.add_theme_color_override(
+		"font_color", Color(0.94, 0.76, 0.30, 1))
+	$Root/ControlsPanel/Controls.add_theme_color_override(
+		"font_color", Color(0.91, 0.95, 0.93, 1))
 
 
 func set_perspective(first_person: bool) -> void:
