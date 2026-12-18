@@ -2323,7 +2323,7 @@ modulate = Color(0.16, 0.25, 0.21, 1)
 
 [node name="SignRetail" type="Label3D" parent="."]
 position = Vector3(0, 3, 1)
-text = "RETAIL  \u00b7  OTC"
+text = "RETAIL  /  OTC"
 font_size = 25
 outline_size = 6
 pixel_size = 0.004

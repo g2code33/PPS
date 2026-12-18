@@ -115,7 +115,7 @@ func _create_hud() -> void:
 	title.add_theme_font_size_override("font_size", 15)
 	lines.add_child(title)
 	var controls := Label.new()
-	controls.text = "WASD move · Mouse look · V perspective · E use · F8 ceiling"
+	controls.text = "WASD move | Mouse look | V perspective | E use | F8 ceiling"
 	controls.add_theme_color_override("font_color", Color(0.77, 0.84, 0.78))
 	controls.add_theme_font_size_override("font_size", 12)
 	lines.add_child(controls)
