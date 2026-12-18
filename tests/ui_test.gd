@@ -4,6 +4,7 @@ extends SceneTree
 
 const SPLASH_SCENE := "res://scenes/ui/splash.tscn"
 const LEVEL_SELECT_SCENE := "res://scenes/ui/level_select.tscn"
+const GraphicsQualityScript := preload("res://scripts/graphics/graphics_quality.gd")
 const SCENES := [
 	SPLASH_SCENE,
 	"res://scenes/ui/main_menu.tscn",
@@ -43,6 +44,7 @@ func _run_tests() -> void:
 	test_level_hints_and_case_card_focus()
 	test_settings_categories_toggle()
 	await test_fullscreen_is_the_first_launch_default()
+	test_graphics_quality_scales_with_display_resolution()
 	test_hud_contract()
 	test_pause_menu_opens_without_router()
 	test_results_screen_renders_schema1_assessment()
@@ -231,6 +233,36 @@ func test_fullscreen_is_the_first_launch_default() -> void:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(CONFIG_PATH))
 
 
+func test_graphics_quality_scales_with_display_resolution() -> void:
+	var graphics_quality: Node = root.get_node("GraphicsQuality")
+	var settings: Dictionary = GraphicsQualityScript.SETTINGS
+	var viewport_size := Vector2(3840, 2160)
+	var low_size: Vector2i = settings[GraphicsQualityScript.Tier.LOW]["max_render_size"]
+	var medium_size: Vector2i = settings[GraphicsQualityScript.Tier.MEDIUM]["max_render_size"]
+	var high_size: Vector2i = settings[GraphicsQualityScript.Tier.HIGH]["max_render_size"]
+	var ultra_size: Vector2i = settings[GraphicsQualityScript.Tier.ULTRA]["max_render_size"]
+	var low_scale := float(graphics_quality.call("_render_scale_for", viewport_size, low_size))
+	var medium_scale := float(graphics_quality.call("_render_scale_for", viewport_size, medium_size))
+	var high_scale := float(graphics_quality.call("_render_scale_for", viewport_size, high_size))
+	var ultra_scale := float(graphics_quality.call("_render_scale_for", viewport_size, ultra_size))
+	var native_scale := float(graphics_quality.call(
+		"_render_scale_for", viewport_size,
+		settings[GraphicsQualityScript.Tier.ULTRA_PLUS]["max_render_size"]))
+	_check(is_equal_approx(low_scale, 1.0 / 3.0),
+		"performance preset caps 4K display rendering to 720p 3D")
+	_check(is_equal_approx(medium_scale, 0.5),
+		"balanced preset caps 4K display rendering to 1080p 3D")
+	_check(is_equal_approx(high_scale, 2.0 / 3.0),
+		"high preset caps 4K display rendering to 1440p 3D")
+	_check(is_equal_approx(ultra_scale, 1.0) and is_equal_approx(native_scale, 1.0),
+		"ultra presets retain native 4K 3D rendering")
+	_check(int(graphics_quality.call(
+		"_auto_tier", "Intel(R) HD Graphics 520")) == GraphicsQualityScript.Tier.LOW
+		and int(graphics_quality.call(
+			"_auto_tier", "NVIDIA GeForce RTX 5090")) == GraphicsQualityScript.Tier.ULTRA_PLUS,
+		"hardware detection selects efficient low-end and native high-end presets")
+
+
 func test_level_hints_and_case_card_focus() -> void:
 	const ENCOUNTER_PATH := "user://pps_encounter.cfg"
 	var had_original := FileAccess.file_exists(ENCOUNTER_PATH)
@@ -334,6 +366,7 @@ func test_pause_menu_opens_without_router() -> void:
 	var packed: PackedScene = load("res://scenes/ui/pause_menu.tscn")
 	var menu := packed.instantiate()
 	root.add_child(menu)
+	menu.set("_kit", null)
 	# No bind() call: standalone preview path must not crash.
 	menu.open()
 	_check(menu.get_node("Panel").visible, "pause menu opens without a router")
