@@ -188,6 +188,12 @@ decisions as much as technical ones:
 - **No post-processing stack.** A single subtle colour grade via environment tonemap
   is the ceiling.
 - **LOD** for anything above 5k triangles.
+- Fullscreen output follows the display resolution. Graphics presets scale only
+  the 3D render target: 720p for Performance, 1080p for Balanced, 1440p for High,
+  up to 4K for Ultra, and native resolution for Ultra+. Keep 2D UI at display
+  resolution so low-end hardware can retain a crisp interface without rendering
+  every 3D pixel at 4K. Resolution caps reduce GPU pixel workload but do not
+  guarantee a frame rate; profile CPU- and GPU-bound scenes on target hardware.
 
 ## 12. Accessibility
 
