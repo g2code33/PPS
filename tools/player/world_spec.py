@@ -241,12 +241,12 @@ PLAYER = {
     "coyote_time": 0.12,
 }
 
-# The supplied pharmacist GLB is already Y-up and has a single normalized
-# vertical axis. It must not receive Z-up conversion rotations in Godot.
-# Scale 0.2 normalizes the measured 8.245 GLB Y extent to approximately
-# 1.649 m; no rotation is needed.
+# The supplied pharmacist GLB is upright, but its authored front is +Z while
+# the PPS player rig moves forward along -Z. Keep it upright and rotate only
+# around Y so the visible front follows the movement direction.
+# Scale 0.2 normalizes the measured 8.245 GLB Y extent to approximately 1.649 m.
 CHARACTER_VISUAL = {
-    "rotation_degrees": (0.0, 0.0, 0.0),
+    "rotation_degrees": (0.0, 180.0, 0.0),
     "scale": 0.2,
     "measured_height_m": 1.649,
 }

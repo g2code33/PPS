@@ -46,7 +46,9 @@ func _run() -> void:
 	_check("pharmacist model is upright, not laid flat",
 		visual_model.rotation.x == 0.0
 			and visual_model.rotation.z == 0.0
-			and visual_model.rotation.y == 0.0)
+			and is_equal_approx(visual_model.rotation.y, PI))
+	_check("pharmacist model faces the player's forward direction",
+		visual_model.global_basis.z.normalized().dot(Vector3.FORWARD) > 0.99)
 	_check("player starts outside the front entrance",
 		_body.global_position.x == 1.0
 			and is_equal_approx(_body.global_position.z, 9.0),
