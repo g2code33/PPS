@@ -1,0 +1,2520 @@
+[gd_scene load_steps=251 format=3]
+
+[ext_resource type="Script" path="res://scripts/candidates/jj_pharmacy_access_gate.gd" id="AccessGate"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wall"]
+albedo_color = Color(0.9137, 0.9098, 0.8784, 1.0000)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_Partition"]
+albedo_color = Color(0.8510, 0.8706, 0.8471, 1.0000)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_Floor"]
+albedo_color = Color(0.7843, 0.7882, 0.7608, 1.0000)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_Ceiling"]
+albedo_color = Color(0.9490, 0.9451, 0.9137, 1.0000)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_Glass"]
+albedo_color = Color(0.6078, 0.7412, 0.7529, 0.6588)
+roughness = 0.24
+transparency = 1
+
+[sub_resource type="StandardMaterial3D" id="Mat_Frame"]
+albedo_color = Color(0.2784, 0.3294, 0.3529, 1.0000)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Mat_Green"]
+albedo_color = Color(0.1686, 0.4431, 0.3451, 1.0000)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="Mat_GreenLight"]
+albedo_color = Color(0.5451, 0.7255, 0.6039, 1.0000)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Mat_Yellow"]
+albedo_color = Color(0.8353, 0.6824, 0.2627, 1.0000)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_Counter"]
+albedo_color = Color(0.7216, 0.6275, 0.4667, 1.0000)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Mat_Wood"]
+albedo_color = Color(0.7569, 0.6706, 0.4941, 1.0000)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Mat_Shelf"]
+albedo_color = Color(0.7216, 0.7725, 0.7490, 1.0000)
+roughness = 0.82
+
+[sub_resource type="StandardMaterial3D" id="Mat_Metal"]
+albedo_color = Color(0.6157, 0.6588, 0.6549, 1.0000)
+roughness = 0.65
+
+[sub_resource type="StandardMaterial3D" id="Mat_Clinical"]
+albedo_color = Color(0.7020, 0.7961, 0.7608, 1.0000)
+roughness = 0.7
+
+[sub_resource type="StandardMaterial3D" id="Mat_Private"]
+albedo_color = Color(0.8275, 0.7843, 0.8667, 1.0000)
+roughness = 0.78
+
+[sub_resource type="StandardMaterial3D" id="Mat_Staff"]
+albedo_color = Color(0.7255, 0.7804, 0.8078, 1.0000)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_Cold"]
+albedo_color = Color(0.5686, 0.7765, 0.8275, 1.0000)
+roughness = 0.42
+
+[sub_resource type="StandardMaterial3D" id="Mat_Dark"]
+albedo_color = Color(0.1882, 0.2588, 0.2392, 1.0000)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="Mat_Apron"]
+albedo_color = Color(0.6824, 0.6863, 0.6588, 1.0000)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_ZoneRetail"]
+albedo_color = Color(0.7255, 0.8196, 0.7490, 1.0000)
+roughness = 0.93
+
+[sub_resource type="StandardMaterial3D" id="Mat_ZoneService"]
+albedo_color = Color(0.8235, 0.7686, 0.6157, 1.0000)
+roughness = 0.93
+
+[sub_resource type="StandardMaterial3D" id="Mat_ZonePrivate"]
+albedo_color = Color(0.8353, 0.7843, 0.8627, 1.0000)
+roughness = 0.93
+
+[sub_resource type="StandardMaterial3D" id="Mat_ZoneStaff"]
+albedo_color = Color(0.7412, 0.7961, 0.8196, 1.0000)
+roughness = 0.93
+
+[sub_resource type="BoxMesh" id="Mesh_0"]
+size = Vector3(18, 0.2, 14)
+material = SubResource("Mat_Floor")
+
+[sub_resource type="BoxShape3D" id="Shape_0"]
+size = Vector3(18, 0.2, 14)
+
+[sub_resource type="BoxMesh" id="Mesh_1"]
+size = Vector3(18.46, 0.2, 14.46)
+material = SubResource("Mat_Ceiling")
+
+[sub_resource type="BoxMesh" id="Mesh_2"]
+size = Vector3(18.46, 0.16, 3.3)
+material = SubResource("Mat_Apron")
+
+[sub_resource type="BoxShape3D" id="Shape_2"]
+size = Vector3(18.46, 0.16, 3.3)
+
+[sub_resource type="BoxMesh" id="Mesh_3"]
+size = Vector3(0.23, 4, 14.23)
+material = SubResource("Mat_Wall")
+
+[sub_resource type="BoxShape3D" id="Shape_3"]
+size = Vector3(0.23, 4, 14.23)
+
+[sub_resource type="BoxMesh" id="Mesh_4"]
+size = Vector3(0.23, 4, 14.23)
+material = SubResource("Mat_Wall")
+
+[sub_resource type="BoxShape3D" id="Shape_4"]
+size = Vector3(0.23, 4, 14.23)
+
+[sub_resource type="BoxMesh" id="Mesh_5"]
+size = Vector3(0.915, 4, 0.23)
+material = SubResource("Mat_Wall")
+
+[sub_resource type="BoxShape3D" id="Shape_5"]
+size = Vector3(0.915, 4, 0.23)
+
+[sub_resource type="BoxMesh" id="Mesh_6"]
+size = Vector3(0.7, 4, 0.23)
+material = SubResource("Mat_Wall")
+
+[sub_resource type="BoxShape3D" id="Shape_6"]
+size = Vector3(0.7, 4, 0.23)
+
+[sub_resource type="BoxMesh" id="Mesh_7"]
+size = Vector3(0.7, 4, 0.23)
+material = SubResource("Mat_Wall")
+
+[sub_resource type="BoxShape3D" id="Shape_7"]
+size = Vector3(0.7, 4, 0.23)
+
+[sub_resource type="BoxMesh" id="Mesh_8"]
+size = Vector3(0.915, 4, 0.23)
+material = SubResource("Mat_Wall")
+
+[sub_resource type="BoxShape3D" id="Shape_8"]
+size = Vector3(0.915, 4, 0.23)
+
+[sub_resource type="BoxMesh" id="Mesh_9"]
+size = Vector3(6, 2.72, 0.08)
+material = SubResource("Mat_Glass")
+
+[sub_resource type="BoxShape3D" id="Shape_9"]
+size = Vector3(6, 2.72, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_10"]
+size = Vector3(0.055, 2.72, 0.14)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_11"]
+size = Vector3(0.055, 2.72, 0.14)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_12"]
+size = Vector3(6, 0.16, 0.22)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_13"]
+size = Vector3(6, 0.14, 0.22)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_14"]
+size = Vector3(6, 2.72, 0.08)
+material = SubResource("Mat_Glass")
+
+[sub_resource type="BoxShape3D" id="Shape_14"]
+size = Vector3(6, 2.72, 0.08)
+
+[sub_resource type="BoxMesh" id="Mesh_15"]
+size = Vector3(0.055, 2.72, 0.14)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_16"]
+size = Vector3(0.055, 2.72, 0.14)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_17"]
+size = Vector3(6, 0.16, 0.22)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_18"]
+size = Vector3(6, 0.14, 0.22)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_19"]
+size = Vector3(0.08, 2.7, 0.2)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_20"]
+size = Vector3(0.08, 2.7, 0.2)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_21"]
+size = Vector3(0.08, 2.7, 0.2)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_22"]
+size = Vector3(0.08, 2.7, 0.2)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_23"]
+size = Vector3(3, 0.12, 0.2)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_24"]
+size = Vector3(0.5, 2.55, 0.045)
+material = SubResource("Mat_Glass")
+
+[sub_resource type="BoxMesh" id="Mesh_25"]
+size = Vector3(0.5, 2.55, 0.045)
+material = SubResource("Mat_Glass")
+
+[sub_resource type="BoxMesh" id="Mesh_26"]
+size = Vector3(15.815, 4, 0.23)
+material = SubResource("Mat_Wall")
+
+[sub_resource type="BoxShape3D" id="Shape_26"]
+size = Vector3(15.815, 4, 0.23)
+
+[sub_resource type="BoxMesh" id="Mesh_27"]
+size = Vector3(1.215, 4, 0.23)
+material = SubResource("Mat_Wall")
+
+[sub_resource type="BoxShape3D" id="Shape_27"]
+size = Vector3(1.215, 4, 0.23)
+
+[sub_resource type="BoxMesh" id="Mesh_28"]
+size = Vector3(0.12, 2.1, 0.2)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_29"]
+size = Vector3(0.12, 2.1, 0.2)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_30"]
+size = Vector3(1.2, 0.12, 0.2)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_31"]
+size = Vector3(0.055, 2.02, 0.08)
+material = SubResource("Mat_Metal")
+
+[sub_resource type="BoxMesh" id="Mesh_32"]
+size = Vector3(0.12, 3, 0.75)
+material = SubResource("Mat_Partition")
+
+[sub_resource type="BoxShape3D" id="Shape_32"]
+size = Vector3(0.12, 3, 0.75)
+
+[sub_resource type="BoxMesh" id="Mesh_33"]
+size = Vector3(0.12, 3, 3.55)
+material = SubResource("Mat_Partition")
+
+[sub_resource type="BoxShape3D" id="Shape_33"]
+size = Vector3(0.12, 3, 3.55)
+
+[sub_resource type="BoxMesh" id="Mesh_34"]
+size = Vector3(4.55, 3, 0.12)
+material = SubResource("Mat_Private")
+
+[sub_resource type="BoxShape3D" id="Shape_34"]
+size = Vector3(4.55, 3, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_35"]
+size = Vector3(0.16, 2.1, 0.12)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_36"]
+size = Vector3(0.16, 2.1, 0.12)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_37"]
+size = Vector3(0.16, 0.12, 1.36)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_38"]
+size = Vector3(0.055, 2.02, 0.82)
+material = SubResource("Mat_Private")
+
+[sub_resource type="BoxMesh" id="Mesh_39"]
+size = Vector3(0.12, 3, 0.9)
+material = SubResource("Mat_Partition")
+
+[sub_resource type="BoxShape3D" id="Shape_39"]
+size = Vector3(0.12, 3, 0.9)
+
+[sub_resource type="BoxMesh" id="Mesh_40"]
+size = Vector3(0.12, 3, 3.4)
+material = SubResource("Mat_Partition")
+
+[sub_resource type="BoxShape3D" id="Shape_40"]
+size = Vector3(0.12, 3, 3.4)
+
+[sub_resource type="BoxMesh" id="Mesh_41"]
+size = Vector3(0.16, 2.1, 0.12)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_42"]
+size = Vector3(0.16, 2.1, 0.12)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_43"]
+size = Vector3(0.16, 0.12, 1.36)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_44"]
+size = Vector3(0.055, 2.02, 0.82)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxMesh" id="Mesh_45"]
+size = Vector3(0.75, 3, 0.12)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_45"]
+size = Vector3(0.75, 3, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_46"]
+size = Vector3(8.65, 3, 0.12)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_46"]
+size = Vector3(8.65, 3, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_47"]
+size = Vector3(0.12, 3, 2.55)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_47"]
+size = Vector3(0.12, 3, 2.55)
+
+[sub_resource type="BoxMesh" id="Mesh_48"]
+size = Vector3(0.12, 3, 0.8)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_48"]
+size = Vector3(0.12, 3, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_49"]
+size = Vector3(0.12, 3, 1.25)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_49"]
+size = Vector3(0.12, 3, 1.25)
+
+[sub_resource type="BoxMesh" id="Mesh_50"]
+size = Vector3(0.12, 3, 2.55)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_50"]
+size = Vector3(0.12, 3, 2.55)
+
+[sub_resource type="BoxMesh" id="Mesh_51"]
+size = Vector3(0.12, 3, 2.55)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_51"]
+size = Vector3(0.12, 3, 2.55)
+
+[sub_resource type="BoxMesh" id="Mesh_52"]
+size = Vector3(0.13, 2.1, 0.14)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_53"]
+size = Vector3(0.13, 2.1, 0.14)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_54"]
+size = Vector3(1, 0.12, 0.14)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_55"]
+size = Vector3(0.06, 2.02, 0.7)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxMesh" id="Mesh_56"]
+size = Vector3(17.5, 0.012, 8)
+material = SubResource("Mat_ZoneRetail")
+
+[sub_resource type="BoxMesh" id="Mesh_57"]
+size = Vector3(10.4, 0.012, 1.2)
+material = SubResource("Mat_ZoneRetail")
+
+[sub_resource type="BoxMesh" id="Mesh_58"]
+size = Vector3(10.4, 0.012, 1.75)
+material = SubResource("Mat_ZoneStaff")
+
+[sub_resource type="BoxMesh" id="Mesh_59"]
+size = Vector3(4.55, 0.012, 5.5)
+material = SubResource("Mat_ZonePrivate")
+
+[sub_resource type="BoxMesh" id="Mesh_60"]
+size = Vector3(2.55, 0.012, 5.5)
+material = SubResource("Mat_ZoneStaff")
+
+[sub_resource type="BoxMesh" id="Mesh_61"]
+size = Vector3(10.4, 0.012, 2.55)
+material = SubResource("Mat_ZoneStaff")
+
+[sub_resource type="BoxMesh" id="Mesh_62"]
+size = Vector3(0.37, 2.1, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxShape3D" id="Shape_62"]
+size = Vector3(0.37, 2.1, 5.85)
+
+[sub_resource type="BoxMesh" id="Mesh_63"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_64"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_65"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_66"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_67"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_68"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_69"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_70"]
+size = Vector3(0.37, 2.1, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxShape3D" id="Shape_70"]
+size = Vector3(0.37, 2.1, 5.85)
+
+[sub_resource type="BoxMesh" id="Mesh_71"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_72"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_73"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_74"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_75"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_76"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_77"]
+size = Vector3(0.37, 0.035, 5.85)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_78"]
+size = Vector3(0.95, 1.45, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxShape3D" id="Shape_78"]
+size = Vector3(0.95, 1.45, 4.95)
+
+[sub_resource type="BoxMesh" id="Mesh_79"]
+size = Vector3(0.95, 0.14, 4.95)
+material = SubResource("Mat_GreenLight")
+
+[sub_resource type="BoxMesh" id="Mesh_80"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_81"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_82"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_83"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_84"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_85"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_86"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_87"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_88"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_89"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_90"]
+size = Vector3(0.95, 1.45, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxShape3D" id="Shape_90"]
+size = Vector3(0.95, 1.45, 4.95)
+
+[sub_resource type="BoxMesh" id="Mesh_91"]
+size = Vector3(0.95, 0.14, 4.95)
+material = SubResource("Mat_GreenLight")
+
+[sub_resource type="BoxMesh" id="Mesh_92"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_93"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_94"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_95"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_96"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_97"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_98"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_99"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_100"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_101"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_102"]
+size = Vector3(0.95, 1.45, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxShape3D" id="Shape_102"]
+size = Vector3(0.95, 1.45, 4.95)
+
+[sub_resource type="BoxMesh" id="Mesh_103"]
+size = Vector3(0.95, 0.14, 4.95)
+material = SubResource("Mat_GreenLight")
+
+[sub_resource type="BoxMesh" id="Mesh_104"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_105"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_106"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_107"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_108"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_109"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_110"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_111"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_112"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_113"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_114"]
+size = Vector3(0.95, 1.45, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxShape3D" id="Shape_114"]
+size = Vector3(0.95, 1.45, 4.95)
+
+[sub_resource type="BoxMesh" id="Mesh_115"]
+size = Vector3(0.95, 0.14, 4.95)
+material = SubResource("Mat_GreenLight")
+
+[sub_resource type="BoxMesh" id="Mesh_116"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_117"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_118"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_119"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_120"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_121"]
+size = Vector3(0.95, 0.045, 4.95)
+material = SubResource("Mat_Shelf")
+
+[sub_resource type="BoxMesh" id="Mesh_122"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_123"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_124"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_125"]
+size = Vector3(0.045, 1.45, 0.045)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxMesh" id="Mesh_126"]
+size = Vector3(1.35, 1.05, 0.6)
+material = SubResource("Mat_Yellow")
+
+[sub_resource type="BoxShape3D" id="Shape_126"]
+size = Vector3(1.35, 1.05, 0.6)
+
+[sub_resource type="BoxMesh" id="Mesh_127"]
+size = Vector3(1.15, 1.15, 0.25)
+material = SubResource("Mat_Yellow")
+
+[sub_resource type="BoxShape3D" id="Shape_127"]
+size = Vector3(1.15, 1.15, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_128"]
+size = Vector3(1.15, 1.15, 0.25)
+material = SubResource("Mat_Yellow")
+
+[sub_resource type="BoxShape3D" id="Shape_128"]
+size = Vector3(1.15, 1.15, 0.25)
+
+[sub_resource type="BoxMesh" id="Mesh_129"]
+size = Vector3(1.1, 0.9, 0.75)
+material = SubResource("Mat_Yellow")
+
+[sub_resource type="BoxShape3D" id="Shape_129"]
+size = Vector3(1.1, 0.9, 0.75)
+
+[sub_resource type="BoxMesh" id="Mesh_130"]
+size = Vector3(3.5, 1.05, 0.65)
+material = SubResource("Mat_Counter")
+
+[sub_resource type="BoxShape3D" id="Shape_130"]
+size = Vector3(3.5, 1.05, 0.65)
+
+[sub_resource type="BoxMesh" id="Mesh_131"]
+size = Vector3(4.4, 1.05, 0.65)
+material = SubResource("Mat_Counter")
+
+[sub_resource type="BoxShape3D" id="Shape_131"]
+size = Vector3(4.4, 1.05, 0.65)
+
+[sub_resource type="BoxMesh" id="Mesh_132"]
+size = Vector3(0.025, 0.05, 0.58)
+material = SubResource("Mat_Yellow")
+
+[sub_resource type="BoxMesh" id="Mesh_133"]
+size = Vector3(0.025, 0.05, 0.58)
+material = SubResource("Mat_Yellow")
+
+[sub_resource type="BoxMesh" id="Mesh_134"]
+size = Vector3(0.025, 0.05, 0.58)
+material = SubResource("Mat_Yellow")
+
+[sub_resource type="BoxMesh" id="Mesh_135"]
+size = Vector3(0.025, 0.05, 0.58)
+material = SubResource("Mat_Yellow")
+
+[sub_resource type="BoxMesh" id="Mesh_136"]
+size = Vector3(3.4, 0.9, 0.5)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_136"]
+size = Vector3(3.4, 0.9, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_137"]
+size = Vector3(4, 2.1, 0.45)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_137"]
+size = Vector3(4, 2.1, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_138"]
+size = Vector3(0.5, 2, 0.5)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_138"]
+size = Vector3(0.5, 2, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_139"]
+size = Vector3(1.2, 0.9, 0.5)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_139"]
+size = Vector3(1.2, 0.9, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_140"]
+size = Vector3(0.55, 0.9, 0.38)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxMesh" id="Mesh_141"]
+size = Vector3(0.55, 0.07, 0.38)
+material = SubResource("Mat_Cold")
+
+[sub_resource type="BoxMesh" id="Mesh_142"]
+size = Vector3(1.4, 0.75, 0.8)
+material = SubResource("Mat_Private")
+
+[sub_resource type="BoxShape3D" id="Shape_142"]
+size = Vector3(1.4, 0.75, 0.8)
+
+[sub_resource type="BoxMesh" id="Mesh_143"]
+size = Vector3(1.25, 0.9, 0.55)
+material = SubResource("Mat_Private")
+
+[sub_resource type="BoxShape3D" id="Shape_143"]
+size = Vector3(1.25, 0.9, 0.55)
+
+[sub_resource type="BoxMesh" id="Mesh_144"]
+size = Vector3(0.9, 1.2, 1.05)
+material = SubResource("Mat_Private")
+
+[sub_resource type="BoxShape3D" id="Shape_144"]
+size = Vector3(0.9, 1.2, 1.05)
+
+[sub_resource type="BoxMesh" id="Mesh_145"]
+size = Vector3(0.7, 1.5, 1.05)
+material = SubResource("Mat_Private")
+
+[sub_resource type="BoxShape3D" id="Shape_145"]
+size = Vector3(0.7, 1.5, 1.05)
+
+[sub_resource type="BoxMesh" id="Mesh_146"]
+size = Vector3(0.4, 2.1, 2.3)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_146"]
+size = Vector3(0.4, 2.1, 2.3)
+
+[sub_resource type="BoxMesh" id="Mesh_147"]
+size = Vector3(0.4, 2.1, 2.3)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_147"]
+size = Vector3(0.4, 2.1, 2.3)
+
+[sub_resource type="BoxMesh" id="Mesh_148"]
+size = Vector3(0.7, 1.9, 0.7)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_148"]
+size = Vector3(0.7, 1.9, 0.7)
+
+[sub_resource type="BoxMesh" id="Mesh_149"]
+size = Vector3(1.9, 0.9, 0.5)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_149"]
+size = Vector3(1.9, 0.9, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_150"]
+size = Vector3(2.1, 0.75, 0.75)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_150"]
+size = Vector3(2.1, 0.75, 0.75)
+
+[sub_resource type="BoxMesh" id="Mesh_151"]
+size = Vector3(1.9, 1.8, 0.45)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_151"]
+size = Vector3(1.9, 1.8, 0.45)
+
+[sub_resource type="BoxMesh" id="Mesh_152"]
+size = Vector3(1.35, 0.75, 0.9)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_152"]
+size = Vector3(1.35, 0.75, 0.9)
+
+[sub_resource type="BoxMesh" id="Mesh_153"]
+size = Vector3(0.55, 0.9, 0.55)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_153"]
+size = Vector3(0.55, 0.9, 0.55)
+
+[sub_resource type="BoxMesh" id="Mesh_154"]
+size = Vector3(0.45, 0.45, 0.5)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_154"]
+size = Vector3(0.45, 0.45, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_155"]
+size = Vector3(0.5, 0.9, 0.5)
+material = SubResource("Mat_Staff")
+
+[sub_resource type="BoxShape3D" id="Shape_155"]
+size = Vector3(0.5, 0.9, 0.5)
+
+[sub_resource type="BoxMesh" id="Mesh_156"]
+size = Vector3(0.07, 2.1, 0.12)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="Mesh_157"]
+size = Vector3(0.07, 2.1, 0.12)
+material = SubResource("Mat_Frame")
+
+[sub_resource type="BoxMesh" id="D06Mesh"]
+size = Vector3(1.16, 2.02, 0.065)
+material = SubResource("Mat_Green")
+
+[sub_resource type="BoxShape3D" id="D06Shape"]
+size = Vector3(1.16, 2.02, 0.065)
+
+[sub_resource type="BoxShape3D" id="D06SensorShape"]
+size = Vector3(1.5, 2.2, 1.4)
+
+[sub_resource type="Environment" id="IndoorEnvironment"]
+background_mode = 1
+background_color = Color(0.72, 0.79, 0.78, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.78, 0.83, 0.80, 1)
+ambient_light_energy = 0.85
+reflected_light_source = 1
+
+[sub_resource type="BoxMesh" id="Mesh_158"]
+size = Vector3(1.15, 0.025, 0.32)
+material = SubResource("Mat_Ceiling")
+
+[sub_resource type="BoxMesh" id="Mesh_159"]
+size = Vector3(1.15, 0.025, 0.32)
+material = SubResource("Mat_Ceiling")
+
+[sub_resource type="BoxMesh" id="Mesh_160"]
+size = Vector3(1.15, 0.025, 0.32)
+material = SubResource("Mat_Ceiling")
+
+[sub_resource type="BoxMesh" id="Mesh_161"]
+size = Vector3(1.15, 0.025, 0.32)
+material = SubResource("Mat_Ceiling")
+
+[sub_resource type="BoxMesh" id="Mesh_162"]
+size = Vector3(1.15, 0.025, 0.32)
+material = SubResource("Mat_Ceiling")
+
+[sub_resource type="BoxMesh" id="Mesh_163"]
+size = Vector3(1.15, 0.025, 0.32)
+material = SubResource("Mat_Ceiling")
+
+[sub_resource type="BoxMesh" id="Mesh_164"]
+size = Vector3(1.15, 0.025, 0.32)
+material = SubResource("Mat_Ceiling")
+
+[sub_resource type="BoxMesh" id="Mesh_165"]
+size = Vector3(1.15, 0.025, 0.32)
+material = SubResource("Mat_Ceiling")
+
+[sub_resource type="BoxMesh" id="Mesh_166"]
+size = Vector3(1.15, 0.025, 0.32)
+material = SubResource("Mat_Ceiling")
+
+[sub_resource type="BoxMesh" id="Mesh_167"]
+size = Vector3(1.15, 0.025, 0.32)
+material = SubResource("Mat_Ceiling")
+
+[node name="JJPharmacyStage2Environment" type="Node3D" groups=["jj_stage2_candidate"]]
+
+metadata/source_plan = "res://tools/architecture/jj_pharmacy_plan.py"
+
+metadata/plan_conversion = "Godot=(DCS X-9, DCS Z, 7-DCS Y)"
+
+metadata/interior_width_m = 18.0
+
+metadata/interior_depth_m = 14.0
+
+metadata/clear_height_m = 4.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+environment = SubResource("IndoorEnvironment")
+
+[node name="SunFill" type="DirectionalLight3D" parent="."]
+
+rotation = Vector3(-0.8727, -0.5236, 0)
+
+light_color = Color(1, 0.96, 0.87, 1)
+
+light_energy = 0.72
+
+shadow_enabled = false
+
+[node name="InteriorAreaLights" type="Node3D" parent="."]
+
+[node name="FloorSlab_18x14" type="StaticBody3D" parent="." groups=["jj_architecture", "jj_walkable"]]
+position = Vector3(0, -0.1, 0)
+collision_layer = 1
+collision_mask = 0
+metadata/plan_id = "FLOOR_18X14"
+[node name="Visual" type="MeshInstance3D" parent="./FloorSlab_18x14"]
+mesh = SubResource("Mesh_0")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./FloorSlab_18x14"]
+shape = SubResource("Shape_0")
+
+[node name="CeilingSlab" type="StaticBody3D" parent="." groups=["jj_architecture", "jj_ceiling"]]
+position = Vector3(0, 4.1, 0)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./CeilingSlab"]
+mesh = SubResource("Mesh_1")
+
+[node name="ExteriorApron" type="StaticBody3D" parent="." groups=["jj_exterior", "jj_walkable"]]
+position = Vector3(0, -0.12, 8.6)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./ExteriorApron"]
+mesh = SubResource("Mesh_2")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./ExteriorApron"]
+shape = SubResource("Shape_2")
+
+[node name="WestExteriorWall" type="StaticBody3D" parent="."]
+position = Vector3(-9.115, 2, 0)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./WestExteriorWall"]
+mesh = SubResource("Mesh_3")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./WestExteriorWall"]
+shape = SubResource("Shape_3")
+
+[node name="EastExteriorWall" type="StaticBody3D" parent="."]
+position = Vector3(9.115, 2, 0)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./EastExteriorWall"]
+mesh = SubResource("Mesh_4")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./EastExteriorWall"]
+shape = SubResource("Shape_4")
+
+[node name="SouthFacadeSolid_0" type="StaticBody3D" parent="."]
+position = Vector3(-8.6575, 2, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./SouthFacadeSolid_0"]
+mesh = SubResource("Mesh_5")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./SouthFacadeSolid_0"]
+shape = SubResource("Shape_5")
+
+[node name="SouthFacadeSolid_1" type="StaticBody3D" parent="."]
+position = Vector3(-1.85, 2, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./SouthFacadeSolid_1"]
+mesh = SubResource("Mesh_6")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./SouthFacadeSolid_1"]
+shape = SubResource("Shape_6")
+
+[node name="SouthFacadeSolid_2" type="StaticBody3D" parent="."]
+position = Vector3(1.85, 2, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./SouthFacadeSolid_2"]
+mesh = SubResource("Mesh_7")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./SouthFacadeSolid_2"]
+shape = SubResource("Shape_7")
+
+[node name="SouthFacadeSolid_3" type="StaticBody3D" parent="."]
+position = Vector3(8.6575, 2, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./SouthFacadeSolid_3"]
+mesh = SubResource("Mesh_8")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./SouthFacadeSolid_3"]
+shape = SubResource("Shape_8")
+
+[node name="O01_Glazing" type="StaticBody3D" parent="." groups=["jj_opening", "jj_glazing"]]
+position = Vector3(-5.2, 1.48, 7.115)
+collision_layer = 1
+collision_mask = 0
+metadata/opening_id = "O01"
+[node name="Visual" type="MeshInstance3D" parent="./O01_Glazing"]
+mesh = SubResource("Mesh_9")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./O01_Glazing"]
+shape = SubResource("Shape_9")
+
+[node name="O01_Mullion_0_8" type="StaticBody3D" parent="."]
+position = Vector3(-8.2, 1.48, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./O01_Mullion_0_8"]
+mesh = SubResource("Mesh_10")
+
+[node name="O01_Mullion_6_8" type="StaticBody3D" parent="."]
+position = Vector3(-2.2, 1.48, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./O01_Mullion_6_8"]
+mesh = SubResource("Mesh_11")
+
+[node name="O01_Sill" type="StaticBody3D" parent="."]
+position = Vector3(-5.2, 0.08, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./O01_Sill"]
+mesh = SubResource("Mesh_12")
+
+[node name="O01_Head" type="StaticBody3D" parent="."]
+position = Vector3(-5.2, 2.77, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./O01_Head"]
+mesh = SubResource("Mesh_13")
+
+[node name="O02_Glazing" type="StaticBody3D" parent="." groups=["jj_opening", "jj_glazing"]]
+position = Vector3(5.2, 1.48, 7.115)
+collision_layer = 1
+collision_mask = 0
+metadata/opening_id = "O02"
+[node name="Visual" type="MeshInstance3D" parent="./O02_Glazing"]
+mesh = SubResource("Mesh_14")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./O02_Glazing"]
+shape = SubResource("Shape_14")
+
+[node name="O02_Mullion_11_2" type="StaticBody3D" parent="."]
+position = Vector3(2.2, 1.48, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./O02_Mullion_11_2"]
+mesh = SubResource("Mesh_15")
+
+[node name="O02_Mullion_17_2" type="StaticBody3D" parent="."]
+position = Vector3(8.2, 1.48, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./O02_Mullion_17_2"]
+mesh = SubResource("Mesh_16")
+
+[node name="O02_Sill" type="StaticBody3D" parent="."]
+position = Vector3(5.2, 0.08, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./O02_Sill"]
+mesh = SubResource("Mesh_17")
+
+[node name="O02_Head" type="StaticBody3D" parent="."]
+position = Vector3(5.2, 2.77, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./O02_Head"]
+mesh = SubResource("Mesh_18")
+
+[node name="D01_Jamb_7_5" type="StaticBody3D" parent="."]
+position = Vector3(-1.5, 1.35, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D01_Jamb_7_5"]
+mesh = SubResource("Mesh_19")
+
+[node name="D01_Jamb_10_5" type="StaticBody3D" parent="."]
+position = Vector3(1.5, 1.35, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D01_Jamb_10_5"]
+mesh = SubResource("Mesh_20")
+
+[node name="D01_Jamb_8_1" type="StaticBody3D" parent="."]
+position = Vector3(-0.9, 1.35, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D01_Jamb_8_1"]
+mesh = SubResource("Mesh_21")
+
+[node name="D01_Jamb_9_9" type="StaticBody3D" parent="."]
+position = Vector3(0.9, 1.35, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D01_Jamb_9_9"]
+mesh = SubResource("Mesh_22")
+
+[node name="D01_Head" type="StaticBody3D" parent="."]
+position = Vector3(0, 2.74, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D01_Head"]
+mesh = SubResource("Mesh_23")
+
+[node name="D01_OpenLeaf_LeftPocket" type="StaticBody3D" parent="." groups=["jj_door_leaf", "jj_opening"]]
+position = Vector3(-1.17, 1.35, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D01_OpenLeaf_LeftPocket"]
+mesh = SubResource("Mesh_24")
+
+[node name="D01_OpenLeaf_RightPocket" type="StaticBody3D" parent="." groups=["jj_door_leaf", "jj_opening"]]
+position = Vector3(1.17, 1.35, 7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D01_OpenLeaf_RightPocket"]
+mesh = SubResource("Mesh_25")
+
+[node name="NorthRearWall_0" type="StaticBody3D" parent="."]
+position = Vector3(-1.2075, 2, -7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./NorthRearWall_0"]
+mesh = SubResource("Mesh_26")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./NorthRearWall_0"]
+shape = SubResource("Shape_26")
+
+[node name="NorthRearWall_1" type="StaticBody3D" parent="."]
+position = Vector3(8.5075, 2, -7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./NorthRearWall_1"]
+mesh = SubResource("Mesh_27")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./NorthRearWall_1"]
+shape = SubResource("Shape_27")
+
+[node name="D02_Jamb_15_7" type="StaticBody3D" parent="."]
+position = Vector3(6.7, 1.05, -7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D02_Jamb_15_7"]
+mesh = SubResource("Mesh_28")
+
+[node name="D02_Jamb_16_9" type="StaticBody3D" parent="."]
+position = Vector3(7.9, 1.05, -7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D02_Jamb_16_9"]
+mesh = SubResource("Mesh_29")
+
+[node name="D02_Lintel" type="StaticBody3D" parent="."]
+position = Vector3(7.3, 2.16, -7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D02_Lintel"]
+mesh = SubResource("Mesh_30")
+
+[node name="D02_LeafParkedOpen" type="StaticBody3D" parent="." groups=["jj_door_leaf", "jj_opening"]]
+position = Vector3(6.74, 1.05, -7.115)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D02_LeafParkedOpen"]
+mesh = SubResource("Mesh_31")
+
+[node name="CounsellingEast_D03_Lower" type="StaticBody3D" parent="."]
+position = Vector3(-4.2, 1.5, -1.625)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./CounsellingEast_D03_Lower"]
+mesh = SubResource("Mesh_32")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./CounsellingEast_D03_Lower"]
+shape = SubResource("Shape_32")
+
+[node name="CounsellingEast_D03_Upper" type="StaticBody3D" parent="."]
+position = Vector3(-4.2, 1.5, -4.975)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./CounsellingEast_D03_Upper"]
+mesh = SubResource("Mesh_33")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./CounsellingEast_D03_Upper"]
+shape = SubResource("Shape_33")
+
+[node name="CounsellingSouth_ProvisionalClosure" type="StaticBody3D" parent="."]
+position = Vector3(-6.475, 1.5, -1.25)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./CounsellingSouth_ProvisionalClosure"]
+mesh = SubResource("Mesh_34")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./CounsellingSouth_ProvisionalClosure"]
+shape = SubResource("Shape_34")
+
+[node name="D03_Jamb_9" type="StaticBody3D" parent="." groups=["jj_opening", "jj_opening_D03"]]
+position = Vector3(-4.2, 1.05, -2)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D03_Jamb_9"]
+mesh = SubResource("Mesh_35")
+
+[node name="D03_Jamb_10_2" type="StaticBody3D" parent="." groups=["jj_opening", "jj_opening_D03"]]
+position = Vector3(-4.2, 1.05, -3.2)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D03_Jamb_10_2"]
+mesh = SubResource("Mesh_36")
+
+[node name="D03_Lintel" type="StaticBody3D" parent="."]
+position = Vector3(-4.2, 2.14, -2.6)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D03_Lintel"]
+mesh = SubResource("Mesh_37")
+
+[node name="D03_SlidingLeafParkedOpen" type="StaticBody3D" parent="." groups=["jj_door_leaf", "jj_opening"]]
+position = Vector3(-4.2, 1.05, -3.82)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D03_SlidingLeafParkedOpen"]
+mesh = SubResource("Mesh_38")
+
+[node name="StockroomWest_D04_Lower" type="StaticBody3D" parent="."]
+position = Vector3(6.2, 1.5, -1.7)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./StockroomWest_D04_Lower"]
+mesh = SubResource("Mesh_39")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./StockroomWest_D04_Lower"]
+shape = SubResource("Shape_39")
+
+[node name="StockroomWest_D04_Upper" type="StaticBody3D" parent="."]
+position = Vector3(6.2, 1.5, -5.05)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./StockroomWest_D04_Upper"]
+mesh = SubResource("Mesh_40")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./StockroomWest_D04_Upper"]
+shape = SubResource("Shape_40")
+
+[node name="D04_Jamb_9_15" type="StaticBody3D" parent="." groups=["jj_opening", "jj_opening_D04"]]
+position = Vector3(6.2, 1.05, -2.15)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D04_Jamb_9_15"]
+mesh = SubResource("Mesh_41")
+
+[node name="D04_Jamb_10_35" type="StaticBody3D" parent="." groups=["jj_opening", "jj_opening_D04"]]
+position = Vector3(6.2, 1.05, -3.35)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D04_Jamb_10_35"]
+mesh = SubResource("Mesh_42")
+
+[node name="D04_Lintel" type="StaticBody3D" parent="."]
+position = Vector3(6.2, 2.14, -2.75)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D04_Lintel"]
+mesh = SubResource("Mesh_43")
+
+[node name="D04_SlidingLeafParkedOpen" type="StaticBody3D" parent="." groups=["jj_door_leaf", "jj_opening"]]
+position = Vector3(6.2, 1.05, -1)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D04_SlidingLeafParkedOpen"]
+mesh = SubResource("Mesh_44")
+
+[node name="StaffAmenitySouth_0" type="StaticBody3D" parent="."]
+position = Vector3(-3.825, 1.5, -4.2)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./StaffAmenitySouth_0"]
+mesh = SubResource("Mesh_45")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./StaffAmenitySouth_0"]
+shape = SubResource("Shape_45")
+
+[node name="StaffAmenitySouth_1" type="StaticBody3D" parent="."]
+position = Vector3(1.875, 1.5, -4.2)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./StaffAmenitySouth_1"]
+mesh = SubResource("Mesh_46")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./StaffAmenitySouth_1"]
+shape = SubResource("Shape_46")
+
+[node name="StaffAmenityWest" type="StaticBody3D" parent="."]
+position = Vector3(-4.2, 1.5, -5.475)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./StaffAmenityWest"]
+mesh = SubResource("Mesh_47")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./StaffAmenityWest"]
+shape = SubResource("Shape_47")
+
+[node name="WashroomEast_Lower" type="StaticBody3D" parent="."]
+position = Vector3(-2.45, 1.5, -4.6)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./WashroomEast_Lower"]
+mesh = SubResource("Mesh_48")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./WashroomEast_Lower"]
+shape = SubResource("Shape_48")
+
+[node name="WashroomEast_Upper" type="StaticBody3D" parent="."]
+position = Vector3(-2.45, 1.5, -6.125)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./WashroomEast_Upper"]
+mesh = SubResource("Mesh_49")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./WashroomEast_Upper"]
+shape = SubResource("Shape_49")
+
+[node name="WashroomInteriorDivider" type="StaticBody3D" parent="."]
+position = Vector3(-4, 1.5, -5.475)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./WashroomInteriorDivider"]
+mesh = SubResource("Mesh_50")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./WashroomInteriorDivider"]
+shape = SubResource("Shape_50")
+
+[node name="StaffOfficeDivider" type="StaticBody3D" parent="."]
+position = Vector3(-2, 1.5, -5.475)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./StaffOfficeDivider"]
+mesh = SubResource("Mesh_51")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./StaffOfficeDivider"]
+shape = SubResource("Shape_51")
+
+[node name="D05_Jamb_5_55" type="StaticBody3D" parent="."]
+position = Vector3(-3.45, 1.05, -4.2)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D05_Jamb_5_55"]
+mesh = SubResource("Mesh_52")
+
+[node name="D05_Jamb_6_55" type="StaticBody3D" parent="."]
+position = Vector3(-2.45, 1.05, -4.2)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D05_Jamb_6_55"]
+mesh = SubResource("Mesh_53")
+
+[node name="D05_Lintel" type="StaticBody3D" parent="."]
+position = Vector3(-2.95, 2.14, -4.2)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D05_Lintel"]
+mesh = SubResource("Mesh_54")
+
+[node name="D05_LeafParkedOpen" type="StaticBody3D" parent="." groups=["jj_door_leaf", "jj_opening"]]
+position = Vector3(-3.46, 1.05, -4.2)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D05_LeafParkedOpen"]
+mesh = SubResource("Mesh_55")
+
+[node name="Floor_Z01_Premium_OTC_retail___browsing" type="StaticBody3D" parent="." groups=["jj_zone_floor", "jj_zone_Z01"]]
+position = Vector3(0, 0.006, 2.75)
+collision_layer = 1
+collision_mask = 0
+metadata/zone_id = "Z01"
+[node name="Visual" type="MeshInstance3D" parent="./Floor_Z01_Premium_OTC_retail___browsing"]
+mesh = SubResource("Mesh_56")
+
+[node name="Floor_Z02_Prescription_queue_and_handover" type="StaticBody3D" parent="." groups=["jj_zone_floor", "jj_zone_Z02"]]
+position = Vector3(1, 0.006, -1.85)
+collision_layer = 1
+collision_mask = 0
+metadata/zone_id = "Z02"
+[node name="Visual" type="MeshInstance3D" parent="./Floor_Z02_Prescription_queue_and_handover"]
+mesh = SubResource("Mesh_57")
+
+[node name="Floor_Z03_Dispensary_and_preparation" type="StaticBody3D" parent="." groups=["jj_zone_floor", "jj_zone_Z03"]]
+position = Vector3(1, 0.006, -3.325)
+collision_layer = 1
+collision_mask = 0
+metadata/zone_id = "Z03"
+[node name="Visual" type="MeshInstance3D" parent="./Floor_Z03_Dispensary_and_preparation"]
+mesh = SubResource("Mesh_58")
+
+[node name="Floor_Z04_Counselling_and_screening_room" type="StaticBody3D" parent="." groups=["jj_zone_floor", "jj_zone_Z04"]]
+position = Vector3(-6.475, 0.006, -4)
+collision_layer = 1
+collision_mask = 0
+metadata/zone_id = "Z04"
+[node name="Visual" type="MeshInstance3D" parent="./Floor_Z04_Counselling_and_screening_room"]
+mesh = SubResource("Mesh_59")
+
+[node name="Floor_Z05_Stockroom_and_cold_chain" type="StaticBody3D" parent="." groups=["jj_zone_floor", "jj_zone_Z05"]]
+position = Vector3(7.475, 0.006, -4)
+collision_layer = 1
+collision_mask = 0
+metadata/zone_id = "Z05"
+[node name="Visual" type="MeshInstance3D" parent="./Floor_Z05_Stockroom_and_cold_chain"]
+mesh = SubResource("Mesh_60")
+
+[node name="Floor_Z06_Office_and_staff_amenities" type="StaticBody3D" parent="." groups=["jj_zone_floor", "jj_zone_Z06"]]
+position = Vector3(1, 0.006, -5.475)
+collision_layer = 1
+collision_mask = 0
+metadata/zone_id = "Z06"
+[node name="Visual" type="MeshInstance3D" parent="./Floor_Z06_Office_and_staff_amenities"]
+mesh = SubResource("Mesh_61")
+
+[node name="COL_F01_West_perimeter_OTC_shelving" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F01"]]
+position = Vector3(-8.465, 1.05, 2.075)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F01"
+metadata/access_class = "public"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F01_West_perimeter_OTC_shelving"]
+mesh = SubResource("Mesh_62")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F01_West_perimeter_OTC_shelving"]
+shape = SubResource("Shape_62")
+
+[node name="F01_Ledge_1" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F01"]]
+position = Vector3(-8.465, 0.25, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F01_Ledge_1"]
+mesh = SubResource("Mesh_63")
+
+[node name="F01_Ledge_2" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F01"]]
+position = Vector3(-8.465, 0.5, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F01_Ledge_2"]
+mesh = SubResource("Mesh_64")
+
+[node name="F01_Ledge_3" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F01"]]
+position = Vector3(-8.465, 0.75, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F01_Ledge_3"]
+mesh = SubResource("Mesh_65")
+
+[node name="F01_Ledge_4" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F01"]]
+position = Vector3(-8.465, 1, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F01_Ledge_4"]
+mesh = SubResource("Mesh_66")
+
+[node name="F01_Ledge_5" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F01"]]
+position = Vector3(-8.465, 1.25, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F01_Ledge_5"]
+mesh = SubResource("Mesh_67")
+
+[node name="F01_Ledge_6" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F01"]]
+position = Vector3(-8.465, 1.5, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F01_Ledge_6"]
+mesh = SubResource("Mesh_68")
+
+[node name="F01_Ledge_7" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F01"]]
+position = Vector3(-8.465, 1.75, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F01_Ledge_7"]
+mesh = SubResource("Mesh_69")
+
+[node name="COL_F02_East_perimeter_healthcare_shelving" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F02"]]
+position = Vector3(8.465, 1.05, 2.075)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F02"
+metadata/access_class = "public"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F02_East_perimeter_healthcare_shelving"]
+mesh = SubResource("Mesh_70")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F02_East_perimeter_healthcare_shelving"]
+shape = SubResource("Shape_70")
+
+[node name="F02_Ledge_1" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F02"]]
+position = Vector3(8.465, 0.25, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F02_Ledge_1"]
+mesh = SubResource("Mesh_71")
+
+[node name="F02_Ledge_2" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F02"]]
+position = Vector3(8.465, 0.5, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F02_Ledge_2"]
+mesh = SubResource("Mesh_72")
+
+[node name="F02_Ledge_3" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F02"]]
+position = Vector3(8.465, 0.75, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F02_Ledge_3"]
+mesh = SubResource("Mesh_73")
+
+[node name="F02_Ledge_4" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F02"]]
+position = Vector3(8.465, 1, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F02_Ledge_4"]
+mesh = SubResource("Mesh_74")
+
+[node name="F02_Ledge_5" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F02"]]
+position = Vector3(8.465, 1.25, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F02_Ledge_5"]
+mesh = SubResource("Mesh_75")
+
+[node name="F02_Ledge_6" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F02"]]
+position = Vector3(8.465, 1.5, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F02_Ledge_6"]
+mesh = SubResource("Mesh_76")
+
+[node name="F02_Ledge_7" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F02"]]
+position = Vector3(8.465, 1.75, 2.075)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F02_Ledge_7"]
+mesh = SubResource("Mesh_77")
+
+[node name="COL_F03_Gondola_A___pain_and_respiratory" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F03"]]
+position = Vector3(-5.525, 0.725, 2.325)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F03"
+metadata/access_class = "public"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F03_Gondola_A___pain_and_respiratory"]
+mesh = SubResource("Mesh_78")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F03_Gondola_A___pain_and_respiratory"]
+shape = SubResource("Shape_78")
+
+[node name="F03_ToePlinth" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F03"]]
+position = Vector3(-5.525, 0.1, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F03_ToePlinth"]
+mesh = SubResource("Mesh_79")
+
+[node name="F03_Shelf_1_WestFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F03"]]
+position = Vector3(-5.525, 0.42, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F03_Shelf_1_WestFace"]
+mesh = SubResource("Mesh_80")
+
+[node name="F03_Shelf_1_EastFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F03"]]
+position = Vector3(-5.525, 0.42, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F03_Shelf_1_EastFace"]
+mesh = SubResource("Mesh_81")
+
+[node name="F03_Shelf_2_WestFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F03"]]
+position = Vector3(-5.525, 0.78, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F03_Shelf_2_WestFace"]
+mesh = SubResource("Mesh_82")
+
+[node name="F03_Shelf_2_EastFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F03"]]
+position = Vector3(-5.525, 0.78, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F03_Shelf_2_EastFace"]
+mesh = SubResource("Mesh_83")
+
+[node name="F03_Shelf_3_WestFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F03"]]
+position = Vector3(-5.525, 1.14, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F03_Shelf_3_WestFace"]
+mesh = SubResource("Mesh_84")
+
+[node name="F03_Shelf_3_EastFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F03"]]
+position = Vector3(-5.525, 1.14, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F03_Shelf_3_EastFace"]
+mesh = SubResource("Mesh_85")
+
+[node name="F03_EndSupport_3_08_2_28" type="StaticBody3D" parent="."]
+position = Vector3(-5.92, 0.725, 4.72)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F03_EndSupport_3_08_2_28"]
+mesh = SubResource("Mesh_86")
+
+[node name="F03_EndSupport_3_08_7_07" type="StaticBody3D" parent="."]
+position = Vector3(-5.92, 0.725, -0.07)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F03_EndSupport_3_08_7_07"]
+mesh = SubResource("Mesh_87")
+
+[node name="F03_EndSupport_3_87_2_28" type="StaticBody3D" parent="."]
+position = Vector3(-5.13, 0.725, 4.72)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F03_EndSupport_3_87_2_28"]
+mesh = SubResource("Mesh_88")
+
+[node name="F03_EndSupport_3_87_7_07" type="StaticBody3D" parent="."]
+position = Vector3(-5.13, 0.725, -0.07)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F03_EndSupport_3_87_7_07"]
+mesh = SubResource("Mesh_89")
+
+[node name="COL_F04_Gondola_B___vitamins_and_nutrition" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F04"]]
+position = Vector3(-2.775, 0.725, 2.325)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F04"
+metadata/access_class = "public"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F04_Gondola_B___vitamins_and_nutrition"]
+mesh = SubResource("Mesh_90")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F04_Gondola_B___vitamins_and_nutrition"]
+shape = SubResource("Shape_90")
+
+[node name="F04_ToePlinth" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F04"]]
+position = Vector3(-2.775, 0.1, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F04_ToePlinth"]
+mesh = SubResource("Mesh_91")
+
+[node name="F04_Shelf_1_WestFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F04"]]
+position = Vector3(-2.775, 0.42, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F04_Shelf_1_WestFace"]
+mesh = SubResource("Mesh_92")
+
+[node name="F04_Shelf_1_EastFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F04"]]
+position = Vector3(-2.775, 0.42, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F04_Shelf_1_EastFace"]
+mesh = SubResource("Mesh_93")
+
+[node name="F04_Shelf_2_WestFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F04"]]
+position = Vector3(-2.775, 0.78, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F04_Shelf_2_WestFace"]
+mesh = SubResource("Mesh_94")
+
+[node name="F04_Shelf_2_EastFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F04"]]
+position = Vector3(-2.775, 0.78, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F04_Shelf_2_EastFace"]
+mesh = SubResource("Mesh_95")
+
+[node name="F04_Shelf_3_WestFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F04"]]
+position = Vector3(-2.775, 1.14, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F04_Shelf_3_WestFace"]
+mesh = SubResource("Mesh_96")
+
+[node name="F04_Shelf_3_EastFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F04"]]
+position = Vector3(-2.775, 1.14, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F04_Shelf_3_EastFace"]
+mesh = SubResource("Mesh_97")
+
+[node name="F04_EndSupport_5_83_2_28" type="StaticBody3D" parent="."]
+position = Vector3(-3.17, 0.725, 4.72)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F04_EndSupport_5_83_2_28"]
+mesh = SubResource("Mesh_98")
+
+[node name="F04_EndSupport_5_83_7_07" type="StaticBody3D" parent="."]
+position = Vector3(-3.17, 0.725, -0.07)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F04_EndSupport_5_83_7_07"]
+mesh = SubResource("Mesh_99")
+
+[node name="F04_EndSupport_6_62_2_28" type="StaticBody3D" parent="."]
+position = Vector3(-2.38, 0.725, 4.72)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F04_EndSupport_6_62_2_28"]
+mesh = SubResource("Mesh_100")
+
+[node name="F04_EndSupport_6_62_7_07" type="StaticBody3D" parent="."]
+position = Vector3(-2.38, 0.725, -0.07)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F04_EndSupport_6_62_7_07"]
+mesh = SubResource("Mesh_101")
+
+[node name="COL_F05_Gondola_C___gastrointestinal_and_oral" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F05"]]
+position = Vector3(2.775, 0.725, 2.325)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F05"
+metadata/access_class = "public"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F05_Gondola_C___gastrointestinal_and_oral"]
+mesh = SubResource("Mesh_102")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F05_Gondola_C___gastrointestinal_and_oral"]
+shape = SubResource("Shape_102")
+
+[node name="F05_ToePlinth" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F05"]]
+position = Vector3(2.775, 0.1, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F05_ToePlinth"]
+mesh = SubResource("Mesh_103")
+
+[node name="F05_Shelf_1_WestFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F05"]]
+position = Vector3(2.775, 0.42, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F05_Shelf_1_WestFace"]
+mesh = SubResource("Mesh_104")
+
+[node name="F05_Shelf_1_EastFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F05"]]
+position = Vector3(2.775, 0.42, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F05_Shelf_1_EastFace"]
+mesh = SubResource("Mesh_105")
+
+[node name="F05_Shelf_2_WestFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F05"]]
+position = Vector3(2.775, 0.78, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F05_Shelf_2_WestFace"]
+mesh = SubResource("Mesh_106")
+
+[node name="F05_Shelf_2_EastFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F05"]]
+position = Vector3(2.775, 0.78, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F05_Shelf_2_EastFace"]
+mesh = SubResource("Mesh_107")
+
+[node name="F05_Shelf_3_WestFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F05"]]
+position = Vector3(2.775, 1.14, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F05_Shelf_3_WestFace"]
+mesh = SubResource("Mesh_108")
+
+[node name="F05_Shelf_3_EastFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F05"]]
+position = Vector3(2.775, 1.14, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F05_Shelf_3_EastFace"]
+mesh = SubResource("Mesh_109")
+
+[node name="F05_EndSupport_11_38_2_28" type="StaticBody3D" parent="."]
+position = Vector3(2.38, 0.725, 4.72)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F05_EndSupport_11_38_2_28"]
+mesh = SubResource("Mesh_110")
+
+[node name="F05_EndSupport_11_38_7_07" type="StaticBody3D" parent="."]
+position = Vector3(2.38, 0.725, -0.07)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F05_EndSupport_11_38_7_07"]
+mesh = SubResource("Mesh_111")
+
+[node name="F05_EndSupport_12_17_2_28" type="StaticBody3D" parent="."]
+position = Vector3(3.17, 0.725, 4.72)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F05_EndSupport_12_17_2_28"]
+mesh = SubResource("Mesh_112")
+
+[node name="F05_EndSupport_12_17_7_07" type="StaticBody3D" parent="."]
+position = Vector3(3.17, 0.725, -0.07)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F05_EndSupport_12_17_7_07"]
+mesh = SubResource("Mesh_113")
+
+[node name="COL_F06_Gondola_D___baby_and_personal_care" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F06"]]
+position = Vector3(5.525, 0.725, 2.325)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F06"
+metadata/access_class = "public"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F06_Gondola_D___baby_and_personal_care"]
+mesh = SubResource("Mesh_114")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F06_Gondola_D___baby_and_personal_care"]
+shape = SubResource("Shape_114")
+
+[node name="F06_ToePlinth" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F06"]]
+position = Vector3(5.525, 0.1, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F06_ToePlinth"]
+mesh = SubResource("Mesh_115")
+
+[node name="F06_Shelf_1_WestFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F06"]]
+position = Vector3(5.525, 0.42, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F06_Shelf_1_WestFace"]
+mesh = SubResource("Mesh_116")
+
+[node name="F06_Shelf_1_EastFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F06"]]
+position = Vector3(5.525, 0.42, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F06_Shelf_1_EastFace"]
+mesh = SubResource("Mesh_117")
+
+[node name="F06_Shelf_2_WestFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F06"]]
+position = Vector3(5.525, 0.78, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F06_Shelf_2_WestFace"]
+mesh = SubResource("Mesh_118")
+
+[node name="F06_Shelf_2_EastFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F06"]]
+position = Vector3(5.525, 0.78, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F06_Shelf_2_EastFace"]
+mesh = SubResource("Mesh_119")
+
+[node name="F06_Shelf_3_WestFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F06"]]
+position = Vector3(5.525, 1.14, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F06_Shelf_3_WestFace"]
+mesh = SubResource("Mesh_120")
+
+[node name="F06_Shelf_3_EastFace" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F06"]]
+position = Vector3(5.525, 1.14, 2.325)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F06_Shelf_3_EastFace"]
+mesh = SubResource("Mesh_121")
+
+[node name="F06_EndSupport_14_13_2_28" type="StaticBody3D" parent="."]
+position = Vector3(5.13, 0.725, 4.72)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F06_EndSupport_14_13_2_28"]
+mesh = SubResource("Mesh_122")
+
+[node name="F06_EndSupport_14_13_7_07" type="StaticBody3D" parent="."]
+position = Vector3(5.13, 0.725, -0.07)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F06_EndSupport_14_13_7_07"]
+mesh = SubResource("Mesh_123")
+
+[node name="F06_EndSupport_14_92_2_28" type="StaticBody3D" parent="."]
+position = Vector3(5.92, 0.725, 4.72)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F06_EndSupport_14_92_2_28"]
+mesh = SubResource("Mesh_124")
+
+[node name="F06_EndSupport_14_92_7_07" type="StaticBody3D" parent="."]
+position = Vector3(5.92, 0.725, -0.07)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F06_EndSupport_14_92_7_07"]
+mesh = SubResource("Mesh_125")
+
+[node name="COL_F07_Welcome___orientation_point" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F07"]]
+position = Vector3(-7.125, 0.525, 5.65)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F07"
+metadata/access_class = "public"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F07_Welcome___orientation_point"]
+mesh = SubResource("Mesh_126")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F07_Welcome___orientation_point"]
+shape = SubResource("Shape_126")
+
+[node name="COL_F08_Low_promotional_endcap_E01" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F08"]]
+position = Vector3(-2.775, 0.575, 4.925)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F08"
+metadata/access_class = "public"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F08_Low_promotional_endcap_E01"]
+mesh = SubResource("Mesh_127")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F08_Low_promotional_endcap_E01"]
+shape = SubResource("Shape_127")
+
+[node name="COL_F09_Low_promotional_endcap_E02" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F09"]]
+position = Vector3(2.825, 0.575, -0.275)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F09"
+metadata/access_class = "public"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F09_Low_promotional_endcap_E02"]
+mesh = SubResource("Mesh_128")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F09_Low_promotional_endcap_E02"]
+shape = SubResource("Shape_128")
+
+[node name="COL_F10_Perimeter_promotional_table" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F10"]]
+position = Vector3(7.15, 0.45, 5.525)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F10"
+metadata/access_class = "public"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F10_Perimeter_promotional_table"]
+mesh = SubResource("Mesh_129")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F10_Perimeter_promotional_table"]
+shape = SubResource("Shape_129")
+
+[node name="F11_ServiceCounter_Run1" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F11", "jj_service_boundary"]]
+position = Vector3(-1.5, 0.525, -1.825)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F11"
+metadata/access_class = "service_boundary"
+[node name="Visual" type="MeshInstance3D" parent="./F11_ServiceCounter_Run1"]
+mesh = SubResource("Mesh_130")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./F11_ServiceCounter_Run1"]
+shape = SubResource("Shape_130")
+
+[node name="F11_ServiceCounter_Run2" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F11", "jj_service_boundary"]]
+position = Vector3(3.65, 0.525, -1.825)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F11"
+metadata/access_class = "service_boundary"
+[node name="Visual" type="MeshInstance3D" parent="./F11_ServiceCounter_Run2"]
+mesh = SubResource("Mesh_131")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./F11_ServiceCounter_Run2"]
+shape = SubResource("Shape_131")
+
+[node name="F11_BayMarker_6_6" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F11"]]
+position = Vector3(-2.4, 0.99, -1.825)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F11_BayMarker_6_6"]
+mesh = SubResource("Mesh_132")
+
+[node name="F11_BayMarker_8_4" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F11"]]
+position = Vector3(-0.6, 0.99, -1.825)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F11_BayMarker_8_4"]
+mesh = SubResource("Mesh_133")
+
+[node name="F11_BayMarker_11_55" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F11"]]
+position = Vector3(2.55, 0.99, -1.825)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F11_BayMarker_11_55"]
+mesh = SubResource("Mesh_134")
+
+[node name="F11_BayMarker_13_75" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F11"]]
+position = Vector3(4.75, 0.99, -1.825)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F11_BayMarker_13_75"]
+mesh = SubResource("Mesh_135")
+
+[node name="COL_F12_Dispensing_workbench" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F12"]]
+position = Vector3(-1.95, 0.45, -3.9)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F12"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F12_Dispensing_workbench"]
+mesh = SubResource("Mesh_136")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F12_Dispensing_workbench"]
+shape = SubResource("Shape_136")
+
+[node name="COL_F13_Medicine_picking_shelving" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F13"]]
+position = Vector3(3.5, 1.05, -3.875)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F13"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F13_Medicine_picking_shelving"]
+mesh = SubResource("Mesh_137")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F13_Medicine_picking_shelving"]
+shape = SubResource("Shape_137")
+
+[node name="COL_F14_Lockable_controlled_stock_cabinet" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F14"]]
+position = Vector3(5.8, 1, -3.9)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F14"
+metadata/access_class = "restricted_staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F14_Lockable_controlled_stock_cabinet"]
+mesh = SubResource("Mesh_138")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F14_Lockable_controlled_stock_cabinet"]
+shape = SubResource("Shape_138")
+
+[node name="COL_F15_Extemporaneous_preparation_bench" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F15"]]
+position = Vector3(0.5, 0.45, -3.9)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F15"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F15_Extemporaneous_preparation_bench"]
+mesh = SubResource("Mesh_139")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F15_Extemporaneous_preparation_bench"]
+shape = SubResource("Shape_139")
+
+[node name="COL_F16_Preparation_sink" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F16"]]
+position = Vector3(0.275, 0.45, -3.91)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F16"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F16_Preparation_sink"]
+mesh = SubResource("Mesh_140")
+
+[node name="F16_IntegratedPreparationSink" type="StaticBody3D" parent="." groups=["jj_fixture_detail", "jj_fixture_F16"]]
+position = Vector3(0.275, 0.935, -3.91)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./F16_IntegratedPreparationSink"]
+mesh = SubResource("Mesh_141")
+
+[node name="COL_F17_Counselling_desk" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F17"]]
+position = Vector3(-7.55, 0.375, -2.65)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F17"
+metadata/access_class = "private_patient"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F17_Counselling_desk"]
+mesh = SubResource("Mesh_142")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F17_Counselling_desk"]
+shape = SubResource("Shape_142")
+
+[node name="COL_F18_Consultation_chairs" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F18"]]
+position = Vector3(-7.575, 0.45, -3.625)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F18"
+metadata/access_class = "private_patient"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F18_Consultation_chairs"]
+mesh = SubResource("Mesh_143")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F18_Consultation_chairs"]
+shape = SubResource("Shape_143")
+
+[node name="COL_F19_Community_screening_chair___BP_station" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F19"]]
+position = Vector3(-5.8, 0.6, -2.625)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F19"
+metadata/access_class = "private_patient"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F19_Community_screening_chair___BP_station"]
+mesh = SubResource("Mesh_144")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F19_Community_screening_chair___BP_station"]
+shape = SubResource("Shape_144")
+
+[node name="COL_F20_Screening_equipment_cabinet" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F20"]]
+position = Vector3(-4.9, 0.75, -4.725)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F20"
+metadata/access_class = "private_patient"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F20_Screening_equipment_cabinet"]
+mesh = SubResource("Mesh_145")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F20_Screening_equipment_cabinet"]
+shape = SubResource("Shape_145")
+
+[node name="COL_F21_Stock_rack___ambient" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F21"]]
+position = Vector3(6.65, 1.05, -4.65)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F21"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F21_Stock_rack___ambient"]
+mesh = SubResource("Mesh_146")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F21_Stock_rack___ambient"]
+shape = SubResource("Shape_146")
+
+[node name="COL_F22_Stock_rack___bulk" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F22"]]
+position = Vector3(8.25, 1.05, -4.65)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F22"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F22_Stock_rack___bulk"]
+mesh = SubResource("Mesh_147")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F22_Stock_rack___bulk"]
+shape = SubResource("Shape_147")
+
+[node name="COL_F23_Cold_chain_refrigerator" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F23"]]
+position = Vector3(7.55, 0.95, -2.5)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F23"
+metadata/access_class = "restricted_staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F23_Cold_chain_refrigerator"]
+mesh = SubResource("Mesh_148")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F23_Cold_chain_refrigerator"]
+shape = SubResource("Shape_148")
+
+[node name="COL_F24_Goods_inspection___expiry_bench" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F24"]]
+position = Vector3(7.4, 0.45, -6.2)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F24"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F24_Goods_inspection___expiry_bench"]
+mesh = SubResource("Mesh_149")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F24_Goods_inspection___expiry_bench"]
+shape = SubResource("Shape_149")
+
+[node name="COL_F25_Manager_office_desk" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F25"]]
+position = Vector3(-0.75, 0.375, -5.775)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F25"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F25_Manager_office_desk"]
+mesh = SubResource("Mesh_150")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F25_Manager_office_desk"]
+shape = SubResource("Shape_150")
+
+[node name="COL_F26_Staff_lockers" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F26"]]
+position = Vector3(1.95, 0.9, -5.575)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F26"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F26_Staff_lockers"]
+mesh = SubResource("Mesh_151")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F26_Staff_lockers"]
+shape = SubResource("Shape_151")
+
+[node name="COL_F27_Staff_break_table" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F27"]]
+position = Vector3(3.875, 0.375, -5.65)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F27"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F27_Staff_break_table"]
+mesh = SubResource("Mesh_152")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F27_Staff_break_table"]
+shape = SubResource("Shape_152")
+
+[node name="COL_F28_Staff_handwash_basin" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F28"]]
+position = Vector3(5.175, 0.45, -5.625)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F28"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F28_Staff_handwash_basin"]
+mesh = SubResource("Mesh_153")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F28_Staff_handwash_basin"]
+shape = SubResource("Shape_153")
+
+[node name="COL_F29_Staff_washroom_WC" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F29"]]
+position = Vector3(-3.675, 0.225, -5.25)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F29"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F29_Staff_washroom_WC"]
+mesh = SubResource("Mesh_154")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F29_Staff_washroom_WC"]
+shape = SubResource("Shape_154")
+
+[node name="COL_F30_Staff_washroom_hand_basin" type="StaticBody3D" parent="." groups=["jj_fixture", "jj_fixture_F30"]]
+position = Vector3(-2.6, 0.45, -5.25)
+collision_layer = 1
+collision_mask = 0
+metadata/fixture_id = "F30"
+metadata/access_class = "staff"
+[node name="Visual" type="MeshInstance3D" parent="./COL_F30_Staff_washroom_hand_basin"]
+mesh = SubResource("Mesh_155")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="./COL_F30_Staff_washroom_hand_basin"]
+shape = SubResource("Shape_155")
+
+[node name="D06_PortalPost_9_25" type="StaticBody3D" parent="." groups=["jj_opening", "jj_opening_D06"]]
+position = Vector3(0.25, 1.05, -2.15)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D06_PortalPost_9_25"]
+mesh = SubResource("Mesh_156")
+
+[node name="D06_PortalPost_10_45" type="StaticBody3D" parent="." groups=["jj_opening", "jj_opening_D06"]]
+position = Vector3(1.45, 1.05, -2.15)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="./D06_PortalPost_10_45"]
+mesh = SubResource("Mesh_157")
+
+[node name="D06_StaffAccessGate" type="Node3D" parent="." groups=["jj_opening", "jj_opening_D06"]]
+position = Vector3(0.85, 1.05, -2.15)
+script = ExtResource("AccessGate")
+interaction_id = "D06"
+display_name = "staff access gate"
+description = "Provisional controlled access to staff dispensing."
+interact_range = 2.0
+aim_cone_deg = 50.0
+motion = "slide"
+slide_offset = Vector3(0, 0, -1.25)
+leaf_path = NodePath("GateLeaf")
+swing_seconds = 0.45
+start_open = false
+locked = false
+[node name="GateLeaf" type="Node3D" parent="D06_StaffAccessGate"]
+[node name="Visual" type="MeshInstance3D" parent="D06_StaffAccessGate/GateLeaf"]
+mesh = SubResource("D06Mesh")
+[node name="GateCollision" type="StaticBody3D" parent="D06_StaffAccessGate/GateLeaf"]
+collision_layer = 1
+collision_mask = 0
+[node name="Shape" type="CollisionShape3D" parent="D06_StaffAccessGate/GateLeaf/GateCollision"]
+shape = SubResource("D06Shape")
+[node name="InteractArea" type="Area3D" parent="D06_StaffAccessGate"]
+collision_layer = 4
+collision_mask = 0
+[node name="Shape" type="CollisionShape3D" parent="D06_StaffAccessGate/InteractArea"]
+shape = SubResource("D06SensorShape")
+
+[node name="OPENING_O01" type="Marker3D" parent="." groups=["jj_opening", "jj_opening_O01"]]
+metadata/opening_id = "O01"
+
+[node name="OPENING_D01" type="Marker3D" parent="." groups=["jj_opening", "jj_opening_D01"]]
+metadata/opening_id = "D01"
+
+[node name="OPENING_O02" type="Marker3D" parent="." groups=["jj_opening", "jj_opening_O02"]]
+metadata/opening_id = "O02"
+
+[node name="OPENING_D02" type="Marker3D" parent="." groups=["jj_opening", "jj_opening_D02"]]
+metadata/opening_id = "D02"
+
+[node name="OPENING_D03" type="Marker3D" parent="." groups=["jj_opening", "jj_opening_D03"]]
+metadata/opening_id = "D03"
+
+[node name="OPENING_D04" type="Marker3D" parent="." groups=["jj_opening", "jj_opening_D04"]]
+metadata/opening_id = "D04"
+
+[node name="OPENING_D05" type="Marker3D" parent="." groups=["jj_opening", "jj_opening_D05"]]
+metadata/opening_id = "D05"
+
+[node name="OPENING_D06" type="Marker3D" parent="." groups=["jj_opening", "jj_opening_D06"]]
+metadata/opening_id = "D06"
+
+[node name="SignBrand" type="Label3D" parent="."]
+position = Vector3(0, 3.15, 7.22)
+text = "J & J  /  PHARMACY"
+font_size = 39
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
+[node name="SignRetail" type="Label3D" parent="."]
+position = Vector3(0, 3, 1)
+text = "RETAIL  \u00b7  OTC"
+font_size = 25
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
+[node name="SignQueue" type="Label3D" parent="."]
+position = Vector3(0, 2.4, -1.6)
+text = "PRESCRIPTION SERVICE"
+font_size = 21
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
+[node name="SignDispensary" type="Label3D" parent="."]
+position = Vector3(0, 3, -2.7)
+text = "STAFF DISPENSING"
+font_size = 21
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
+[node name="SignCounselling" type="Label3D" parent="."]
+position = Vector3(-6.2, 2.8, -2.6)
+text = "PRIVATE COUNSELLING"
+font_size = 19
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
+[node name="SignStock" type="Label3D" parent="."]
+position = Vector3(7.5, 2.7, -5.4)
+text = "STOCKROOM"
+font_size = 19
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
+[node name="SignCold" type="Label3D" parent="."]
+position = Vector3(7.4, 2.4, -2.4)
+text = "COLD CHAIN"
+font_size = 18
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
+[node name="SignRestricted" type="Label3D" parent="."]
+position = Vector3(0.35, 2.25, -2.65)
+text = "PROVISIONAL STAFF-ONLY BOUNDARY"
+font_size = 13
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
+[node name="CeilingLightMarker_00" type="StaticBody3D" parent="InteriorAreaLights"]
+position = Vector3(-6, 3.97, 4)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="InteriorAreaLights/CeilingLightMarker_00"]
+mesh = SubResource("Mesh_158")
+
+[node name="CeilingLightMarker_01" type="StaticBody3D" parent="InteriorAreaLights"]
+position = Vector3(0, 3.97, 4)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="InteriorAreaLights/CeilingLightMarker_01"]
+mesh = SubResource("Mesh_159")
+
+[node name="CeilingLightMarker_02" type="StaticBody3D" parent="InteriorAreaLights"]
+position = Vector3(6, 3.97, 4)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="InteriorAreaLights/CeilingLightMarker_02"]
+mesh = SubResource("Mesh_160")
+
+[node name="CeilingLightMarker_03" type="StaticBody3D" parent="InteriorAreaLights"]
+position = Vector3(-6, 3.97, -0.7)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="InteriorAreaLights/CeilingLightMarker_03"]
+mesh = SubResource("Mesh_161")
+
+[node name="CeilingLightMarker_04" type="StaticBody3D" parent="InteriorAreaLights"]
+position = Vector3(0, 3.97, -0.7)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="InteriorAreaLights/CeilingLightMarker_04"]
+mesh = SubResource("Mesh_162")
+
+[node name="CeilingLightMarker_05" type="StaticBody3D" parent="InteriorAreaLights"]
+position = Vector3(6, 3.97, -0.7)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="InteriorAreaLights/CeilingLightMarker_05"]
+mesh = SubResource("Mesh_163")
+
+[node name="CeilingLightMarker_06" type="StaticBody3D" parent="InteriorAreaLights"]
+position = Vector3(-6, 3.97, -3.8)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="InteriorAreaLights/CeilingLightMarker_06"]
+mesh = SubResource("Mesh_164")
+
+[node name="CeilingLightMarker_07" type="StaticBody3D" parent="InteriorAreaLights"]
+position = Vector3(0, 3.97, -3.8)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="InteriorAreaLights/CeilingLightMarker_07"]
+mesh = SubResource("Mesh_165")
+
+[node name="CeilingLightMarker_08" type="StaticBody3D" parent="InteriorAreaLights"]
+position = Vector3(6, 3.97, -3.8)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="InteriorAreaLights/CeilingLightMarker_08"]
+mesh = SubResource("Mesh_166")
+
+[node name="CeilingLightMarker_09" type="StaticBody3D" parent="InteriorAreaLights"]
+position = Vector3(0, 3.97, -6)
+collision_layer = 1
+collision_mask = 0
+[node name="Visual" type="MeshInstance3D" parent="InteriorAreaLights/CeilingLightMarker_09"]
+mesh = SubResource("Mesh_167")
+
+[node name="SPAWN_entrance" type="Marker3D" parent="."]
+position = Vector3(0, 0, 5.6)
+metadata/spawn_id = "entrance"
+groups=["player_spawn", "jj_spawn"]
+
+[node name="SPAWN_welcome_approach" type="Marker3D" parent="."]
+position = Vector3(-6, 0, 5.45)
+metadata/spawn_id = "welcome_approach"
+groups=["player_spawn", "jj_spawn"]
+
+[node name="SPAWN_retail_west" type="Marker3D" parent="."]
+position = Vector3(-4.15, 0, 2.6)
+metadata/spawn_id = "retail_west"
+groups=["player_spawn", "jj_spawn"]
+
+[node name="SPAWN_retail_centre" type="Marker3D" parent="."]
+position = Vector3(0, 0, 2.6)
+metadata/spawn_id = "retail_centre"
+groups=["player_spawn", "jj_spawn"]
+
+[node name="SPAWN_retail_east" type="Marker3D" parent="."]
+position = Vector3(4.2, 0, 2.6)
+metadata/spawn_id = "retail_east"
+groups=["player_spawn", "jj_spawn"]
+
+[node name="SPAWN_counter_public" type="Marker3D" parent="."]
+position = Vector3(0, 0, -0.9)
+metadata/spawn_id = "counter_public"
+groups=["player_spawn", "jj_spawn"]
+
+[node name="SPAWN_counselling_door" type="Marker3D" parent="."]
+position = Vector3(-3.7, 0, -2.6)
+metadata/spawn_id = "counselling_door"
+groups=["player_spawn", "jj_spawn"]
+
+[node name="SPAWN_counselling_inside" type="Marker3D" parent="."]
+position = Vector3(-4.8, 0, -2.6)
+metadata/spawn_id = "counselling_inside"
+groups=["player_spawn", "jj_spawn"]
+
+[node name="SPAWN_staff_gate_front" type="Marker3D" parent="."]
+position = Vector3(0.85, 0, -1)
+metadata/spawn_id = "staff_gate_front"
+groups=["player_spawn", "jj_spawn"]
+
+[node name="SPAWN_staff_gate_back" type="Marker3D" parent="."]
+position = Vector3(0.85, 0, -2.6)
+metadata/spawn_id = "staff_gate_back"
+groups=["player_spawn", "jj_spawn"]
+
+[node name="SPAWN_stockroom_door" type="Marker3D" parent="."]
+position = Vector3(5.8, 0, -2.9)
+metadata/spawn_id = "stockroom_door"
+groups=["player_spawn", "jj_spawn"]
+
+[node name="SPAWN_cold_chain_approach" type="Marker3D" parent="."]
+position = Vector3(6.5, 0, -2.9)
+metadata/spawn_id = "cold_chain_approach"
+groups=["player_spawn", "jj_spawn"]
+
+[node name="SPAWN_staff_aisle" type="Marker3D" parent="."]
+position = Vector3(0, 0, -4.7)
+metadata/spawn_id = "staff_aisle"
+groups=["player_spawn", "jj_spawn"]
