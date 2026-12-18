@@ -1,0 +1,60 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/pharmacy_02/high_street_chemist_godot.glb" id="1_kit"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.20, 0.37, 0.49, 1)
+sky_horizon_color = Color(0.72, 0.82, 0.82, 1)
+ground_bottom_color = Color(0.19, 0.24, 0.22, 1)
+ground_horizon_color = Color(0.60, 0.67, 0.64, 1)
+sun_angle_max = 18.0
+sun_curve = 0.12
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.78, 0.84, 0.82, 1)
+ambient_light_energy = 0.42
+tonemap_mode = 2
+tonemap_exposure = 0.88
+glow_enabled = false
+fog_enabled = false
+ssao_enabled = false
+
+[node name="Pharmacy02Environment" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Daylight" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.74, -0.52, 0.0)
+light_color = Color(1.0, 0.91, 0.78, 1)
+light_energy = 0.58
+shadow_enabled = false
+
+[node name="InteriorFill" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.15, 0.0)
+light_color = Color(0.88, 0.94, 1.0, 1)
+light_energy = 0.62
+omni_range = 9.0
+shadow_enabled = false
+
+[node name="RearFill" type="OmniLight3D" parent="."]
+position = Vector3(3.0, 2.15, -6.0)
+light_color = Color(0.78, 0.9, 0.88, 1)
+light_energy = 0.58
+omni_range = 8.0
+shadow_enabled = false
+
+[node name="ConsultationFill" type="OmniLight3D" parent="."]
+position = Vector3(-7.8, 2.1, -1.1)
+light_color = Color(0.96, 0.87, 0.7, 1)
+light_energy = 0.48
+omni_range = 5.0
+shadow_enabled = false
+
+[node name="Art" parent="." instance=ExtResource("1_kit")]

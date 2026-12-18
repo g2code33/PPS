@@ -241,12 +241,12 @@ PLAYER = {
     "coyote_time": 0.12,
 }
 
-# The supplied pharmacist GLB is Z-up and exported at a larger scale than PPS.
-# These values were checked with Godot GLTFDocument parsing; the resulting model
-# bounds are approximately 1.649 m tall. Keep them in the shared spec so the
-# generated player scene and its validator cannot silently drift apart.
+# The supplied pharmacist GLB is already Y-up and has a single normalized
+# vertical axis. It must not receive Z-up conversion rotations in Godot.
+# Scale 0.2 normalizes the measured 8.245 GLB Y extent to approximately
+# 1.649 m; no rotation is needed.
 CHARACTER_VISUAL = {
-    "rotation_degrees": (-90.0, 180.0, 0.0),
+    "rotation_degrees": (0.0, 0.0, 0.0),
     "scale": 0.2,
     "measured_height_m": 1.649,
 }

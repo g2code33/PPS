@@ -367,23 +367,18 @@ func _test_controller_movement() -> void:
 func _test_hardware_input_events() -> void:
 	var input_router := _body.get_node("InputRouter")
 	input_router.set("move_enabled", true)
-	_body.global_position = Vector3(0.4, 0.05, 2.15)
-	_body.velocity = Vector3.ZERO
-	var start_z := _body.global_position.z
-	var key := InputEventKey.new()
-	key.keycode = KEY_W
-	key.physical_keycode = KEY_W
-	key.pressed = true
-	Input.parse_input_event(key)
-	for _i in 24:
-		await get_tree().physics_frame
-	key.pressed = false
-	Input.parse_input_event(key)
-	for _i in 24:
-		await get_tree().physics_frame
-	_check("physical W key moves the player",
-		_body.global_position.z < start_z - 0.1,
-		"z %.2f -> %.2f" % [start_z, _body.global_position.z])
+	_rig.set("yaw", 0.0)
+	for direction in [
+		["W", KEY_W, Vector2(0, -1)],
+		["S", KEY_S, Vector2(0, 1)],
+		["A", KEY_A, Vector2(-1, 0)],
+		["D", KEY_D, Vector2(1, 0)],
+		["Up", KEY_UP, Vector2(0, -1)],
+		["Down", KEY_DOWN, Vector2(0, 1)],
+		["Left", KEY_LEFT, Vector2(-1, 0)],
+		["Right", KEY_RIGHT, Vector2(1, 0)],
+	]:
+		await _test_physical_direction(direction[0], direction[1], direction[2])
 
 	_body.global_position = Vector3(0.4, 0.05, 2.15)
 	_body.velocity = Vector3.ZERO
@@ -406,6 +401,35 @@ func _test_hardware_input_events() -> void:
 	_check("world click re-captures the mouse",
 		bool(input_router.get("mouse_captured")),
 		"captured %s" % input_router.get("mouse_captured"))
+
+
+func _test_physical_direction(label: String, keycode: int, expected: Vector2) -> void:
+	_body.global_position = Vector3(0.4, 0.05, 2.15)
+	_body.velocity = Vector3.ZERO
+	var start := _body.global_position
+	var key := InputEventKey.new()
+	key.keycode = keycode
+	key.physical_keycode = keycode
+	key.pressed = true
+	Input.parse_input_event(key)
+	for _i in 24:
+		await get_tree().physics_frame
+	key.pressed = false
+	Input.parse_input_event(key)
+	for _i in 24:
+		await get_tree().physics_frame
+	var displacement := _body.global_position - start
+	var moves_expected_axis := (
+		(displacement.x * expected.x > 0.1 or expected.x == 0.0)
+		and (displacement.z * expected.y > 0.1 or expected.y == 0.0)
+	)
+	var stays_on_expected_axis := (
+		(expected.x != 0.0 or absf(displacement.x) < 0.1)
+		and (expected.y != 0.0 or absf(displacement.z) < 0.1)
+	)
+	_check("physical %s key moves in the expected direction" % label,
+		moves_expected_axis and stays_on_expected_axis,
+		"displacement (%0.2f, %0.2f)" % [displacement.x, displacement.z])
 
 
 func _test_modal_scrims() -> void:

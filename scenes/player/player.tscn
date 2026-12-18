@@ -94,7 +94,7 @@ script = ExtResource("5_visual")
 [node name="ModelSlot" type="Node3D" parent="Body/Visual"]
 
 [node name="Model" parent="Body/Visual/ModelSlot" instance=ExtResource("6_model")]
-rotation = Vector3(-1.5708, 3.1416, 0)
+rotation = Vector3(0, 0, 0)
 scale = Vector3(0.2, 0.2, 0.2)
 
 [node name="InteractionSystem" type="Node3D" parent="Body"]
