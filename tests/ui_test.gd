@@ -36,11 +36,13 @@ func _initialize() -> void:
 
 func _run_tests() -> void:
 	test_every_ui_scene_instantiates()
+	await test_interactive_controls_have_actions_and_game_scale_targets()
 	test_opening_flow_has_cinematic_backdrop()
 	await test_splash_transition_guard_and_reduced_motion()
 	test_game_first_menu_copy_and_backdrop_asset()
 	test_level_hints_and_case_card_focus()
 	test_settings_categories_toggle()
+	await test_fullscreen_is_the_first_launch_default()
 	test_hud_contract()
 	test_pause_menu_opens_without_router()
 	test_results_screen_renders_schema1_assessment()
@@ -132,7 +134,101 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 		and "pps_menu_backdrop_cinematic.jpg" in backdrop_scene,
 		"cinematic backdrop references the checked-in pharmacy artwork")
 	_check(backdrop != null, "main menu contains the cinematic pharmacy image layer")
+	var primary := menu.get_node("MenuColumn/NewPractice") as Button
+	_check(primary.custom_minimum_size.y >= 60.0
+		and primary.get_theme_stylebox("normal") != null
+		and primary.get_theme_stylebox("hover") != null
+		and primary.get_theme_stylebox("focus") != null,
+		"primary actions use large cinematic button states and visible focus")
 	menu.free()
+
+
+func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
+	var total := 0
+	var disconnected: Array[String] = []
+	var undersized: Array[String] = []
+	var missing_button_states: Array[String] = []
+	for path in SCENES:
+		var packed := load(path) as PackedScene
+		if packed == null:
+			continue
+		var scene := packed.instantiate()
+		root.add_child(scene)
+		await process_frame
+		for node in scene.find_children("*", "Control", true, false):
+			var signal_name := ""
+			if node is CheckButton:
+				signal_name = "toggled"
+			elif node is OptionButton:
+				signal_name = "item_selected"
+			elif node is Range:
+				signal_name = "value_changed"
+			elif node is BaseButton:
+				signal_name = "pressed"
+			if signal_name == "":
+				continue
+			total += 1
+			if node.get_signal_connection_list(signal_name).is_empty():
+				disconnected.append("%s:%s" % [path, node.name])
+			if node is BaseButton:
+				var button := node as BaseButton
+				if button.focus_mode == Control.FOCUS_NONE:
+					disconnected.append("%s:%s (not keyboard-focusable)" % [path, node.name])
+				if button.get_combined_minimum_size().y < 44.0:
+					undersized.append("%s:%s" % [path, node.name])
+				for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+					if button.get_theme_stylebox(state) == null:
+						missing_button_states.append("%s:%s (%s)" % [path, node.name, state])
+		scene.free()
+	_check(total > 0 and disconnected.is_empty(),
+		"all %d interactive controls are connected and keyboard-focusable: %s"
+			% [total, ", ".join(disconnected)])
+	_check(undersized.is_empty(),
+		"all button targets meet the 44 px minimum: %s" % ", ".join(undersized))
+	_check(missing_button_states.is_empty(),
+		"all buttons define every visual state: %s" % ", ".join(missing_button_states))
+
+
+func test_fullscreen_is_the_first_launch_default() -> void:
+	const CONFIG_PATH := "user://pps_ui_settings.cfg"
+	var existed := FileAccess.file_exists(CONFIG_PATH)
+	var original := FileAccess.get_file_as_string(CONFIG_PATH) if existed else ""
+	var config := ConfigFile.new()
+	config.load(CONFIG_PATH)
+	if config.has_section_key("display", "fullscreen"):
+		config.erase_section_key("display", "fullscreen")
+	config.save(CONFIG_PATH)
+
+	var settings := (load("res://scenes/ui/settings_menu.tscn") as PackedScene).instantiate()
+	root.add_child(settings)
+	await process_frame
+	var window_option := settings.get_node(
+		"SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow/WindowOption"
+	) as OptionButton
+	_check(window_option.selected == 1,
+		"first-launch display settings retain fullscreen as the default")
+	window_option.select(0)
+	window_option.emit_signal("item_selected", 0)
+	_check(window_option.selected == 0
+		and not bool(settings.get_node(
+			"SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow/ResolutionOption"
+		).disabled),
+		"windowed mode enables resolution selection")
+	window_option.select(1)
+	window_option.emit_signal("item_selected", 1)
+	_check(window_option.selected == 1
+		and bool(settings.get_node(
+			"SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow/ResolutionOption"
+		).disabled),
+		"fullscreen mode disables window-only resolution selection")
+	settings.free()
+
+	if existed:
+		var restore := FileAccess.open(CONFIG_PATH, FileAccess.WRITE)
+		if restore != null:
+			restore.store_string(original)
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CONFIG_PATH))
 
 
 func test_level_hints_and_case_card_focus() -> void:
