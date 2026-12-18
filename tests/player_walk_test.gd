@@ -52,6 +52,7 @@ func _ready() -> void:
 	_test_camera_zoom()
 	_test_bounds()
 	_test_animation_binding()
+	_test_character_faces_forward()
 	await _test_hardware_input_events()
 	await _test_controller_movement()
 	await _test_modal_scrims()
@@ -367,6 +368,8 @@ func _test_controller_movement() -> void:
 func _test_hardware_input_events() -> void:
 	var input_router := _body.get_node("InputRouter")
 	input_router.set("move_enabled", true)
+	if bool(_rig.get("is_first_person")):
+		_rig.call("toggle_perspective")
 	_rig.set("yaw", 0.0)
 	for direction in [
 		["W", KEY_W, Vector2(0, -1)],
@@ -419,6 +422,13 @@ func _test_physical_direction(label: String, keycode: int, expected: Vector2) ->
 	for _i in 24:
 		await get_tree().physics_frame
 	var displacement := _body.global_position - start
+	var model := _player.get_node("Body/Visual/ModelSlot/Model") as Node3D
+	var expected_forward := Vector3(expected.x, 0.0, expected.y).normalized()
+	_check("pharmacist faces the %s movement direction" % label,
+		model.global_basis.z.normalized().dot(expected_forward) > 0.98,
+		"forward %s, expected %s" % [
+			model.global_basis.z.normalized(), expected_forward,
+		])
 	var moves_expected_axis := (
 		(displacement.x * expected.x > 0.1 or expected.x == 0.0)
 		and (displacement.z * expected.y > 0.1 or expected.y == 0.0)
@@ -430,6 +440,16 @@ func _test_physical_direction(label: String, keycode: int, expected: Vector2) ->
 	_check("physical %s key moves in the expected direction" % label,
 		moves_expected_axis and stays_on_expected_axis,
 		"displacement (%0.2f, %0.2f)" % [displacement.x, displacement.z])
+
+
+func _test_character_faces_forward() -> void:
+	var visual := _player.get_node("Body/Visual") as Node3D
+	var model := _player.get_node("Body/Visual/ModelSlot/Model") as Node3D
+	_rig.set("yaw", 0.0)
+	visual.rotation.y = 0.0
+	_check("pharmacist faces forward before moving",
+		model.global_basis.z.normalized().dot(Vector3.FORWARD) > 0.99,
+		"forward %s" % model.global_basis.z.normalized())
 
 
 func _test_modal_scrims() -> void:
