@@ -5,6 +5,6 @@
 [resource]
 script = ExtResource("1")
 pharmacy_name = "Adom Community Pharmacy"
-tagline = "CARE · COUNSEL · COMMUNITY"
+tagline = "CARE - COUNSEL - COMMUNITY"
 temporary_identity = true
 accent_color = Color(0.055, 0.29, 0.24, 1)

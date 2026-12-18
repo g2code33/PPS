@@ -323,7 +323,7 @@ func _build_overlay() -> void:
 	name_label.add_theme_font_size_override("font_size", 17)
 	labels.add_child(name_label)
 	var controls := Label.new()
-	controls.text = "WASD MOVE  ·  MOUSE LOOK  ·  E INTERACT  ·  V VIEW"
+	controls.text = "WASD MOVE  |  MOUSE LOOK  |  E INTERACT  |  V VIEW"
 	controls.add_theme_font_size_override("font_size", 12)
 	controls.modulate = Color(0.78, 0.85, 0.80)
 	labels.add_child(controls)
