@@ -190,9 +190,9 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 
 
 func test_menu_lists_clear_the_controls_hint() -> void:
-	# The button list used to overrun its column and draw the availability line on
-	# top of the controls hint, so both were unreadable at the bottom of the
-	# screen. Assert real geometry: the last action must end above the hint band.
+	# The PLAY list used to overrun its column and draw the availability line on
+	# top of the BACK row, and the whole block ran into the controls hint. Assert
+	# real geometry rather than trusting the offsets in the scene file.
 	for entry in [["res://scenes/ui/main_menu.tscn", "MenuColumn", "ControlsHint"],
 			["res://scenes/ui/play_menu.tscn", "Column", "ControlsHint"],
 			["res://scenes/ui/new_game_mode.tscn", "Column", "ControlsHint"],
@@ -202,13 +202,20 @@ func test_menu_lists_clear_the_controls_hint() -> void:
 		await process_frame
 		var column := scene.get_node(entry[1]) as Control
 		var hint := scene.get_node(entry[2]) as Control
+		var hint_top := hint.get_global_rect().position.y
 		var last_bottom := column.get_global_rect().position.y
 		for child in column.get_children():
-			if child is Button:
+			if child is Control:
 				var rect := (child as Control).get_global_rect()
 				last_bottom = maxf(last_bottom, rect.position.y + rect.size.y)
-		_check(last_bottom <= hint.get_global_rect().position.y,
-			"%s keeps its actions clear of the controls hint" % entry[0])
+		_check(last_bottom <= hint_top,
+			"%s keeps its content clear of the controls hint" % entry[0])
+		if entry[0].ends_with("play_menu.tscn"):
+			var footer := scene.get_node("Availability") as Control
+			var footer_rect := footer.get_global_rect()
+			_check(footer_rect.position.y >= last_bottom
+				and footer_rect.position.y + footer_rect.size.y <= hint_top,
+				"PLAY menu footer line sits between the list and the controls hint")
 		scene.free()
 
 
@@ -223,10 +230,17 @@ func test_play_menu_contract() -> void:
 	_check(actual == expected, "PLAY menu exposes the required options and BACK control")
 	_check(play.get_node("Column/NewGame").has_focus(),
 		"PLAY menu focuses NEW GAME when no saved practice is available")
+	var unavailable_focusable := 0
+	for name in ["Multiplayer", "PpsArena", "Online"]:
+		var row := play.get_node("Column/" + name) as Button
+		if not row.disabled or row.focus_mode != Control.FOCUS_NONE:
+			unavailable_focusable += 1
 	_check(play.get_node("Column/Multiplayer").disabled
 		and play.get_node("Column/PpsArena").disabled
 		and play.get_node("Column/Online").disabled,
 		"unavailable network entries are visible but not falsely interactive")
+	_check(unavailable_focusable == 0,
+		"unavailable entries are skipped by keyboard navigation instead of taking the selection")
 	play.free()
 
 
@@ -259,7 +273,9 @@ func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
 				disconnected.append("%s:%s" % [path, node.name])
 			if node is BaseButton:
 				var button := node as BaseButton
-				if button.focus_mode == Control.FOCUS_NONE:
+				# A disabled control is deliberately out of the keyboard order: focus
+				# must not stop on a row the player cannot enter.
+				if not button.disabled and button.focus_mode == Control.FOCUS_NONE:
 					disconnected.append("%s:%s (not keyboard-focusable)" % [path, node.name])
 				if button.get_combined_minimum_size().y < 44.0:
 					undersized.append("%s:%s" % [path, node.name])

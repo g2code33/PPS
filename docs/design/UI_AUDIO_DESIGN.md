@@ -56,6 +56,9 @@ selected today, deliberately.
 - Clinical panels: theme `panel` StyleBoxFlat, white fill and restrained borders.
 - Focus: gold keyline plus 44 px+ targets; every screen's first control is focused on
   entry so keyboard/gamepad works without the mouse, and the gold moves with it.
+- Unavailable entries (network features that do not exist yet) stay visible for
+  discoverability but leave the keyboard order: the selection skips them instead of
+  stopping on a row that cannot be entered, and hovering one never lights it.
 - One panel visible at a time. The HUD shows at most the objective line and a Menu
   button; panels (console, dispensing, info cards) occupy the same layer discipline.
 
