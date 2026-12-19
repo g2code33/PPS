@@ -50,7 +50,7 @@ be explicitly opened; there is no separate role, keycard or credential system.
 
 The original attachment was converted with Blender to remove its required
 `KHR_mesh_quantization` extension, which Godot 4.7.2 could not import. The
-runtime copy is `assets/pharmacy_02/high_street_chemist_godot.glb`. The source
+runtime copy is `assets/pharmacy_02/PPS_ENV_HIGH_STREET_CHEMIST.glb`. The source
 scene contains 252 component instances across 58 distinct named families; the
 kit specification describes 61 individual GLB models. The runtime conversion
 batches static geometry into four department groups and omits the single wall
@@ -61,7 +61,7 @@ Rebuild with Blender 5.0.1 or later by passing the original downloaded GLB:
 
 ```sh
 blender --background --python tools/pharmacy_02/build_runtime_asset.py -- \
-  /path/to/model.glb assets/pharmacy_02/high_street_chemist_godot.glb
+  /path/to/model.glb assets/pharmacy_02/PPS_ENV_HIGH_STREET_CHEMIST.glb
 ```
 
 | Department | Placed asset families |

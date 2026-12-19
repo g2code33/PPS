@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3]
 
-[ext_resource type="PackedScene" path="res://assets/pharmacy_02/high_street_chemist_godot.glb" id="1_kit"]
+[ext_resource type="PackedScene" path="res://assets/pharmacy_02/PPS_ENV_HIGH_STREET_CHEMIST.glb" id="1_kit"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
 sky_top_color = Color(0.20, 0.37, 0.49, 1)
