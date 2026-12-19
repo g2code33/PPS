@@ -102,6 +102,12 @@ func _ready() -> void:
 	# The first screen is already up by the time an autoload is ready, so this is
 	# "when the game starts", not "when the splash finishes".
 	_play()
+	# One line in the Output panel that answers "is music a thing in this build?".
+	# A soundtrack that is silent because the folder is empty and one that is silent
+	# because a bus is muted look identical to a player, and this says which.
+	print("Music: %d track(s) from %s — playing '%s' on the %s bus at %.1f dB"
+		% [_tracks.size(), MUSIC_DIR if _scan(MUSIC_DIR).size() > 0 else FALLBACK_DIR,
+		current_track_name(), BUS_NAME, AudioServer.get_bus_volume_db(_bus)])
 
 
 # --- playlist ---------------------------------------------------------------

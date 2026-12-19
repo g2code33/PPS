@@ -634,11 +634,17 @@ func test_dialogue_is_spoken_in_two_voices_and_stops_with_the_card() -> void:
 	_check("is_bus_mute" in source,
 		"speech follows the game's Mute, because OS speech bypasses the buses")
 	var console := FileAccess.get_file_as_string("res://scripts/ui/patient_console.gd")
-	_check("Speech.patient_says(opening" in console,
+	# The card must not name the autoload directly: a project opened before the
+	# autoload was registered refuses to parse `Speech.x()` and the whole card fails
+	# to load — which is what happened, and it cost the console, not just the voice.
+	_check("Speech." not in console,
+		"the card resolves speech by path, so it parses before the autoload is known")
+	_check('speech.call("patient_says", opening' in console,
 		"the opening line is spoken as the card arrives")
-	_check("Speech.pharmacist_says(asked" in console and "Speech.patient_says(answer" in console,
+	_check('voice.call("pharmacist_says", asked' in console
+		and 'voice.call("patient_says", answer' in console,
 		"the question and the answer are spoken by their own speakers, in that order")
-	_check(console.count("Speech.stop()") >= 3,
+	_check(console.count("_silence()") >= 4,
 		"closing the card, dismissing it and leaving the scene all stop the voice")
 	# A machine with no synthesiser must go quiet, not wedge.
 	var speech: Node = load(path).new()

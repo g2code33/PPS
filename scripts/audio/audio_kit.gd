@@ -130,6 +130,14 @@ func apply_config() -> void:
 	_set_bus(BUS_SFX, float(cfg.get_value("audio", "sfx_percent", 80.0)))
 	var muted := bool(cfg.get_value("audio", "muted", false))
 	AudioServer.set_bus_mute(bus_index("Master"), muted)
+	# A muted Master silences music, effects and voices at once, which is
+	# indistinguishable from "the game has no sound". Say it instead of leaving the
+	# player to guess, and point at the one screen that undoes it.
+	var master_db := AudioServer.get_bus_volume_db(bus_index("Master"))
+	if muted or master_db < -60.0:
+		push_warning("AudioKit: Master is %s (%.1f dB) — every sound is inaudible "
+			% ["muted" if muted else "near zero", master_db]
+			+ "until it is raised in Settings.")
 
 
 func set_volumes(master_percent: float, ambience_percent: float,
