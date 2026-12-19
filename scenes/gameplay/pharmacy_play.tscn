@@ -111,7 +111,7 @@ size = Vector3(10, 0.25, 7)
 
 [node name="PharmacyPlay" type="Node3D"]
 script = ExtResource("4_session")
-default_spawn_id = "entrance"
+default_spawn_id = "behind counter"
 
 [node name="Environment" parent="." instance=ExtResource("1_env")]
 
@@ -548,8 +548,8 @@ metadata/source_asset = ""
 shape = SubResource("Box_42")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.02, 2.15)
-start_spawn_id = "entrance"
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -1.15)
+start_spawn_id = "behind counter"
 
 [node name="PlayerSettings" parent="." instance=ExtResource("3_settings")]
 
@@ -842,7 +842,8 @@ script = ExtResource("9_spawner")
 slots_root = NodePath("../Environment/Markers")
 waiting_slot = &"CharSlot_PATIENT_ADULT_M"
 counter_slot = &"CharSlot_PATIENT_ADULT_F"
-exit_slot = &"PlayerSpawn_SP04"
+entrance_slot = &"PlayerSpawn_SP01"
+exit_slot = &"PlayerSpawn_SP01"
 counter_speaker_path = NodePath("../Player")
 scenarios = PackedStringArray("scn_headache_adult", "scn_cough_adult")
 

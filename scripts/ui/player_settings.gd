@@ -14,9 +14,10 @@ extends CanvasLayer
 ## for user preferences in TECHNICAL_ARCHITECTURE §4.6. Autoloads stay empty
 ## (ADR-004): this is a scene node that the player scene owns.
 ##
-## Opened with Escape. While open, the mouse is released and look input is
-## suppressed; the game is not paused because there is nothing time-critical in
-## the room yet, and pausing would imply simulation that does not exist.
+## Opened from the pause menu (Escape opens that menu). While open, the mouse is
+## released and look input is suppressed; the game is not paused because there is
+## nothing time-critical in the room yet, and pausing would imply simulation that
+## does not exist. Escape closes it and steps back to the pause menu.
 
 const SETTINGS_PATH := "user://player_settings.cfg"
 
@@ -86,11 +87,11 @@ func bind(router: Node, camera_rig: Node = null) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
-		if visible:
-			close()
-		else:
-			open()
+	# Escape only closes this panel. Opening it is the pause menu's job: two nodes
+	# racing for the same key meant Escape opened whichever handler ran first,
+	# which is how it ended up doing nothing the player expected.
+	if visible and event.is_action_pressed("pause"):
+		close()
 		get_viewport().set_input_as_handled()
 
 

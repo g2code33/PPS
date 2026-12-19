@@ -83,7 +83,7 @@ New practice → `learning_mode.tscn` (Step 1/3) → `level_select.tscn` (2/3) �
 | Settings | `settings_menu.tscn` | Game-style Sound / Display / Controls tabs; changes apply live | Escape → menu |
 | Progress | `progress_screen.tscn` | Encounters, average score, safety-capped count, milestones | Escape → menu |
 | Help | `help.tscn` | Modes, levels, 13 workflow steps, disclaimers | Escape → menu |
-| Pause | `pause_menu.tscn` | Resume / restart / return to menu / quit | Menu button; no Escape (Escape stays with mouse settings) |
+| Pause | `pause_menu.tscn` | Resume / settings / restart / return to menu / quit | Escape opens and closes it; the Menu button does the same |
 | Results | `results_screen.tscn` | Post-encounter debrief: score, safety banner, did-well / missed / areas | Again → scenario select; Return → menu |
 
 In-game overlays (all in `pharmacy_play.tscn`): HUD (objective line + Menu button),

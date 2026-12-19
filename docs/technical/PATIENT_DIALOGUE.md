@@ -82,9 +82,13 @@ forever, which reads as a bug rather than as a patient.
 IDLE → QUEUED → ARRIVING → CONSULTING → CLOSING → LEAVING → DONE
 ```
 
-- `QUEUED` — standing in the waiting area. `ask()` returns `spoken: false`.
+- `QUEUED` — staged and waiting. `ask()` returns `spoken: false`.
 - `ARRIVING` — walking to the counter waypoint (`walk_to`). Arrival starts the
-  consultation.
+  consultation. A patient is called from the shopfront doorway marker
+  (`PlayerSpawn_SP01`), so the first thing the student sees is a customer
+  walking in from the street and coming to the counter, not a body appearing at
+  it. The first customer is called by the shop (`auto_greet`), not by the
+  student; the student calls the next one once the conversation is over.
 - `CONSULTING` — dialogue is live; the actor plays Listening while the student
   speaks and Talking while the patient does.
 - `CLOSING` — requirements met. The patient does **not** walk out the instant the
@@ -147,8 +151,8 @@ editing the player script to serve a different purpose mid-project.
 
 ### Movement
 
-Straight-line steering toward a waypoint, **no navmesh**. The waiting area and the
-counter are one open zone (`world_spec.TEST_PASSAGES`, route C1), so a pathfinder
+Straight-line steering toward a waypoint, **no navmesh**. The doorway, the
+waiting area and the counter are one open zone (`world_spec.TEST_PASSAGES`, route C1), so a pathfinder
 would add a dependency to solve a problem this room does not have. If a patient
 ever has to cross the gondola, this must be replaced — recorded, not discovered
 later.

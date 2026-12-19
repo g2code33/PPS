@@ -153,7 +153,12 @@ Any addition needs an ADR entry.
 | `interact` | E | A / south | |
 | `toggle_perspective` | V | Y / north | |
 | `sprint` | Shift | B / east | Shift = `KEY_SHIFT` (4194325) |
-| `pause` | Escape | Start | |
+| `carry` | Q | X / west | Pick up, or put back what is carried |
+| `patient_console` | P | — | Reception / dialogue console |
+| `zoom_in` / `zoom_out` | wheel | triggers | Camera boom, 0.30 m steps |
+| `camera_shoulder` | C | R1 | Swap the over-shoulder side |
+| `camera_reset` | R | L1 | Recentre pitch and yaw. Was also on C, which is why it never fired: one key cannot swap a shoulder and reset the view |
+| `pause` | Escape | Start | PlaySession routes it: opens the pause menu, closes the top overlay |
 
 Mouse look is added in M1 when the camera rig exists; it is not an `InputEventKey`
 binding, so it does not appear in the project file.

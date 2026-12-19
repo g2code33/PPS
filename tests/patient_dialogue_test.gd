@@ -74,6 +74,11 @@ func _test_spawner_identity_staging() -> void:
 		var marker := Node3D.new()
 		marker.name = slot_name
 		markers.add_child(marker)
+	# The doorway a customer actually walks in through, 3 m from the counter.
+	var door := Node3D.new()
+	door.name = "PlayerSpawn_SP01"
+	door.position = Vector3(0.0, 0.0, 3.0)
+	markers.add_child(door)
 	var speaker := Node3D.new()
 	speaker.name = "Speaker"
 	spawner.add_child(speaker)
@@ -102,6 +107,16 @@ func _test_spawner_identity_staging() -> void:
 			"queue refused compatible patient %d" % (index + 1))
 		var current: Node = spawner.call("current_session")
 		var actor := current.get("actor") as CharacterBody3D
+		if index == 0:
+			# The customer walks in: they start at the door and are steered to the
+			# counter, instead of being dropped onto the counter marker.
+			_check(actor.global_position.distance_to(door.global_position) < 0.01,
+				"a called patient enters at the doorway")
+			_check(str(actor.call("_state_name", actor.state)) == "APPROACHING",
+				"the entering patient is walking to the counter, not standing at it")
+			_check(actor.global_position.distance_to(
+				Vector3(current.get("counter_point"))) > 1.0,
+				"the entering patient does not start on the counter marker")
 		actor.global_position = current.get("exit_point")
 		current.call("_begin_leaving")
 		actor.call("_step_travel", 0.1)

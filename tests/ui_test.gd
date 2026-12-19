@@ -55,6 +55,10 @@ func _run_tests() -> void:
 	await test_fullscreen_is_the_first_launch_default()
 	test_graphics_quality_scales_with_display_resolution()
 	test_hud_contract()
+	test_hud_legend_lists_every_binding()
+	test_play_scene_starts_the_pharmacist_behind_the_counter()
+	test_escape_is_owned_by_one_node_in_play()
+	test_mouse_capture_follows_the_engine_state()
 	test_pause_menu_opens_without_router()
 	test_results_screen_renders_schema1_assessment()
 	test_disclaimers_present()
@@ -503,6 +507,74 @@ func test_hud_contract() -> void:
 	_check(hud.has_method("set_perspective"), "HUD updates perspective control")
 	_check(hud.has_signal("perspective_requested"), "HUD exposes perspective control")
 	hud.free()
+
+
+func test_hud_legend_lists_every_binding() -> void:
+	var packed := load("res://scenes/ui/hud.tscn") as PackedScene
+	var hud := packed.instantiate()
+	root.add_child(hud)
+	var panel := hud.get_node("Root/ControlsPanel") as Control
+	var rows := panel.find_children("*", "Label", true, false)
+	var legend := ""
+	for row in rows:
+		legend += (row as Label).text + "\n"
+	# One clipped line cannot hold every binding, so the legend has to wrap onto
+	# rows; a subset is worse than nothing because the player assumes the rest do
+	# not exist.
+	_check(rows.size() >= 2, "the controls legend wraps instead of clipping")
+	# Jump is deliberately off in this scene (jump_velocity 0), so the legend must
+	# not advertise it: a binding listed but dead is worse than one omitted.
+	for key in ["W A S D", "Mouse", "Shift", "Wheel", "Q", "P", "V", "C", "R", "Esc"]:
+		_check(key in legend, "the controls legend names the %s binding" % key)
+	_check("Sit" in legend and "Stand" in legend,
+		"the controls legend says how to sit down and get up")
+	_check(not ("Jump" in legend) and not ("Space" in legend),
+		"the controls legend does not advertise the disabled jump")
+	hud.free()
+
+
+func test_play_scene_starts_the_pharmacist_behind_the_counter() -> void:
+	var play := FileAccess.get_file_as_string("res://scenes/gameplay/pharmacy_play.tscn")
+	var env := FileAccess.get_file_as_string("res://scenes/environment/pharmacy_environment.tscn")
+	_check('default_spawn_id = "behind counter"' in play,
+		"the play scene starts the player behind the counter")
+	_check('start_spawn_id = "behind counter"' in play,
+		"the player rig agrees with the scene's spawn id")
+	_check('metadata/spawn_id = "behind counter"' in env,
+		"the environment defines the behind-counter spawn the scene asks for")
+	var project := FileAccess.get_file_as_string("res://project.godot")
+	var at := project.find("camera_reset={")
+	var reset_block := project.substr(at, 500) if at >= 0 else ""
+	# C was bound to both shoulder swap and camera reset, so reset never fired.
+	_check('"physical_keycode":82' in reset_block,
+		"camera reset is bound to R and no longer collides with shoulder swap")
+
+
+func test_escape_is_owned_by_one_node_in_play() -> void:
+	var session := FileAccess.get_file_as_string("res://scripts/gameplay/play_session.gd")
+	var settings := FileAccess.get_file_as_string("res://scripts/ui/player_settings.gd")
+	var pause := FileAccess.get_file_as_string("res://scripts/ui/pause_menu.gd")
+	# The defect: no play-scene script read "pause", so Escape did nothing, while
+	# the settings overlay claimed the key for an unrelated panel.
+	_check('is_action_pressed("pause")' in session and "_route_escape" in session,
+		"the play scene routes Escape to the pause menu")
+	_check('if visible and event.is_action_pressed("pause")' in settings,
+		"the settings overlay only claims Escape while it is open")
+	_check("func is_open()" in pause, "the pause menu reports whether it is open")
+	_check('settings_requested' in pause and 'func _on_pause_settings_requested' in session,
+		"the pause menu hands the settings overlay its camera state")
+
+
+func test_mouse_capture_follows_the_engine_state() -> void:
+	var router := FileAccess.get_file_as_string("res://scripts/player/input_router.gd")
+	# The defect: a local flag said "captured" while the engine had released the
+	# cursor, so look input was swallowed and the first click did nothing.
+	_check("Input.mouse_mode == Input.MOUSE_MODE_CAPTURED" in router,
+		"mouse look asks the engine whether the cursor is captured")
+	_check("if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:" in router,
+		"a click with the cursor loose takes it back instead of being eaten")
+	_check("NOTIFICATION_WM_WINDOW_FOCUS_IN" in router,
+		"returning to the window reclaims the cursor")
 
 
 func test_pause_menu_opens_without_router() -> void:

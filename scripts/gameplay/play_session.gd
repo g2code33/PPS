@@ -67,6 +67,11 @@ func _ready() -> void:
 	# the HUD never owns a screen of its own.
 	if _hud.has_signal("menu_requested"):
 		_hud.connect("menu_requested", Callable(_pause, "toggle"))
+	# The pause menu hosts the settings row; it asks for the overlay by signal so
+	# it never needs to know where that node lives.
+	if _pause.has_signal("settings_requested"):
+		_pause.connect("settings_requested",
+			Callable(self, "_on_pause_settings_requested"))
 	if _hud.has_signal("perspective_requested"):
 		_hud.connect("perspective_requested", Callable(self, "_on_perspective_requested"))
 	if rig != null and rig.has_signal("perspective_changed"):
@@ -88,6 +93,12 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Escape is the menu key. It closes the settings overlay first, because that
+	# panel sits on top of the pause menu: one Escape per layer, never two menus.
+	if event.is_action_pressed("pause"):
+		_route_escape()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("patient_console"):
 		if _patients.visible:
 			_patients.call("dismiss")
@@ -102,6 +113,22 @@ func _unhandled_input(event: InputEvent) -> void:
 			rig.set("pitch", 0.0)
 			rig.rotation.y = _player.get_node("Body").rotation.y
 		get_viewport().set_input_as_handled()
+
+
+func _on_pause_settings_requested() -> void:
+	_settings.call("open")
+
+
+func _route_escape() -> void:
+	if _settings.visible:
+		_settings.call("close")
+		# The overlay is opened from the pause menu, so Escape steps back to that
+		# menu instead of dropping straight into the game.
+		_pause.call("open")
+	elif _pause.has_method("is_open") and bool(_pause.call("is_open")):
+		_pause.call("close")
+	else:
+		_pause.call("open")
 
 
 func _on_interaction_action_completed(target: Node3D, action_id: String,
