@@ -138,11 +138,16 @@ JSON via `FileAccess`, versioned with a `schema_version` field, written to
 
 ## 5. Autoloads
 
-**Current: none.** This is deliberate (ADR-004).
+**Current: two.** `Music` (ADR-014) and `GraphicsQuality`.
 
-When the second consumer appears, candidates will be, in order of likelihood:
-`SessionRecorder` (encounter logging), then `ClinicalData` (medicine/scenario index).
-Any addition needs an ADR entry.
+`Music` is the menu theme: it has to outlive every scene change, and every screen
+reads the same bed, which is the "second independent consumer" ADR-004 asks for.
+It is silent in the pharmacy by rule (GDD §10). `GraphicsQuality` predates this
+section and is documented with the rendering settings.
+
+Everything else stays a scene node. Candidates for a third autoload, in order of
+likelihood: `SessionRecorder` (encounter logging), then `ClinicalData`
+(medicine/scenario index). Any addition needs an ADR entry.
 
 ## 6. Input map (as configured in `project.godot`)
 

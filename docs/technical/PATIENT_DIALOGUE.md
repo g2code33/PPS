@@ -167,6 +167,14 @@ later.
 patient* button, and any blocked slots. This is what makes the loop reachable
 without guessing an unlisted key.
 
+Both states are one **card**, 384 px wide, vertically centred on the right edge and
+as tall as its content — ink glass, one gold hairline, a gold spine on the leading
+edge, 18 px corners and a soft shadow, with a faint ink vignette behind it so pale
+shelving cannot wash the text out. It is a card, not a wall: the patient stays
+visible while the history is read. Painting the reception never opens the panel —
+an event from the queue must not throw a card over a student who did not ask for
+one; `P`, the HUD, a session start and the close control decide visibility.
+
 **Consultation** — the patient's name and opening line, the transcript (student
 lines in one tint, patient lines in another, newly disclosed facts tinted briefly,
 never scored), then the available questions grouped by category: GREETING,

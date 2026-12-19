@@ -21,6 +21,7 @@ config/icon="res://assets/ui/PPS_OFFICIAL_LOGO_SECONDARY.png"
 
 [autoload]
 
+Music="*res://scripts/audio/music_director.gd"
 GraphicsQuality="*res://scripts/graphics/graphics_quality.gd"
 
 [display]

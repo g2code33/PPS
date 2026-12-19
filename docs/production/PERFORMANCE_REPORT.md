@@ -34,7 +34,7 @@ fabrication.
 | Texture ceiling | ≤1024² hero / ≤512² props, enforced by `tools/validate_assets.py` (0 errors, 220 warnings — warnings are reported, not waived) | P12 record |
 | Collision | 42 static boxes (architecture 16, furniture 24, boundary 2) | P9 generator output |
 | UI | One panel at a time; ≤44 KB SVG icons; 26 WAVs total ≈ 2 MB | P17 record |
-| Autoloads | none | project config (ADR-004) |
+| Autoloads | 2 (`Music`, `GraphicsQuality`) | project config (ADR-004, ADR-014) |
 
 ## 3. What this configuration implies for HD 520 — and what it does not prove
 

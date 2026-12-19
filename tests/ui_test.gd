@@ -56,6 +56,8 @@ func _run_tests() -> void:
 	test_graphics_quality_scales_with_display_resolution()
 	test_hud_contract()
 	test_hud_legend_lists_every_binding()
+	await test_patient_console_is_a_compact_card()
+	test_music_starts_with_the_first_screen()
 	test_play_scene_starts_the_pharmacist_behind_the_counter()
 	test_escape_is_owned_by_one_node_in_play()
 	test_mouse_capture_follows_the_engine_state()
@@ -531,6 +533,64 @@ func test_hud_legend_lists_every_binding() -> void:
 	_check(not ("Jump" in legend) and not ("Space" in legend),
 		"the controls legend does not advertise the disabled jump")
 	hud.free()
+
+
+func test_patient_console_is_a_compact_card() -> void:
+	# The panel used to be anchored from 44% of the width to the right edge and from
+	# the top edge to the bottom edge, on the default theme: a white wall with two
+	# lines of invisible text in it. It is a card now, and a card has a width.
+	var console := CanvasLayer.new()
+	console.set_script(load("res://scripts/ui/patient_console.gd"))
+	root.add_child(console)
+	await process_frame
+	await process_frame
+	var panel := console.get_node_or_null("Root/Panel") as PanelContainer
+	_check(panel != null, "the patient console builds a single card")
+	if panel == null:
+		console.free()
+		return
+	_check(not console.visible, "the console does not cover the room until it is opened")
+	_check(panel.size.x <= 420.0 and panel.size.x >= 320.0,
+		"the card is card-width (%.0f px), not a wall" % panel.size.x)
+	# Anchored to the vertical centre, so its height is its content's height.
+	_check(is_equal_approx(panel.anchor_top, panel.anchor_bottom),
+		"the card is content-sized and centred, not full height")
+	_check(panel.size.y < 520.0,
+		"the reception card is small (%.0f px tall)" % panel.size.y)
+	var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	_check(style != null and style.corner_radius_top_left >= 12
+		and style.border_color.a > 0.2,
+		"the card is rounded with a visible keyline")
+	_check(style != null and style.border_width_left >= 3,
+		"the card carries a gold spine on its leading edge")
+	_check(console.get_node_or_null("Root/Scrim") != null,
+		"a vignette sits behind the card so pale shelving cannot wash out the text")
+	_check(console.get_node_or_null("Root/Panel/Margin/Column/Header/Titles/Eyebrow") != null,
+		"the card labels its own mode")
+	var call_button := console.get_node_or_null(
+		"Root/Panel/Margin/Column/Reception/Call") as Button
+	_check(call_button != null and call_button.get_combined_minimum_size().y >= 44.0,
+		"the call button keeps the 44 px target")
+	console.free()
+
+
+func test_music_starts_with_the_first_screen() -> void:
+	# The bed is one autoload, so it starts before any screen asks for it and
+	# survives scene changes without restarting its loop.
+	var path := "res://scripts/audio/music_director.gd"
+	_check(ResourceLoader.exists(path), "the music director script exists")
+	var source := FileAccess.get_file_as_string(path)
+	var project := FileAccess.get_file_as_string("res://project.godot")
+	_check('Music="*res://scripts/audio/music_director.gd"' in project,
+		"the music director is registered as an autoload")
+	_check("func _ready()" in source and "_play()" in source,
+		"the director starts the theme itself, not the first menu")
+	_check("res://scenes/gameplay/" in source,
+		"the theme stops in gameplay, where the GDD forbids music")
+	_check(DirAccess.dir_exists_absolute("res://assets/audio/music"),
+		"the music folder exists, so a delivered track has a home")
+	_check("push_warning" in source,
+		"a missing track warns instead of failing the boot")
 
 
 func test_play_scene_starts_the_pharmacist_behind_the_counter() -> void:
