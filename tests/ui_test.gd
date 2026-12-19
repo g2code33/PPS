@@ -28,6 +28,7 @@ const SCENES := [
 	"res://scenes/ui/player_settings.tscn",
 ]
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
 
 var _checks: int = 0
@@ -153,11 +154,33 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 		"cinematic backdrop references the checked-in pharmacy artwork")
 	_check(backdrop != null, "main menu contains the cinematic pharmacy image layer")
 	var primary := menu.get_node("MenuColumn/Play") as Button
+	var rest := primary.get_theme_stylebox("normal") as StyleBoxFlat
+	var hovered := primary.get_theme_stylebox("hover") as StyleBoxFlat
+	var selected := primary.get_theme_stylebox("focus") as StyleBoxFlat
 	_check(primary.custom_minimum_size.y >= 60.0
-		and primary.get_theme_stylebox("normal") != null
-		and primary.get_theme_stylebox("hover") != null
-		and primary.get_theme_stylebox("focus") != null,
+		and rest != null and hovered != null and selected != null,
 		"primary actions use large cinematic button states and visible focus")
+	# The gold plate marks the selected control. If it were painted on the rest
+	# state, PLAY would stay yellow while the arrow keys moved the selection.
+	_check(rest != null and selected != null
+		and selected.bg_color.is_equal_approx(MenuStyle.GOLD)
+		and hovered != null and hovered.bg_color.is_equal_approx(
+			Color(1.0, 0.86, 0.48, 1.0))
+		and not rest.bg_color.is_equal_approx(MenuStyle.GOLD),
+		"gold marks the selected action, not the resting first item")
+	var shared_rest := true
+	for child in menu.get_node("MenuColumn").get_children():
+		if child is Button:
+			var box := (child as Button).get_theme_stylebox("normal") as StyleBoxFlat
+			if box == null or rest == null or not box.bg_color.is_equal_approx(
+					rest.bg_color):
+				shared_rest = false
+	_check(shared_rest,
+		"every main-menu action rests on the same dark fill, so only focus is gold")
+	var tutorial := menu.get_node("MenuColumn/Tutorial") as Button
+	tutorial.grab_focus()
+	_check(root.gui_get_focus_owner() == tutorial,
+		"the selection moves off PLAY when another action takes focus")
 	var expected := ["PLAY", "TUTORIAL", "PROGRESS", "SETTINGS", "CREDITS", "EXIT GAME"]
 	var actual: Array[String] = []
 	for child in menu.get_node("MenuColumn").get_children():

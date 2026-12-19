@@ -88,23 +88,28 @@ static func style_panel(panel: PanelContainer) -> void:
 
 static func style_button(button: Button, primary: bool = false,
 		audio_kit: Node = null) -> void:
-	var base := GOLD if primary else PANEL
-	var edge := Color(1.0, 0.89, 0.54, 1.0) if primary else Color(0.78, 0.62, 0.25, 0.78)
-	button.add_theme_stylebox_override("normal", _button_box(base, edge, primary))
+	# One grammar for every action: dark slate at rest, gold only while the
+	# selection cursor is on the control. `primary` must never pin the gold fill
+	# to one button — that leaves PLAY lit while the arrow keys move the
+	# selection somewhere else, so the highlight stops tracking the choice.
+	# The flag now only sets the taller hero height.
+	button.add_theme_stylebox_override("normal", _button_box(
+		PANEL, Color(0.78, 0.62, 0.25, 0.62)))
+	# Hover draws the same gold as focus on purpose: Godot prefers the hover font
+	# colour over the focus one, and the pointer takes focus on entry, so a
+	# differing pair would paint pale text on a gold plate.
 	button.add_theme_stylebox_override("hover", _button_box(
-		Color(1.0, 0.86, 0.48, 1.0) if primary else PANEL_HOVER,
-		Color(1.0, 0.91, 0.60, 1.0), primary))
+		Color(1.0, 0.86, 0.48, 1.0), Color(1.0, 0.91, 0.60, 1.0), 2, true))
 	button.add_theme_stylebox_override("pressed", _button_box(
-		Color(1.0, 0.88, 0.52, 1.0), Color(1.0, 0.96, 0.76, 1.0), true))
+		Color(0.88, 0.70, 0.26, 1.0), Color(1.0, 0.96, 0.76, 1.0), 2, true))
 	button.add_theme_stylebox_override("focus", _button_box(
-		Color(0.06, 0.10, 0.08, 0.98) if not primary else GOLD,
-		Color(1.0, 0.95, 0.70, 1.0), primary, 3))
+		GOLD, Color(1.0, 0.96, 0.78, 1.0), 3, true))
 	button.add_theme_stylebox_override("disabled", _button_box(
 		Color(0.03, 0.05, 0.045, 0.88), Color(0.45, 0.50, 0.46, 0.40)))
-	button.add_theme_color_override("font_color", INK if primary else PAPER)
-	button.add_theme_color_override("font_hover_color", INK if primary else PAPER)
+	button.add_theme_color_override("font_color", PAPER)
+	button.add_theme_color_override("font_hover_color", INK)
 	button.add_theme_color_override("font_pressed_color", INK)
-	button.add_theme_color_override("font_focus_color", INK if primary else PAPER)
+	button.add_theme_color_override("font_focus_color", INK)
 	button.add_theme_color_override("font_disabled_color", MUTED.darkened(0.45))
 	button.add_theme_font_size_override("font_size", 17)
 	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y,
@@ -119,12 +124,24 @@ static func _wire_button_feedback(button: Button, audio_kit: Node) -> void:
 		return
 	button.set_meta("pps_menu_feedback_wired", true)
 	button.mouse_entered.connect(_animate_button.bind(button, true))
+	button.mouse_entered.connect(_focus_on_pointer.bind(button))
 	button.mouse_exited.connect(_animate_button.bind(button, false))
 	button.focus_entered.connect(_animate_button.bind(button, true))
 	button.focus_exited.connect(_animate_button.bind(button, false))
 	if audio_kit != null:
 		button.mouse_entered.connect(_play_hover.bind(audio_kit))
 		button.pressed.connect(_play_click.bind(audio_kit, button))
+
+
+## Pointer and keyboard share one selection cursor: hovering takes focus, so only
+## one control is ever gold. Without this, a pointer over one button plus a
+## keyboard selection on another lights two controls at once.
+static func _focus_on_pointer(button: Button) -> void:
+	if not is_instance_valid(button) or button.focus_mode == Control.FOCUS_NONE:
+		return
+	if button.has_focus():
+		return
+	button.grab_focus()
 
 
 static func _play_hover(audio_kit: Node) -> void:
@@ -151,20 +168,20 @@ static func _animate_button(button: Button, active: bool) -> void:
 	tween.tween_property(button, "scale", Vector2.ONE * (1.015 if active else 1.0), 0.14)
 
 
-static func _button_box(fill: Color, edge: Color, primary: bool = false,
-		border_width: int = 1) -> StyleBoxFlat:
+static func _button_box(fill: Color, edge: Color, border_width: int = 1,
+		glow: bool = false) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
 	style.border_color = edge
-	style.set_border_width_all(maxi(border_width, 2) if primary else border_width)
-	style.set_corner_radius_all(10 if not primary else 12)
+	style.set_border_width_all(border_width)
+	style.set_corner_radius_all(10)
 	style.content_margin_left = 18
 	style.content_margin_right = 18
 	style.content_margin_top = 12
 	style.content_margin_bottom = 12
 	style.anti_aliasing = true
-	style.shadow_size = 12 if primary else 7
-	style.shadow_color = (Color(0.73, 0.47, 0.11, 0.26) if primary
+	style.shadow_size = 12 if glow else 7
+	style.shadow_color = (Color(0.73, 0.47, 0.11, 0.30) if glow
 		else Color(0, 0, 0, 0.24))
 	style.shadow_offset = Vector2(0, 2)
 	return style
