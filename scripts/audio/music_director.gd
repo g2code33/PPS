@@ -1,13 +1,24 @@
 extends Node
-## MusicDirector — the menu theme, and the one rule about when it plays.
+## MusicDirector — the menu soundtrack: a playlist, and the one rule about when it
+## may be heard.
 ##
 ## Why this is an autoload
 ## -----------------------
 ## ADR-004 asks for an autoload only when a global service has independent
-## consumers. The theme bed is exactly that: it has to start on the first screen
-## and survive every scene change. Started from the splash instead, the loop would
+## consumers. The music bed is exactly that: it has to start on the first screen and
+## survive every scene change. Started from the splash instead, the playlist would
 ## restart on every menu transition, which is the difference between a soundtrack
 ## and a stutter. ADR-014 records the decision.
+##
+## Why a playlist rather than one track
+## ------------------------------------
+## The soundtrack is supplied as several pieces, not one. A single player with a
+## list behind it means a new piece is a file in a folder, not a code change: the
+## director plays them in a fixed order and starts again at the top of the list.
+##
+## No shuffle. GDD §6 makes repeatability a requirement of the teaching case, and a
+## soundtrack that picks a different order each launch makes a bug report
+## irreproducible for no benefit.
 ##
 ## When it plays
 ## -------------
@@ -16,8 +27,8 @@ extends Node
 ## student listening to a tune is a student not listening to the patient — and the
 ## room's own ambience takes over there.
 ##
-## The rule is applied by watching `get_tree().current_scene` rather than by
-## asking each screen to announce itself. A menu added later cannot forget to call
+## The rule is applied by watching `get_tree().current_scene` rather than by asking
+## each screen to announce itself. A menu added later cannot forget to call
 ## anything, and the pause menu (a CanvasLayer inside the play scene) is correctly
 ## treated as "still in play".
 ##
@@ -26,19 +37,21 @@ extends Node
 ## Silence, and one warning in the log. A missing music file must never be a crash
 ## or a blocked boot: the game is complete without it.
 
-## Where the theme lives. One folder rather than three hard-coded filenames: Godot
+## Where the soundtrack lives. One folder rather than hard-coded filenames: Godot
 ## only exposes an audio file once it has been imported, so the loader asks the
-## folder what is there instead of insisting on a name the deliverer may not have
+## folder what is there instead of insisting on a name a deliverer may not have
 ## used.
 const MUSIC_DIR := "res://assets/audio/music"
-## Preferred names, tried in order before anything else in the folder.
-const TRACK_NAMES := ["menu_theme.ogg", "menu_theme.mp3", "menu_theme.wav"]
+## Tried first, in this order, before the rest of the folder. `menu_theme` is the
+## conventional name for "the one track", kept so a single-file delivery still
+## plays first.
+const PREFERRED_NAMES := ["menu_theme.ogg", "menu_theme.mp3", "menu_theme.wav"]
 ## Formats Godot can import. `.m4a`, `.aac` and `.flac` are not among them; the
 ## README in `assets/audio/music/` carries the ffmpeg line that converts them.
 const TRACK_EXTENSIONS := ["ogg", "mp3", "wav"]
 const GAMEPLAY_PREFIX := "res://scenes/gameplay/"
 
-## Bus the theme plays through. Created at runtime like Ambience and SFX, so the
+## Bus the music plays through. Created at runtime like Ambience and SFX, so the
 ## Master volume and the mute switch reach it without any extra wiring.
 const BUS_NAME := "Music"
 ## Quiet enough to sit under a conversation, loud enough to be heard on a laptop.
@@ -49,13 +62,17 @@ const SILENT_DB := -42.0
 
 var _music_player: AudioStreamPlayer = null
 var _bus: int = -1
+var _tracks: Array[AudioStream] = []
+## Which entry of `_tracks` is loaded. Survives a fade-out, so coming back from the
+## pharmacy resumes the soundtrack where it left off instead of at track one.
+var _index: int = 0
 ## What the director wants, not what the player is doing: a fade-out is still
 ## "wanted until it finishes".
 var _wanted: bool = false
 var _fade: Tween
 
 @export var fade_seconds: float = 1.2
-## Off leaves the theme silent but keeps the system wired, e.g. for a headless
+## Off leaves the soundtrack silent but keeps the system wired, e.g. for a headless
 ## test run where an audio driver is not guaranteed.
 @export var enabled: bool = true
 
@@ -68,10 +85,13 @@ func _ready() -> void:
 	_music_player = AudioStreamPlayer.new()
 	_music_player.name = "Theme"
 	_music_player.bus = BUS_NAME
-	_music_player.stream = load_track()
+	# Advance the playlist, do not repeat one stream: a `finished` signal per track
+	# is the handover point, and a looping stream would never emit it.
+	_music_player.finished.connect(_on_finished)
 	add_child(_music_player)
-	if _music_player.stream == null:
-		push_warning("MusicDirector: no theme in %s; running without music."
+	_tracks = load_tracks()
+	if _tracks.is_empty():
+		push_warning("MusicDirector: no importable track in %s; running without music."
 			% MUSIC_DIR)
 		return
 	# The first screen is already up by the time an autoload is ready, so this is
@@ -79,74 +99,106 @@ func _ready() -> void:
 	_play()
 
 
-## The theme stream, or null when no track is installed. Loaded at runtime rather
-## than preloaded so a missing file is a warning and not a parse-time failure.
-func load_track() -> AudioStream:
-	for file_name in TRACK_NAMES:
-		var preferred := _ready_stream("%s/%s" % [MUSIC_DIR, file_name])
-		if preferred != null:
-			return preferred
-	# Anything else the deliverer dropped in the folder, in a stable order so two
-	# builds of the same project cannot pick different tracks.
+# --- playlist ---------------------------------------------------------------
+
+## Every importable track in the folder, preferred names first, then the rest in
+## alphabetical order. Alphabetical rather than discovery order because the folder
+## listing is not guaranteed to be stable between platforms.
+func load_tracks() -> Array[AudioStream]:
+	var found: Array[AudioStream] = []
+	var seen := {}
+	for file_name in PREFERRED_NAMES:
+		_add_track(found, seen, file_name)
 	var dir := DirAccess.open(MUSIC_DIR)
-	if dir == null:
-		return null
-	var names := dir.get_files()
-	names.sort()
-	for raw_name in names:
-		# In an exported build the folder also lists import sidecars.
-		var file_name := raw_name.trim_suffix(".import").trim_suffix(".remap")
-		if not (file_name.get_extension().to_lower() in TRACK_EXTENSIONS):
-			continue
-		var stream := _ready_stream("%s/%s" % [MUSIC_DIR, file_name])
-		if stream != null:
-			return stream
-	return null
+	if dir != null:
+		var names := dir.get_files()
+		names.sort()
+		for raw_name in names:
+			# An exported build also lists import sidecars.
+			_add_track(found, seen, raw_name.trim_suffix(".import").trim_suffix(".remap"))
+	return found
 
 
-func _ready_stream(path: String) -> AudioStream:
-	if not ResourceLoader.exists(path):
-		return null
-	var stream := load(path) as AudioStream
-	if stream == null:
-		return null
-	# Loop the bed: the track is a menu theme, and a theme that stops after one
-	# pass leaves the main menu in silence for however long it is read.
-	if stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = true
-	elif stream is AudioStreamMP3:
-		(stream as AudioStreamMP3).loop = true
-	elif stream is AudioStreamWAV:
-		(stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD
-	return stream
-
-
-func _ensure_bus() -> void:
-	_bus = AudioServer.get_bus_index(BUS_NAME)
-	if _bus != -1:
+func _add_track(into: Array[AudioStream], seen: Dictionary, file_name: String) -> void:
+	if file_name == "" or seen.has(file_name):
 		return
-	AudioServer.add_bus(AudioServer.bus_count)
-	_bus = AudioServer.bus_count - 1
-	AudioServer.set_bus_name(_bus, BUS_NAME)
-	AudioServer.set_bus_send(_bus, "Master")
-	AudioServer.set_bus_volume_db(_bus, VOLUME_DB)
+	seen[file_name] = true
+	if not (file_name.get_extension().to_lower() in TRACK_EXTENSIONS):
+		return
+	var path := "%s/%s" % [MUSIC_DIR, file_name]
+	if not ResourceLoader.exists(path):
+		return
+	var stream := load(path) as AudioStream
+	if stream != null:
+		into.append(stream)
+
+
+## Playlist length. Zero means the game is running silent by design (no files
+## committed yet), not that something broke.
+func track_count() -> int:
+	return _tracks.size()
+
+
+func has_track() -> bool:
+	return not _tracks.is_empty()
+
+
+## The track currently loaded, or "" when there is no soundtrack. For the log and
+## for tests; nothing in gameplay should branch on it.
+func current_track_name() -> String:
+	if _tracks.is_empty():
+		return ""
+	var resource := _tracks[_index].resource_path
+	return resource.get_file()
+
+
+func _on_finished() -> void:
+	# The playlist is the loop: with one track this means "play it again", with
+	# three it means "next". No stream loops on its own, so a finished track always
+	# hands over cleanly rather than restarting under the same player.
+	if not _wanted or _tracks.is_empty():
+		return
+	_play_from(_index + 1, false)
+
+
+func _play_from(index: int, fade_in: bool) -> void:
+	if _music_player == null or _tracks.is_empty():
+		return
+	_index = posmod(index, _tracks.size())
+	_music_player.stream = _tracks[_index]
+	if fade_in:
+		_kill_fade()
+		AudioServer.set_bus_volume_db(_bus, SILENT_DB)
+	_music_player.play()
+	if fade_in:
+		_fade_to(VOLUME_DB)
+
+
+# --- scene rule -------------------------------------------------------------
+
+func _process(_delta: float) -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		return
+	var in_play := scene.scene_file_path.begins_with(GAMEPLAY_PREFIX)
+	if in_play and _wanted:
+		_stop()
+	elif not in_play and not _wanted:
+		_play()
 
 
 ## Menu side. Idempotent: called every frame from `_process` while a menu is up.
 func _play() -> void:
-	if not enabled or _music_player == null or _music_player.stream == null:
+	if not enabled or _music_player == null or _tracks.is_empty():
 		return
 	_wanted = true
 	if _music_player.playing:
 		return
-	_kill_fade()
-	AudioServer.set_bus_volume_db(_bus, SILENT_DB)
-	_music_player.play()
-	_fade_to(VOLUME_DB)
+	_play_from(_index, true)
 
 
-## Gameplay side. Fades out, then stops, so the loop cannot be heard running under
-## the fade.
+## Gameplay side. Fades out, then pauses, so nothing is heard running under the
+## fade and the track resumes where it stopped rather than from the beginning.
 func _stop() -> void:
 	_wanted = false
 	if _music_player == null or not _music_player.playing:
@@ -175,24 +227,18 @@ func _kill_fade() -> void:
 	_fade = null
 
 
-func _process(_delta: float) -> void:
-	var scene := get_tree().current_scene
-	if scene == null:
+func _ensure_bus() -> void:
+	_bus = AudioServer.get_bus_index(BUS_NAME)
+	if _bus != -1:
 		return
-	var in_play := scene.scene_file_path.begins_with(GAMEPLAY_PREFIX)
-	if in_play and _wanted:
-		_stop()
-	elif not in_play and not _wanted:
-		_play()
+	AudioServer.add_bus(AudioServer.bus_count)
+	_bus = AudioServer.bus_count - 1
+	AudioServer.set_bus_name(_bus, BUS_NAME)
+	AudioServer.set_bus_send(_bus, "Master")
+	AudioServer.set_bus_volume_db(_bus, VOLUME_DB)
 
 
-## True while the bed is meant to be audible. Read by the smoke test, and by
-## anyone who needs to know whether music is a thing in this build.
+## True while the bed is meant to be audible. Read by the smoke test, and by anyone
+## who needs to know whether music is a thing in this build.
 func is_playing() -> bool:
 	return _wanted and _music_player != null and _music_player.playing
-
-
-## True when a track was found. False means the game is running silent by design
-## (no file committed yet), not that something broke.
-func has_track() -> bool:
-	return _music_player != null and _music_player.stream != null

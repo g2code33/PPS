@@ -587,6 +587,12 @@ func test_music_starts_with_the_first_screen() -> void:
 		"the director starts the theme itself, not the first menu")
 	_check("res://scenes/gameplay/" in source,
 		"the theme stops in gameplay, where the GDD forbids music")
+	# A single track would still be a soundtrack; three supplied pieces need the
+	# list, and the list is what "add this song too" becomes.
+	_check("func load_tracks()" in source and "_on_finished" in source,
+		"the soundtrack is a playlist that advances on each finished track")
+	_check("names.sort()" in source,
+		"the playlist order is deterministic, not the folder's listing order")
 	_check(DirAccess.dir_exists_absolute("res://assets/audio/music"),
 		"the music folder exists, so a delivered track has a home")
 	_check("push_warning" in source,

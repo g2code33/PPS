@@ -264,7 +264,10 @@ on every transition, which turns a soundtrack into a stutter; a second consumer 
 one piece of audio state is exactly the case ADR-004 describes.
 
 **Decision.** One autoload, `Music` (`scripts/audio/music_director.gd`), owns the
-single bed. It starts with the first screen, loops, and fades out whenever the
+soundtrack: a playlist of every importable file in `assets/audio/music/`, played in
+a fixed order and looped, with the playlist itself acting as the loop (no stream
+loops on its own, so a finished track always hands over cleanly). No shuffle —
+GDD §6 makes a repeatable run a requirement of the teaching case. It starts with the first screen, loops, and fades out whenever the
 current scene is under `res://scenes/gameplay/`. It watches the *current scene*
 rather than being told by each screen, so a menu added later cannot forget to
 announce itself and the pause menu (a CanvasLayer inside the play scene) counts as

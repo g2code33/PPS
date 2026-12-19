@@ -6,22 +6,32 @@ consultation). `scripts/audio/music_director.gd` owns it.
 
 ## What belongs here
 
-Exactly one audio file, named `menu_theme` with one of these extensions:
+The menu soundtrack: **every** `.ogg` / `.mp3` / `.wav` in this folder is played,
+in order, as one playlist that loops. Adding a track is dropping a file in — no
+code change.
 
-| File | Notes |
+Order is fixed, not shuffled: files named `menu_theme.*` play first (a single-file
+delivery keeps working), then everything else alphabetically. GDD §6 makes a
+repeatable run a requirement, and a soundtrack that picks differently each launch
+would make a bug report irreproducible for no benefit.
+
+| Extension | Notes |
 | --- | --- |
-| `menu_theme.ogg` | preferred — smallest at the same quality |
-| `menu_theme.mp3` | accepted |
-| `menu_theme.wav` | accepted, but large; convert before committing |
+| `.ogg` | preferred — smallest at the same quality |
+| `.mp3` | accepted |
+| `.wav` | accepted, but large; convert before committing |
 
-Any other `.ogg` / `.mp3` / `.wav` in this folder is picked up as a fallback, in
-alphabetical order, so a differently-named delivery still plays. `.m4a`, `.aac`
-and `.flac` are **not** supported by Godot's audio importer and must be converted
-first:
+`.m4a`, `.aac` and `.flac` are **not** supported by Godot's audio importer and must
+be converted first:
 
 ```sh
-ffmpeg -i "GEN Z III.m4a" -c:a libvorbis -q:a 5 assets/audio/music/menu_theme.ogg
+for f in "GEN Z III" "MANDY" "SOLIDAD"; do
+  ffmpeg -i "$f.m4a" -c:a libvorbis -q:a 5 "assets/audio/music/$f.ogg"
+done
 ```
+
+Keep the delivered names (spaces are fine in a Godot resource path). The loader
+sorts them alphabetically, so `GEN Z III`, `MANDY`, `SOLIDAD` play in that order.
 
 ## Provenance
 

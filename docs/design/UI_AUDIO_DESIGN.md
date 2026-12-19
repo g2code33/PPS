@@ -117,15 +117,20 @@ one supplied asset and is covered separately below.
 
 ### Menu music
 
-One bed, owned by the `Music` autoload (`scripts/audio/music_director.gd`, ADR-014).
-It starts with the first screen (the splash), loops, fades in over 1.2 s, and fades
-out when the current scene is a gameplay scene — the pharmacy keeps its room
-ambience and its consultations, nothing else. The rule is applied by watching
+One playlist, owned by the `Music` autoload (`scripts/audio/music_director.gd`,
+ADR-014). Every `.ogg` / `.mp3` / `.wav` in `assets/audio/music/` is a track; they
+play in a fixed order (anything named `menu_theme.*` first, then alphabetical) and
+the list loops. Order is not shuffled, because a repeatable run is a requirement of
+the teaching case.
+
+It starts with the first screen (the splash), fades in over 1.2 s, and fades out
+when the current scene is a gameplay scene — the pharmacy keeps its room ambience
+and its consultations, nothing else. The rule is applied by watching
 `get_tree().current_scene`, so no menu has to announce itself and the pause menu is
-correctly treated as "still in play". Track lives in `assets/audio/music/`
-(`menu_theme.ogg`, else `.mp3`, else `.wav`; see the README there for the ffmpeg
-conversion — Godot cannot import `.m4a`). No file committed means silence and one
-log warning, never a failed boot.
+correctly treated as "still in play"; coming back out resumes the track that was
+playing rather than starting the list again. See the README in that folder for the
+ffmpeg conversion — Godot cannot import `.m4a`, `.aac` or `.flac`. No file committed
+means silence and one log warning, never a failed boot.
 
 ### Buses
 
