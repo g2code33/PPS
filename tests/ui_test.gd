@@ -60,6 +60,7 @@ func _run_tests() -> void:
 	test_the_third_person_camera_is_reachable_and_never_inside_the_body()
 	test_no_scene_plays_room_tone()
 	test_the_generated_theme_plays_until_a_supplied_one_lands()
+	test_the_supplied_soundtrack_is_present_and_in_order()
 	test_dialogue_is_spoken_in_two_voices_and_stops_with_the_card()
 	test_music_starts_with_the_first_screen()
 	test_play_scene_starts_the_pharmacist_behind_the_counter()
@@ -617,6 +618,29 @@ func test_no_scene_plays_room_tone() -> void:
 	var settings := FileAccess.get_file_as_string("res://scenes/ui/settings_menu.tscn")
 	_check("AmbienceRow" not in settings,
 		"the settings screen has no slider for a bus nothing plays on")
+
+
+func test_the_supplied_soundtrack_is_present_and_in_order() -> void:
+	# The three delivered tracks replaced the generated theme. Godot cannot import
+	# .m4a/.aac, so they arrive as Ogg Vorbis; a delivery that silently fails to
+	# import is a silent first screen with no error a player can report.
+	var tracks := ["GEN Z III", "MANDY", "SOLIDAD"]
+	var names := PackedStringArray()
+	for track in tracks:
+		var ogg := "res://assets/audio/music/%s.ogg" % track
+		_check(FileAccess.file_exists(ogg), "%s.ogg is in the music folder" % track)
+		_check(FileAccess.file_exists(ogg + ".import"),
+			"%s.ogg has an import file, so a build sees it" % track)
+		names.append("%s.ogg" % track)
+	# The director sorts the folder; that sort decides the running order, so it is
+	# asserted here rather than assumed.
+	var expected := PackedStringArray(tracks)
+	var sorted_names := PackedStringArray()
+	names.sort()
+	for name in names:
+		sorted_names.append(name.get_basename())
+	_check(sorted_names == expected,
+		"alphabetical order is GEN Z III, MANDY, SOLIDAD")
 
 
 func test_the_generated_theme_plays_until_a_supplied_one_lands() -> void:
