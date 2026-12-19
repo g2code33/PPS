@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://ciduqcc2vjt63"
-path="res://.godot/imported/ANTONIO.obj-4d116f0d82f2ba790006f2cda0f276bd.mesh"
+path="res://.godot/imported/ANTONIO.obj-2d4cd31d1f0a36195e41bcab9d1d41d5.mesh"
 
 [deps]
 
-files=["res://.godot/imported/ANTONIO.obj-4d116f0d82f2ba790006f2cda0f276bd.mesh"]
+files=["res://.godot/imported/ANTONIO.obj-2d4cd31d1f0a36195e41bcab9d1d41d5.mesh"]
 
-source_file="res://medsPack/ANTONIO.obj"
-dest_files=["res://.godot/imported/ANTONIO.obj-4d116f0d82f2ba790006f2cda0f276bd.mesh", "res://.godot/imported/ANTONIO.obj-4d116f0d82f2ba790006f2cda0f276bd.mesh"]
+source_file="res://assets/medicine/medsPack/ANTONIO.obj"
+dest_files=["res://.godot/imported/ANTONIO.obj-2d4cd31d1f0a36195e41bcab9d1d41d5.mesh", "res://.godot/imported/ANTONIO.obj-2d4cd31d1f0a36195e41bcab9d1d41d5.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

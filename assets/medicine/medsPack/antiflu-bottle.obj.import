@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://cy1dbo4v3a7hg"
-path="res://.godot/imported/antiflu-bottle.obj-767c06d4278eae9ccb8f47749be3c120.mesh"
+path="res://.godot/imported/antiflu-bottle.obj-63c16b4aca3efcf24c20a4dc708252a8.mesh"
 
 [deps]
 
-files=["res://.godot/imported/antiflu-bottle.obj-767c06d4278eae9ccb8f47749be3c120.mesh"]
+files=["res://.godot/imported/antiflu-bottle.obj-63c16b4aca3efcf24c20a4dc708252a8.mesh"]
 
-source_file="res://medsPack/antiflu-bottle.obj"
-dest_files=["res://.godot/imported/antiflu-bottle.obj-767c06d4278eae9ccb8f47749be3c120.mesh", "res://.godot/imported/antiflu-bottle.obj-767c06d4278eae9ccb8f47749be3c120.mesh"]
+source_file="res://assets/medicine/medsPack/antiflu-bottle.obj"
+dest_files=["res://.godot/imported/antiflu-bottle.obj-63c16b4aca3efcf24c20a4dc708252a8.mesh", "res://.godot/imported/antiflu-bottle.obj-63c16b4aca3efcf24c20a4dc708252a8.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

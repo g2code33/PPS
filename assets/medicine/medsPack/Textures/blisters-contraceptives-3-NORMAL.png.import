@@ -3,22 +3,25 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cxsa4wj5mbodl"
-path.s3tc="res://.godot/imported/blisters-contraceptives-3-NORMAL.png-b6aacd782eaf12f89f0b44fa408a57d6.s3tc.ctex"
+path.s3tc="res://.godot/imported/blisters-contraceptives-3-NORMAL.png-89a1fa90f278c31b120d3781857a3fc9.s3tc.ctex"
+path.etc2="res://.godot/imported/blisters-contraceptives-3-NORMAL.png-89a1fa90f278c31b120d3781857a3fc9.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
-source_file="res://medsPack/Textures/blisters-contraceptives-3-NORMAL.png"
-dest_files=["res://.godot/imported/blisters-contraceptives-3-NORMAL.png-b6aacd782eaf12f89f0b44fa408a57d6.s3tc.ctex"]
+source_file="res://assets/medicine/medsPack/Textures/blisters-contraceptives-3-NORMAL.png"
+dest_files=["res://.godot/imported/blisters-contraceptives-3-NORMAL.png-89a1fa90f278c31b120d3781857a3fc9.s3tc.ctex", "res://.godot/imported/blisters-contraceptives-3-NORMAL.png-89a1fa90f278c31b120d3781857a3fc9.etc2.ctex"]
 
 [params]
 
 compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=1
 compress/channel_pack=0
@@ -26,6 +29,10 @@ mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=1
 roughness/src_normal="res://medsPack/Textures/blisters-contraceptives-3-NORMAL.png"
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
 process/fix_alpha_border=true
 process/premult_alpha=false
 process/normal_map_invert_y=false

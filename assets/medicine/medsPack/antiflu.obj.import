@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://eqdl77m24uuw"
-path="res://.godot/imported/antiflu.obj-3c90806f9f1e0a8ac7233707df4a89c2.mesh"
+path="res://.godot/imported/antiflu.obj-b25fc4e0683b12ae35f12feb3eb72e8f.mesh"
 
 [deps]
 
-files=["res://.godot/imported/antiflu.obj-3c90806f9f1e0a8ac7233707df4a89c2.mesh"]
+files=["res://.godot/imported/antiflu.obj-b25fc4e0683b12ae35f12feb3eb72e8f.mesh"]
 
-source_file="res://medsPack/antiflu.obj"
-dest_files=["res://.godot/imported/antiflu.obj-3c90806f9f1e0a8ac7233707df4a89c2.mesh", "res://.godot/imported/antiflu.obj-3c90806f9f1e0a8ac7233707df4a89c2.mesh"]
+source_file="res://assets/medicine/medsPack/antiflu.obj"
+dest_files=["res://.godot/imported/antiflu.obj-b25fc4e0683b12ae35f12feb3eb72e8f.mesh", "res://.godot/imported/antiflu.obj-b25fc4e0683b12ae35f12feb3eb72e8f.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false
