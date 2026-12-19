@@ -18,8 +18,14 @@ python3 tools/clinical/validate_clinical.py
 python3 tools/clinical/test_clinical.py
 python3 tools/learning/validate_learning.py
 python3 tools/learning/test_learning.py
+python3 tools/qa/validate_scenes.py
 python3 tools/validate_assets.py
 ```
+
+`tools/qa/validate_scenes.py` is the repo-wide scene-graph check: every
+`.tscn`/`.tres` outside `addons/` gets its ext_resource paths, declared types,
+node parent paths, connection paths/methods, `res://` literals and `.gd.uid`
+sidecars verified, regardless of which specialist owns the scene.
 
 Run Godot 4.7.2 or newer for the behavioral checks:
 
