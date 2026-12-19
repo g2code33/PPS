@@ -22,8 +22,8 @@ func _ready() -> void:
 
 
 func _style_menu() -> void:
+	# apply() covers every control in the scene; nothing is styled as "primary".
 	MenuStyle.apply(self)
-	MenuStyle.style_button(_play_button, $AudioKit)
 
 
 func _play_intro() -> void:

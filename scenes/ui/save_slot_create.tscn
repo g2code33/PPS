@@ -92,6 +92,7 @@ autowrap_mode = 2
 [node name="Back" type="Button" parent="Column"]
 custom_minimum_size = Vector2(180, 48)
 layout_mode = 2
+size_flags_horizontal = 0
 icon = ExtResource("5_back")
 text = "BACK"
 alignment = 0

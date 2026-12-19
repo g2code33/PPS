@@ -100,6 +100,7 @@ theme_override_font_sizes/font_size = 19
 [node name="Back" type="Button" parent="Column"]
 custom_minimum_size = Vector2(180, 46)
 layout_mode = 2
+size_flags_horizontal = 0
 icon = ExtResource("5_back")
 text = "BACK"
 alignment = 0

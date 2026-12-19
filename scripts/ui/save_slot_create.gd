@@ -8,13 +8,11 @@ const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
 @onready var _name_field: LineEdit = $Column/CareerName
-@onready var _create: Button = $Column/Create
 @onready var _status: Label = $Column/Status
 
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
-	MenuStyle.style_button(_create, $AudioKit)
 	_name_field.grab_focus()
 	_name_field.select_all()
 	MenuStyle.fade_in(self)

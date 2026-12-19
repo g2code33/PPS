@@ -46,6 +46,8 @@ func _run_tests() -> void:
 	await test_splash_transition_guard_and_reduced_motion()
 	test_game_first_menu_copy_and_backdrop_asset()
 	await test_menu_lists_clear_the_controls_hint()
+	await test_secondary_controls_keep_their_own_width()
+	await test_unavailable_rows_leave_the_selection_order()
 	test_play_menu_contract()
 	test_level_hints_and_case_card_focus()
 	test_settings_categories_toggle()
@@ -242,6 +244,34 @@ func test_play_menu_contract() -> void:
 	_check(unavailable_focusable == 0,
 		"unavailable entries are skipped by keyboard navigation instead of taking the selection")
 	play.free()
+
+
+func test_secondary_controls_keep_their_own_width() -> void:
+	# BACK is a secondary action. Stretched to the width of the option list it
+	# reads as a third, equal choice and its plate runs to the right edge.
+	for path in ["res://scenes/ui/play_menu.tscn",
+			"res://scenes/ui/new_game_mode.tscn",
+			"res://scenes/ui/save_slot_create.tscn"]:
+		var scene := (load(path) as PackedScene).instantiate()
+		root.add_child(scene)
+		await process_frame
+		var back := scene.get_node("Column/Back") as Button
+		_check(back.size.x <= back.custom_minimum_size.x + 1.0,
+			"%s keeps BACK at its own width" % path)
+		scene.free()
+
+
+func test_unavailable_rows_leave_the_selection_order() -> void:
+	var mode_scene := (load("res://scenes/ui/new_game_mode.tscn") as PackedScene).instantiate()
+	root.add_child(mode_scene)
+	await process_frame
+	var locum := mode_scene.get_node("Column/Locum") as Button
+	_check(locum.disabled and locum.focus_mode == Control.FOCUS_NONE,
+		"LOCUM is skipped by the keyboard while no career pharmacy exists")
+	var career := mode_scene.get_node("Column/Career") as Button
+	_check(root.gui_get_focus_owner() == career,
+		"NEW GAME puts the selection on CAREER MODE, never on LOCUM")
+	mode_scene.free()
 
 
 func test_interactive_controls_have_actions_and_game_scale_targets() -> void:

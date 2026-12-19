@@ -45,7 +45,6 @@ var _loading := true
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
-	MenuStyle.style_button($SafeArea/Column/Header/Back)
 	_show_section(0)
 	var saved: Dictionary = _kit.call("saved_volumes")
 	_master.value = float(saved.get("master_percent", 100.0))
