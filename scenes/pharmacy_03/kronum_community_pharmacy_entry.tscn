@@ -1,0 +1,15 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/pharmacy_03/kronum_community_pharmacy_environment.tscn" id="1_environment"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/pharmacy_03/kronum_community_pharmacy_director.gd" id="3_director"]
+[ext_resource type="Resource" path="res://resources/pharmacy_03/kronum_community_pharmacy.tres" id="4_identity"]
+
+[node name="KronumCommunityPharmacyEntry" type="Node3D"]
+script = ExtResource("3_director")
+pharmacy_identity = ExtResource("4_identity")
+
+[node name="Environment" parent="." instance=ExtResource("1_environment")]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector3(0, 0, 2.7)

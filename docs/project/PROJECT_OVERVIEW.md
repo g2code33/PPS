@@ -98,3 +98,8 @@ record and the honest gaps live in `docs/production/QA_TEST_REPORT.md`,
 `docs/production/RELEASE_READINESS_REPORT.md` and `docs/production/KNOWN_ISSUES.md`.
 See `DEVELOPMENT_LOG.md` for the dated entries and `PRODUCTION_ROADMAP.md` for what
 remains before a release candidate.
+
+
+## 8. Pharmacy environments
+
+PPS currently identifies four pharmacy environments: **DADMUM PHARMACY** (the first/main environment), **J & J PHARMACY** (Stage 2 candidate/greybox), **Adom Community Pharmacy** (Pharmacy 02), and **KRONUM COMMUNITY PHARMACY** (the fourth environment, Pharmacy 03 runtime entry).
