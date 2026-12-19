@@ -1,23 +1,15 @@
-## P17 UI smoke tests — lint-only, never executed in this workspace.
-##
-## There is no Godot binary here, so nothing in this file has run. The static
-## checks that CAN run live in tools/ui/validate_ui.py (all green). Do not
-## claim this file passes until Godot can execute it.
-##
-## What this file encodes: the UI contract the playable scene relies on.
-##   * every UI scene instantiates;
-##   * the HUD exposes set_objective / clear_objective / show_feedback;
-##   * the pause menu opens and closes through bind(router) without a router;
-##   * the results screen fills from a schema-1 assessment dictionary without
-##     asserting anything — it renders, it does not decide;
-##   * the help and progress scenes contain no accreditation claims;
-##   * menu scenes reference only scenes that exist on disk.
+extends SceneTree
+## UI smoke tests. Run with:
+##   godot --headless --path . --script res://tests/ui_test.gd
 
+const SPLASH_SCENE := "res://scenes/ui/splash.tscn"
+const LEVEL_SELECT_SCENE := "res://scenes/ui/level_select.tscn"
+const GraphicsQualityScript := preload("res://scripts/graphics/graphics_quality.gd")
 const SCENES := [
-	"res://scenes/ui/splash.tscn",
+	SPLASH_SCENE,
 	"res://scenes/ui/main_menu.tscn",
 	"res://scenes/ui/learning_mode.tscn",
-	"res://scenes/ui/level_select.tscn",
+	LEVEL_SELECT_SCENE,
 	"res://scenes/ui/scenario_select.tscn",
 	"res://scenes/ui/settings_menu.tscn",
 	"res://scenes/ui/help.tscn",
@@ -29,39 +21,366 @@ const SCENES := [
 	"res://scenes/ui/medicine_info.tscn",
 	"res://scenes/ui/inventory_panel.tscn",
 	"res://scenes/ui/measurements_card.tscn",
+	"res://scenes/ui/dispensing_panel.tscn",
+	"res://scenes/ui/player_settings.tscn",
 ]
+const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+
+
+var _checks: int = 0
+var _failures: int = 0
+
+
+func _initialize() -> void:
+	call_deferred("_run_tests")
+
+
+func _run_tests() -> void:
+	test_every_ui_scene_instantiates()
+	await test_interactive_controls_have_actions_and_game_scale_targets()
+	test_opening_flow_has_cinematic_backdrop()
+	await test_splash_transition_guard_and_reduced_motion()
+	test_game_first_menu_copy_and_backdrop_asset()
+	test_level_hints_and_case_card_focus()
+	test_settings_categories_toggle()
+	await test_fullscreen_is_the_first_launch_default()
+	test_graphics_quality_scales_with_display_resolution()
+	test_hud_contract()
+	test_pause_menu_opens_without_router()
+	test_results_screen_renders_schema1_assessment()
+	test_disclaimers_present()
+	print("UI TESTS — %d checks, %d failed" % [_checks, _failures])
+	quit(1 if _failures > 0 else 0)
+
+
+func _check(condition: bool, description: String) -> void:
+	_checks += 1
+	if condition:
+		print("TEST %s PASS" % description)
+	else:
+		_failures += 1
+		push_error("TEST %s FAIL" % description)
 
 
 func test_every_ui_scene_instantiates() -> void:
 	for path in SCENES:
-		var packed: PackedScene = load(path)
-		assert(packed != null, "scene failed to load: %s" % path)
+		var packed := load(path) as PackedScene
+		if packed == null:
+			_check(false, "scene loads: %s" % path)
+			continue
 		var instance: Node = packed.instantiate()
-		assert(instance != null, "scene failed to instantiate: %s" % path)
+		if instance == null:
+			_check(false, "scene instantiates: %s" % path)
+			continue
+		root.add_child(instance)
+		_check(is_instance_valid(instance), "scene instantiates: %s" % path)
 		instance.free()
+
+
+func test_opening_flow_has_cinematic_backdrop() -> void:
+	for path in [
+		SPLASH_SCENE,
+		"res://scenes/ui/main_menu.tscn",
+		"res://scenes/ui/learning_mode.tscn",
+		"res://scenes/ui/level_select.tscn",
+		"res://scenes/ui/scenario_select.tscn",
+		"res://scenes/ui/settings_menu.tscn",
+	]:
+		var scene := (load(path) as PackedScene).instantiate()
+		_check(scene.get_node_or_null("CinematicBackdrop") != null,
+			"opening screen has cinematic pharmacy backdrop: %s" % path)
+		if path.ends_with("splash.tscn"):
+			_check(scene.get_node_or_null("Column/Continue") is Button,
+				"splash exposes a visible continue action")
+		scene.free()
+
+
+func test_splash_transition_guard_and_reduced_motion() -> void:
+	var previous_motion := UiSettings.reduced_motion()
+	UiSettings.set_reduced_motion(false)
+	var splash := (load(SPLASH_SCENE) as PackedScene).instantiate()
+	root.add_child(splash)
+	await process_frame
+	var continue_button := splash.get_node("Column/Continue") as Button
+	_check(root.gui_get_focus_owner() == continue_button,
+		"splash focuses Continue after entering the scene tree")
+	_check(bool(splash.call("_try_start_transition")),
+		"splash accepts its first transition request")
+	_check(not bool(splash.call("_try_start_transition")),
+		"splash rejects repeated transition requests")
+	_check((splash.get_node("Column/Continue") as Button).disabled,
+		"splash disables Continue while transitioning")
+	splash.free()
+
+	UiSettings.set_reduced_motion(true)
+	var reduced := (load(SPLASH_SCENE) as PackedScene).instantiate()
+	root.add_child(reduced)
+	await process_frame
+	var reduced_column := reduced.get_node("Column") as Control
+	_check(reduced_column.modulate.a == 1.0
+		and reduced_column.scale.is_equal_approx(Vector2.ONE),
+		"reduced motion keeps the splash entrance static and readable")
+	reduced.free()
+	UiSettings.set_reduced_motion(previous_motion)
+
+
+func test_game_first_menu_copy_and_backdrop_asset() -> void:
+	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	var title := menu.get_node("MenuColumn/MenuTitle") as Label
+	_check(title.visible and title.text == "READY FOR YOUR SHIFT?",
+		"main menu opens on an explicit game-first shift prompt")
+	var backdrop := menu.get_node("CinematicBackdrop/Pharmacy") as TextureRect
+	var backdrop_scene := FileAccess.get_file_as_string("res://scenes/ui/cinematic_backdrop.tscn")
+	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop_cinematic.jpg")
+		and "pps_menu_backdrop_cinematic.jpg" in backdrop_scene,
+		"cinematic backdrop references the checked-in pharmacy artwork")
+	_check(backdrop != null, "main menu contains the cinematic pharmacy image layer")
+	var primary := menu.get_node("MenuColumn/NewPractice") as Button
+	_check(primary.custom_minimum_size.y >= 60.0
+		and primary.get_theme_stylebox("normal") != null
+		and primary.get_theme_stylebox("hover") != null
+		and primary.get_theme_stylebox("focus") != null,
+		"primary actions use large cinematic button states and visible focus")
+	menu.free()
+
+
+func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
+	var total := 0
+	var disconnected: Array[String] = []
+	var undersized: Array[String] = []
+	var missing_button_states: Array[String] = []
+	for path in SCENES:
+		var packed := load(path) as PackedScene
+		if packed == null:
+			continue
+		var scene := packed.instantiate()
+		root.add_child(scene)
+		await process_frame
+		for node in scene.find_children("*", "Control", true, false):
+			var signal_name := ""
+			if node is CheckButton:
+				signal_name = "toggled"
+			elif node is OptionButton:
+				signal_name = "item_selected"
+			elif node is Range:
+				signal_name = "value_changed"
+			elif node is BaseButton:
+				signal_name = "pressed"
+			if signal_name == "":
+				continue
+			total += 1
+			if node.get_signal_connection_list(signal_name).is_empty():
+				disconnected.append("%s:%s" % [path, node.name])
+			if node is BaseButton:
+				var button := node as BaseButton
+				if button.focus_mode == Control.FOCUS_NONE:
+					disconnected.append("%s:%s (not keyboard-focusable)" % [path, node.name])
+				if button.get_combined_minimum_size().y < 44.0:
+					undersized.append("%s:%s" % [path, node.name])
+				for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+					if button.get_theme_stylebox(state) == null:
+						missing_button_states.append("%s:%s (%s)" % [path, node.name, state])
+		scene.free()
+	_check(total > 0 and disconnected.is_empty(),
+		"all %d interactive controls are connected and keyboard-focusable: %s"
+			% [total, ", ".join(disconnected)])
+	_check(undersized.is_empty(),
+		"all button targets meet the 44 px minimum: %s" % ", ".join(undersized))
+	_check(missing_button_states.is_empty(),
+		"all buttons define every visual state: %s" % ", ".join(missing_button_states))
+
+
+func test_fullscreen_is_the_first_launch_default() -> void:
+	const CONFIG_PATH := "user://pps_ui_settings.cfg"
+	var existed := FileAccess.file_exists(CONFIG_PATH)
+	var original := FileAccess.get_file_as_string(CONFIG_PATH) if existed else ""
+	var config := ConfigFile.new()
+	config.load(CONFIG_PATH)
+	if config.has_section_key("display", "fullscreen"):
+		config.erase_section_key("display", "fullscreen")
+	config.save(CONFIG_PATH)
+
+	var settings := (load("res://scenes/ui/settings_menu.tscn") as PackedScene).instantiate()
+	root.add_child(settings)
+	await process_frame
+	var window_option := settings.get_node(
+		"SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow/WindowOption"
+	) as OptionButton
+	_check(window_option.selected == 1,
+		"first-launch display settings retain fullscreen as the default")
+	window_option.select(0)
+	window_option.emit_signal("item_selected", 0)
+	_check(window_option.selected == 0
+		and not bool(settings.get_node(
+			"SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow/ResolutionOption"
+		).disabled),
+		"windowed mode enables resolution selection")
+	window_option.select(1)
+	window_option.emit_signal("item_selected", 1)
+	_check(window_option.selected == 1
+		and bool(settings.get_node(
+			"SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow/ResolutionOption"
+		).disabled),
+		"fullscreen mode disables window-only resolution selection")
+	settings.free()
+
+	if existed:
+		var restore := FileAccess.open(CONFIG_PATH, FileAccess.WRITE)
+		if restore != null:
+			restore.store_string(original)
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(CONFIG_PATH))
+
+
+func test_graphics_quality_scales_with_display_resolution() -> void:
+	var graphics_quality: Node = root.get_node("GraphicsQuality")
+	var settings: Dictionary = GraphicsQualityScript.SETTINGS
+	var viewport_size := Vector2(3840, 2160)
+	var low_size: Vector2i = settings[GraphicsQualityScript.Tier.LOW]["max_render_size"]
+	var medium_size: Vector2i = settings[GraphicsQualityScript.Tier.MEDIUM]["max_render_size"]
+	var high_size: Vector2i = settings[GraphicsQualityScript.Tier.HIGH]["max_render_size"]
+	var ultra_size: Vector2i = settings[GraphicsQualityScript.Tier.ULTRA]["max_render_size"]
+	var low_scale := float(graphics_quality.call("_render_scale_for", viewport_size, low_size))
+	var medium_scale := float(graphics_quality.call("_render_scale_for", viewport_size, medium_size))
+	var high_scale := float(graphics_quality.call("_render_scale_for", viewport_size, high_size))
+	var ultra_scale := float(graphics_quality.call("_render_scale_for", viewport_size, ultra_size))
+	var native_scale := float(graphics_quality.call(
+		"_render_scale_for", viewport_size,
+		settings[GraphicsQualityScript.Tier.ULTRA_PLUS]["max_render_size"]))
+	_check(is_equal_approx(low_scale, 1.0 / 3.0),
+		"performance preset caps 4K display rendering to 720p 3D")
+	_check(is_equal_approx(medium_scale, 0.5),
+		"balanced preset caps 4K display rendering to 1080p 3D")
+	_check(is_equal_approx(high_scale, 2.0 / 3.0),
+		"high preset caps 4K display rendering to 1440p 3D")
+	_check(is_equal_approx(ultra_scale, 1.0) and is_equal_approx(native_scale, 1.0),
+		"ultra presets retain native 4K 3D rendering")
+	_check(int(graphics_quality.call(
+		"_auto_tier", "Intel(R) HD Graphics 520")) == GraphicsQualityScript.Tier.LOW
+		and int(graphics_quality.call(
+			"_auto_tier", "NVIDIA GeForce RTX 5090")) == GraphicsQualityScript.Tier.ULTRA_PLUS,
+		"hardware detection selects efficient low-end and native high-end presets")
+
+
+func test_level_hints_and_case_card_focus() -> void:
+	const ENCOUNTER_PATH := "user://pps_encounter.cfg"
+	var had_original := FileAccess.file_exists(ENCOUNTER_PATH)
+	var original_text := FileAccess.get_file_as_string(ENCOUNTER_PATH) if had_original else ""
+	var config := ConfigFile.new()
+	config.set_value("encounter", "mode", "guided")
+	config.set_value("encounter", "level", "foundation")
+	config.save(ENCOUNTER_PATH)
+	var guided := (load(LEVEL_SELECT_SCENE) as PackedScene).instantiate()
+	root.add_child(guided)
+	_check(guided.get_node("SafeArea/Column/Cards/FoundationCard/VBox/Hints").text == "6 HINTS",
+		"guided foundation practice displays its hint allowance")
+	guided.free()
+
+	config.set_value("encounter", "mode", "independent")
+	config.save(ENCOUNTER_PATH)
+	var independent := (load(LEVEL_SELECT_SCENE) as PackedScene).instantiate()
+	root.add_child(independent)
+	_check(independent.get_node("SafeArea/Column/Cards/FoundationCard/VBox/Hints").text
+		== "NO HINTS  ·  INDEPENDENT",
+		"independent practice clearly removes hints")
+	independent.free()
+
+	config.set_value("encounter", "mode", "")
+	config.set_value("encounter", "level", "")
+	config.save(ENCOUNTER_PATH)
+	var cases := (load("res://scenes/ui/scenario_select.tscn") as PackedScene).instantiate()
+	root.add_child(cases)
+	var rows := cases.get_node("SafeArea/Column/Scroll/CardCenter/Rows") as GridContainer
+	_check(rows.get_child_count() > 0, "case selection builds scenario cards from data")
+	if rows.get_child_count() > 0:
+		var begin := rows.get_child(0).find_child("BeginCase", true, false) as Button
+		_check(begin != null and begin.text == "BEGIN CASE",
+			"case cards expose a clear begin action")
+		_check(begin != null and root.gui_get_focus_owner() == begin,
+			"keyboard focus starts on the first case action")
+	cases.free()
+
+	if had_original:
+		var restore := FileAccess.open(ENCOUNTER_PATH, FileAccess.WRITE)
+		if restore != null:
+			restore.store_string(original_text)
+	else:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(ENCOUNTER_PATH))
+
+
+func test_settings_categories_toggle() -> void:
+	var settings: Control = (load("res://scenes/ui/settings_menu.tscn") as PackedScene).instantiate()
+	root.add_child(settings)
+	var audio := settings.get_node("SafeArea/Column/Scroll/Body/AudioCard") as Control
+	var display := settings.get_node("SafeArea/Column/Scroll/Body/DisplayCard") as Control
+	var controls := settings.get_node("SafeArea/Column/Scroll/Body/ControlsCard") as Control
+	_check(audio.visible and not display.visible and not controls.visible,
+		"settings opens on the sound tab")
+	settings.get_node("SafeArea/Column/Tabs/DisplayTab").emit_signal("pressed")
+	_check(display.visible and not audio.visible and not controls.visible,
+		"display tab shows only display options")
+	settings.get_node("SafeArea/Column/Tabs/ControlsTab").emit_signal("pressed")
+	_check(controls.visible and not audio.visible and not display.visible,
+		"controls tab shows only the controls reference")
+	settings.get_node("SafeArea/Column/Tabs/SoundTab").emit_signal("pressed")
+	_check(audio.visible and not display.visible and not controls.visible,
+		"sound tab returns to audio options")
+	_check(settings.get_node(
+		"SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow/QualityOption") is OptionButton,
+		"display settings expose graphics quality")
+	var graphics_quality: Node = root.get_node("GraphicsQuality")
+	var initial_tier: int = int(graphics_quality.get("tier"))
+	settings.call("_on_quality_selected", 2)
+	_check(int(graphics_quality.get("tier")) == 2,
+		"graphics quality selection applies at runtime")
+	graphics_quality.call("set_tier", initial_tier)
+	_check(settings.get_node(
+		"SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow/WindowOption") is OptionButton,
+		"display settings expose window mode")
+	_check(settings.get_node(
+		"SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow/ResolutionOption") is OptionButton,
+		"display settings expose resolution")
+	settings.free()
+	var player_settings := (load("res://scenes/ui/player_settings.tscn") as PackedScene).instantiate()
+	_check(player_settings.get_node_or_null("Panel/Margin/VBox/ViewRow/DefaultView") is OptionButton,
+		"gameplay camera settings expose perspective preference")
+	_check(player_settings.get_node_or_null("Panel/Margin/VBox/FovRow/FovSlider") is HSlider,
+		"gameplay camera settings expose field of view")
+	player_settings.free()
 
 
 func test_hud_contract() -> void:
 	var packed: PackedScene = load("res://scenes/ui/hud.tscn")
-	var hud: Node = packed.instantiate()
-	assert(hud.has_method("set_objective"))
-	assert(hud.has_method("clear_objective"))
-	assert(hud.has_method("show_feedback"))
-	hud.queue_free()
+	var hud := packed.instantiate()
+	root.add_child(hud)
+	_check(hud.has_method("set_objective"), "HUD sets objectives")
+	_check(hud.has_method("clear_objective"), "HUD clears objectives")
+	_check(hud.has_method("show_feedback"), "HUD shows feedback")
+	_check(hud.has_method("set_perspective"), "HUD updates perspective control")
+	_check(hud.has_signal("perspective_requested"), "HUD exposes perspective control")
+	hud.free()
 
 
 func test_pause_menu_opens_without_router() -> void:
 	var packed: PackedScene = load("res://scenes/ui/pause_menu.tscn")
-	var menu: Variant = packed.instantiate()
+	var menu := packed.instantiate()
+	root.add_child(menu)
+	menu.set("_kit", null)
 	# No bind() call: standalone preview path must not crash.
 	menu.open()
+	_check(menu.get_node("Panel").visible, "pause menu opens without a router")
+	_check(menu.get_node("Scrim").visible, "pause scrim opens with its panel")
 	menu.close()
-	menu.queue_free()
+	_check(not menu.get_node("Panel").visible, "pause menu closes")
+	_check(not menu.get_node("Scrim").visible, "pause scrim closes with its panel")
+	menu.free()
 
 
 func test_results_screen_renders_schema1_assessment() -> void:
 	var packed: PackedScene = load("res://scenes/ui/results_screen.tscn")
 	var screen: CanvasLayer = packed.instantiate()
+	root.add_child(screen)
 	var assessment := {
 		"schema_version": 1,
 		"rubric_id": "pp_wf_rubric_v1",
@@ -80,14 +399,18 @@ func test_results_screen_renders_schema1_assessment() -> void:
 	}
 	screen.call("set_context", "lern_headache_guided_foundation", "guided", "foundation")
 	screen.call("set_assessment", assessment)
-	screen.queue_free()
+	_check(screen.get_node("Panel/Margin/Column/Header/ScoreBlock/Score").text == "38",
+		"results show the assessment score")
+	_check(screen.get_node("Panel/Margin/Column/SafetyBanner").visible,
+		"results show the safety cap")
+	_check(screen.get_node("Panel/Margin/Column/Scroll/Body/MissedList").get_child_count() == 1,
+		"results render missed criteria")
+	screen.free()
 
 
 func test_disclaimers_present() -> void:
-	# Positive check, mirrored in tools/ui/validate_ui.py: both screens must
-	# carry the non-accreditation wording. A missing disclaimer fails loudly.
 	var help_text := FileAccess.get_file_as_string("res://scenes/ui/help.tscn").to_lower()
 	var results_text := FileAccess.get_file_as_string("res://scenes/ui/results_screen.tscn").to_lower()
-	assert("accredit" in help_text)
-	assert("diagnostic" in help_text)
-	assert("accredit" in results_text)
+	_check("accredit" in help_text, "help screen disclaims accreditation")
+	_check("diagnostic" in help_text, "help screen disclaims diagnostics")
+	_check("accredit" in results_text, "results screen disclaims accreditation")

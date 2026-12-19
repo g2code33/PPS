@@ -2,7 +2,7 @@
   "generated": "tools/player/validate_player_rig.py",
   "result": "PASS",
   "checks": {
-    "input_actions": 15,
+    "input_actions": 17,
     "legacy_actions_intact": true,
     "scripts": [
       "camera_rig",
@@ -11,7 +11,7 @@
       "player",
       "player_controller"
     ],
-    "signals_declared": 7,
+    "signals_declared": 9,
     "generated_numbers_checked": 12,
     "capsule": {
       "radius": 0.3,
@@ -54,29 +54,22 @@
       "z_max": 2.4
     },
     "clips": [
-      "PPS_CHAR_ANIM_BEND_DOWN",
-      "PPS_CHAR_ANIM_EXAMINE",
-      "PPS_CHAR_ANIM_GREETING",
-      "PPS_CHAR_ANIM_HAND_OVER",
       "PPS_CHAR_ANIM_IDLE",
-      "PPS_CHAR_ANIM_IDLE_WEIGHT",
-      "PPS_CHAR_ANIM_LISTENING",
-      "PPS_CHAR_ANIM_POINT",
-      "PPS_CHAR_ANIM_RECEIVE",
-      "PPS_CHAR_ANIM_SITTING",
-      "PPS_CHAR_ANIM_STAND_UP",
-      "PPS_CHAR_ANIM_TALKING",
-      "PPS_CHAR_ANIM_TURN",
+      "PPS_CHAR_ANIM_RUN",
       "PPS_CHAR_ANIM_WALK"
     ],
     "interpolation": [
-      "LINEAR"
+      "LINEAR",
+      "STEP"
     ],
     "walk_keys": 32,
-    "character_bytes": 968252,
-    "character_triangles": 3476
+    "character_joints": 65,
+    "character_textures": 3,
+    "measured_height_m": 1.649,
+    "character_bytes": 3007084,
+    "character_triangles": 18891
   },
   "errors": [],
   "warnings": [],
-  "note": "Static validation. The engine was not available, so this proves internal consistency and geometric walkability, not frame rate or feel."
+  "note": "Static consistency and geometric walkability report. A separate headless Godot 4.7.2 GLTFDocument/controller check verified parsing, clips, loops and transformed bounds; no rendered visual review, frame-rate, collision-response or feel validation is claimed."
 }

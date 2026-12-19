@@ -17,6 +17,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.122, 0.149, 0.165, 0.4)
 mouse_filter = 0
+visible = false
 
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_kit")

@@ -42,6 +42,7 @@ func _ready() -> void:
 	_input.look_delta.connect(_rig.apply_look)
 	_input.zoom_requested.connect(_rig.apply_zoom)
 	_input.perspective_toggled.connect(_toggle_perspective)
+	_input.shoulder_swapped.connect(_rig.toggle_shoulder_side)
 	_rig.perspective_changed.connect(_on_perspective_changed)
 
 	_wire_interaction()
@@ -108,7 +109,10 @@ func move_to_spawn(spawn: Transform3D) -> void:
 func spawn_at_marker(host: Node, spawn_id: String = "") -> bool:
 	var wanted: String = spawn_id if spawn_id != "" else start_spawn_id
 	var group := host.get_tree().get_nodes_in_group("player_spawn")
-	for marker in group:
+	var candidates: Array[Node] = group
+	if candidates.is_empty():
+		candidates = host.find_children("*", "Marker3D", true, false)
+	for marker in candidates:
 		if marker is Node3D and str(marker.get_meta("spawn_id", "")) == wanted:
 			move_to_spawn((marker as Node3D).global_transform)
 			return true

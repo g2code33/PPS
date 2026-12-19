@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Validate the player rig without the engine.
+"""Statically validate the player rig and its data-driven contracts.
 
 What this can and cannot do
 ---------------------------
-No Godot binary is reachable from this build environment, so nothing here can
-prove the game *runs*. What it can do is check every claim about the rig that is
-a property of the data rather than of the frame — and those are the claims that
-tend to be wrong:
+This validator checks every claim about the rig that is a property of the data
+rather than of a rendered frame — and those are the claims that tend to be wrong.
+Separate headless Godot tests cover direct GLTF parsing and animation playback,
+but neither this script nor those tests provide a rendered visual review:
 
   * every node path a script reaches for actually exists in the scene it ships in;
   * every signal a script connects is declared by its target;
@@ -32,6 +32,7 @@ Usage:  python3 tools/player/validate_player_rig.py [--json]
 from __future__ import annotations
 
 import json
+import math
 import re
 import struct
 import sys
@@ -47,7 +48,7 @@ TEST_SCENE = ROOT / "scenes" / "tests" / "player_test_room.tscn"
 PLAY_SCENE = ROOT / "scenes" / "gameplay" / "pharmacy_play.tscn"
 ENV_SCENE = ROOT / "scenes" / "environment" / "pharmacy_environment.tscn"
 SCRIPTS = ROOT / "scripts" / "player"
-CHAR_GLB = ROOT / "production_assets" / "exports" / "characters" / "PPS_CHAR_PATIENT_ADULT_M.glb"
+CHAR_GLB = ROOT / "production_assets" / "exports" / "characters" / "PPS_CHAR_PHARMACIST.glb"
 REPORT = ROOT / "docs" / "production" / "PLAYER_RIG_VALIDATION.json"
 
 errors: list[str] = []
@@ -173,7 +174,7 @@ def check_scripts() -> None:
                 continue
             for m in CONNECT_RE.finditer(line):
                 sig, cb = m.group(2), m.group(3)
-                if sig not in declared:
+                if sig not in declared and sig not in {"animation_finished"}:
                     error(f"scripts/{stem}.gd",
                           f"connects signal '{sig}', which no rig script declares")
                 if cb not in all_methods:
@@ -283,9 +284,21 @@ def check_player_scene() -> Tscn:
     if scene.prop("Player/Body/CameraRig/PitchPivot/Camera3D", "current") != "true":
         error("player.tscn", "Camera3D is not marked current")
 
-    # first person must start on: the rig's exported default must be true
-    if scene.prop("Player/Body/CameraRig", "start_first_person") != "true":
-        warn("player.tscn", "start_first_person is not true; the brief expects FP by default")
+    expected_first_person = str(bool(W.CAMERA["start_first_person"])).lower()
+    if scene.prop("Player/Body/CameraRig", "start_first_person") != expected_first_person:
+        error("player.tscn", "start_first_person drifted from world_spec")
+
+    model = "Player/Body/Visual/ModelSlot/Model"
+    vector = re.compile(r"Vector3\(([^,]+),\s*([^,]+),\s*([^\)]+)\)")
+    for prop, expected in (
+        ("rotation", tuple(math.radians(v) for v in W.CHARACTER_VISUAL["rotation_degrees"])),
+        ("scale", (W.CHARACTER_VISUAL["scale"],) * 3),
+    ):
+        raw = scene.prop(model, prop, "")
+        match = vector.search(raw)
+        actual = tuple(float(v.strip()) for v in match.groups()) if match else ()
+        if len(actual) != 3 or any(abs(a - e) > 1e-5 for a, e in zip(actual, expected)):
+            error("player.tscn", f"{model}.{prop}={raw!r} (spec {expected})")
     return scene
 
 
@@ -464,39 +477,93 @@ def check_bounds() -> None:
 # 4. Character GLB: clips the script binds, at a playable sample rate
 # ---------------------------------------------------------------------------
 
+def glb_json_and_binary(blob: bytes) -> tuple[dict, bytes]:
+    """Read JSON and BIN chunks from a GLB without a third-party dependency."""
+    offset = 12
+    doc = None
+    binary = b""
+    while offset + 8 <= len(blob):
+        length, kind = struct.unpack_from("<II", blob, offset)
+        offset += 8
+        chunk = blob[offset:offset + length]
+        offset += length
+        if kind == 0x4E4F534A:
+            doc = json.loads(chunk.decode("utf-8").rstrip(" \t\r\n\0"))
+        elif kind == 0x004E4942:
+            binary = chunk
+    if doc is None:
+        raise ValueError("GLB has no JSON chunk")
+    return doc, binary
+
+
+def accessor_values(doc: dict, binary: bytes, accessor_index: int) -> list[tuple[float, ...]]:
+    """Decode one tightly packed or strided numeric accessor used by animation."""
+    accessor = doc["accessors"][accessor_index]
+    view = doc["bufferViews"][accessor["bufferView"]]
+    components = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}[accessor["type"]]
+    fmt = {5126: "f", 5123: "H", 5125: "I"}[accessor["componentType"]]
+    width = struct.calcsize("<" + fmt)
+    packed_size = components * width
+    stride = view.get("byteStride", packed_size)
+    start = view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+    return [tuple(struct.unpack_from("<" + fmt * components, binary,
+                                     start + row * stride))
+            for row in range(accessor["count"])]
+
+
 def check_character() -> None:
     if not CHAR_GLB.exists():
         error("character", f"{CHAR_GLB.relative_to(ROOT)} is missing")
         return
     blob = CHAR_GLB.read_bytes()
-    length = struct.unpack("<I", blob[12:16])[0]
-    doc = json.loads(blob[20:20 + length])
+    doc, binary = glb_json_and_binary(blob)
 
     names = {a["name"] for a in doc.get("animations", [])}
-    required = {"PPS_CHAR_ANIM_IDLE", "PPS_CHAR_ANIM_WALK"}
-    missing = {r for r in required if not any(r in n for n in names)}
+    required = {"PPS_CHAR_ANIM_IDLE", "PPS_CHAR_ANIM_WALK", "PPS_CHAR_ANIM_RUN"}
+    missing = required - names
     if missing:
         error("character", f"GLB missing clips {sorted(missing)}")
     checks["clips"] = sorted(names)
 
-    interps = {a["samplers"][0].get("interpolation", "LINEAR")
-               for a in doc.get("animations", [])}
-    keys = {}
+    interps: set[str] = set()
+    keys: dict[str, int] = {}
+    dynamic_step_tracks: list[str] = []
     for a in doc.get("animations", []):
-        acc = doc["accessors"][a["samplers"][0]["input"]]
-        keys[a["name"]] = acc["count"]
+        moving_key_counts = []
+        for channel in a.get("channels", []):
+            sampler = a["samplers"][channel["sampler"]]
+            interpolation = sampler.get("interpolation", "LINEAR")
+            interps.add(interpolation)
+            count = doc["accessors"][sampler["input"]]["count"]
+            if interpolation == "LINEAR":
+                moving_key_counts.append(count)
+            elif interpolation == "STEP":
+                samples = accessor_values(doc, binary, sampler["output"])
+                if len(samples) > 1 and any(
+                        any(abs(left - right) > 1e-5 for left, right in zip(samples[0], row))
+                        for row in samples[1:]):
+                    dynamic_step_tracks.append(
+                        f"{a['name']}:{channel['target'].get('path', '?')}")
+            else:
+                dynamic_step_tracks.append(
+                    f"{a['name']}:{interpolation}:{channel['target'].get('path', '?')}")
+        keys[a["name"]] = max(moving_key_counts, default=0)
     checks["interpolation"] = sorted(interps)
     checks["walk_keys"] = keys.get("PPS_CHAR_ANIM_WALK", 0)
 
-    if interps != {"LINEAR"}:
-        error("character", f"animations are {sorted(interps)}; STEP samplers "
-                           f"in a walk cycle stutter, and CUBICSPLINE is unverified")
+    if dynamic_step_tracks:
+        error("character", "non-linear moving animation channels: "
+              + ", ".join(dynamic_step_tracks[:8]))
     if keys.get("PPS_CHAR_ANIM_WALK", 0) < 24:
         error("character", f"walk clip has {keys.get('PPS_CHAR_ANIM_WALK')} samples; "
                            f"a 32-frame cycle needs >= 24")
 
     if doc.get("skins") is None or len(doc.get("skins", [])) != 1:
         error("character", "expected exactly one skin")
+    checks["character_joints"] = len(doc.get("skins", [{}])[0].get("joints", [])) \
+        if doc.get("skins") else 0
+    checks["character_textures"] = len(doc.get("images", []))
+    checks["measured_height_m"] = W.CHARACTER_VISUAL["measured_height_m"]
     checks["character_bytes"] = len(blob)
     checks["character_triangles"] = sum(
         doc["accessors"][p["indices"]]["count"] // 3
@@ -511,8 +578,8 @@ def check_input_map() -> None:
     text = (ROOT / "project.godot").read_text()
     required = ["move_forward", "move_back", "move_left", "move_right",
                 "look_up", "look_down", "look_left", "look_right",
-                "interact", "toggle_perspective", "sprint", "pause",
-                "jump", "zoom_in", "zoom_out"]
+                "interact", "toggle_perspective", "camera_shoulder", "sprint", "pause",
+                "jump", "zoom_in", "zoom_out", "patient_console"]
     missing = [a for a in required if not re.search(rf"^{a}=\{{", text, re.M)]
     if missing:
         error("project.godot", f"missing actions: {missing}")
@@ -552,9 +619,10 @@ def main() -> int:
         "checks": checks,
         "errors": errors,
         "warnings": warnings,
-        "note": "Static validation. The engine was not available, so this proves "
-                "internal consistency and geometric walkability, not frame rate "
-                "or feel.",
+        "note": "Static consistency and geometric walkability report. A separate "
+                "headless Godot 4.7.2 GLTFDocument/controller check verified parsing, "
+                "clips, loops and transformed bounds; no rendered visual review, "
+                "frame-rate, collision-response or feel validation is claimed.",
     }, indent=2, default=str) + "\n")
     return 0 if not errors else 1
 

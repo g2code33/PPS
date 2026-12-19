@@ -4,13 +4,19 @@
   "checks": {
     "scenario_files": 6,
     "danger_signs_total": 6,
-    "exported_characters": 1,
+    "exported_characters": 2,
     "scenarios": 6,
     "facts": 84,
     "intents": 84,
     "clinically_reviewed": 0,
     "needs_review": 6
   },
-  "warnings": [],
+  "warnings": [
+    "data/scenarios/records/scn_antibiotic_request_adult.json [scn_antibiotic_request_adult]: hero_character 'PPS_CHAR_PATIENT_ADULT_M' does not match patient sex/age; the runtime will leave this scenario unstaged until a matching model exists",
+    "data/scenarios/records/scn_cough_adult.json [scn_cough_adult]: hero_character 'PPS_CHAR_PATIENT_ADULT_M' does not match patient sex/age; the runtime will leave this scenario unstaged until a matching model exists",
+    "data/scenarios/records/scn_expired_stock_adult.json [scn_expired_stock_adult]: hero_character 'PPS_CHAR_PATIENT_ADULT_M' does not match patient sex/age; the runtime will leave this scenario unstaged until a matching model exists",
+    "data/scenarios/records/scn_incomplete_rx_adult.json [scn_incomplete_rx_adult]: hero_character 'PPS_CHAR_PATIENT_ADULT_M' does not match patient sex/age; the runtime will leave this scenario unstaged until a matching model exists",
+    "data/scenarios/records/scn_ors_carer.json [scn_ors_carer]: hero_character 'PPS_CHAR_PATIENT_ADULT_M' does not match patient sex/age; the runtime will leave this scenario unstaged until a matching model exists"
+  ],
   "errors": []
 }

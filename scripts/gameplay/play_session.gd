@@ -10,10 +10,14 @@ extends Node3D
 ## player rig, which is a reusable scene; this script is the only place that knows
 ## the rig exists inside a room.
 
+const MedicineShelfPanelScript := preload("res://scripts/ui/medicine_shelf_panel.gd")
+
 @export var default_spawn_id: String = "entrance"
 ## Set false to boot straight into a running scene with no spawn resolution, e.g.
 ## when this scene is instanced inside another one that places the player itself.
 @export var resolve_spawn_on_ready: bool = true
+
+var _shelf_panel: CanvasLayer
 
 @onready var _player: Node3D = $Player
 @onready var _settings: CanvasLayer = $PlayerSettings
@@ -21,22 +25,39 @@ extends Node3D
 @onready var _pause: CanvasLayer = $PauseMenu
 @onready var _footsteps: Node = $Footsteps
 @onready var _room_audio: Node = $RoomAudio
+@onready var _patients: CanvasLayer = $PatientConsole
+@onready var _medicine_database: Node = $MedicineDatabase
+@onready var _inventory: Node = $InventoryService
 
 
 func _ready() -> void:
 	# The overlay lives outside the player, so it is given the router explicitly
 	# rather than reaching into another scene's internals by node path.
 	var router: Node = _player.get_node_or_null("Body/InputRouter")
+	var rig: Node = _player.get_node_or_null("Body/CameraRig")
 	if router != null:
-		_settings.call("bind", router)
+		_settings.call("bind", router, rig)
 		_pause.call("bind", router)
+		_patients.call("bind_input_router", router)
 	else:
 		push_warning("PlaySession: player has no InputRouter; settings cannot bind")
+
+	var interaction: Node = _player.get_node_or_null("Body/InteractionSystem")
+	if interaction != null and router != null:
+		_shelf_panel = MedicineShelfPanelScript.new()
+		add_child(_shelf_panel)
+		_shelf_panel.call("bind", _medicine_database, _inventory, interaction, router)
+		interaction.action_completed.connect(_on_interaction_action_completed)
 
 	# HUD's Menu button opens the pause menu. One owner of that gesture:
 	# the HUD never owns a screen of its own.
 	if _hud.has_signal("menu_requested"):
 		_hud.connect("menu_requested", Callable(_pause, "toggle"))
+	if _hud.has_signal("perspective_requested"):
+		_hud.connect("perspective_requested", Callable(self, "_on_perspective_requested"))
+	if rig != null and rig.has_signal("perspective_changed"):
+		rig.connect("perspective_changed", Callable(_hud, "set_perspective"))
+		_hud.call("set_perspective", bool(rig.get("is_first_person")))
 
 	# Footsteps are observed, never commanded: the tracker reads the body's
 	# public speed and asks the room's audio kit to play the next step.
@@ -53,6 +74,13 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("patient_console"):
+		if _patients.visible:
+			_patients.call("dismiss")
+		else:
+			_patients.call("open_reception")
+		get_viewport().set_input_as_handled()
+		return
 	# A single owner for "reset the camera" keeps the rig free of global input.
 	if event.is_action_pressed("camera_reset"):
 		var rig: Node = _player.get_node_or_null("Body/CameraRig")
@@ -62,12 +90,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _on_interaction_action_completed(target: Node3D, action_id: String,
+		result: Dictionary) -> void:
+	if action_id != "browse" or not bool(result.get("ok", false)):
+		return
+	if not target.has_method("batch_for") or _shelf_panel == null:
+		return
+	_shelf_panel.call("open", target, result.get("items", []))
+
+
 ## Change perspective from UI or a test. Delegates to the rig, which owns it.
 func set_perspective(first_person: bool) -> void:
 	var rig: Node = _player.get_node_or_null("Body/CameraRig")
 	if rig == null:
 		return
 	if bool(rig.get("is_first_person")) != first_person:
+		rig.call("toggle_perspective")
+
+
+func _on_perspective_requested() -> void:
+	var rig: Node = _player.get_node_or_null("Body/CameraRig")
+	if rig != null:
 		rig.call("toggle_perspective")
 
 

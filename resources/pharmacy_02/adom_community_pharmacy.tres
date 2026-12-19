@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PPSPharmacyIdentity" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/pharmacy_02/pharmacy_02_identity.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+pharmacy_name = "Adom Community Pharmacy"
+tagline = "CARE - COUNSEL - COMMUNITY"
+temporary_identity = true
+accent_color = Color(0.055, 0.29, 0.24, 1)

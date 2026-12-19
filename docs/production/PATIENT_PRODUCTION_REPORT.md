@@ -2,11 +2,10 @@
 
 ## Production report
 
-**Phase status: complete for the requested foundation, unverified at runtime.**
+**Current status: implementation verified in headless Godot on 2026-12-14; see the dated addenda below.**
 
-That sentence is the whole report in miniature. Everything that can be checked
-without a Godot binary has been checked and is green; everything that requires
-running the engine has **not** been run, and nothing here claims otherwise.
+The original report body records an earlier validation snapshot. Its unverified
+runtime statements are superseded by the dated addendum below.
 
 ---
 
@@ -46,13 +45,11 @@ Everything below was executed in this session.
 
 **Validators: 9 / 9 green. Lint: 32 / 32 clean.**
 
-### Not executed
+### Limits during the original drafting session
 
-- `tests/patient_dialogue_test.gd` — **never run.** No Godot binary is obtainable
-  in this environment. It is written and linted so it can run on the first machine
-  that has one.
-- No scene has been opened. `pharmacy_play.tscn` was regenerated and its text is
-  correct by inspection, not by loading.
+The patient GDScript test and relevant scenes had not been run when this snapshot
+was first written. The later headless runs are recorded in the verification
+addendum. Rendered visual review remains outstanding.
 
 ---
 
@@ -110,8 +107,8 @@ material was introduced.
 
 ## 6. Known limitations
 
-1. **No runtime verification.** The single largest gap. Lint and cross-file checks
-   cannot catch an engine-level runtime error.
+1. **No rendered visual review.** The headless checks cannot confirm character
+   appearance, animation quality, or the entrance's visual presentation.
 2. **7 of 8 characters unexported.** Limits which cases can be staged.
 3. **Diagnosis detection in patient speech is a heuristic.** It catches
    second-person and prescribing forms; a subtly diagnostic line could pass. The
@@ -138,6 +135,85 @@ material was introduced.
 - [x] Consultation UI with grouped questions, transcript and optional free text
 - [x] Behavioural tests that execute (81 checks) and a GDScript test ready to run
 - [x] Documentation and this report
-- [ ] **Run any of it in Godot** — impossible in this environment
+- [x] **Run Godot headless behavioral checks** — see the verification addendum
 - [ ] **Clinical review of either scenario** — pending a named pharmacist
 - [x] Dispensing and assessment **not** implemented, per the brief
+
+
+## Verification addendum — 2026-12-13
+
+This is the current verification record. It supersedes the earlier statements that Godot was unavailable and runtime checks had not been run. The earlier report body remains a snapshot from before the final six-scenario set and Godot run.
+
+### Godot behavioral checks
+
+All checks below ran with Godot 4.7.2 in headless mode.
+
+| Check | Result |
+| --- | --- |
+| Patient dialogue, identity binding, staging, and talk/listen animation timing | **PASS — 82 checks** |
+| Splash, settings, focus, and reduced-motion UI | **PASS — 61 checks** |
+| Dispensing rules and malformed-input regressions | **PASS — 109 checks** |
+| Medicine runtime scene | **PASS — 37 checks** |
+| Interaction runtime scene | **PASS — 36 checks** |
+| Player movement and animation | **PASS — 40 checks** |
+| Main scene boot | **PASS — exited successfully** |
+
+The interaction scene also prints a shutdown cleanup message for two leaked `ObjectDB` instances and one resource still in use. Its 36 assertions pass, and it reports no missing-resource or parse error after the pharmacist texture restoration.
+
+### Static and data checks
+
+- Patient dialogue Python tests: **170 checks passed**.
+- Dispensing Python tests: **178 checks passed**.
+- Medicine data tests: **67 passed**.
+- Clinical practice tests: **372 checks passed**; clinical scenario validation reports zero errors and zero warnings.
+- Learning and assessment tests: **163 checks passed**; validation reports zero errors and zero warnings.
+- UI validation: **19 scenes, zero errors, zero warnings**.
+- GDScript cross-file checks: **55 scripts, zero errors**. GDScript lint passed for all 13 changed scripts.
+- Player-rig, environment, interaction, medicine, and dispensing validators passed with zero errors. Python compilation and `git diff --check` passed.
+- Scenario validation: **6 scenarios, zero errors, 5 demographic/model mismatch warnings**. Those scenarios remain blocked from staging rather than using the adult-male model as a stand-in.
+- Asset validation: **zero errors, 229 existing primitive-count warnings**.
+
+### Character assets and remaining limits
+
+The pharmacist GLB’s three embedded images were restored as source files with Godot import sidecars. Godot reimported the pharmacist scene, and the player-animation test passed. No paid rigging was submitted.
+
+The `PPS/MANUS/GAME PPS` Drive inventory contained no additional patient model sources. The only patient model remains `PPS_CHAR_PATIENT_ADULT_M.glb`; its source rights and export provenance are not recorded, so its approval remains conditional. No female, elderly, or child patient model was created. The five scenarios whose profiles do not match the adult-male model remain unstaged.
+
+The pharmacist model was authorized for project use with the Tripo Starter plan and an export date of 2026-12-12. This verification was headless. No rendered visual review was performed, so the character’s appearance, the entrance’s visual appeal, and animation quality still need inspection in Godot’s rendered view. Scenario content also remains unreviewed by a named pharmacist.
+
+## Verification addendum — 2026-12-14
+
+This update supersedes the December 13 test counts and records the review fixes completed today.
+
+### Review fixes
+
+- A patient session now moves from `LEAVING` to `DONE` when its actor reaches `GONE`. The spawner releases the active counter session and emits `queue_finished` after the final departure. The regression drives the actor’s exit transition and its connected arrival signal.
+- Dispensing checks now validate prescription object, line-item, nested object, and numeric field structure before legality logic can inspect it. Structurally valid prescriptions still follow legality before validity. Invalid prescriptions leave downstream checks unresolved.
+- Approved-route checks now pass only when both prescription and source-record route evidence match. A mismatch blocks; missing route evidence stays unresolved. Python and GDScript tests cover all four outcomes and confirm source records remain available.
+- UI resource wildcards now match nested path components. The Godot splash tests assert initial Continue focus and check the animated `Column` under reduced-motion mode.
+
+### Verification results
+
+All 24 documented validators, tests, test scenes, and the main-scene boot completed successfully with Godot 4.7.2.
+
+| Check | Result |
+| --- | --- |
+| Patient dialogue, queue exit, identity binding, staging, and timed speech animation | **PASS — 91 checks** |
+| UI scenes, splash focus, reduced motion, and settings | **PASS — 62 checks** |
+| Dispensing rules and malformed-input regressions | **PASS — 111 checks** |
+| Medicine runtime scene | **PASS — 37 checks** |
+| Interaction runtime scene | **PASS — 36 checks** |
+| Player movement and animation | **PASS — 40 checks** |
+| Main-scene boot | **PASS — exited successfully** |
+
+Patient dialogue Python tests passed 170 checks. Dispensing Python tests passed 192 checks. The new UI path test passed 3 checks. The UI validator checked 19 scenes with zero errors or warnings. The scenario validator reports zero errors; its five demographic/model mismatch warnings remain intentional blocks rather than substitutions.
+
+GDScript lint passed on 14 changed scripts. Cross-file GDScript checks passed for 56 scripts. Python compilation and `git diff --check` passed. The scan of captured Godot logs found no parse errors or missing-resource errors. Asset validation passed with zero errors and 229 primitive-count warnings.
+
+The interaction runtime scene prints a shutdown cleanup warning for two leaked `ObjectDB` instances and one resource still in use. Its 36 assertions pass. The player runtime scene passes all 40 checks without a shutdown cleanup warning. The mismatch warnings in patient tests are expected: the adult-male model is rejected for a female patient profile.
+
+### Limits that remain
+
+The Drive inventory for `PPS/MANUS/GAME PPS` contains no additional patient model sources. The only patient model is `PPS_CHAR_PATIENT_ADULT_M.glb`; its source rights and export provenance are unrecorded, so approval remains conditional. Five scenarios whose profiles do not match the adult-male model remain blocked from staging. No female, elderly, or child model was created, and no paid rigging was submitted.
+
+No rendered visual review has been performed. The character’s appearance, entrance presentation, and animation quality still need inspection in Godot’s rendered view. Scenario content also remains unreviewed by a named pharmacist.

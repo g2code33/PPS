@@ -3,15 +3,10 @@
 
 Why this file exists
 --------------------
-The game runs `scripts/dispensing/dispensing_engine.gd`. There is no Godot binary
-in this environment, so that script cannot be executed here. This module is the
-**specification**, written independently enough to be testable, and
-`tools/dispensing/test_dispensing.py` exercises it against the shipped records.
-
-That is a real limitation, stated plainly: this verifies the *rules*, not the
-GDScript. `check_parity()` in the test suite greps the `.gd` for the same
-constants and rule order so a divergence fails a test instead of surfacing as a
-wrong answer to a student.
+This is the independent Python reference for
+`scripts/dispensing/dispensing_rules.gd`. Python tests exercise the shipped rules
+and mutation cases. Godot behavioral tests also run the GDScript implementation;
+`check_parity()` checks shared constants, rule order and decision categories.
 
 Order matters and is part of the specification
 ----------------------------------------------
@@ -32,6 +27,7 @@ quote from a primary source. If a check has no data behind it, the result is
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -290,6 +286,14 @@ def assess(request: dict, *, medicines: dict[str, dict] | None = None,
     rtype = str(request.get("request_type", ""))
     rx = request.get("prescription")
 
+    if rx is not None:
+        structure_error = _prescription_structure_error(rx)
+        if structure_error:
+            a.block("rx_structure", "validity", structure_error,
+                    basis="Prescription data must have an object, non-empty item list, "
+                          "and structured patient and prescriber fields.")
+            return _return_invalid_prescription(a)
+
     _check_legality(a, request, rx, rtype, meds, law)
     if rx is not None:
         _check_prescription_validity(a, rx, law)
@@ -298,14 +302,7 @@ def assess(request: dict, *, medicines: dict[str, dict] | None = None,
     # silently would hide them; running them would bury the real problem under a
     # pile of secondary findings and teach the student to fix the wrong thing.
     if rx is not None and _validity_failed(a):
-        for name, category in DOWNSTREAM_AFTER_VALIDITY:
-            a.unresolved(name, category,
-                         "Not assessed: the prescription is not valid, so nothing it "
-                         "asks for can be supplied or checked until it is corrected.",
-                         "Act 857 s.103 defines a valid prescription; the legality "
-                         "gate is decided before any clinical question.")
-        a.resolve()
-        return a
+        return _return_invalid_prescription(a)
     for item in (rx or {}).get("items", []):
         mid = item.get("medicine_id")
         rec = meds.get(str(mid)) if mid else None
@@ -450,6 +447,59 @@ def _validity_failed(a: Assessment) -> bool:
     return any(f.category == "validity" and not f.passed for f in a.findings)
 
 
+def _prescription_structure_error(rx) -> str:
+    if not isinstance(rx, dict):
+        return "The prescription record is not a structured object."
+    items = rx.get("items")
+    if not isinstance(items, list):
+        return "Prescription line items are not a list."
+    if not items:
+        return "The prescription contains no medicine lines."
+    for index, item in enumerate(items, start=1):
+        if not isinstance(item, dict):
+            return f"Prescription line {index} is not a structured medicine item."
+        if "medicine_id" in item and not isinstance(item["medicine_id"], str):
+            return f"Prescription line {index} has a malformed medicine identifier."
+        for field in ("dose", "quantity", "frequency", "duration"):
+            if field in item and not isinstance(item[field], dict):
+                return (f"Prescription line {index} field '{field}' is not a "
+                        "structured object.")
+            nested = item.get(field, {})
+            value_fields = {
+                "dose": ("amount",),
+                "quantity": ("value",),
+                "frequency": ("times_per_day",),
+                "duration": ("days",),
+            }
+            for value_field in value_fields[field]:
+                if value_field not in nested:
+                    continue
+                value = nested[value_field]
+                if isinstance(value, bool) or not isinstance(value, (int, float)) \
+                        or not math.isfinite(value):
+                    return (f"Prescription line {index} field '{field}.{value_field}' "
+                            "must be numeric.")
+                if field == "duration" and value % 1 != 0:
+                    return (f"Prescription line {index} field 'duration.days' "
+                            "must be a whole number.")
+    if not isinstance(rx.get("prescriber", {}), dict):
+        return "The prescription prescriber field is not a structured object."
+    if not isinstance(rx.get("patient", {}), dict):
+        return "The prescription patient field is not a structured object."
+    return ""
+
+
+def _return_invalid_prescription(a: Assessment) -> Assessment:
+    for name, category in DOWNSTREAM_AFTER_VALIDITY:
+        a.unresolved(name, category,
+                     "Not assessed: the prescription is not valid, so nothing it "
+                     "asks for can be supplied or checked until it is corrected.",
+                     "Act 857 s.103 defines a valid prescription; the legality "
+                     "gate is decided before any clinical question.")
+    a.resolve()
+    return a
+
+
 def _check_prescription_validity(a: Assessment, rx: dict, law: dict) -> None:
     """Act 857 s.103, one finding per particular. Every finding cites the section."""
     by_id = {r["rule_id"]: r for r in law["rules"]}
@@ -508,8 +558,8 @@ def _check_prescription_validity(a: Assessment, rx: dict, law: dict) -> None:
     r = rule("LEG_RX_AMOUNT_AND_DOSE")
     for item in rx.get("items", []):
         form = str(item.get("dosage_form", ""))
-        has_dose = bool(item.get("dose"))
-        has_qty = bool(item.get("quantity"))
+        has_dose = isinstance(item.get("dose"), dict)
+        has_qty = isinstance(item.get("quantity"), dict)
         if form == "ointment":
             a.skip("rx_amount_and_dose", "validity",
                    f"Line {item.get('line')}: s.103(1)(d) excepts an ointment from "
@@ -603,12 +653,26 @@ def _check_strength_and_form(a: Assessment, item: dict, rec: dict) -> None:
         a.pass_("form_matches_record", "clinical_dose",
                 f"Line {line}: dosage form matches the record.")
 
-    route = str(item.get("route", "")).lower()
-    routes = [str(r).lower() for r in rec.get("route", [])]
-    if route and routes and route not in routes:
+    route = str(item.get("route") or "").strip().lower()
+    raw_routes = rec.get("route", [])
+    routes = ([str(r).strip().lower() for r in raw_routes if str(r).strip()]
+              if isinstance(raw_routes, list) else [])
+    if not route:
+        a.unresolved("route_is_approved", "clinical_dose",
+                     f"Line {line}: no route was supplied, so the medicine's route "
+                     "cannot be checked.",
+                     "The prescription line contains no route evidence.")
+    elif not routes:
+        a.unresolved("route_is_approved", "clinical_dose",
+                     f"Line {line}: the medicine record has no approved-route evidence.",
+                     f"Medicine record '{rec.get('medicine_id', '')}' has no "
+                     "non-empty route list.")
+    elif route not in routes:
         a.block("route_is_approved", "clinical_dose",
                 f"Line {line}: the prescription route '{route}' is not one of the "
-                f"record's approved routes ({', '.join(routes)}).")
+                f"record's approved routes ({', '.join(routes)}).",
+                basis=f"Approved routes in medicine record "
+                      f"'{rec.get('medicine_id', '')}': {', '.join(routes)}.")
     else:
         a.pass_("route_is_approved", "clinical_dose",
                 f"Line {line}: route is approved for this medicine.")

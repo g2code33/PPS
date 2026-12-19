@@ -3,16 +3,11 @@
 
 Why this exists
 ---------------
-No Godot binary is reachable here, so the first-person and third-person camera
-setups cannot be seen through the engine. But the two things that decide whether
-a camera setup is *right* — what the eye sees at 1.62 m, and whether the
-third-person boom keeps a character readable in a 3.2 m room — depend only on
-the geometry and the camera transform. Both are renderable from the same GLBs
-that Godot will import, using the same camera numbers that
-`tools/player/world_spec.py` writes into the scene.
-
-That is not a substitute for running the game. It is a way of not shipping a
-camera nobody has ever looked through.
+This Blender renderer isolates camera composition against the exported GLBs,
+using the same camera numbers that `tools/player/world_spec.py` writes into the
+Godot scenes. It is a geometry preview, not a full render of the Godot scene:
+procedural signs, floor detailing, exterior dressing and runtime lighting are
+not represented here. It does not replace desktop playtesting.
 
 Outputs to docs/design/diagrams/player/:
   fp_entrance.png          first person, standing at the shopfront
@@ -41,7 +36,7 @@ from mathutils import Vector  # noqa: E402
 
 OUT = ROOT / "docs" / "design" / "diagrams" / "player"
 ENV = ROOT / "assets" / "environment"
-CHAR = ROOT / "production_assets" / "exports" / "characters" / "PPS_CHAR_PATIENT_ADULT_M.glb"
+CHAR = ROOT / "production_assets" / "exports" / "characters" / "PPS_CHAR_PHARMACIST.glb"
 
 GLBS = [
     ENV / "PPS_ENV_PHARMACY_STATIC.glb",

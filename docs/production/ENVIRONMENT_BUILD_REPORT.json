@@ -12,10 +12,10 @@
       "contents": "Architecture: floor, ceiling, walls, partitions, openings, skirting, soffit"
     },
     {
-      "triangles": 8028,
-      "nodes": 66,
-      "materials": 24,
-      "bytes": 672860,
+      "triangles": 9012,
+      "nodes": 75,
+      "materials": 25,
+      "bytes": 764508,
       "path": "assets/environment/PPS_ENV_PHARMACY_FURNITURE.glb",
       "asset_id": "PPS_ENV_PHARMACY_FURNITURE",
       "contents": "Every approved furniture and equipment row, each part on its own node with its pivot"
@@ -30,16 +30,16 @@
       "contents": "Environmental props placed on walls, counters and floors"
     },
     {
-      "triangles": 54640,
+      "triangles": 95848,
       "nodes": 3,
-      "materials": 17,
-      "bytes": 3448536,
+      "materials": 15,
+      "bytes": 6019444,
       "path": "assets/environment/PPS_ENV_PHARMACY_STOCK.glb",
       "asset_id": "PPS_ENV_PHARMACY_STOCK",
       "contents": "Product packaging instances on the shelving"
     }
   ],
-  "total_triangles": 65800,
-  "stock_instances": 196,
+  "total_triangles": 107992,
+  "stock_instances": 326,
   "budget_triangles": 150000
 }

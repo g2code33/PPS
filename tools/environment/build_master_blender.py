@@ -46,6 +46,19 @@ from build_environment_glb import (MATERIALS, _furniture_mesh, _prop_mesh,  # no
 OUT_DIR = ROOT / "production_assets" / "source_files" / "blender" / "environment"
 BLEND = OUT_DIR / "PPS_ENV_PHARMACY_MASTER.blend"
 
+EXTERIOR_MATERIALS = {
+    "PPS_MAT_EXTERIOR_SIDEWALK": ((0.60, 0.57, 0.51), 0.0, 0.92),
+    "PPS_MAT_EXTERIOR_ROAD": ((0.13, 0.16, 0.17), 0.0, 0.96),
+    "PPS_MAT_EXTERIOR_CURB": ((0.77, 0.74, 0.67), 0.0, 0.86),
+    "PPS_MAT_EXTERIOR_MARKING": ((0.90, 0.76, 0.35), 0.0, 0.72),
+    "PPS_MAT_EXTERIOR_FACADE": ((0.67, 0.43, 0.31), 0.0, 0.88),
+    "PPS_MAT_EXTERIOR_TRIM": ((0.89, 0.80, 0.65), 0.0, 0.84),
+    "PPS_MAT_EXTERIOR_GLASS": ((0.16, 0.31, 0.37), 0.12, 0.28),
+    "PPS_MAT_EXTERIOR_GREEN": ((0.12, 0.29, 0.20), 0.0, 0.92),
+    "PPS_MAT_EXTERIOR_BARK": ((0.27, 0.18, 0.11), 0.0, 0.96),
+    "PPS_MAT_EXTERIOR_SIGN": ((0.055, 0.24, 0.18), 0.0, 0.52),
+}
+
 
 # ---------------------------------------------------------------------------
 # Scene reset and collections
@@ -83,7 +96,7 @@ def make_collections():
 
 def make_materials():
     mats = {}
-    for name, (rgb, metal, rough) in MATERIALS.items():
+    for name, (rgb, metal, rough) in {**MATERIALS, **EXTERIOR_MATERIALS}.items():
         mat = bpy.data.materials.new(name)
         mat.use_nodes = True
         b = mat.node_tree.nodes["Principled BSDF"]
@@ -98,6 +111,85 @@ def make_materials():
                 mat.blend_method = "BLEND"
         mats[name] = mat
     return mats
+
+
+def _exterior_box(collection, name, size, at, material, bevel=0.0):
+    """Create applied-scale exterior detail in the pharmacy's DCS coordinates."""
+    sx, sy, sz = size
+    verts = [(-sx / 2, -sy / 2, -sz / 2), (sx / 2, -sy / 2, -sz / 2),
+             (sx / 2, sy / 2, -sz / 2), (-sx / 2, sy / 2, -sz / 2),
+             (-sx / 2, -sy / 2, sz / 2), (sx / 2, -sy / 2, sz / 2),
+             (sx / 2, sy / 2, sz / 2), (-sx / 2, sy / 2, sz / 2)]
+    faces = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4),
+             (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    mesh = bpy.data.meshes.new(f"SM_{name}")
+    mesh.from_pydata(verts, [], faces)
+    mesh.materials.append(bpy.data.materials[material])
+    mesh.update()
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = at
+    collection.objects.link(obj)
+    if bevel > 0.0:
+        mod = obj.modifiers.new("Soft_edges", "BEVEL")
+        mod.width = bevel
+        mod.segments = 2
+        mod.limit_method = "ANGLE"
+        obj.modifiers.new("Weighted_normals", "WEIGHTED_NORMAL")
+    obj["kind"] = "architectural_context"
+    obj["licence"] = "self-authored"
+    return obj
+
+
+def build_exterior(colls):
+    """Give the pharmacy glazing a believable street and a clear brand marker."""
+    coll = colls["10_Exterior"]
+    _exterior_box(coll, "EXT_SIDEWALK", (16.0, 3.8, 0.12), (5.0, -1.85, -0.02),
+                  "PPS_MAT_EXTERIOR_SIDEWALK", 0.035)
+    _exterior_box(coll, "EXT_ROAD", (20.0, 9.0, 0.10), (5.0, -8.35, -0.09),
+                  "PPS_MAT_EXTERIOR_ROAD", 0.02)
+    _exterior_box(coll, "EXT_CURB", (16.0, 0.18, 0.20), (5.0, -3.8, 0.02),
+                  "PPS_MAT_EXTERIOR_CURB", 0.025)
+    for index, x in enumerate((0.2, 2.0, 3.8, 5.6, 7.4, 9.2), start=1):
+        _exterior_box(coll, f"EXT_LANE_{index:02d}", (0.14, 1.4, 0.015),
+                      (x, -6.6, -0.025), "PPS_MAT_EXTERIOR_MARKING")
+
+    for name, x, material in (
+        ("EXT_NEIGHBOUR_WEST", -2.0, "PPS_MAT_EXTERIOR_FACADE"),
+        ("EXT_NEIGHBOUR_EAST", 12.0, "PPS_MAT_EXTERIOR_TRIM"),
+    ):
+        _exterior_box(coll, name, (6.0, 0.55, 4.2), (x, -15.7, 2.1), material, 0.04)
+        _exterior_box(coll, f"{name}_WINDOW", (1.7, 0.08, 1.15),
+                      (x, -16.02, 2.4), "PPS_MAT_EXTERIOR_GLASS", 0.012)
+
+    for side, x in (("WEST", -1.5), ("EAST", 11.5)):
+        _exterior_box(coll, f"EXT_TREE_{side}_TRUNK", (0.22, 0.22, 2.3),
+                      (x, -1.65, 1.15), "PPS_MAT_EXTERIOR_BARK", 0.045)
+        bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=0.92,
+                                              location=(x, -1.65, 2.75))
+        canopy = bpy.context.object
+        canopy.name = f"EXT_TREE_{side}_CANOPY"
+        for owner in list(canopy.users_collection):
+            owner.objects.unlink(canopy)
+        coll.objects.link(canopy)
+        canopy.data.materials.append(bpy.data.materials["PPS_MAT_EXTERIOR_GREEN"])
+        canopy["kind"] = "architectural_context"
+        canopy["licence"] = "self-authored"
+
+    _exterior_box(coll, "EXT_PHARMACY_SIGN", (3.2, 0.12, 0.48),
+                  (5.4, -0.08, 2.72), "PPS_MAT_EXTERIOR_SIGN", 0.035)
+    text_data = bpy.data.curves.new("TXT_PPS_COMMUNITY_PHARMACY", "FONT")
+    text_data.body = "PPS  |  COMMUNITY PHARMACY"
+    text_data.align_x = "CENTER"
+    text_data.align_y = "CENTER"
+    text_data.size = 0.18
+    text_data.extrude = 0.002
+    text_obj = bpy.data.objects.new("TXT_PPS_COMMUNITY_PHARMACY", text_data)
+    text_obj.location = (5.4, -0.15, 2.72)
+    text_obj.rotation_euler = (math.radians(90), 0.0, 0.0)
+    text_obj.data.materials.append(bpy.data.materials["PPS_MAT_PAINT_WALL_OFFWHITE"])
+    coll.objects.link(text_obj)
+    text_obj["kind"] = "architectural_context"
+    text_obj["licence"] = "self-authored"
 
 
 # ---------------------------------------------------------------------------
@@ -409,6 +501,7 @@ def main():
     build_stock(colls, mats)
     build_characters(colls)
     build_lights(colls)
+    build_exterior(colls)
     build_world()
     build_cameras(colls)
     build_markers(colls)

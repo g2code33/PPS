@@ -44,6 +44,7 @@ extends "res://scripts/interaction/interactable.gd"
 @export var locked_reason: String = "Locked"
 
 var is_open: bool = false
+var _linked_leaf: Node3D = null
 
 var _leaf: Node3D = null
 var _closed_basis: Basis = Basis()
@@ -53,7 +54,9 @@ var _tween: Tween = null
 
 func _ready() -> void:
 	super._ready()
-	if leaf_path != NodePath():
+	if _linked_leaf != null:
+		_leaf = _linked_leaf
+	elif leaf_path != NodePath():
 		_leaf = get_node_or_null(leaf_path) as Node3D
 	if _leaf == null:
 		# The exported part nodes sit as siblings of the body in the fixtures GLB
@@ -69,6 +72,10 @@ func _ready() -> void:
 	else:
 		push_warning("Openable '%s' has no leaf node; it will report state without moving"
 			% name)
+
+
+func set_leaf_node(node: Node3D) -> void:
+	_linked_leaf = node
 
 
 func _find_leaf(node: Node) -> Node3D:

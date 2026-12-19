@@ -1,15 +1,7 @@
 extends "res://scripts/interaction/interactable.gd"
 ## Seat — a chair or bench the student can sit on and stand up from.
 ##
-## Sitting is a **state change only** in this phase. `perform()` records that the
-## seat is occupied and returns the eye height a listener would use; it does not
-## move the camera and it does not suspend movement. Wiring those to the rig is a
-## two-line job once the behaviour can actually be watched on screen, and this
-## comment said the opposite until that was checked against the code — a class
-## describing behaviour it does not have is worse than one with no comment.
-##
-## There is no posture animation yet and none is claimed: the character keeps its
-## idle pose.
+## Sitting delegates the posture, camera and movement lock to PlayerController.
 ##
 ## Deliberately absent: any notion of who may sit, resting, waiting, or comfort.
 
@@ -29,12 +21,22 @@ func actions() -> Array[Dictionary]:
 		make_action("inspect", "Inspect", {"prompt": "Inspect the " + display_name})]
 
 
-func perform(_player: Node, action_id: String) -> Dictionary:
+func perform(player: Node, action_id: String) -> Dictionary:
 	match action_id:
 		"sit":
+			if not player.has_method("sit_at"):
+				return {"ok": false, "reason": "player cannot sit"}
+			var result: Dictionary = player.call("sit_at", self, seat_height + 0.75)
+			if not bool(result.get("ok", false)):
+				return result
 			is_occupied = true
 			return {"ok": true, "seated": true, "eye_height": seat_height + 0.75}
 		"stand":
+			if not player.has_method("stand_from_seat"):
+				return {"ok": false, "reason": "player cannot stand"}
+			var result: Dictionary = player.call("stand_from_seat")
+			if not bool(result.get("ok", false)):
+				return result
 			is_occupied = false
 			return {"ok": true, "seated": false}
 		"inspect":

@@ -15,6 +15,7 @@ const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 var _assessment: Dictionary = {}
 
 @onready var _panel: PanelContainer = $Panel
+@onready var _scrim: ColorRect = $Scrim
 @onready var _kit: Node = $AudioKit
 @onready var _score: Label = $Panel/Margin/Column/Header/ScoreBlock/Score
 @onready var _caption: Label = $Panel/Margin/Column/Header/TitleBlock/ScenarioCaption
@@ -25,6 +26,7 @@ var _assessment: Dictionary = {}
 
 func _ready() -> void:
 	_panel.visible = false
+	_scrim.visible = false
 
 
 func set_context(scenario_id: String, mode: String, level: String) -> void:
@@ -40,6 +42,7 @@ func open() -> void:
 	if _assessment.is_empty():
 		push_warning("results_screen: opened without an assessment; nothing to show")
 	_panel.visible = true
+	_scrim.visible = true
 	$Panel/Margin/Column/Footer/Again.grab_focus()
 	if _kit != null:
 		var capped := bool((_assessment.get("score", {}) as Dictionary).get("safety_capped", false))
@@ -48,6 +51,7 @@ func open() -> void:
 
 func close() -> void:
 	_panel.visible = false
+	_scrim.visible = false
 	closed.emit()
 
 

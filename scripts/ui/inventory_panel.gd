@@ -10,10 +10,12 @@ signal closed()
 @onready var _rows: VBoxContainer = $Panel/Margin/VBox/Scroll/Rows
 @onready var _empty: Label = $Panel/Margin/VBox/Empty
 @onready var _panel: PanelContainer = $Panel
+@onready var _scrim: ColorRect = $Scrim
 
 
 func _ready() -> void:
 	_panel.visible = false
+	_scrim.visible = false
 	$Panel/Margin/VBox/Close.grab_focus()
 
 
@@ -24,6 +26,7 @@ func set_items(items: Array) -> void:
 	for item in items:
 		_rows.add_child(_row(item))
 	_panel.visible = true
+	_scrim.visible = true
 
 
 func _row(item: Dictionary) -> PanelContainer:
@@ -70,10 +73,12 @@ func _row(item: Dictionary) -> PanelContainer:
 
 func open() -> void:
 	_panel.visible = true
+	_scrim.visible = true
 
 
 func close() -> void:
 	_panel.visible = false
+	_scrim.visible = false
 	closed.emit()
 
 

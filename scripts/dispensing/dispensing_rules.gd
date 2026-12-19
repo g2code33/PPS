@@ -23,17 +23,15 @@ extends Node
 ##
 ## Parity
 ## ------
-## `tools/dispensing/dispensing_rules.py` is an independent implementation of the
-## same rules, and it is the one that has actually been executed. The constants and
-## the category-to-outcome table below are grepped by
-## `tools/dispensing/test_dispensing.py::check_parity`; changing one side alone
-## fails a test. That is correspondence checking, not proof of equivalence — no
-## GDScript in this project has ever run.
+## `tools/dispensing/dispensing_rules.py` is an independent reference implementation.
+## Both implementations have behavioral tests; the constants and category-to-outcome
+## table are also checked by `tools/dispensing/test_dispensing.py::check_parity`.
 
 ## Emitted after an assessment, so a UI can show the reasoning without polling.
 signal assessed(result: Dictionary)
 
 const LEGAL_PATH := "res://data/legal/ghana/pharmacy_practice.json"
+const PRESCRIPTION_SHAPE := preload("res://scripts/dispensing/prescription_shape.gd")
 
 ## The six outcomes. Ordered least to most severe; the worst category present
 ## decides, which is why the order is declared here rather than implied.
@@ -110,18 +108,21 @@ func assess(request: Dictionary) -> Dictionary:
 
 	var rx: Variant = request.get("prescription")
 	var has_rx := rx is Dictionary
-	_check_legality(result, request, rx if has_rx else {}, has_rx)
-	if has_rx and _validity_failed(result["findings"]):
-		for pair in DOWNSTREAM_AFTER_VALIDITY:
-			_unresolved(result, str(pair[0]), str(pair[1]),
-				"Not assessed: the prescription is not valid, so nothing it asks "
-				+ "for can be supplied or checked until it is corrected.")
-		_resolve(result)
-		assessed.emit(result)
-		return result
+	if request.has("prescription") and rx != null and not has_rx:
+		_block(result, "rx_structure", "validity",
+			"The prescription record is not a structured object.",
+			"The request's prescription field must contain a prescription object.")
+		return _return_invalid_prescription(result)
+	if has_rx and not _prescription_structure_valid(result, rx):
+		return _return_invalid_prescription(result)
 
+	_check_legality(result, request, rx if has_rx else {}, has_rx)
 	if has_rx:
 		_check_prescription_validity(result, rx)
+	if has_rx and _validity_failed(result["findings"]):
+		return _return_invalid_prescription(result)
+
+	if has_rx:
 		for item in rx.get("items", []):
 			_check_line(result, request, item)
 	else:
@@ -213,6 +214,24 @@ func _validity_failed(findings: Array) -> bool:
 	return false
 
 
+func _prescription_structure_valid(result: Dictionary, rx: Dictionary) -> bool:
+	var error: String = PRESCRIPTION_SHAPE.error_for(rx)
+	if error != "":
+		_block(result, "rx_structure", "validity", error,
+			"Prescription structure must be valid before legality or clinical checks.")
+	return error == ""
+
+
+func _return_invalid_prescription(result: Dictionary) -> Dictionary:
+	for pair in DOWNSTREAM_AFTER_VALIDITY:
+		_unresolved(result, str(pair[0]), str(pair[1]),
+			"Not assessed: the prescription is not valid, so nothing it asks "
+			+ "for can be supplied or checked until it is corrected.")
+	_resolve(result)
+	assessed.emit(result)
+	return result
+
+
 # --- legality ---------------------------------------------------------------
 
 func effective_classification(record: Dictionary, item: Dictionary) -> String:
@@ -230,17 +249,20 @@ func _check_legality(result: Dictionary, request: Dictionary, rx: Dictionary,
 	var candidates: Array = []
 	if has_rx:
 		for item in rx.get("items", []):
-			var mid := str(item.get("medicine_id", ""))
-			if mid != "" and database.records.has(mid):
-				candidates.append([mid, database.records[mid], item])
+			if not item is Dictionary:
+				continue
+			var line: Dictionary = item
+			var mid := str(line.get("medicine_id", ""))
+			if mid != "" and database.source_records.has(mid):
+				candidates.append([mid, database.source_records[mid], line])
 	else:
 		var mid := str(presented.get("recognised_as", ""))
 		if mid == "":
 			var match: Array = resolve_spoken(str(presented.get("requested_item", "")))
 			if not match.is_empty():
 				mid = str(match[0])
-		if mid != "" and database.records.has(mid):
-			candidates.append([mid, database.records[mid], {}])
+		if mid != "" and database.source_records.has(mid):
+			candidates.append([mid, database.source_records[mid], {}])
 
 	if candidates.is_empty():
 		_skip(result, "classification_gate", "legality",
@@ -248,8 +270,11 @@ func _check_legality(result: Dictionary, request: Dictionary, rx: Dictionary,
 		return
 
 	var rule := _rule("LEG_POM_REQUIRES_PRESCRIPTION")
-	var ctx_class := str((request.get("legal_context", {}) or {})
-		.get("declared_classification", ""))
+	var legal_context: Dictionary = {}
+	var context_value: Variant = request.get("legal_context", {})
+	if context_value is Dictionary:
+		legal_context = context_value
+	var ctx_class := str(legal_context.get("declared_classification", ""))
 	for entry in candidates:
 		var rec: Dictionary = entry[1]
 		var line: Dictionary = entry[2]
@@ -416,13 +441,13 @@ func _check_endorsement(result: Dictionary, qual: String, endorsement: String) -
 
 func _check_line(result: Dictionary, request: Dictionary, item: Dictionary) -> void:
 	var mid := str(item.get("medicine_id", ""))
-	if mid == "" or not database.records.has(mid):
+	if mid == "" or not database.source_records.has(mid):
 		_unresolved(result, "identify_medicine", "documentation",
 			"Line %d: '%s' does not match a medicine record, so its identity, "
 			% [int(item.get("line", 0)), str(item.get("written_name", ""))]
 			+ "strength and classification cannot be checked.")
 		return
-	var rec: Dictionary = database.records[mid]
+	var rec: Dictionary = database.source_records[mid]
 	_check_strength_and_form(result, item, rec)
 	_check_clinical(result, request, item, rec)
 	_check_availability(result, rec, str((request.get("presented", {}) as Dictionary)
@@ -456,11 +481,28 @@ func _check_strength_and_form(result: Dictionary, item: Dictionary,
 			"Line %d: dosage form matches the record." % line)
 
 	var route := _norm(str(item.get("route", "")))
-	var routes: Array = rec.get("route", [])
-	if route != "" and routes.size() > 0 and not routes.has(route):
+	var route_value: Variant = rec.get("route", [])
+	var routes: Array = []
+	if route_value is Array:
+		for value in route_value:
+			var approved_route := _norm(str(value))
+			if approved_route != "":
+				routes.append(approved_route)
+	if route == "":
+		_unresolved(result, "route_is_approved", "clinical_dose",
+			"Line %d: no route was supplied, so the medicine's route cannot be checked."
+			% line, "The prescription line contains no route evidence.")
+	elif routes.is_empty():
+		_unresolved(result, "route_is_approved", "clinical_dose",
+			"Line %d: the medicine record has no approved-route evidence." % line,
+			"Medicine record '%s' has no non-empty route list."
+			% str(rec.get("medicine_id", "")))
+	elif not routes.has(route):
 		_block(result, "route_is_approved", "clinical_dose",
 			"Line %d: the route '%s' is not approved for this medicine."
-			% [line, route])
+			% [line, route],
+			"Approved routes in medicine record '%s': %s."
+			% [str(rec.get("medicine_id", "")), str(routes)])
 	else:
 		_pass(result, "route_is_approved", "clinical_dose",
 			"Line %d: route is approved for this medicine." % line)
@@ -792,7 +834,7 @@ func _check_spoken(result: Dictionary, request: Dictionary) -> void:
 				+ "match would dispense the wrong medicine.")
 			return
 		recognised = str(match[0])
-	var rec: Dictionary = database.records[recognised]
+	var rec: Dictionary = database.source_records[recognised]
 	# An over-the-counter supply needs the clinical checks MORE than a prescribed
 	# one, not less: nobody else has looked at it.
 	var pseudo := {
@@ -859,21 +901,21 @@ func resolve_spoken(text: String) -> Array:
 	var t := _norm(text)
 	if t == "":
 		return []
-	if database.records.has(t):
-		return [t, database.records[t]]
-	for mid in database.records.keys():
-		var rec: Dictionary = database.records[mid]
+	if database.source_records.has(t):
+		return [t, database.source_records[t]]
+	for mid in database.source_records.keys():
+		var rec: Dictionary = database.source_records[mid]
 		if _norm(str(rec.get("generic_name", ""))) == t:
 			return [mid, rec]
-	for mid in database.records.keys():
-		var rec: Dictionary = database.records[mid]
+	for mid in database.source_records.keys():
+		var rec: Dictionary = database.source_records[mid]
 		for brand in rec.get("brand_names", []):
 			if _norm(str(brand)) == t:
 				return [mid, rec]
 	var best: Array = []
 	var best_len := 0
-	for mid in database.records.keys():
-		var rec: Dictionary = database.records[mid]
+	for mid in database.source_records.keys():
+		var rec: Dictionary = database.source_records[mid]
 		var generic := _norm(str(rec.get("generic_name", "")))
 		if generic != "" and (" " + t + " ").find(" " + generic + " ") >= 0:
 			if generic.length() > best_len:

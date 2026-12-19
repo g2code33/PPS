@@ -151,6 +151,13 @@ def check_interpenetration():
             a, b = inst[i], inst[j]
             tested += 1
             if overlaps(footprint_of(a), footprint_of(b)):
+                # wall-mounted units only conflict if their height bands intersect
+                def _band(f):
+                    z0 = f.get("mount_z", 0.0)
+                    return z0, z0 + f.get("height", 0.0)
+                (a0, a1), (b0, b1) = _band(a), _band(b)
+                if a1 <= b0 or b1 <= a0:
+                    continue
                 # items deliberately grouped on one surface are allowed only if
                 # one of them is an equipment item resting on furniture
                 pair = tuple(sorted((a["id"], b["id"])))
@@ -211,12 +218,13 @@ def check_stock():
         unit = next(f for f in E.FURNITURE_INSTANCES if f["id"] == s["unit"])
         spec = E.FURNITURE_ASSETS[unit["asset"]]
         x0, y0, _, _ = unit["footprint"]
-        lx, ly, lz = s["at"][0] - x0, s["at"][1] - y0, s["at"][2]
+        lx, ly, lz = (s["at"][0] - x0, s["at"][1] - y0,
+                      s["at"][2] - unit.get("mount_z", 0.0))
         found = None
         for nname, nd in spec["nodes"].items():
-            if not nname.startswith("SHELF"):
-                continue
             for p in nd["parts"]:
+                if not (nname.startswith("SHELF") or p.get("role") in ("shelf", "bottom")):
+                    continue
                 if not all(k in p for k in ("x0", "x1", "y0", "y1", "z0", "z1")):
                     continue
                 if abs(p["z1"] - lz) > 0.002:

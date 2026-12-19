@@ -4,11 +4,6 @@ extends Node3D
 ## Run it in Godot with:  godot --headless --script tests/interaction_test.gd
 ## or by opening `scenes/tests/interaction_test_room.tscn`.
 ##
-## **This test has never been executed.** No Godot binary is reachable from the
-## build environment, so it is written, reviewed and left ready. Everything in
-## `tools/interaction/validate_interaction.py` *has* been run; nothing here is
-## ever described as passing.
-##
 ## What it covers, mapped to the brief's validation list
 ## -----------------------------------------------------
 ##   §8 detection range          — inside, at the boundary, and beyond
@@ -22,12 +17,11 @@ extends Node3D
 ## Deliberately absent: any assertion about what a reading *means*. The values are
 ## placeholders and asserting on them would be asserting on a placeholder.
 
-const STEP := 0.05
-
 var _system: Node = null
 var _sensor: Node3D = null
 var _body: CharacterBody3D = null
 var _rig: Node3D = null
+var _world: Node3D = null
 var _failures: Array[String] = []
 var _passes: int = 0
 
@@ -35,6 +29,7 @@ var _passes: int = 0
 func _ready() -> void:
 	var scene := load("res://scenes/gameplay/pharmacy_play.tscn") as PackedScene
 	var world := scene.instantiate() as Node
+	_world = world as Node3D
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -54,15 +49,33 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	_test_reception_overlay_toggle()
 	await _test_detection_range()
 	await _test_aim_decides_conflicts()
 	await _test_state_changes()
 	await _test_perspectives()
 	await _test_repeated_interactions()
+	await _test_seat_round_trip()
+	await _test_shelf_browse_and_pickup()
 	await _test_carry_round_trip()
 	await _test_disabled_action()
 	await _test_debounce()
 	await _test_wall_blocks_detection()
+
+
+func _test_reception_overlay_toggle() -> void:
+	var console := _world.get_node("PatientConsole") as CanvasLayer
+	_check("reception: hidden on game start", not console.visible,
+		"console should not cover the game at startup")
+	var event := InputEventAction.new()
+	event.action = "patient_console"
+	event.pressed = true
+	_world.call("_unhandled_input", event)
+	_check("reception: P opens the patient console", console.visible,
+		"console remained hidden")
+	_world.call("_unhandled_input", event)
+	_check("reception: P closes the patient console", not console.visible,
+		"console remained open")
 
 
 # --- §8 detection range ----------------------------------------------------
@@ -115,12 +128,16 @@ func _test_state_changes() -> void:
 	await _stand_facing("behind counter", fridge)
 	var r1: Dictionary = _system.call("activate", "open")
 	_check("state: open succeeds", bool(r1.get("ok", false)), str(r1))
+	await _settle(0.25)
 	var r2: Dictionary = _system.call("activate", "inspect")
 	_check("state: inspect reports open", str(r2.get("state", "")) == "open", str(r2))
+	await _settle(0.25)
 	var r3: Dictionary = _system.call("activate", "view_contents")
 	_check("state: contents readable while open", bool(r3.get("ok", false)), str(r3))
+	await _settle(0.25)
 	var r4: Dictionary = _system.call("activate", "close")
 	_check("state: close succeeds", bool(r4.get("ok", false)), str(r4))
+	await _settle(0.25)
 	var r5: Dictionary = _system.call("activate", "view_contents")
 	_check("state: contents refused while closed", not bool(r5.get("ok", true)), str(r5))
 
@@ -158,6 +175,91 @@ func _test_repeated_interactions() -> void:
 	var tail: Array = _system.get("history").slice(-10)
 	_check("repeat: exactly ten activations logged", tail.size() == 10,
 		"logged %d" % tail.size())
+
+
+func _test_seat_round_trip() -> void:
+	var seat := _object("IX_CHAIR_WAITING_1")
+	if seat == null:
+		return
+	await _stand_facing("entrance", seat)
+	var original_position := _body.global_position
+	var original_layer := _body.collision_layer
+	var original_mask := _body.collision_mask
+	var player := _body as Node
+	var sit: Dictionary = seat.call("activate", player, "sit")
+	_check("seat: sit succeeds", bool(sit.get("ok", false)), str(sit))
+	_check("seat: player is seated and movement is locked",
+		bool(_body.get("is_sitting"))
+			and not bool(_body.get_node("InputRouter").get("move_enabled")),
+		"seated=%s, movement=%s" % [
+			_body.get("is_sitting"),
+			_body.get_node("InputRouter").get("move_enabled"),
+		])
+	_check("seat: collision is disabled while seated",
+		_body.collision_layer == 0 and _body.collision_mask == 0,
+		"layer/mask=%d/%d" % [_body.collision_layer, _body.collision_mask])
+	var stand: Dictionary = seat.call("activate", player, "stand")
+	_check("seat: stand succeeds", bool(stand.get("ok", false)), str(stand))
+	await _settle(2.0)
+	_check("seat: standing restores movement and collision",
+		not bool(_body.get("is_sitting"))
+			and bool(_body.get_node("InputRouter").get("move_enabled"))
+			and _body.collision_layer == original_layer
+			and _body.collision_mask == original_mask,
+		"seated=%s, movement=%s, layer/mask=%d/%d" % [
+			_body.get("is_sitting"),
+			_body.get_node("InputRouter").get("move_enabled"),
+			_body.collision_layer,
+			_body.collision_mask,
+		])
+	_check("seat: standing returns to the original position",
+		_body.global_position.is_equal_approx(original_position),
+		"position=%s" % _body.global_position)
+
+
+func _test_shelf_browse_and_pickup() -> void:
+	var shelf := _object("IX_SHELF_GONDOLA")
+	if shelf == null:
+		return
+	await _stand_facing("entrance", shelf)
+	var browse: Dictionary = _system.call("activate", "browse")
+	var items: Array = browse.get("items", [])
+	_check("shelf: browse returns stocked medicines",
+		bool(browse.get("ok", false)) and not items.is_empty(),
+		str(browse))
+	if items.is_empty():
+		return
+	var panel: Node = _world.get("_shelf_panel")
+	_check("shelf: browse opens the medicine picker",
+		panel != null and bool(panel.get("visible")),
+		"picker is not visible")
+	if panel == null:
+		return
+	var medicine_id := str(items[0])
+	var batch_id := str(shelf.call("batch_for", medicine_id))
+	var inventory: Node = _world.get_node("InventoryService")
+	var before := int(inventory.call("quantity_of", batch_id))
+	panel.call("_select", medicine_id)
+	panel.call("_take_selected")
+	var carried: Node3D = _system.get("carried")
+	_check("shelf: selected 3D package is picked up",
+		carried != null and str(carried.get("medicine_id")) == medicine_id,
+		"carried package is %s" % _name_of(carried))
+	if carried == null:
+		return
+	_check("shelf: picking up deducts one unit from stock",
+		int(inventory.call("quantity_of", batch_id)) == before - 1,
+		"stock changed from %d to %d" % [
+			before, int(inventory.call("quantity_of", batch_id)),
+		])
+	var returned: Dictionary = _system.call("put_down")
+	_check("shelf: putting the package back succeeds",
+		bool(returned.get("ok", false)), str(returned))
+	_check("shelf: returned package restores stock",
+		int(inventory.call("quantity_of", batch_id)) == before,
+		"stock is %d; expected %d" % [
+			int(inventory.call("quantity_of", batch_id)), before,
+		])
 
 
 # --- carry ---------------------------------------------------------------
@@ -214,21 +316,24 @@ func _test_debounce() -> void:
 # --- collision: a wall really does block --------------------------------
 
 func _test_wall_blocks_detection() -> void:
-	# Stand in the clinical room, behind the partition, and face a gondola that is
-	# on the far side. Reach alone would say yes; a wall must say no. The sensor is
-	# an area query, so this asserts the *documented* limitation honestly rather
-	# than pretending a line-of-sight check exists.
+	# The shelf is on the other side of the room from the clinical-room spawn.
+	# Keep the player at the marker: moving directly to the target would bypass
+	# the collision layout and invalidate the reach check.
 	var gondola := _object("IX_SHELF_GONDOLA")
 	if gondola == null:
 		return
-	await _stand_facing("clinical_room", gondola)
+	var player := _body.get_parent()
+	player.call("spawn_at_marker", self, "clinical_room")
+	await get_tree().process_frame
+	var to := gondola.global_position - _body.global_position
+	to.y = 0.0
+	_rig.set("yaw", atan2(-to.x, -to.z))
+	_rig.call("snap_to_target")
+	await _settle()
 	var distance := _body.global_position.distance_to(gondola.global_position)
-	if distance < float(gondola.get("interact_range")):
-		_check("collision: no object is addressed through the partition",
-			_sensor.get("current") != gondola,
-			"addressed through a wall at %.2f m" % distance)
-	else:
-		_check("collision: the partition is out of reach anyway", true, "")
+	_check("collision: shelf is out of reach from the clinical room",
+		_sensor.get("current") != gondola,
+		"addressed from %.2f m away" % distance)
 
 
 # --- helpers -------------------------------------------------------------
@@ -247,13 +352,13 @@ func _stand_facing(spawn_id: String, obj: Node3D) -> void:
 	var player := _body.get_parent()
 	player.call("spawn_at_marker", self, spawn_id)
 	await get_tree().process_frame
-	# Move to just inside the object's reach, on the side the player can stand.
+	# Place the test player inside reach without making this sensor test depend on
+	# navigating around counters or other room geometry.
 	var to := obj.global_position - _body.global_position
 	to.y = 0.0
-	if to.length() > float(obj.get("interact_range")) - 0.3:
-		var step := to.normalized() * (to.length() - (float(obj.get("interact_range")) - 0.3))
-		for _i in range(int(step.length() / STEP)):
-			_body.move_and_collide(step.normalized() * STEP)
+	if to.length() > 0.001:
+		var distance := maxf(0.5, float(obj.get("interact_range")) - 0.3)
+		_body.global_position = obj.global_position - to.normalized() * distance
 	_rig.set("yaw", atan2(-to.x, -to.z))
 	_rig.call("snap_to_target")
 	await _settle()

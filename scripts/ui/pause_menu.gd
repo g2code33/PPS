@@ -15,13 +15,52 @@ extends CanvasLayer
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 
 var _input: Node = null
+var _restore_look_enabled: bool = true
+var _restore_move_enabled: bool = true
 
 @onready var _panel: PanelContainer = $Panel
+@onready var _scrim: ColorRect = $Scrim
 @onready var _kit: Node = $AudioKit
 
 
 func _ready() -> void:
 	_panel.visible = false
+	_scrim.visible = false
+	_style_pause()
+
+
+func _style_pause() -> void:
+	var panel_style := StyleBoxFlat.new()
+	panel_style.bg_color = Color(0.055, 0.09, 0.078, 0.98)
+	panel_style.border_width_left = 1
+	panel_style.border_width_top = 1
+	panel_style.border_width_right = 1
+	panel_style.border_width_bottom = 1
+	panel_style.border_color = Color(0.949, 0.788, 0.298, 0.42)
+	panel_style.set_corner_radius_all(14)
+	panel_style.shadow_size = 24
+	panel_style.shadow_color = Color(0, 0, 0, 0.28)
+	_panel.add_theme_stylebox_override("panel", panel_style)
+	for child in $Panel/Margin/VBox.get_children():
+		if child is Button:
+			var button := child as Button
+			button.add_theme_color_override("font_color", Color(0.91, 0.95, 0.93, 1))
+			button.add_theme_stylebox_override("normal", _dark_button(Color(1, 1, 1, 0.055)))
+			button.add_theme_stylebox_override("hover", _dark_button(Color(1, 1, 1, 0.11), Color(0.949, 0.788, 0.298, 0.75)))
+			button.add_theme_stylebox_override("pressed", _dark_button(Color(0.949, 0.788, 0.298, 1)))
+
+
+func _dark_button(bg: Color, border: Color = Color(0, 0, 0, 0)) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = bg
+	style.border_color = border
+	style.set_border_width_all(1 if border.a > 0.0 else 0)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
+	return style
 
 
 ## Injected by the owning scene; optional so the panel can also be previewed
@@ -32,8 +71,12 @@ func bind(router: Node) -> void:
 
 func open() -> void:
 	_panel.visible = true
+	_scrim.visible = true
 	if _input != null:
+		_restore_look_enabled = bool(_input.get("look_enabled"))
+		_restore_move_enabled = bool(_input.get("move_enabled"))
 		_input.set("look_enabled", false)
+		_input.set("move_enabled", false)
 		_input.call("release_mouse")
 	$Panel/Margin/VBox/Resume.grab_focus()
 	if _kit != null:
@@ -42,9 +85,14 @@ func open() -> void:
 
 func close() -> void:
 	_panel.visible = false
+	_scrim.visible = false
 	if _input != null:
-		_input.set("look_enabled", true)
-		_input.call("capture_mouse")
+		_input.set("look_enabled", _restore_look_enabled)
+		_input.set("move_enabled", _restore_move_enabled)
+		if _restore_look_enabled:
+			_input.call("capture_mouse")
+		else:
+			_input.call("release_mouse")
 	if _kit != null:
 		_kit.call("play", "ui_panel_close")
 

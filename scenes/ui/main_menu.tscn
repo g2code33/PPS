@@ -1,7 +1,4 @@
-[gd_scene load_steps=11 format=3]
-
-; Main menu: split layout. Left brand panel (professional green), right menu.
-; No animation, no glow: a pharmacy counter, not an arcade cabinet.
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
@@ -12,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_settings.svg" id="7_i_sett"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_help.svg" id="8_i_help"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_quit.svg" id="9_i_quit"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="10_backdrop"]
 
 [node name="MainMenu" type="Control"]
 anchors_preset = 15
@@ -24,120 +22,103 @@ script = ExtResource("1_menu")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(1, 1, 1, 1)
+color = Color(0.01, 0.025, 0.022, 1)
+
+[node name="CinematicBackdrop" parent="." instance=ExtResource("10_backdrop")]
 
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_kit")
 
-[node name="BrandPanel" type="ColorRect" parent="."]
-offset_right = 430.0
-anchors_preset = 9
-anchor_bottom = 1.0
-anchor_top = 0.0
+[node name="BrandColumn" type="VBoxContainer" parent="."]
+anchors_preset = 0
 anchor_left = 0.0
+anchor_top = 0.0
 anchor_right = 0.0
-color = Color(0.059, 0.42, 0.31, 1)
-grow_horizontal = 1
-grow_vertical = 1
+anchor_bottom = 0.0
+offset_left = 68.0
+offset_top = 42.0
+offset_right = 620.0
+offset_bottom = 232.0
+theme_override_constants/separation = 6
+alignment = 0
 
-[node name="BrandColumn" type="VBoxContainer" parent="BrandPanel"]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -180.0
-offset_top = -170.0
-offset_right = 180.0
-offset_bottom = 170.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 14
-
-[node name="CrossMark" type="Control" parent="BrandPanel/BrandColumn"]
-custom_minimum_size = Vector2(96, 96)
-layout_mode = 2
-size_flags_horizontal = 4
-
-[node name="BarV" type="ColorRect" parent="BrandPanel/BrandColumn/CrossMark"]
-offset_left = 38.0
-offset_top = 8.0
-offset_right = 58.0
-offset_bottom = 88.0
-color = Color(1, 1, 1, 1)
-
-[node name="BarH" type="ColorRect" parent="BrandPanel/BrandColumn/CrossMark"]
-offset_left = 8.0
-offset_top = 38.0
-offset_right = 88.0
-offset_bottom = 58.0
-color = Color(1, 1, 1, 1)
-
-[node name="BrandName" type="Label" parent="BrandPanel/BrandColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 44
-text = "PPS"
-horizontal_alignment = 1
-
-[node name="BrandSub" type="Label" parent="BrandPanel/BrandColumn"]
+[node name="Eyebrow" type="Label" parent="BrandColumn"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
-theme_override_font_sizes/font_size = 15
-text = "T H E   P R A C T I C E"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 13
+text = "COMMUNITY PHARMACY"
 
-[node name="BrandRule" type="ColorRect" parent="BrandPanel/BrandColumn"]
-custom_minimum_size = Vector2(120, 2)
+[node name="BrandName" type="Label" parent="BrandColumn"]
 layout_mode = 2
-size_flags_horizontal = 4
-color = Color(0.949, 0.788, 0.298, 0.9)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 64
+text = "PPS"
 
-[node name="BrandTag" type="Label" parent="BrandPanel/BrandColumn"]
+[node name="BrandSub" type="Label" parent="BrandColumn"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.878, 0.918, 0.898, 1)
-theme_override_font_sizes/font_size = 15
-text = "A community pharmacy in Ghana,\nas a place to practise."
-horizontal_alignment = 1
+theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
+theme_override_font_sizes/font_size = 18
+text = "THE PRACTICE"
+
+[node name="BrandRule" type="ColorRect" parent="BrandColumn"]
+custom_minimum_size = Vector2(180, 3)
+layout_mode = 2
+size_flags_horizontal = 0
+color = Color(0.949, 0.788, 0.298, 1)
+
+[node name="BrandTag" type="Label" parent="BrandColumn"]
+custom_minimum_size = Vector2(480, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.87, 0.92, 0.89, 1)
+theme_override_font_sizes/font_size = 14
+text = "The counter is open.
+Your next shift starts now."
 autowrap_mode = 2
 
+[node name="Edition" type="Label" parent="BrandColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.62, 0.72, 0.68, 1)
+theme_override_font_sizes/font_size = 11
+text = "GHANA  •  EDUCATIONAL SIMULATION  •  v0.1"
+visible = false
+
 [node name="MenuColumn" type="VBoxContainer" parent="."]
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -40.0
-offset_top = -270.0
-offset_right = 380.0
-offset_bottom = 270.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_constants/separation = 14
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 1.0
+offset_left = 68.0
+offset_top = 250.0
+offset_right = 520.0
+offset_bottom = -32.0
+theme_override_constants/separation = 8
 
 [node name="MenuTitle" type="Label" parent="MenuColumn"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-theme_override_font_sizes/font_size = 22
-text = "Main menu"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "READY FOR YOUR SHIFT?"
+visible = true
 
 [node name="MenuSub" type="Label" parent="MenuColumn"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-theme_override_font_sizes/font_size = 13
-text = "Choose an activity. Escape returns here from anywhere in the practice."
+theme_override_colors/font_color = Color(0.72, 0.79, 0.75, 1)
+theme_override_font_sizes/font_size = 14
+text = "Step into a community pharmacy and work the counter."
 autowrap_mode = 2
+visible = true
 
 [node name="NewPractice" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(380, 52)
+custom_minimum_size = Vector2(412, 60)
 layout_mode = 2
 icon = ExtResource("4_i_new")
-text = "New practice"
+text = "Enter the pharmacy"
 alignment = 0
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 18
 
 [node name="ContinuePractice" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(380, 52)
+custom_minimum_size = Vector2(412, 48)
 layout_mode = 2
 icon = ExtResource("5_i_cont")
 text = "Continue practice"
@@ -145,7 +126,7 @@ alignment = 0
 theme_override_font_sizes/font_size = 17
 
 [node name="Progress" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(380, 52)
+custom_minimum_size = Vector2(412, 48)
 layout_mode = 2
 icon = ExtResource("6_i_prog")
 text = "Progress & milestones"
@@ -153,7 +134,7 @@ alignment = 0
 theme_override_font_sizes/font_size = 17
 
 [node name="Settings" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(380, 52)
+custom_minimum_size = Vector2(412, 48)
 layout_mode = 2
 icon = ExtResource("7_i_sett")
 text = "Settings"
@@ -161,7 +142,7 @@ alignment = 0
 theme_override_font_sizes/font_size = 17
 
 [node name="Help" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(380, 52)
+custom_minimum_size = Vector2(412, 48)
 layout_mode = 2
 icon = ExtResource("8_i_help")
 text = "How to practise"
@@ -169,7 +150,7 @@ alignment = 0
 theme_override_font_sizes/font_size = 17
 
 [node name="Quit" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(380, 52)
+custom_minimum_size = Vector2(412, 48)
 layout_mode = 2
 icon = ExtResource("9_i_quit")
 text = "Quit"
@@ -180,15 +161,15 @@ theme_override_font_sizes/font_size = 17
 anchors_preset = 12
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_top = -44.0
-offset_bottom = -16.0
 anchor_left = 0.0
 anchor_right = 1.0
 offset_left = 450.0
+offset_top = -44.0
 offset_right = -24.0
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+offset_bottom = -16.0
+theme_override_colors/font_color = Color(0.62, 0.72, 0.68, 1)
 theme_override_font_sizes/font_size = 12
-text = "PPS v0.1.0-dev · Educational simulation · Not accredited training · No patient data"
+text = "PPS v0.1.0-dev · Educational simulation · No patient data"
 
 [connection signal="pressed" from="MenuColumn/NewPractice" to="." method="_on_new_practice_pressed"]
 [connection signal="pressed" from="MenuColumn/ContinuePractice" to="." method="_on_continue_pressed"]

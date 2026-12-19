@@ -229,22 +229,32 @@ PLAYER = {
     "tp_pivot_height": 1.50,     # third-person orbit centre, just below the eyes
     "step_height": 0.30,         # clears a threshold, cannot climb the 0.45 m chair seat
     "max_slope_deg": 45.0,
-    #: A pharmacy is walked, not jogged. 1.15 m/s is a relaxed indoor pace; the
-    #: 2.25 m/s run is a brisk walk for closing up, not an athlete's sprint —
-    #: a 3.2 m room punishes anything faster with wall-in-face.
-    "walk_speed": 1.15,
-    "run_speed": 2.25,
-    "accel": 9.0,                # m/s² — reaches walking speed in ~0.13 s
-    "decel": 12.0,
-    "turn_speed": 10.0,          # rad/s the body yaws toward travel direction
+    #: Responsive indoor movement; the player should cross the compact shop
+    #: without the heavy, sluggish feel of the original 1.15 m/s pace.
+    "walk_speed": 1.45,
+    "run_speed": 2.8,
+    "accel": 8.0,                # m/s² — smoother acceleration for a small shop
+    "decel": 10.0,
+    "turn_speed": 8.0,           # rad/s the body yaws toward travel direction
     "gravity": 9.8,
     "jump_velocity": 0.0,        # see docs/technical/PLAYER_CONTROL.md §5
     "coyote_time": 0.12,
 }
 
+# The supplied pharmacist GLB is upright, but its authored front is +Z while
+# the PPS player rig moves forward along -Z. Keep it upright and rotate only
+# around Y so the visible front follows the movement direction.
+# Scale 0.2 normalizes the measured 8.245 GLB Y extent to approximately 1.649 m.
+CHARACTER_VISUAL = {
+    "rotation_degrees": (0.0, 180.0, 0.0),
+    "scale": 0.2,
+    "measured_height_m": 1.649,
+}
+
 CAMERA = {
+    "start_first_person": False, # show the full 3D avatar immediately
     "fp_fov": 75.0,              # comfortable at 1.62 m in a 10x7 m room
-    "tp_fov": 68.0,
+    "tp_fov": 72.0,
     "near": 0.05,
     "far": 60.0,
     "pitch_min": -85.0,
@@ -252,13 +262,13 @@ CAMERA = {
     #: The third-person boom sits above the shoulders and looks slightly down:
     #: that is what keeps a 1.7 m body readable in a 3.2 m room without tilting
     #: the horizon, which is the usual source of motion discomfort.
-    "tp_distance": 2.60,
-    "tp_distance_min": 1.20,
-    "tp_distance_max": 3.60,
+    "tp_distance": 2.80,
+    "tp_distance_min": 0.90,
+    "tp_distance_max": 4.20,
     "tp_probe_margin": 0.20,     # cast stop, so the camera never touches a wall
     "tp_min_clearance": 0.25,
-    "smoothing": 12.0,           # exponential approach rate (not a lerp factor)
-    "shoulder_offset": 0.35,     # keeps the body off the crosshair centreline
+    "smoothing": 16.0,           # responsive exponential camera follow
+    "shoulder_offset": 0.42,     # keeps the body off the crosshair centreline
 }
 
 INPUT = {

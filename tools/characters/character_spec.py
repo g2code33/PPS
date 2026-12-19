@@ -110,7 +110,7 @@ CHARACTERS = {
         "hair": "black",
         "hair_style": "braided_up",
         "garments": {"trousers": "uniform_green", "tunic": "uniform_green",
-                     "coat": True, "shoes": "shoe_black", "sleeves": "long"},
+                     "coat": True, "shoes": "shoe_black", "sleeves": "short"},
         "staff": True,
         "role_note": "White coat over the pharmacy's dispensing green. The coat is the "
                      "professional marker a patient reads first; the green underneath is "

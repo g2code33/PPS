@@ -63,10 +63,14 @@ var scenario_id: String = ""
 
 var _anim: AnimationPlayer = null
 var _prev_state: State = State.WAITING
+var _speech_generation: int = 0
+var _speech_pending: bool = false
 
 
 func _ready() -> void:
 	_anim = _find_anim(self)
+	if _anim == null and get_parent() != null:
+		_anim = _find_anim(get_parent())
 	if _anim == null:
 		push_warning("PatientActor '%s': no AnimationPlayer; the patient will slide" % name)
 	else:
@@ -106,6 +110,8 @@ func _step_travel(delta: float) -> void:
 		velocity = Vector3.ZERO
 		_play(idle_clip, 0.2)
 		state = State.AT_COUNTER if was == State.APPROACHING else State.GONE
+		if state == State.GONE and get_parent() is Node3D:
+			(get_parent() as Node3D).visible = false
 		_arrive()
 		return
 
@@ -180,19 +186,33 @@ func begin_consultation(pharmacist: Node3D) -> void:
 func on_student_speaking() -> void:
 	if state != State.AT_COUNTER:
 		return
+	_speech_generation += 1
+	_speech_pending = false
 	_play(listen_clip, 0.25)
 
 
 ## The patient is speaking.
-func on_patient_speaking() -> void:
+func on_patient_speaking(text: String = "") -> void:
 	if state != State.AT_COUNTER:
 		return
+	_speech_generation += 1
+	_speech_pending = true
+	var generation := _speech_generation
 	_play(talk_clip, 0.2)
+	var word_count := maxi(1, text.strip_edges().split(" ", false).size())
+	var hold_seconds := clampf(float(word_count) / 2.6, 0.9, 3.2)
+	await get_tree().create_timer(hold_seconds).timeout
+	if generation != _speech_generation or state != State.AT_COUNTER:
+		return
+	_speech_pending = false
+	_play(listen_clip, 0.3)
 
 
 ## Back to a neutral listening pose.
 func on_turn_end() -> void:
 	if state != State.AT_COUNTER:
+		return
+	if _speech_pending:
 		return
 	_play(listen_clip, 0.3)
 

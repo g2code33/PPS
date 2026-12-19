@@ -151,12 +151,18 @@ func _process(delta: float) -> void:
 
 
 func _rescan_area() -> void:
-	for body in _area.get_overlapping_bodies():
-		var owner_node := _owner_of(body)
-		if owner_node != null:
-			_add(owner_node)
-	for area in _area.get_overlapping_areas():
-		var owner_node := _owner_of(area)
+	var shape := _area.get_node_or_null("Shape") as CollisionShape3D
+	if shape == null or shape.shape == null:
+		return
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape.shape
+	query.transform = shape.global_transform
+	query.collision_mask = detection_mask
+	query.collide_with_bodies = true
+	query.collide_with_areas = true
+	var space := get_world_3d().direct_space_state
+	for result in space.intersect_shape(query, 64):
+		var owner_node := _owner_of(result.get("collider") as Node)
 		if owner_node != null:
 			_add(owner_node)
 	# drop anything that has walked out of reach without the signal firing (an

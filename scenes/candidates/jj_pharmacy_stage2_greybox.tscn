@@ -1,0 +1,24 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/candidates/jj_pharmacy_stage2_environment.tscn" id="Environment"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="Player"]
+[ext_resource type="Script" path="res://scripts/candidates/jj_pharmacy_greybox_director.gd" id="Director"]
+[ext_resource type="Script" path="res://tests/jj_pharmacy_stage2_test.gd" id="TestHarness"]
+
+[node name="JJPharmacyStage2Greybox" type="Node3D"]
+
+[node name="Environment" parent="." instance=ExtResource("Environment")]
+
+[node name="Player" parent="." instance=ExtResource("Player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.60)
+start_spawn_id = "entrance"
+
+[node name="Body" parent="Player" index="0"]
+bounds_x = Vector2(-8.55, 8.55)
+bounds_z = Vector2(-6.55, 6.55)
+
+[node name="Director" type="Node3D" parent="."]
+script = ExtResource("Director")
+
+[node name="TestHarness" type="Node" parent="."]
+script = ExtResource("TestHarness")

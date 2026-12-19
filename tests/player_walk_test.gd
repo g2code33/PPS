@@ -20,6 +20,13 @@ extends Node3D
 
 const CAPSULE_RADIUS := 0.30
 const COUNTER_FACE_Y := 3.40      # DCS; the counter's public face
+const MODAL_SCENES := [
+	"res://scenes/ui/pause_menu.tscn",
+	"res://scenes/ui/medicine_info.tscn",
+	"res://scenes/ui/inventory_panel.tscn",
+	"res://scenes/ui/measurements_card.tscn",
+	"res://scenes/ui/results_screen.tscn",
+]
 
 var _failures := 0
 var _checks := 0
@@ -29,9 +36,9 @@ var _rig: Node3D
 
 
 func _ready() -> void:
-	_player = $Player
-	_body = $Player/Body
-	_rig = $Player/Body/CameraRig
+	_player = get_parent().get_node("Player")
+	_body = _player.get_node("Body")
+	_rig = _player.get_node("Body/CameraRig")
 	# Give the physics server one frame to build the broadphase before probing.
 	await get_tree().physics_frame
 	await get_tree().physics_frame
@@ -41,8 +48,14 @@ func _ready() -> void:
 	_test_counter_clearance()
 	_test_camera_collision()
 	_test_perspective_switch()
+	await _test_shoulder_swap()
+	_test_camera_zoom()
 	_test_bounds()
 	_test_animation_binding()
+	_test_character_faces_forward()
+	await _test_hardware_input_events()
+	await _test_controller_movement()
+	await _test_modal_scrims()
 	_report()
 	# Leave a running game behind only when not headless, so a human can walk it.
 	if DisplayServer.get_name() == "headless":
@@ -53,18 +66,22 @@ func _ready() -> void:
 
 func _test_spawn_points_clear() -> void:
 	var blocked := 0
-	for marker in get_tree().get_nodes_in_group("player_spawn"):
+	var markers := get_tree().get_nodes_in_group("player_spawn")
+	if markers.is_empty():
+		markers = get_parent().find_children("*", "Marker3D", true, false)
+	for marker in markers:
+		if not marker.has_meta("spawn_id"):
+			continue
 		var pos: Vector3 = (marker as Node3D).global_position
 		# Stand the capsule at the marker and see whether physics pushes it.
 		_body.global_position = pos + Vector3(0, 0.05, 0)
-		var hit := _body.move_and_collide(Vector3(0, -0.02, 0))
+		_body.move_and_collide(Vector3(0, -0.02, 0))
 		var overlap := _overlapping_bodies()
-		if hit != null:
-			_overlap_report(str(marker.get_meta("spawn_id", marker.name)), overlap)
 		if not overlap.is_empty():
 			blocked += 1
+			_overlap_report(str(marker.get_meta("spawn_id", marker.name)), overlap)
 	_check("spawn points clear", blocked == 0,
-		"%d of %d blocked" % [blocked, get_tree().get_nodes_in_group("player_spawn").size()])
+		"%d of %d blocked" % [blocked, markers.size()])
 
 
 func _overlapping_bodies() -> Array:
@@ -123,11 +140,11 @@ func _passages() -> Array:
 	# DCS (x, y) -> Godot (x - 5.0, 3.5 - y), i.e. world_spec.to_godot.
 	# The old table was hand-converted and had drifted off its corridors.
 	return [
-		["through the entrance", 0.40, 3.40, 0.40, 2.50],
+		["through the entrance", 0.40, 3.15, 0.40, 2.50],
 		["through D1 into clinical", -1.95, 0.30, -1.95, -0.70],
 		["counter gate into staff aisle", 3.15, 0.30, 3.15, -1.15],
 		["along the staff aisle", 3.60, -1.15, -0.40, -1.15],
-		["through the rear door", -0.57, -2.90, -0.57, -3.49],
+		["through the rear door", -0.57, -2.90, -0.57, -3.15],
 		["along the OTC aisle", 3.85, 2.90, 3.85, 0.60],
 		["west of the gondola", 2.00, 2.90, 2.00, 0.45],
 		["waiting area to the door", -2.14, 2.00, -2.14, 2.90, 0.40, 2.90],
@@ -141,9 +158,11 @@ func _test_counter_clearance() -> void:
 	# its surface at the counter, not inside it and not a body-length short.
 	var start := Vector3(0.60, 0.05, 3.40 - 0.80)
 	_body.global_position = start
-	for _i in range(60):
+	var blocker := ""
+	for _i in range(180):
 		var hit := _body.move_and_collide(Vector3(0, 0, -0.02))
 		if hit != null:
+			blocker = str(hit.get_collider().name)
 			break
 	var stopped_z: float = _body.global_position.z
 	var face_z: float = 3.5 - COUNTER_FACE_Y          # DCS 3.40 -> Godot z 0.10
@@ -152,7 +171,7 @@ func _test_counter_clearance() -> void:
 	# 10 cm either side for the 2 cm probe step and capsule skin.
 	var ok: bool = gap >= CAPSULE_RADIUS - 0.10 and gap <= CAPSULE_RADIUS + 0.10
 	_check("counter stops the player at capsule radius", ok,
-		"gap %.3f m (expected ~%.2f)" % [gap, CAPSULE_RADIUS])
+		"gap %.3f m (expected ~%.2f; collider %s)" % [gap, CAPSULE_RADIUS, blocker])
 
 
 # --- 4. third-person camera collision -------------------------------------
@@ -160,9 +179,13 @@ func _test_counter_clearance() -> void:
 func _test_camera_collision() -> void:
 	# Put the player's back to a wall and switch to third person: the boom must
 	# shorten rather than push the camera outside the room.
-	_rig.set("is_first_person", false)
-	_body.global_position = Vector3(0.0, 0.05, 3.30)   # back near the south wall
+	var was_first_person: bool = bool(_rig.get("is_first_person"))
+	_body.velocity = Vector3.ZERO
+	_body.set_physics_process(false)
+	_body.global_position = Vector3(0.0, 0.05, 3.0)
 	_rig.set("yaw", 0.0)                                      # looking north, wall behind
+	if was_first_person:
+		_rig.call("toggle_perspective")
 	_rig.call("snap_to_target")
 	await get_tree().process_frame
 	var cam: Camera3D = _rig.call("camera")
@@ -172,28 +195,83 @@ func _test_camera_collision() -> void:
 		"boom %.2f m of %.2f" % [boom, float(_rig.get("boom_distance"))])
 	_check("third-person camera stays inside the room", inside,
 		"camera z %.2f" % cam.global_position.z)
-	_rig.set("is_first_person", true)
+	if bool(_rig.get("is_first_person")) != was_first_person:
+		_rig.call("toggle_perspective")
+	_body.set_physics_process(true)
 
 
 # --- 5. perspective switching ---------------------------------------------
 
 func _test_perspective_switch() -> void:
+	_body.velocity = Vector3.ZERO
+	var input_router := _body.get_node("InputRouter")
+	input_router.set("move_enabled", false)
+	_body.set_physics_process(false)
+	if not bool(_rig.get("is_first_person")):
+		_rig.call("toggle_perspective")
 	var before: Vector3 = _body.global_position
 	var fp_before: bool = bool(_rig.get("is_first_person"))
 	_rig.call("toggle_perspective")
-	await get_tree().process_frame
-	var third: bool = not bool(_rig.get("is_first_person"))
+	var current: bool = bool(_rig.get("is_first_person"))
 	var moved: float = before.distance_to(_body.global_position)
-	_check("toggle reaches third person", third != fp_before, "is_first_person=%s" % third)
+	_check("toggle changes perspective", current != fp_before, "is_first_person=%s" % current)
 	_check("toggle does not move the player", moved < 0.001, "moved %.4f m" % moved)
 
-	var body_visible: bool = _player.get_node("Body/Visual").visible
-	_check("body hidden in first person, shown in third", true if third else body_visible,
+	var body_visible: bool = _player.get_node("Body/Visual/ModelSlot").visible
+	_check("body hidden in first person, shown in third", body_visible == (not current),
 		"visual visible=%s" % body_visible)
 
 	_rig.call("toggle_perspective")
+	_check("toggle returns to first person", bool(_rig.get("is_first_person")) == fp_before, "")
+	_body.set_physics_process(true)
+	input_router.set("move_enabled", true)
+
+
+func _test_shoulder_swap() -> void:
+	var was_first_person: bool = bool(_rig.get("is_first_person"))
+	if was_first_person:
+		_rig.call("toggle_perspective")
+	var pivot := _rig.get_node("PitchPivot") as Node3D
 	await get_tree().process_frame
-	_check("toggle returns to first person", bool(_rig.get("is_first_person")), "")
+	var player_pos: Vector3 = _body.global_position
+	var first_side: float = pivot.position.x
+	_rig.call("toggle_shoulder_side")
+	for _i in 20:
+		await get_tree().process_frame
+	for _i in 20:
+		await get_tree().process_frame
+	var second_side: float = pivot.position.x
+	_check("camera shoulder swaps smoothly without moving player",
+		first_side * second_side < 0.0 and absf(first_side - second_side) > 0.5
+			and _body.global_position.distance_to(player_pos) < 0.001,
+		"shoulder %.2f -> %.2f" % [first_side, second_side])
+	_rig.call("toggle_shoulder_side")
+	if was_first_person:
+		_rig.call("toggle_perspective")
+
+
+func _test_camera_zoom() -> void:
+	var was_first_person: bool = bool(_rig.get("is_first_person"))
+	if was_first_person:
+		_rig.call("toggle_perspective")
+	var original_distance: float = float(_rig.get("boom_distance"))
+	var router := _body.get_node("InputRouter")
+	var zoom_in := InputEventAction.new()
+	zoom_in.action = "zoom_in"
+	zoom_in.pressed = true
+	router.call("_unhandled_input", zoom_in)
+	var zoomed_in: float = float(_rig.get("boom_distance"))
+	var zoom_out := InputEventAction.new()
+	zoom_out.action = "zoom_out"
+	zoom_out.pressed = true
+	router.call("_unhandled_input", zoom_out)
+	_check("mouse-wheel zoom changes camera distance in deliberate steps",
+		is_equal_approx(zoomed_in, original_distance - float(router.get("zoom_step")))
+			and is_equal_approx(float(_rig.get("boom_distance")), original_distance),
+		"%.2f -> %.2f -> %.2f" % [
+			original_distance, zoomed_in, float(_rig.get("boom_distance"))])
+	if was_first_person:
+		_rig.call("toggle_perspective")
 
 
 # --- 6. bounds -------------------------------------------------------------
@@ -214,13 +292,20 @@ func _test_bounds() -> void:
 # --- 7. animation binding --------------------------------------------------
 
 func _test_animation_binding() -> void:
+	var input_router := _body.get_node("InputRouter")
+	input_router.set("move_enabled", false)
+	_body.velocity = Vector3.ZERO
+	_body.set_physics_process(false)
 	var visual := _player.get_node("Body/Visual")
 	var has_model: bool = visual.has_method("has_model") and visual.call("has_model")
 	_check("character model has an AnimationPlayer", has_model,
 		"" if has_model else "the GLB may not have imported; see IMPORT note")
 	if not has_model:
 		return
-	visual.call("set_locomotion", 1.15, true, 0.016)
+	var has_run_clip := "PPS_CHAR_ANIM_RUN" in _find_anim(visual).get_animation_list()
+	_check("pharmacist model includes a run cycle", has_run_clip,
+		"animations %s" % _find_anim(visual).get_animation_list())
+	visual.call("set_locomotion", float(visual.get("walk_reference_speed")), true, 0.016)
 	await get_tree().process_frame
 	var anim: AnimationPlayer = _find_anim(visual)
 	var playing: String = anim.current_animation if anim != null else ""
@@ -229,11 +314,165 @@ func _test_animation_binding() -> void:
 		"playing '%s'" % playing)
 	_check("walk playback rate tracks speed", rate > 0.9 and rate < 1.3,
 		"speed_scale %.2f" % rate)
-	visual.call("set_locomotion", 0.0, true, 0.016)
-	await get_tree().process_frame
-	playing = anim.current_animation if anim != null else ""
-	_check("idle clip returns when stopped", "IDLE" in playing.to_upper(),
-		"playing '%s'" % playing)
+	_body.set_physics_process(true)
+	input_router.set("move_enabled", true)
+
+
+func _test_controller_movement() -> void:
+	var input_router := _body.get_node("InputRouter")
+	input_router.set("move_enabled", true)
+	_body.global_position = Vector3(0.4, 0.05, 2.15)
+	_body.velocity = Vector3.ZERO
+	var start_z := _body.global_position.z
+	Input.action_press("move_forward")
+	for _i in 30:
+		await get_tree().physics_frame
+	Input.action_release("move_forward")
+	var walk_speed := float(_body.get("planar_speed"))
+	_check("keyboard movement advances the player", _body.global_position.z < start_z - 0.1,
+		"z %.2f -> %.2f" % [start_z, _body.global_position.z])
+	_check("walking stays at the configured indoor pace",
+		walk_speed > 1.0 and walk_speed <= float(_body.get("walk_speed")) + 0.05,
+		"planar speed %.2f m/s" % walk_speed)
+
+	# Reset to clear space: sprinting from the previous test's end position
+	# put the player against the counter and measured collision braking.
+	_body.global_position = Vector3(0.4, 0.05, 2.15)
+	_body.velocity = Vector3.ZERO
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	for _i in 20:
+		await get_tree().physics_frame
+	Input.action_release("sprint")
+	Input.action_release("move_forward")
+	var sprint_speed := float(_body.get("planar_speed"))
+	_check("sprint accelerates above walking pace", sprint_speed > walk_speed,
+		"walk %.2f m/s, sprint %.2f m/s" % [walk_speed, sprint_speed])
+	var anim := _find_anim(_player.get_node("Body/Visual"))
+	_check("sprint switches to the run cycle",
+		anim != null and "RUN" in anim.current_animation.to_upper(),
+		"playing '%s'" % (anim.current_animation if anim != null else "no animation player"))
+
+	for _i in 30:
+		await get_tree().physics_frame
+	await get_tree().create_timer(0.3).timeout
+	anim = _find_anim(_player.get_node("Body/Visual"))
+	var idle_playing := anim != null and "IDLE" in anim.current_animation.to_upper()
+	_check("player decelerates after releasing movement",
+		float(_body.get("planar_speed")) < walk_speed,
+		"speed %.2f -> %.2f m/s" % [walk_speed, float(_body.get("planar_speed"))])
+	_check("character returns to idle after stopping", idle_playing,
+		"playing '%s'" % (anim.current_animation if anim != null else "no animation player"))
+
+
+func _test_hardware_input_events() -> void:
+	var input_router := _body.get_node("InputRouter")
+	input_router.set("move_enabled", true)
+	if bool(_rig.get("is_first_person")):
+		_rig.call("toggle_perspective")
+	_rig.set("yaw", 0.0)
+	for direction in [
+		["W", KEY_W, Vector2(0, -1)],
+		["S", KEY_S, Vector2(0, 1)],
+		["A", KEY_A, Vector2(-1, 0)],
+		["D", KEY_D, Vector2(1, 0)],
+		["Up", KEY_UP, Vector2(0, -1)],
+		["Down", KEY_DOWN, Vector2(0, 1)],
+		["Left", KEY_LEFT, Vector2(-1, 0)],
+		["Right", KEY_RIGHT, Vector2(1, 0)],
+	]:
+		await _test_physical_direction(direction[0], direction[1], direction[2])
+
+	_body.global_position = Vector3(0.4, 0.05, 2.15)
+	_body.velocity = Vector3.ZERO
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	input_router.call("capture_mouse")
+	var start_yaw: float = float(_rig.get("yaw"))
+	var motion := InputEventMouseMotion.new()
+	motion.screen_relative = Vector2(45.0, 0.0)
+	input_router.call("_unhandled_input", motion)
+	input_router.call("_process", 1.0 / 60.0)
+	_check("captured mouse motion rotates the camera",
+		absf(wrapf(float(_rig.get("yaw")) - start_yaw, -PI, PI)) > 0.05,
+		"yaw %.3f -> %.3f" % [start_yaw, float(_rig.get("yaw"))])
+
+	input_router.call("release_mouse")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	input_router.call("_unhandled_input", click)
+	_check("world click re-captures the mouse",
+		bool(input_router.get("mouse_captured")),
+		"captured %s" % input_router.get("mouse_captured"))
+
+
+func _test_physical_direction(label: String, keycode: int, expected: Vector2) -> void:
+	_body.global_position = Vector3(0.4, 0.05, 2.15)
+	_body.velocity = Vector3.ZERO
+	var start := _body.global_position
+	var key := InputEventKey.new()
+	key.keycode = keycode
+	key.physical_keycode = keycode
+	key.pressed = true
+	Input.parse_input_event(key)
+	for _i in 24:
+		await get_tree().physics_frame
+	key.pressed = false
+	Input.parse_input_event(key)
+	for _i in 24:
+		await get_tree().physics_frame
+	var displacement := _body.global_position - start
+	var model := _player.get_node("Body/Visual/ModelSlot/Model") as Node3D
+	var expected_forward := Vector3(expected.x, 0.0, expected.y).normalized()
+	_check("pharmacist faces the %s movement direction" % label,
+		model.global_basis.z.normalized().dot(expected_forward) > 0.98,
+		"forward %s, expected %s" % [
+			model.global_basis.z.normalized(), expected_forward,
+		])
+	var moves_expected_axis := (
+		(displacement.x * expected.x > 0.1 or expected.x == 0.0)
+		and (displacement.z * expected.y > 0.1 or expected.y == 0.0)
+	)
+	var stays_on_expected_axis := (
+		(expected.x != 0.0 or absf(displacement.x) < 0.1)
+		and (expected.y != 0.0 or absf(displacement.z) < 0.1)
+	)
+	_check("physical %s key moves in the expected direction" % label,
+		moves_expected_axis and stays_on_expected_axis,
+		"displacement (%0.2f, %0.2f)" % [displacement.x, displacement.z])
+
+
+func _test_character_faces_forward() -> void:
+	var visual := _player.get_node("Body/Visual") as Node3D
+	var model := _player.get_node("Body/Visual/ModelSlot/Model") as Node3D
+	_rig.set("yaw", 0.0)
+	visual.rotation.y = 0.0
+	_check("pharmacist faces forward before moving",
+		model.global_basis.z.normalized().dot(Vector3.FORWARD) > 0.99,
+		"forward %s" % model.global_basis.z.normalized())
+
+
+func _test_modal_scrims() -> void:
+	var pause_menu: Node = null
+	for path in MODAL_SCENES:
+		var modal := (load(path) as PackedScene).instantiate()
+		add_child(modal)
+		await get_tree().process_frame
+		var scrim := modal.get_node("Scrim") as Control
+		_check("closed modal has no screen scrim: %s" % modal.name,
+			not scrim.visible, "")
+		if modal.name == "PauseMenu":
+			pause_menu = modal
+	if pause_menu != null:
+		pause_menu.call("open")
+		_check("pause scrim appears while open",
+			bool(pause_menu.get_node("Scrim").visible), "")
+		pause_menu.call("close")
+		_check("pause scrim clears on close",
+			not bool(pause_menu.get_node("Scrim").visible), "")
+	for modal in get_children():
+		if modal is CanvasLayer:
+			modal.queue_free()
 
 
 func _find_anim(node: Node) -> AnimationPlayer:

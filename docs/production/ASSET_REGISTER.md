@@ -16,7 +16,7 @@ Single source of truth for asset provenance and licensing.
 | --- | --- |
 | `asset_id` | Canonical ID per `ASSET_STANDARD.md` §3 |
 | `name` | Human-readable name |
-| `category` | `ARCH` `FLOOR` `DOOR` `FURN` `SHELF` `PACK` `EQUIP` `ELEC` `CHAR` `PROP` `LIGHT` `SIGN` `SW` `AUD` |
+| `category` | `ARCH` `FLOOR` `DOOR` `FURN` `SHELF` `PACK` `EQUIP` `ELEC` `CHAR` `PROP` `LIGHT` `SIGN` `SW` `AUD` `UI` |
 | `source` | URL or library the asset came from |
 | `creator` | Generator, artist or provider |
 | `location` | File path in this repository |
@@ -245,18 +245,21 @@ stage-3 in-engine import, which is the other condition for `integrated`.
 
 ## 9. Characters and animation
 
-> **P08 is paused, not complete.** The rows below are seeded from the animation plan and
-> carry provisional Mixamo licences. Placeholder body geometry built during P08 exists in
-> `assets/char/`, but the characters are **not** finished: their appearance pass was
-> still in progress when the phase was paused. None is `integrated`. No raw Mixamo file is
-> committed.
+> **The patient cast is still incomplete.** One existing adult-male patient GLB is
+> present in the repository. It has 23 joints, 3,476 triangles and 14 embedded clips.
+> The adult-male model is only staged for compatible adult-male scenarios. The tracked
+> Blender source exists, but the model's original creator, export date and licence are
+> not recorded. Its status remains conditional pending provenance confirmation. The
+> owner-authorized Drive folder contained no patient model files. No raw animation FBX
+> files are committed.
 
 | asset_id | Name | Category | Source | Creator | Location | Licence | Attribution | Commercial | Modifications | Acquired | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `PPS_CHAR_PHARMACIST` | Pharmacist | CHAR | mixamo.com (Adobe) | PPS | `assets/char/PPS_CHAR_PHARMACIST.glb` | self-authored + Mixamo anim | No (in-build use only) | Yes | none yet | 2026-12-06 | pending |
-| `PPS_CHAR_PATIENT_ADULT` | Adult patient | CHAR | local production | PPS | `assets/char/PPS_CHAR_PATIENT_ADULT.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
-| `PPS_CHAR_PATIENT_ELDERLY` | Elderly patient | CHAR | local production | PPS | `assets/char/PPS_CHAR_PATIENT_ELDERLY.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
-| `PPS_CHAR_PATIENT_CHILD` | Child patient (accompanied) | CHAR | local production | PPS | `assets/char/PPS_CHAR_PATIENT_CHILD.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
+| `PPS_CHAR_PHARMACIST` | Pharmacist | CHAR | Tripo Starter (paid), exported 2026-12-12; owner Drive `PPS/MANUS/GAME PPS` | PPS owner via Tripo; Adobe Mixamo clips | `production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb` | Tripo Terms §5.2.2 (paid content); Adobe Mixamo FAQ | No attribution required per cited terms | Yes | 65-joint skinned mesh; 18,891 triangles; 3 embedded 1024 px textures; idle/walk/run; measured 1.649 m after scene transform. Direct Godot GLTFDocument parse passed; no rendered validation claimed. | 2026-12-12 | integrated — owner confirmed Starter tier, export date, and repository/game use |
+| `PPS_CHAR_PATIENT_ADULT_M` | Adult male patient | CHAR | pre-existing repository asset; original source not recorded | unknown | `production_assets/exports/characters/PPS_CHAR_PATIENT_ADULT_M.glb`; authoring source `production_assets/source_files/blender/characters/PPS_CHAR_PATIENT_ADULT_M.blend` | unrecorded | unknown | unknown | 23 joints; 3,476 triangles; 14 animation clips; no embedded images; runtime accepts adult male profiles only | unknown | conditional — source rights and creator need confirmation |
+| `PPS_CHAR_PATIENT_ADULT_F` | Adult female patient | CHAR | no model on disk | n/a | planned only | n/a | n/a | n/a | not produced; no substitution with the adult-male model | n/a | blocked |
+| `PPS_CHAR_PATIENT_ELDERLY` | Elderly patient | CHAR | no model on disk | n/a | planned only | n/a | n/a | n/a | not produced | n/a | blocked |
+| `PPS_CHAR_PATIENT_CHILD` | Child patient (accompanied) | CHAR | no model on disk | n/a | planned only | n/a | n/a | n/a | not produced | n/a | blocked |
 | `PPS_CHAR_STAFF_TECH` | Pharmacy technician | CHAR | local production | PPS | `assets/char/PPS_CHAR_STAFF_TECH.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
 | `PPS_CHAR_RIG` | Shared humanoid rig | CHAR | local production | PPS | `assets/char/PPS_CHAR_RIG.glb` | self-authored | No | Yes | none yet | 2026-12-06 | pending |
 | `PPS_CHAR_ANIM_IDLE` | Animation: idle / shift weight | CHAR | mixamo.com (Adobe) | PPS | `assets/char/PPS_CHAR_ANIM_IDLE.glb` | Mixamo | No (in-build use only) | Yes | none yet | 2026-12-06 | pending |
@@ -379,3 +382,14 @@ changes, the obligation is recorded here immediately and honoured on the Credits
    neutral stand-ins.
 3. **Public source release** — if the repository is ever made public, raw Mixamo files must
    be absent from history, not merely deleted in a later commit.
+
+
+## UI artwork (game shell)
+
+| asset_id | Name | Category | Source | Creator | Location | Licence | Attribution | Commercial | Modifications | Acquired | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `PPS_UI_MENU_BACKDROP` | Cinematic community-pharmacy menu backdrop | UI | Manus image generator (Seedream 5.5; free tier; generated 2026-12-11) | Manus image model, directed by PPS project owner | `assets/ui/pps_menu_backdrop_cinematic.jpg` | Manus Help Center says users own generated outputs and may use them personally or commercially, subject to applicable law and third-party rights; not a Creative Commons licence | No (the cited FAQ identifies no credit requirement; no reference image was supplied) | Yes per the official FAQ, subject to law and third-party rights | AI-generated from a text brief; downscaled to 1600 × 900 and saved as quality-90 JPEG | 2026-12-11 | approved |
+
+**Terms checked 2026-12-11.** The official Manus Help Center article [“Do I own the assets (websites/images/videos/slides) generated via Manus?”](https://help.manus.im/en/articles/13125514-do-i-own-the-assets-websites-images-videos-slides-generated-via-manus) states that users own generated content for personal or commercial use, while cautioning that AI outputs may not be unique or legally protectable and need review for copyright/legal compliance. This entry records those stated output rights, not a legal opinion; re-check the service terms before a commercial release.
+
+**Engine check outstanding:** Godot 4.7.2's headless import cache could not be generated in this environment, so texture import and rendered appearance have not been verified; `approved` here records source/use-term clearance only.

@@ -318,7 +318,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default=None, help="build one character by ID")
     ap.add_argument("--no-export", action="store_true")
-    args = ap.parse_args()
+    if Path(sys.argv[0]).name.lower().startswith("blender"):
+        script_args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    else:
+        script_args = sys.argv[1:]
+    args = ap.parse_args(script_args)
 
     ids = [args.only] if args.only else CAST_ORDER
     report = []

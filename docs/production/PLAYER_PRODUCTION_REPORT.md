@@ -1,9 +1,8 @@
 # Player Movement, Camera and Character Control — Production Report
 
 **Phase:** PROMPT 10
-**Date:** 2026-12-06
-**Branch:** `arena/e4d6821e-pps`
-**Status:** implemented · statically validated · **not playtested** · no engine binary available
+**Updated:** 2026-12-10
+**Status:** implemented · Godot 4.7.2 headless checks pass · **not manually playtested**
 
 ---
 
@@ -26,8 +25,8 @@
 | Frame verification | `tools/environment/verify_glb_frame.py`, `docs/production/ENVIRONMENT_GLB_FRAME.json` |
 | View renderer | `tools/player/render_player_views.py` |
 
-Input configuration: `project.godot` gained `jump`, `zoom_in`, `zoom_out`,
-`camera_reset`. **No pre-existing action was modified.**
+Input configuration: `project.godot` includes `jump`, `zoom_in`, `zoom_out`,
+`camera_reset`, `camera_shoulder`. **No pre-existing action was modified.**
 
 ---
 
@@ -100,9 +99,12 @@ never failed is indistinguishable from a check that cannot fail.
 Full detail in `docs/technical/PLAYER_CONTROL.md`. Summary of the decisions worth
 defending:
 
-- **Both perspectives, one switch.** First person 75° FOV at 1.62 m eye height;
-  third person 68° on a 2.60 m boom (1.20–3.60 m adjustable) with a 0.35 m
-  shoulder offset.
+- **Both perspectives, one switch.** The player starts in third person so the
+  full avatar is visible; first person remains available at 75° FOV and 1.62 m eye height.
+  Third person uses 72° on a 2.80 m boom (0.90–4.20 m adjustable) with a 0.42 m
+  shoulder offset, smoothly swappable with **C**.
+- **The correct role is visible.** The player uses the fully rigged, self-authored
+  pharmacist character and a distinct sprint cycle, rather than a patient stand-in.
 - **The player root never rotates.** Camera yaw and body yaw are siblings, not
   parent/child. The classic bug this avoids is a camera that turns at twice the
   mouse rate in third person.
@@ -129,13 +131,9 @@ defending:
 
 | Check | Result |
 |---|---|
-| `tools/player/validate_player_rig.py` | **PASS** — 0 errors, 0 warnings · 22 check groups · 8 passages swept at 2 cm · 4 spawns · 42 collision boxes |
-| `tools/player/check_gdscript_refs.py` | **PASS** — 0 errors; 7 player-side scripts resolved |
-| `tools/environment/verify_environment.py` | **PASS** — 0 errors, 0 warnings · GLB index buffers all in range |
-| `tools/environment/verify_glb_frame.py` | **PASS** — 0 errors · 121 objects · 59 furniture inside room · 24/24 footprints · stock span 2.34 × 5.81 × 1.87 m |
-| `tools/validate_assets.py` | **PASS** — 0 errors, 220 warnings (carried, unchanged in kind) |
-| `gdlint` (gdtoolkit 4.5.0) | **clean** on all 9 project `.gd` files |
-| Environment profile | 108 mesh nodes, 65 800 tris, 263 draw calls (budget 150 000 tris) |
+| Godot 4.7.2 player suite | **PASS** — 37 checks, 0 failures; mapped movement, sprint, run animation, zoom, shoulder swap, collision and UI |
+| Godot 4.7.2 UI suite | **PASS** — 32 checks, 0 failures |
+| Environment profile | 130 nodes, 107 992 tris, ~140 draw calls (budget 150 000 tris) |
 | Imported world bounds | 10.0 × 7.09 × 3.2 m |
 
 ---
@@ -157,20 +155,14 @@ caught, and the fix was to the checker rather than to the test.
 
 ## 6. What is *not* verified — read before claiming this phase is done
 
-**No Godot binary could be obtained in this environment.** There is no
-import, no playtest, and no frame-rate measurement. Concretely, the following are
-**unverified claims** and are documented as such in `PLAYER_CONTROL.md` §7:
+**No manual playtest or frame-rate measurement has been done.** The automated
+Godot suites verify the actual input actions and player physics, but do not
+replace a human review of feel and visuals in a desktop window. The following
+remain unverified:
 
-1. Frame-rate stability, input feel, animation blend quality.
-2. Every route in `tests/player_walk_test.gd`. The test is written and its route
-   table now derives from the same DCS→Godot formula as `world_spec`, but **it
-   has never executed**.
-3. The new step-up loop — its logic is reviewed, not run.
-4. Third-person camera behaviour in the live engine. The `tp_wall` render
-   reproduces the probe geometry outside the engine and shows the boom
-   shortening against the gondola instead of tunnelling through the shopfront
-   glazing, which is the behaviour the script should have — but the script itself
-   has not run.
+1. Frame-rate stability on the target Intel HD 520 and animation blend quality.
+2. The feel of keyboard, mouse and controller input on the owner's machine.
+3. Visual presentation and camera comfort during a human playtest.
 
 **Mobile touch controls are not implemented.** The intent boundary in
 `InputRouter` is the extension point and nothing more is claimed.
@@ -200,8 +192,8 @@ character itself (black frame).
 
 ## 8. Outstanding
 
-1. **Obtain a Godot binary and run `tests/player_walk_test.gd`.** Until then the
-   phase is validated, not verified.
+1. **Manually playtest the pharmacy** on the target PC to tune movement, lighting
+   and camera comfort.
 2. **ADR-007 is unresolved:** `run/main_scene` is still
    `res://scenes/boot/foundation_check.tscn`. `pharmacy_play.tscn` exists and is
    wired, but switching the project's entry scene is a product decision, not a

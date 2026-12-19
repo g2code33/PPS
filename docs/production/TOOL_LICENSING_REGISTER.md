@@ -1,6 +1,6 @@
 # Tool Licensing Register
 
-**Status:** Phase 2 · researched 2026-12-06 from vendor terms and help pages
+**Status:** Phase 2 · researched 2026-12-06; Tripo and Mixamo sources re-checked 2026-12-12
 **Why this exists:** the project directive requires that every production tool's *actual*
 licensing be documented **before** its output is adopted, and forbids assuming that a
 free tier permits commercial distribution.
@@ -67,7 +67,7 @@ Their §7.2 also warns outputs may not qualify for IP protection and may not be 
 | Free tier | 200 credits/month; exports limited to H2.5 model; 1 concurrent task; 2 P2 trials |
 | Free-tier licence | Vendor **explicitly does not grant commercial use**; IP retained by Tripo; outputs **public by default** |
 | Terms §5.2.1 | Free outputs are placed under a public waiver permitting *anyone* to use/modify/commercialise them; paid content is customer-owned and private |
-| Source | tripo3d.ai/terms (§5.2.1, §5.2.2, updated 2026-11-13) · tripo3d.ai pricing · commercial-use help article |
+| Source | [Tripo Terms](https://www.tripo3d.ai/terms) (§5.2.1, §5.2.2, updated 2026-11-13; checked 2026-12-12) · tripo3d.ai pricing · commercial-use help article |
 
 **Conflicts found.** The pricing page marks free use as non-commercial; the help centre
 says free outputs may be used commercially with attribution; the Terms place free
@@ -76,10 +76,17 @@ outputs under a public waiver. These are three different answers.
 **What this means for PPS**
 - With a documented three-way conflict and an explicit "not granted" statement on the
   commercial-use page, **free-tier Tripo output must not ship in PPS.**
-- If Tripo is ever wanted, it requires a paid plan (Starter ≈ **US$5/month**) with
-  models set to private. That is a spend decision for the owner, and it would breach
-  the GHS 0 rule without approval.
-- **Decision:** **not adopted.** Listed in the register as `rejected` for free-tier use.
+- Current Terms §5.2.2 state that paid content is owned by the user or relevant rights
+  holder and permit paid users to use, modify, publish, distribute, license and earn
+  revenue from it, subject to applicable law, third-party rights and the agreement.
+- **PPS exception recorded 2026-12-12:** the owner confirms the supplied pharmacist
+  model was generated on the Tripo Starter paid plan, exported 2026-12-12, and permits
+  game/repository use. PPS did not purchase or invoke any paid service. This provenance
+  is recorded in the asset register and GLB extras; the Drive creation date is not used
+  as a substitute for the owner-confirmed export date.
+- **Decision:** no free-tier output is adopted; the owner-supplied Starter-tier pharmacist
+  is adopted for PPS under the cited terms, subject to any third-party rights and use
+  restrictions that apply to its embedded Mixamo animations.
 
 ## 4. Mixamo
 

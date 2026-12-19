@@ -111,7 +111,8 @@ ROWS = [
 
     # --- shelves -----------------------------------------------------------
     _row("IX_SHELF_GONDOLA", SHELF, "F05", "medicine gondola",
-         interact_range=1.70, location_id="LOC_GONDOLA_A",
+         interact_range=1.70,
+         location_ids=["LOC_GONDOLA_A", "LOC_GONDOLA_B"],
          description="Open shelving that customers can browse."),
     _row("IX_SHELF_WALL", SHELF, "F06", "wall shelving",
          interact_range=1.60, location_id="LOC_WALL_SHELF",

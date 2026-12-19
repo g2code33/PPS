@@ -15,10 +15,12 @@ signal closed()
 @onready var _warnings: Label = $Panel/Margin/VBox/Warnings
 @onready var _status: Label = $Panel/Margin/VBox/StatusLine
 @onready var _panel: PanelContainer = $Panel
+@onready var _scrim: ColorRect = $Scrim
 
 
 func _ready() -> void:
 	_panel.visible = false
+	_scrim.visible = false
 	$Panel/Margin/VBox/Close.grab_focus()
 
 
@@ -86,14 +88,17 @@ func set_medicine(d: Dictionary) -> void:
 		_status.add_theme_color_override("font_color", Color(0.788, 0.471, 0.055, 1))
 
 	_panel.visible = true
+	_scrim.visible = true
 
 
 func open() -> void:
 	_panel.visible = true
+	_scrim.visible = true
 
 
 func close() -> void:
 	_panel.visible = false
+	_scrim.visible = false
 	closed.emit()
 
 

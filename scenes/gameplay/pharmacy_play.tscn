@@ -706,7 +706,7 @@ anchors = [
 "instance": "F05",
 "display_name": "medicine gondola",
 "interact_range": 1.7,
-"location_id": "LOC_GONDOLA_A",
+"location_ids": ["LOC_GONDOLA_A", "LOC_GONDOLA_B"],
 "description": "Open shelving that customers can browse."
 },
 {

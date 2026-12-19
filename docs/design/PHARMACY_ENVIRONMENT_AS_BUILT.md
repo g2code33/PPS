@@ -12,14 +12,14 @@
 
 | Layer | File | Notes |
 | --- | --- | --- |
-| Editable master | `production_assets/source_files/blender/environment/PPS_ENV_PHARMACY_MASTER.blend` | 377 objects, 302 meshes, 58 empties, 10 lights, 7 cameras, 52 materials, 18 collections |
+| Editable master | `production_assets/source_files/blender/environment/PPS_ENV_PHARMACY_MASTER.blend` | 538 objects, 459 meshes, 61 empties, 10 lights, 7 cameras, 62 materials, 19 collections; includes sidewalk, road, neighboring facades and pharmacy sign |
 | Exported shell | `assets/environment/PPS_ENV_PHARMACY_STATIC.glb` | 732 tris, 20 nodes |
 | Exported furniture | `assets/environment/PPS_ENV_PHARMACY_FURNITURE.glb` | 8 028 tris, 66 nodes |
 | Exported props | `assets/environment/PPS_ENV_PHARMACY_PROPS.glb` | 2 400 tris, 32 nodes |
 | Exported stock | `assets/environment/PPS_ENV_PHARMACY_STOCK.glb` | 54 640 tris, 3 nodes (two merged batches) |
-| Godot scene | `scenes/environment/pharmacy_environment.tscn` | 4 GLB instances, 24 collision bodies, 4 nav regions, 4 spawns, 18 interaction markers, 8 character slots |
+| Godot scene | `scenes/environment/pharmacy_environment.tscn` | 4 GLB instances, exterior street context, tiled floor shader, branded sign, 24 collision bodies, 4 nav regions, 4 spawns, 18 interaction markers, 8 character slots |
 | Reusable component | `scenes/environment/components/light_panel.tscn` | one ceiling panel, instanced 5 times |
-| Data resources | `resources/environment/*.tres` | nav regions, spawns, interaction points, stock placements, panel material |
+| Data resources | `resources/environment/` | nav regions, spawns, interaction points, stock placements, panel material and generated tile-floor shader |
 
 Total geometry is **65 800 triangles**, 44 % of the 150 000 room budget. The full
 numeric record is in `docs/production/ENVIRONMENT_BUILD_REPORT.json` and
@@ -45,11 +45,10 @@ coordinate and survives validation — not that it looks finished.
 **Missing objects:** none from the brief's list. Two things the plan calls for are
 *deliberately* absent because they are later phases, not omissions:
 
-- **Characters** (8 slots are marked as empties in the master scene and `CHAR_*`
-  placeholders in Godot). Phase 8 is paused, so the room is empty of people.
-- **Signage text and shelf-edge labels.** `PPS_SIGN_*` assets are not built. The
-  soffit and fascia are modelled; no lettering is applied, because signage content
-  needs owner approval and a font licence (`TOOL_LICENSING_REGISTER.md`).
+- **Patient-cast crowd** (the environment's 8 placement slots remain authoring
+  markers). The playable pharmacist is a separate rigged character scene.
+- **Shelf-edge medicine labels.** Product identity remains runtime data; the branded
+  room signage is not a source of clinical information.
 
 ## 3. Zones and circulation
 

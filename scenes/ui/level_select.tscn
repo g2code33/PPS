@@ -1,8 +1,7 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=11 format=3]
 
 ; Competency level selection — configurable profiles from data/learning/levels.json,
-; never a hardcoded academic year. Cards mirror the shipped profiles; the
-; validator pins the copy to the data file so they cannot drift silently.
+; never a hardcoded academic year. Card copy summarizes the shipped profiles.
 
 [ext_resource type="Script" path="res://scripts/ui/level_select.gd" id="1_level"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
@@ -11,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_intermediate.svg" id="5_i_inter"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_advanced.svg" id="6_i_adv"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="7_i_back"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="8_backdrop"]
 
 [node name="LevelSelect" type="Control"]
 anchors_preset = 15
@@ -23,7 +23,9 @@ script = ExtResource("1_level")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.973, 0.976, 0.98, 1)
+color = Color(0.01, 0.025, 0.022, 1)
+
+[node name="CinematicBackdrop" parent="." instance=ExtResource("8_backdrop")]
 
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_kit")
@@ -39,6 +41,7 @@ theme_override_constants/margin_bottom = 28
 
 [node name="Column" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
+alignment = 1
 theme_override_constants/separation = 18
 
 [node name="Header" type="HBoxContainer" parent="SafeArea/Column"]
@@ -59,13 +62,13 @@ size_flags_horizontal = 3
 layout_mode = 2
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
 theme_override_font_sizes/font_size = 26
-text = "Where are you starting from?"
+text = "CHOOSE YOUR CHALLENGE"
 
 [node name="Step" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 13
-text = "Step 2 of 3 · Competency level"
+text = "02 / 03  ·  YOUR SUPPORT CAN CHANGE ANY TIME"
 
 [node name="Rule" type="ColorRect" parent="SafeArea/Column"]
 custom_minimum_size = Vector2(0, 2)
@@ -74,21 +77,19 @@ color = Color(0.949, 0.788, 0.298, 1)
 
 [node name="Cards" type="HBoxContainer" parent="SafeArea/Column"]
 layout_mode = 2
-size_flags_vertical = 3
 theme_override_constants/separation = 22
 alignment = 1
 
 [node name="FoundationCard" type="PanelContainer" parent="SafeArea/Column/Cards"]
 layout_mode = 2
-custom_minimum_size = Vector2(360, 330)
-size_flags_vertical = 3
+custom_minimum_size = Vector2(300, 250)
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Cards/FoundationCard"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="SafeArea/Column/Cards/FoundationCard/VBox"]
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 texture = ExtResource("4_i_found")
 expand_mode = 1
@@ -99,14 +100,14 @@ size_flags_horizontal = 4
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
-text = "Foundation"
+text = "FOUNDATION"
 horizontal_alignment = 1
 
 [node name="Desc" type="Label" parent="SafeArea/Column/Cards/FoundationCard/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "Single self-limiting cases, complete information offered up front, one medicine at a time, core workflow steps."
+text = "Build confidence with focused cases and clear, guided support."
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 80)
 horizontal_alignment = 1
@@ -115,7 +116,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "Guided mode allows 6 hints"
+text = "6 HINTS"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="SafeArea/Column/Cards/FoundationCard/VBox"]
@@ -125,19 +126,18 @@ size_flags_vertical = 3
 [node name="Select" type="Button" parent="SafeArea/Column/Cards/FoundationCard/VBox"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "Start at Foundation"
+text = "START"
 
 [node name="IntermediateCard" type="PanelContainer" parent="SafeArea/Column/Cards"]
 layout_mode = 2
-custom_minimum_size = Vector2(360, 330)
-size_flags_vertical = 3
+custom_minimum_size = Vector2(300, 250)
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Cards/IntermediateCard"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="SafeArea/Column/Cards/IntermediateCard/VBox"]
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 texture = ExtResource("5_i_inter")
 expand_mode = 1
@@ -148,14 +148,14 @@ size_flags_horizontal = 4
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
-text = "Intermediate"
+text = "INTERMEDIATE"
 horizontal_alignment = 1
 
 [node name="Desc" type="Label" parent="SafeArea/Column/Cards/IntermediateCard/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "Cases with a twist, some information must be elicited, realistic OTC and caution flags, full workflow in realistic order."
+text = "Handle layered histories and competing details with steady support."
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 80)
 horizontal_alignment = 1
@@ -164,7 +164,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "Guided mode allows 3 hints"
+text = "3 HINTS"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="SafeArea/Column/Cards/IntermediateCard/VBox"]
@@ -174,19 +174,18 @@ size_flags_vertical = 3
 [node name="Select" type="Button" parent="SafeArea/Column/Cards/IntermediateCard/VBox"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "Start at Intermediate"
+text = "START"
 
 [node name="AdvancedCard" type="PanelContainer" parent="SafeArea/Column/Cards"]
 layout_mode = 2
-custom_minimum_size = Vector2(360, 330)
-size_flags_vertical = 3
+custom_minimum_size = Vector2(300, 250)
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Cards/AdvancedCard"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
 [node name="Icon" type="TextureRect" parent="SafeArea/Column/Cards/AdvancedCard/VBox"]
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 texture = ExtResource("6_i_adv")
 expand_mode = 1
@@ -197,14 +196,14 @@ size_flags_horizontal = 4
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
-text = "Advanced"
+text = "ADVANCED"
 horizontal_alignment = 1
 
 [node name="Desc" type="Label" parent="SafeArea/Column/Cards/AdvancedCard/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "Comorbidity and emergency cases, incomplete or conflicting information, high-risk medicines, practise under realistic pressure."
+text = "Work through complex cases and high-stakes decisions with less support."
 autowrap_mode = 3
 custom_minimum_size = Vector2(0, 80)
 horizontal_alignment = 1
@@ -213,7 +212,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "Guided mode allows 1 hint"
+text = "1 HINT"
 horizontal_alignment = 1
 
 [node name="Spacer" type="Control" parent="SafeArea/Column/Cards/AdvancedCard/VBox"]
@@ -223,13 +222,13 @@ size_flags_vertical = 3
 [node name="Select" type="Button" parent="SafeArea/Column/Cards/AdvancedCard/VBox"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-text = "Start at Advanced"
+text = "START"
 
 [node name="Footnote" type="Label" parent="SafeArea/Column"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 12
-text = "Levels are practice profiles, not course years. You can switch level at any time — nothing here is locked, graded or certificated."
+text = "Profiles describe case complexity, not academic year. You can switch levels whenever you like."
 autowrap_mode = 2
 horizontal_alignment = 1
 

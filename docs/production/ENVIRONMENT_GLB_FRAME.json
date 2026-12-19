@@ -3,8 +3,8 @@
   "method": "import the shipped GLBs into Blender and measure world bounds",
   "result": "PASS",
   "measured": {
-    "imported_objects": 121,
-    "imported_meshes": 108,
+    "imported_objects": 130,
+    "imported_meshes": 117,
     "bounds_min": [
       -0.062,
       -0.18,
@@ -24,9 +24,9 @@
     "standing_points_with_geometry_in_band": 4,
     "stock_batches": 2,
     "stock_span": [
-      2.34,
-      5.81,
-      1.87
+      4.57,
+      6.01,
+      2.16
     ],
     "stock_sampled": 2,
     "stock_floating": 0

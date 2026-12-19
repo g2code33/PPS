@@ -437,10 +437,10 @@ ASSETS = [
 
     # ---------------- CHARACTERS ----------------
     ("PPS_CHAR_PHARMACIST", "Pharmacist", "CHAR", 1,
-     "1.70 m tall", "behind counter",
-     "Realistic Ghanaian adult, white coat over professional green, ID badge. Hero character.",
-     "skin shader, fabric, hair", "dialogue, movement", "capsule", "H", "C", "glb",
-     "CHAR_RIG, animations", "self-authored + Mixamo anim"),
+     "1.649 m measured after scene transform", "behind counter",
+     "Realistic adult female pharmacist, textured white coat over a professional green uniform; user-supplied Tripo model.",
+     "embedded skin/fabric/hair maps", "idle, walk, run", "skinned humanoid", "H", "C", "glb",
+     "65 joints; 18,891 triangles; 3 x 1024 px maps", "owner via Tripo; Mixamo locomotion clips"),
     ("PPS_CHAR_PATIENT_ADULT", "Adult patient", "CHAR", 1,
      "1.65 m tall", "public floor",
      "Adult in everyday clothing; one of three outfit variants on a shared rig.",

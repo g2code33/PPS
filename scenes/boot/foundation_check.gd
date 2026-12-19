@@ -20,7 +20,7 @@ const THEME_PATH := "res://theme/tokens.tres"
 const REQUIRED_ACTIONS := [
 	"move_forward", "move_back", "move_left", "move_right",
 	"look_up", "look_down", "look_left", "look_right",
-	"interact", "toggle_perspective", "sprint", "pause",
+	"interact", "toggle_perspective", "camera_shoulder", "sprint", "pause",
 	# added in Phase 10 with the player rig; the self-test asserts them so a
 	# later edit that drops one fails here rather than in the controls screen
 	"jump", "zoom_in", "zoom_out", "camera_reset",

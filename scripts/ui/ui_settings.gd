@@ -41,9 +41,9 @@ static func set_ui_scale(scale: float) -> void:
 		push_warning("ui_settings: unsupported UI scale %.2f; expected one of %s" % [scale, expected])
 		scale = clampf(scale, 1.0, 1.5)
 	var cfg := ConfigFile.new()
+	cfg.load(CONFIG_PATH)
 	cfg.set_value("meta", "schema_version", SCHEMA_VERSION)
 	cfg.set_value("display", "ui_scale", scale)
-	_preserve_audio(cfg)
 	if cfg.save(CONFIG_PATH) != OK:
 		push_warning("ui_settings: could not write %s" % CONFIG_PATH)
 
@@ -57,9 +57,9 @@ static func reduced_motion() -> bool:
 
 static func set_reduced_motion(enabled: bool) -> void:
 	var cfg := ConfigFile.new()
+	cfg.load(CONFIG_PATH)
 	cfg.set_value("meta", "schema_version", SCHEMA_VERSION)
 	cfg.set_value("display", "reduced_motion", enabled)
-	_preserve_audio(cfg)
 	if cfg.save(CONFIG_PATH) != OK:
 		push_warning("ui_settings: could not write %s" % CONFIG_PATH)
 
