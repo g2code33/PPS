@@ -1,0 +1,132 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/play_menu.gd" id="1_play"]
+[ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
+[ext_resource type="Texture2D" path="res://assets/ui/PPS_OFFICIAL_LOGO_SECONDARY.png" id="4_logo"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="5_back"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="6_backdrop"]
+
+[node name="PlayMenu" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_theme")
+script = ExtResource("1_play")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.01, 0.025, 0.022, 1)
+mouse_filter = 2
+
+[node name="CinematicBackdrop" parent="." instance=ExtResource("6_backdrop")]
+
+[node name="AudioKit" type="Node" parent="."]
+script = ExtResource("3_kit")
+
+[node name="BrandLogo" type="TextureRect" parent="."]
+anchors_preset = 0
+offset_left = 72.0
+offset_top = 44.0
+offset_right = 330.0
+offset_bottom = 214.0
+texture = ExtResource("4_logo")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="."]
+anchors_preset = 0
+offset_left = 76.0
+offset_top = 272.0
+offset_right = 540.0
+offset_bottom = 690.0
+theme_override_constants/separation = 6
+
+[node name="Header" type="Label" parent="Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
+theme_override_font_sizes/font_size = 14
+text = "PLAY"
+
+[node name="Title" type="Label" parent="Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 28
+text = "CHOOSE YOUR EXPERIENCE"
+
+[node name="Rule" type="ColorRect" parent="Column"]
+custom_minimum_size = Vector2(360, 2)
+layout_mode = 2
+color = Color(0.949, 0.788, 0.298, 1)
+
+[node name="Continue" type="Button" parent="Column"]
+custom_minimum_size = Vector2(420, 54)
+layout_mode = 2
+text = "CONTINUE"
+alignment = 0
+theme_override_font_sizes/font_size = 19
+
+[node name="NewGame" type="Button" parent="Column"]
+custom_minimum_size = Vector2(420, 58)
+layout_mode = 2
+text = "NEW GAME"
+alignment = 0
+theme_override_font_sizes/font_size = 21
+
+[node name="Multiplayer" type="Button" parent="Column"]
+custom_minimum_size = Vector2(420, 54)
+layout_mode = 2
+text = "MULTIPLAYER"
+alignment = 0
+theme_override_font_sizes/font_size = 19
+
+[node name="PpsArena" type="Button" parent="Column"]
+custom_minimum_size = Vector2(420, 54)
+layout_mode = 2
+text = "PPS ARENA"
+alignment = 0
+theme_override_font_sizes/font_size = 19
+
+[node name="Online" type="Button" parent="Column"]
+custom_minimum_size = Vector2(420, 54)
+layout_mode = 2
+text = "ONLINE"
+alignment = 0
+theme_override_font_sizes/font_size = 19
+
+[node name="Availability" type="Label" parent="Column"]
+custom_minimum_size = Vector2(420, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.82, 0.78, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+autowrap_mode = 2
+
+[node name="Back" type="Button" parent="Column"]
+custom_minimum_size = Vector2(180, 48)
+layout_mode = 2
+icon = ExtResource("5_back")
+text = "BACK"
+alignment = 0
+
+[node name="ControlsHint" type="Label" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 76.0
+offset_top = -52.0
+offset_right = 510.0
+offset_bottom = -22.0
+theme_override_colors/font_color = Color(0.78, 0.84, 0.80, 1)
+theme_override_font_sizes/font_size = 12
+text = "SELECT    ENTER    BACK    ESC"
+
+[connection signal="pressed" from="Column/Continue" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="Column/NewGame" to="." method="_on_new_game_pressed"]
+[connection signal="pressed" from="Column/Multiplayer" to="." method="_on_multiplayer_pressed"]
+[connection signal="pressed" from="Column/PpsArena" to="." method="_on_arena_pressed"]
+[connection signal="pressed" from="Column/Online" to="." method="_on_online_pressed"]
+[connection signal="pressed" from="Column/Back" to="." method="_on_back_pressed"]

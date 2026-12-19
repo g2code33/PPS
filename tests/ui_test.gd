@@ -8,6 +8,7 @@ const GraphicsQualityScript := preload("res://scripts/graphics/graphics_quality.
 const SCENES := [
 	SPLASH_SCENE,
 	"res://scenes/ui/main_menu.tscn",
+	"res://scenes/ui/play_menu.tscn",
 	"res://scenes/ui/learning_mode.tscn",
 	LEVEL_SELECT_SCENE,
 	"res://scenes/ui/scenario_select.tscn",
@@ -41,6 +42,7 @@ func _run_tests() -> void:
 	test_opening_flow_has_cinematic_backdrop()
 	await test_splash_transition_guard_and_reduced_motion()
 	test_game_first_menu_copy_and_backdrop_asset()
+	test_play_menu_contract()
 	test_level_hints_and_case_card_focus()
 	test_settings_categories_toggle()
 	await test_fullscreen_is_the_first_launch_default()
@@ -127,22 +129,48 @@ func test_splash_transition_guard_and_reduced_motion() -> void:
 func test_game_first_menu_copy_and_backdrop_asset() -> void:
 	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(menu)
-	var title := menu.get_node("MenuColumn/MenuTitle") as Label
-	_check(title.visible and title.text == "READY FOR YOUR SHIFT?",
-		"main menu opens on an explicit game-first shift prompt")
+	var logo := menu.get_node("BrandLogo") as TextureRect
+	_check(FileAccess.file_exists("res://assets/ui/PPS_OFFICIAL_LOGO_PRIMARY.png")
+		and "PPS_OFFICIAL_LOGO_PRIMARY.png" in FileAccess.get_file_as_string(
+			"res://scenes/ui/main_menu.tscn"),
+		"main menu uses the official PPS game logo")
 	var backdrop := menu.get_node("CinematicBackdrop/Pharmacy") as TextureRect
 	var backdrop_scene := FileAccess.get_file_as_string("res://scenes/ui/cinematic_backdrop.tscn")
 	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop_cinematic.jpg")
 		and "pps_menu_backdrop_cinematic.jpg" in backdrop_scene,
 		"cinematic backdrop references the checked-in pharmacy artwork")
 	_check(backdrop != null, "main menu contains the cinematic pharmacy image layer")
-	var primary := menu.get_node("MenuColumn/NewPractice") as Button
+	var primary := menu.get_node("MenuColumn/Play") as Button
 	_check(primary.custom_minimum_size.y >= 60.0
 		and primary.get_theme_stylebox("normal") != null
 		and primary.get_theme_stylebox("hover") != null
 		and primary.get_theme_stylebox("focus") != null,
 		"primary actions use large cinematic button states and visible focus")
+	var expected := ["PLAY", "TUTORIAL", "PROGRESS", "SETTINGS", "CREDITS", "EXIT GAME"]
+	var actual: Array[String] = []
+	for child in menu.get_node("MenuColumn").get_children():
+		if child is Button:
+			actual.append((child as Button).text)
+	_check(actual == expected, "main menu exposes the exact six required options")
 	menu.free()
+
+
+func test_play_menu_contract() -> void:
+	var play := (load("res://scenes/ui/play_menu.tscn") as PackedScene).instantiate()
+	root.add_child(play)
+	var expected := ["CONTINUE", "NEW GAME", "MULTIPLAYER", "PPS ARENA", "ONLINE", "BACK"]
+	var actual: Array[String] = []
+	for child in play.get_node("Column").get_children():
+		if child is Button:
+			actual.append((child as Button).text)
+	_check(actual == expected, "PLAY menu exposes the required options and BACK control")
+	_check(play.get_node("Column/NewGame").has_focus(),
+		"PLAY menu focuses NEW GAME when no saved practice is available")
+	_check(play.get_node("Column/Multiplayer").disabled
+		and play.get_node("Column/PpsArena").disabled
+		and play.get_node("Column/Online").disabled,
+		"unavailable network entries are visible but not falsely interactive")
+	play.free()
 
 
 func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
