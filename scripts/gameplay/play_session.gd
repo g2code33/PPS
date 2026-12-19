@@ -11,6 +11,9 @@ extends Node3D
 ## the rig exists inside a room.
 
 const MedicineShelfPanelScript := preload("res://scripts/ui/medicine_shelf_panel.gd")
+const EncounterContextScript := preload("res://scripts/gameplay/encounter_context.gd")
+
+signal encounter_context_loaded(context: RefCounted)
 
 @export var default_spawn_id: String = "entrance"
 ## Set false to boot straight into a running scene with no spawn resolution, e.g.
@@ -18,6 +21,7 @@ const MedicineShelfPanelScript := preload("res://scripts/ui/medicine_shelf_panel
 @export var resolve_spawn_on_ready: bool = true
 
 var _shelf_panel: CanvasLayer
+var encounter_context: RefCounted
 
 @onready var _player: Node3D = $Player
 @onready var _settings: CanvasLayer = $PlayerSettings
@@ -31,6 +35,16 @@ var _shelf_panel: CanvasLayer
 
 
 func _ready() -> void:
+	encounter_context = EncounterContextScript.load_selected()
+	if encounter_context != null and encounter_context.is_valid():
+		set_meta("encounter_scenario_id", encounter_context.scenario_id)
+		set_meta("encounter_mode", encounter_context.mode)
+		set_meta("encounter_level", encounter_context.level)
+		set_meta("encounter_dialogue_id", encounter_context.dialogue_scenario_id)
+		set_meta("encounter_dispensing_request_id", encounter_context.dispensing_request_id)
+		encounter_context_loaded.emit(encounter_context)
+	else:
+		push_warning("PlaySession: no valid selected learning scenario; using room defaults")
 	# The overlay lives outside the player, so it is given the router explicitly
 	# rather than reaching into another scene's internals by node path.
 	var router: Node = _player.get_node_or_null("Body/InputRouter")

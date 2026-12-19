@@ -39,6 +39,7 @@ const ACTOR_SCRIPT := "res://scripts/patient/patient_actor.gd"
 const SESSION_SCRIPT := "res://scripts/patient/patient_session.gd"
 const ENGINE_SCRIPT := "res://scripts/dialogue/dialogue_engine.gd"
 const SCN_DIR := "res://data/scenarios/records"
+const ENCOUNTER_CONTEXT_SCRIPT := preload("res://scripts/gameplay/encounter_context.gd")
 
 ## Node holding the `CharSlot_*` markers. Found automatically if left empty.
 @export var slots_root: NodePath = NodePath("../../Environment/Markers")
@@ -73,6 +74,7 @@ var _slots: Dictionary = {}
 var _counter_point: Vector3 = Vector3.ZERO
 var _exit_point: Vector3 = Vector3.ZERO
 var _speaker: Node3D = null
+var encounter_context: RefCounted = null
 
 
 func _ready() -> void:
@@ -84,6 +86,13 @@ func _ready() -> void:
 	_exit_point = _slot_position(exit_slot, Vector3(0.0, 0.0, 4.0))
 	if _slots.is_empty():
 		push_warning("PatientSpawner: no CharSlot markers found under %s" % str(slots_root))
+	encounter_context = ENCOUNTER_CONTEXT_SCRIPT.load_selected()
+	if encounter_context != null and encounter_context.is_valid():
+		if encounter_context.has_dialogue():
+			scenarios = PackedStringArray([encounter_context.dialogue_scenario_id])
+		else:
+			push_warning("PatientSpawner: selected learning case '%s' has no dialogue record; "
+				+ "using configured queue" % encounter_context.scenario_id)
 	for sid in scenarios:
 		var err := register_scenario(str(sid))
 		if err != "":
