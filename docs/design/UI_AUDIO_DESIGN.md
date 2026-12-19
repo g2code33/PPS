@@ -41,17 +41,21 @@ selected today, deliberately.
 ### Shape language
 
 - Launch cards: dark translucent glass, warm-gold keyline and a soft, static shadow.
-- Buttons: deep pharmacy-green surfaces, beveled gold edge, warm hover lift,
-  gold pressed state and a distinct high-contrast keyboard-focus ring. Primary
-  actions use the bright gold face. Hover/focus motion is short and stops when
-  reduced motion is enabled.
+- Buttons: deep pharmacy-green surfaces with a beveled gold keyline. **No button
+  is filled solid gold.** A full gold face is not emphasis, it is a second
+  selection marker that never moves, so the screen shows two highlights at once
+  (one pinned to the first row, one following the arrow keys). The selection is
+  carried by the gold instead: the keyline thickens from 1 px to 3 px, a soft gold
+  glow appears and the label warms to gold, and all of that travels with focus.
+  Hover and focus share one cursor, so exactly one row is marked at a time.
+  Hover/focus motion is short and stops when reduced motion is enabled.
 - Interactive targets remain at least 44 px high; cinematic menu actions use
   larger targets. Buttons, toggles, dropdowns and sliders share the project
   theme so in-game overlays and dynamically built controls do not fall back to
   unrelated engine-default styling.
 - Clinical panels: theme `panel` StyleBoxFlat, white fill and restrained borders.
-- Focus: engine focus ring plus 44 px+ targets; every screen's first control is focused
-  on entry so keyboard/gamepad works without the mouse.
+- Focus: gold keyline plus 44 px+ targets; every screen's first control is focused on
+  entry so keyboard/gamepad works without the mouse, and the gold moves with it.
 - One panel visible at a time. The HUD shows at most the objective line and a Menu
   button; panels (console, dispensing, info cards) occupy the same layer discipline.
 

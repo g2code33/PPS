@@ -26,8 +26,8 @@ func _ready() -> void:
 
 
 func _style_menu_button() -> void:
-	MenuStyle.style_button($Root/MenuButton as Button, false)
-	MenuStyle.style_button(_perspective_button, false)
+	MenuStyle.style_button($Root/MenuButton as Button)
+	MenuStyle.style_button(_perspective_button)
 
 
 func _style_controls() -> void:

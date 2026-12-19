@@ -15,8 +15,7 @@ static func apply(root: Node) -> void:
 	var audio_kit := root.get_node_or_null("AudioKit")
 	for node in root.find_children("*", "Control", true, false):
 		if node is Button:
-			style_button(node as Button, node.name in [
-				"NewPractice", "Select", "BeginCase", "Continue", "Again"], audio_kit)
+			style_button(node as Button, audio_kit)
 		elif node is PanelContainer:
 			style_panel(node as PanelContainer)
 		elif node is Label:
@@ -86,29 +85,29 @@ static func style_panel(panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel", style)
 
 
-static func style_button(button: Button, primary: bool = false,
-		audio_kit: Node = null) -> void:
-	var base := GOLD if primary else PANEL
-	var edge := Color(1.0, 0.89, 0.54, 1.0) if primary else Color(0.78, 0.62, 0.25, 0.78)
-	button.add_theme_stylebox_override("normal", _button_box(base, edge, primary))
+static func style_button(button: Button, audio_kit: Node = null) -> void:
+	# No action carries a solid gold plate. A full gold face on one row is not an
+	# emphasis — it is a second selection marker that never moves, so the menu
+	# shows "gold on PLAY" and "gold on the arrow keys" at the same time. The
+	# gold travels instead: the keyline thickens and the label warms up only on
+	# the control that currently holds the selection.
+	button.add_theme_stylebox_override("normal", _button_box(
+		PANEL, Color(0.78, 0.62, 0.25, 0.42)))
 	button.add_theme_stylebox_override("hover", _button_box(
-		Color(1.0, 0.86, 0.48, 1.0) if primary else PANEL_HOVER,
-		Color(1.0, 0.91, 0.60, 1.0), primary))
+		PANEL_HOVER, Color(0.98, 0.81, 0.35, 0.92), 2, true))
 	button.add_theme_stylebox_override("pressed", _button_box(
-		Color(1.0, 0.88, 0.52, 1.0), Color(1.0, 0.96, 0.76, 1.0), true))
+		Color(0.10, 0.14, 0.11, 0.98), Color(1.0, 0.91, 0.60, 1.0), 2, true))
 	button.add_theme_stylebox_override("focus", _button_box(
-		Color(0.06, 0.10, 0.08, 0.98) if not primary else GOLD,
-		Color(1.0, 0.95, 0.70, 1.0), primary, 3))
+		PANEL_HOVER, GOLD, 3, true))
 	button.add_theme_stylebox_override("disabled", _button_box(
-		Color(0.03, 0.05, 0.045, 0.88), Color(0.45, 0.50, 0.46, 0.40)))
-	button.add_theme_color_override("font_color", INK if primary else PAPER)
-	button.add_theme_color_override("font_hover_color", INK if primary else PAPER)
-	button.add_theme_color_override("font_pressed_color", INK)
-	button.add_theme_color_override("font_focus_color", INK if primary else PAPER)
+		Color(0.03, 0.05, 0.045, 0.88), Color(0.45, 0.50, 0.46, 0.30)))
+	button.add_theme_color_override("font_color", PAPER)
+	button.add_theme_color_override("font_hover_color", GOLD)
+	button.add_theme_color_override("font_pressed_color", GOLD)
+	button.add_theme_color_override("font_focus_color", GOLD)
 	button.add_theme_color_override("font_disabled_color", MUTED.darkened(0.45))
 	button.add_theme_font_size_override("font_size", 17)
-	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y,
-		60.0 if primary else 52.0)
+	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 44.0)
 	button.add_theme_constant_override("h_separation", 14)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_wire_button_feedback(button, audio_kit)
@@ -119,12 +118,23 @@ static func _wire_button_feedback(button: Button, audio_kit: Node) -> void:
 		return
 	button.set_meta("pps_menu_feedback_wired", true)
 	button.mouse_entered.connect(_animate_button.bind(button, true))
+	button.mouse_entered.connect(_focus_on_pointer.bind(button))
 	button.mouse_exited.connect(_animate_button.bind(button, false))
 	button.focus_entered.connect(_animate_button.bind(button, true))
 	button.focus_exited.connect(_animate_button.bind(button, false))
 	if audio_kit != null:
 		button.mouse_entered.connect(_play_hover.bind(audio_kit))
 		button.pressed.connect(_play_click.bind(audio_kit, button))
+
+
+## Pointer and keyboard share one selection cursor: hovering takes focus, so the
+## gold keyline is never drawn on two rows at once.
+static func _focus_on_pointer(button: Button) -> void:
+	if not is_instance_valid(button) or button.focus_mode == Control.FOCUS_NONE:
+		return
+	if button.has_focus():
+		return
+	button.grab_focus()
 
 
 static func _play_hover(audio_kit: Node) -> void:
@@ -151,20 +161,22 @@ static func _animate_button(button: Button, active: bool) -> void:
 	tween.tween_property(button, "scale", Vector2.ONE * (1.015 if active else 1.0), 0.14)
 
 
-static func _button_box(fill: Color, edge: Color, primary: bool = false,
-		border_width: int = 1) -> StyleBoxFlat:
+static func _button_box(fill: Color, edge: Color, border_width: int = 1,
+		glow: bool = false) -> StyleBoxFlat:
+	# One radius for every state: a thicker border must not resize the plate, or
+	# the row would jump as the selection moves onto it.
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
 	style.border_color = edge
-	style.set_border_width_all(maxi(border_width, 2) if primary else border_width)
-	style.set_corner_radius_all(10 if not primary else 12)
+	style.set_border_width_all(border_width)
+	style.set_corner_radius_all(10)
 	style.content_margin_left = 18
 	style.content_margin_right = 18
 	style.content_margin_top = 12
 	style.content_margin_bottom = 12
 	style.anti_aliasing = true
-	style.shadow_size = 12 if primary else 7
-	style.shadow_color = (Color(0.73, 0.47, 0.11, 0.26) if primary
+	style.shadow_size = 12 if glow else 7
+	style.shadow_color = (Color(0.73, 0.47, 0.11, 0.30) if glow
 		else Color(0, 0, 0, 0.24))
 	style.shadow_offset = Vector2(0, 2)
 	return style

@@ -132,7 +132,7 @@ func _add_row(scenario: Dictionary) -> void:
 	begin.name = "BeginCase"
 	begin.custom_minimum_size = Vector2(0, 46)
 	begin.text = "BEGIN CASE"
-	MenuStyle.style_button(begin, true, _kit)
+	MenuStyle.style_button(begin, _kit)
 	begin.pressed.connect(_begin.bind(str(scenario.get("scenario_id", ""))))
 	vbox.add_child(begin)
 	_rows.add_child(card)

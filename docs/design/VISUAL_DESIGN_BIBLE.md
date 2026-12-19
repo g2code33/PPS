@@ -88,7 +88,10 @@ cinematic treatment to clinical readings or assessment feedback.
 - Choices are presented as focusable game controls over the scene; guided and
   independent practice, and all competency levels, retain equal visual weight.
 - Keep detailed explanations in help. On the launch path, use concise labels and
-  let the selected action be the visual focus.
+  let the selected action be the visual focus: the gold keyline and gold label mark
+  whichever control holds the selection and travel with it. Never fill a button
+  with solid gold to signal importance — that pins a highlight to one row while
+  the selection moves somewhere else.
 
 ## 5. Typography
 

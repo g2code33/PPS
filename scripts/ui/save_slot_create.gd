@@ -14,7 +14,7 @@ const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
-	MenuStyle.style_button(_create, true, $AudioKit)
+	MenuStyle.style_button(_create, $AudioKit)
 	_name_field.grab_focus()
 	_name_field.select_all()
 	MenuStyle.fade_in(self)
