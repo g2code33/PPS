@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b1vx8owjp1dti"
-path="res://.godot/imported/PPS01.png-742e04cfffa5bca9bd2b5d1b5ba5119d.ctex"
+path="res://.godot/imported/PPS_OFFICIAL_LOGO_SECONDARY.png-742e04cfffa5bca9bd2b5d1b5ba5119d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/PPS01.png"
-dest_files=["res://.godot/imported/PPS01.png-742e04cfffa5bca9bd2b5d1b5ba5119d.ctex"]
+source_file="res://assets/ui/PPS_OFFICIAL_LOGO_SECONDARY.png"
+dest_files=["res://.godot/imported/PPS_OFFICIAL_LOGO_SECONDARY.png-742e04cfffa5bca9bd2b5d1b5ba5119d.ctex"]
 
 [params]
 
