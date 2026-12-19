@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bf8f7f9d3595e"
+path="res://.godot/imported/GEN Z III.ogg-eb0adf87b23d05a51cbbb82ac9a29f18.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/music/GEN Z III.ogg"
+dest_files=["res://.godot/imported/GEN Z III.ogg-eb0adf87b23d05a51cbbb82ac9a29f18.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bar_beats=4
+beat_count=0
+bpm=0

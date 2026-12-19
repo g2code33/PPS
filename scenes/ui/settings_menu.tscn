@@ -1,6 +1,7 @@
 [gd_scene load_steps=7 format=3]
 
-; Settings: audio (Master / Ambience / SFX + mute), display (UI scale,
+; Settings: audio (Master / SFX + mute; room tone was removed, so it has no
+; slider), display (UI scale,
 ; reduced motion), controls. Persists to user://pps_ui_settings.cfg.
 
 [ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="1_settings"]
@@ -146,29 +147,6 @@ custom_minimum_size = Vector2(48, 0)
 layout_mode = 2
 horizontal_alignment = 2
 text = "100"
-
-[node name="AmbienceRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="AmbienceLabel" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "Room ambience"
-
-[node name="AmbienceSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-min_value = 0.0
-max_value = 100.0
-step = 1.0
-value = 70.0
-
-[node name="AmbienceValue" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow"]
-custom_minimum_size = Vector2(48, 0)
-layout_mode = 2
-horizontal_alignment = 2
-text = "70"
 
 [node name="SfxRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
 layout_mode = 2
@@ -332,7 +310,6 @@ autowrap_mode = 2
 [connection signal="pressed" from="SafeArea/Column/Tabs/DisplayTab" to="." method="_on_display_tab_pressed"]
 [connection signal="pressed" from="SafeArea/Column/Tabs/ControlsTab" to="." method="_on_controls_tab_pressed"]
 [connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow/MasterSlider" to="." method="_on_master_changed"]
-[connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow/AmbienceSlider" to="." method="_on_ambience_changed"]
 [connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow/SfxSlider" to="." method="_on_sfx_changed"]
 [connection signal="toggled" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/MuteRow/Mute" to="." method="_on_mute_toggled"]
 [connection signal="item_selected" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ScaleRow/ScaleOption" to="." method="_on_scale_selected"]

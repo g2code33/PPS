@@ -40,6 +40,7 @@ signal close_requested()
 
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const SpeechScript := preload("res://scripts/audio/speech.gd")
 ## One ink, one gold, one paper — the same three the menus are built from, so the
 ## panel reads as part of the game rather than as a debug overlay.
 const INK := Color(0.020, 0.048, 0.043, 0.94)
@@ -73,6 +74,8 @@ const CATEGORY_TITLES := {
 
 var _spawner: Node = null
 var _session: Node = null
+## Created only when the autoload is missing; see `_speech()`.
+var _speech_fallback: Node
 var _input_router: Node = null
 
 var _root: Control
@@ -105,7 +108,7 @@ var _blocked: Array[String] = []
 func _exit_tree() -> void:
 	# The scene is being replaced (menu, results, quit). Speech is an autoload and
 	# would otherwise finish the line into the next screen.
-	Speech.stop()
+	_silence()
 
 
 func _ready() -> void:
@@ -476,7 +479,7 @@ func _pop_in() -> void:
 
 func dismiss() -> void:
 	visible = false
-	Speech.stop()
+	_silence()
 	if _input_router != null and _input_router.has_method("capture_mouse"):
 		_input_router.call("capture_mouse")
 
@@ -532,7 +535,9 @@ func open(session: Node) -> void:
 	_complaint.text = "“%s”" % opening
 	# The patient is heard before they are read: the first line of every case is
 	# spoken as the card arrives.
-	Speech.patient_says(opening, true)
+	var speech := _speech()
+	if speech != null:
+		speech.call("patient_says", opening, true)
 	_clear_transcript()
 	_rebuild_questions()
 	_free_edit.text = ""
@@ -557,7 +562,7 @@ func close() -> void:
 	_session = null
 	# A closed card that keeps talking is the exact complaint this feature is
 	# meant to answer, so the voice stops with the panel.
-	Speech.stop()
+	_silence()
 	_clear_transcript()
 	_show_reception()
 
@@ -634,7 +639,45 @@ func _on_call_pressed() -> void:
 	if not ok:
 		_refresh_reception()
 		return
-	Speech.pharmacist_says("Next patient, please.")
+	var speech := _speech()
+	if speech != null:
+		speech.call("pharmacist_says", "Next patient, please.", true)
+
+
+## The voice, resolved by node path rather than by its global name.
+##
+## A project that was already open in the editor when the autoload was registered
+## does not know the identifier yet and refuses to *parse* `Speech.speak(...)` — the
+## whole card fails to load, which is far worse than a missing voice. A path lookup
+## parses in both cases and is correct once the project is reloaded.
+func _speech() -> Node:
+	var registered := get_node_or_null("/root/Speech")
+	if registered != null:
+		return registered
+	# The autoload is the normal home, but it only exists once the project has been
+	# loaded with it registered. A card whose voice silently disappears because the
+	# editor session predates the autoload is indistinguishable from a broken
+	# feature — which is precisely how "the characters do not talk" was reported. So
+	# the card stands a speech node up itself and keeps it for its own lifetime.
+	if _speech_fallback == null or not is_instance_valid(_speech_fallback):
+		push_warning("PatientConsole: the Speech autoload is not registered — the "
+			+ "project was open before it was added. Using a local voice node; "
+			+ "reload the project to use the shared one.")
+		_speech_fallback = SpeechScript.new()
+		_speech_fallback.name = "Speech"
+		add_child(_speech_fallback)
+	return _speech_fallback
+
+
+## Stop talking, whoever is speaking. Silent no-op when there is no synthesiser,
+## and it never *creates* a voice node: this runs from `_exit_tree`, where adding a
+## child is the one thing that must not happen.
+func _silence() -> void:
+	var speech := get_node_or_null("/root/Speech")
+	if speech == null and _speech_fallback != null and is_instance_valid(_speech_fallback):
+		speech = _speech_fallback
+	if speech != null:
+		speech.call("stop")
 
 
 ## True while a consultation is on screen.
@@ -658,10 +701,13 @@ func ask(intent_id: String, free_text: String = "") -> void:
 	var asked := free_text.strip_edges()
 	if asked == "":
 		asked = _utterance_for(intent_id)
-	Speech.pharmacist_says(asked, true)
+	var voice := _speech()
+	if voice != null:
+		voice.call("pharmacist_says", asked, true)
 	_append_student_line(intent_id, free_text)
 	var answer := str(turn.get("text", ""))
-	Speech.patient_says(answer, false)
+	if voice != null:
+		voice.call("patient_says", answer, false)
 	_append_patient_line(answer, bool(turn.get("disclosed_new", false)))
 	_rebuild_questions()
 	_refresh_status()

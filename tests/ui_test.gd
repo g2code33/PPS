@@ -58,7 +58,9 @@ func _run_tests() -> void:
 	test_hud_legend_lists_every_binding()
 	await test_patient_console_is_a_compact_card()
 	test_the_third_person_camera_is_reachable_and_never_inside_the_body()
+	test_no_scene_plays_room_tone()
 	test_the_generated_theme_plays_until_a_supplied_one_lands()
+	test_the_supplied_soundtrack_is_present_and_in_order()
 	test_dialogue_is_spoken_in_two_voices_and_stops_with_the_card()
 	test_music_starts_with_the_first_screen()
 	test_play_scene_starts_the_pharmacist_behind_the_counter()
@@ -598,6 +600,61 @@ func test_the_third_person_camera_is_reachable_and_never_inside_the_body() -> vo
 		"the room starts in third person, so V is the way back to first")
 
 
+func test_no_scene_plays_room_tone() -> void:
+	# Reported twice as "a bad background sound". A continuous bed under a quiet
+	# room is the sort of thing that sounds like a fault, so it is gone rather than
+	# turned down: no scene sets an ambience key, and AudioKit only starts one when
+	# a key is set.
+	for path in ["res://scenes/gameplay/pharmacy_play.tscn",
+			"res://scenes/environment/pharmacy_environment.tscn"]:
+		if not FileAccess.file_exists(path):
+			continue
+		var scene := FileAccess.get_file_as_string(path)
+		_check('ambience_key = "ambience' not in scene,
+			"%s starts no room tone" % path.get_file())
+	var kit := FileAccess.get_file_as_string("res://scripts/audio/audio_kit.gd")
+	_check('if ambience_key != "":' in kit,
+		"AudioKit only plays ambience when a scene asks for a key")
+	var settings := FileAccess.get_file_as_string("res://scenes/ui/settings_menu.tscn")
+	_check("AmbienceRow" not in settings,
+		"the settings screen has no slider for a bus nothing plays on")
+
+
+func test_the_supplied_soundtrack_is_present_and_in_order() -> void:
+	# The three delivered tracks replaced the generated theme. Godot cannot import
+	# .m4a/.aac, so they arrive as Ogg Vorbis; a delivery that silently fails to
+	# import is a silent first screen with no error a player can report.
+	var tracks := ["GEN Z III", "MANDY", "SOLIDAD"]
+	var names := PackedStringArray()
+	for track in tracks:
+		var ogg := "res://assets/audio/music/%s.ogg" % track
+		_check(FileAccess.file_exists(ogg), "%s.ogg is in the music folder" % track)
+		_check(FileAccess.file_exists(ogg + ".import"),
+			"%s.ogg has an import file, so a build sees it" % track)
+		names.append("%s.ogg" % track)
+	# The director sorts the folder; that sort decides the running order, so it is
+	# asserted here rather than assumed.
+	var expected := PackedStringArray(tracks)
+	var sorted_names := PackedStringArray()
+	names.sort()
+	for name in names:
+		sorted_names.append(name.get_basename())
+	_check(sorted_names == expected,
+		"alphabetical order is GEN Z III, MANDY, SOLIDAD")
+	# The register is the record of where this music came from. A supplied track with
+	# no copyright line is a track nobody can prove may be used, so the rule the docs
+	# state is checked by machine instead of by memory.
+	var parsed: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string("res://assets/audio/AUDIO_REGISTER.json"))
+	_check(parsed is Dictionary, "the audio register parses as JSON")
+	var supplied: Array = (parsed as Dictionary).get("supplied_music", []) if parsed is Dictionary else []
+	_check(supplied.size() >= 3, "the register lists every supplied track")
+	for entry in supplied:
+		var track: Dictionary = entry
+		_check(str(track.get("title", "")) != "" and str(track.get("copyright", "")) != "",
+			"%s records a title and a copyright line" % str(track.get("file", "?")))
+
+
 func test_the_generated_theme_plays_until_a_supplied_one_lands() -> void:
 	var director := FileAccess.get_file_as_string("res://scripts/audio/music_director.gd")
 	_check('const FALLBACK_DIR := "res://assets/audio/music/fallback"' in director,
@@ -634,11 +691,19 @@ func test_dialogue_is_spoken_in_two_voices_and_stops_with_the_card() -> void:
 	_check("is_bus_mute" in source,
 		"speech follows the game's Mute, because OS speech bypasses the buses")
 	var console := FileAccess.get_file_as_string("res://scripts/ui/patient_console.gd")
-	_check("Speech.patient_says(opening" in console,
+	# The card must not name the autoload directly: a project opened before the
+	# autoload was registered refuses to parse `Speech.x()` and the whole card fails
+	# to load — which is what happened, and it cost the console, not just the voice.
+	_check("Speech." not in console,
+		"the card resolves speech by path, so it parses before the autoload is known")
+	_check("SpeechScript.new()" in console and "/root/Speech" in console,
+		"the card stands a voice node up itself if the autoload is missing")
+	_check('speech.call("patient_says", opening' in console,
 		"the opening line is spoken as the card arrives")
-	_check("Speech.pharmacist_says(asked" in console and "Speech.patient_says(answer" in console,
+	_check('voice.call("pharmacist_says", asked' in console
+		and 'voice.call("patient_says", answer' in console,
 		"the question and the answer are spoken by their own speakers, in that order")
-	_check(console.count("Speech.stop()") >= 3,
+	_check(console.count("_silence()") >= 4,
 		"closing the card, dismissing it and leaving the scene all stop the voice")
 	# A machine with no synthesiser must go quiet, not wedge.
 	var speech: Node = load(path).new()
@@ -676,8 +741,11 @@ func test_music_starts_with_the_first_screen() -> void:
 		"the music director is registered as an autoload")
 	_check("func _ready()" in source and "_play()" in source,
 		"the director starts the theme itself, not the first menu")
-	_check("res://scenes/gameplay/" in source,
-		"the theme stops in gameplay, where the GDD forbids music")
+	# The rule is written as an allow-list of menu scenes: a deny-list ("not
+	# gameplay") gives music to every scene added later, and a room with a
+	# soundtrack is exactly what the GDD forbids.
+	_check('const MENU_PREFIX := "res://scenes/ui/"' in source,
+		"the theme is restricted to menu scenes, not excluded from gameplay")
 	# A single track would still be a soundtrack; three supplied pieces need the
 	# list, and the list is what "add this song too" becomes.
 	_check("func load_tracks()" in source and "_on_finished" in source,

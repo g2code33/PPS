@@ -175,6 +175,11 @@ func _pump() -> void:
 	_next_id += 1
 	# `interrupt` is true on every utterance we start: the queue above is the only
 	# schedule, so the engine must not also keep one we cannot see.
+	# One line in the Output panel per spoken line. "No voice" and "no synthesiser"
+	# produce the same silence for a player, and this is the only place the game can
+	# tell them apart without a debugger.
+	print("Speech: %s says \"%s\" (voice %s, volume %d)" % [speaker, line,
+		voice_for(speaker), _volume()])
 	DisplayServer.tts_speak(line, voice_for(speaker), _volume(),
 		float(PITCH.get(speaker, 1.0)), float(RATE.get(speaker, 1.0)),
 		_current_id, true)

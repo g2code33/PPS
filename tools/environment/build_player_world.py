@@ -428,7 +428,11 @@ def ui_overlay_nodes() -> str:
     return (
         '\n[node name="RoomAudio" type="Node" parent="."]\n'
         'script = ExtResource("17_roomaudio")\n'
-        'ambience_key = "ambience_pharmacy_room"\n'
+        # Room tone is off: a continuous filtered bed was reported twice as "a bad
+        # background sound", so the room is quiet and the game's soundscape is UI
+        # effects, property sounds and the characters' voices. AudioKit keeps the
+        # ambience API; no scene sets a key.
+        'ambience_key = ""\n'
         '\n[node name="Footsteps" type="Node" parent="."]\n'
         'script = ExtResource("18_footsteps")\n'
         '\n[node name="Hud" parent="." instance=ExtResource("11_hud")]\n'
