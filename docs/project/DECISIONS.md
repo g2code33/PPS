@@ -334,5 +334,44 @@ leave the patient talking. Bus volume is therefore the single source of truth fo
   silent.
 - A watchdog advances the queue if a backend never reports completion, so one
   stalled line cannot make both speakers mute for the rest of the session.
+- The patient card resolves `/root/Speech` by path and can stand up its own voice
+  node when the autoload is missing (an editor session that predates it). An
+  autoload is a convenience, not a dependency: a card whose voice silently vanishes
+  because of a stale editor is indistinguishable from a broken feature.
 - ADR-004 gains a second exception, and it is the same kind as the first: state that
   outlives every scene and has more than one consumer.
+
+---
+
+## ADR-016 — The pharmacy is quiet: no room tone, and music belongs to menus
+**Status:** Accepted · 2026-12-19
+
+**Context.** A continuous synthesised bed under the pharmacy was reported twice, in
+the plainest terms available: "there is a background sound which is bad" and then,
+after it was rebuilt as a seamless loop with no hum, "there is a background sound
+here — remove it". Both reports were about the same thing: a bed loud enough to be
+heard sounds like a fault, and a bed quiet enough not to sound like a fault is not
+worth the bytes.
+
+**Decision.** Room tone is gone. No scene sets `ambience_key`, so `AudioKit` starts
+nothing; the `Ambience` bus and its API remain for a future scene that asks, and the
+two beds and their register entries stay on disk rather than being deleted and
+regenerated on a whim. The "Room ambience" slider is removed from Settings, because
+a control that adjusts silence is a lie. In the same spirit, the music rule is
+rewritten as an allow-list of menu scenes (`res://scenes/ui/`) instead of a
+deny-list of gameplay: music now stops for **every** scene that is not a menu,
+including candidate greyboxes and test rooms that the old rule silently gave a
+soundtrack.
+
+**Why not just lower the volume.** Because the reports were about the *character* of
+the sound, not its level, and because a room in a teaching game does not need
+atmosphere — it needs the student to hear the patient. Every sound that remains is
+tied to an event: a UI action, a property being used, a person speaking.
+
+**Consequences.**
+- The soundscape is: UI/property effects, spoken dialogue, menu music. Nothing
+  plays continuously anywhere in the game.
+- `tools/audio/generate_audio.py` still generates the beds and still registers them;
+  deleting them is a two-line change if nobody ever opts in.
+- The settings screen has Master, SFX and Mute only. `ambience_percent` stays in
+  `user://pps_ui_settings.cfg` so an existing saved mix is not rewritten.

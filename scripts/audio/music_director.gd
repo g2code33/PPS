@@ -54,7 +54,12 @@ const PREFERRED_NAMES := ["menu_theme.ogg", "menu_theme.mp3", "menu_theme.wav"]
 ## Formats Godot can import. `.m4a`, `.aac` and `.flac` are not among them; the
 ## README in `assets/audio/music/` carries the ffmpeg line that converts them.
 const TRACK_EXTENSIONS := ["ogg", "mp3", "wav"]
-const GAMEPLAY_PREFIX := "res://scenes/gameplay/"
+## Music belongs to menus, not to rooms. The rule is stated as "which scenes may
+## have music" rather than "which scenes may not", because the second form silently
+## grants music to every scene added later — a candidate greybox, a test room, a
+## second pharmacy. A room has no soundtrack; it has its furniture, its people and
+## their voices.
+const MENU_PREFIX := "res://scenes/ui/"
 
 ## Bus the music plays through. Created at runtime like Ambience and SFX, so the
 ## Master volume and the mute switch reach it without any extra wiring.
@@ -202,11 +207,11 @@ func _process(_delta: float) -> void:
 	var scene := get_tree().current_scene
 	if scene == null:
 		return
-	var in_play := scene.scene_file_path.begins_with(GAMEPLAY_PREFIX)
-	if in_play and _wanted:
-		_stop()
-	elif not in_play and not _wanted:
+	var in_menu := scene.scene_file_path.begins_with(MENU_PREFIX)
+	if in_menu and not _wanted:
 		_play()
+	elif not in_menu and _wanted:
+		_stop()
 
 
 ## Menu side. Idempotent: called every frame from `_process` while a menu is up.

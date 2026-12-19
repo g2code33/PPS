@@ -40,6 +40,7 @@ signal close_requested()
 
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const SpeechScript := preload("res://scripts/audio/speech.gd")
 ## One ink, one gold, one paper — the same three the menus are built from, so the
 ## panel reads as part of the game rather than as a debug overlay.
 const INK := Color(0.020, 0.048, 0.043, 0.94)
@@ -73,6 +74,8 @@ const CATEGORY_TITLES := {
 
 var _spawner: Node = null
 var _session: Node = null
+## Created only when the autoload is missing; see `_speech()`.
+var _speech_fallback: Node
 var _input_router: Node = null
 
 var _root: Control
@@ -641,19 +644,38 @@ func _on_call_pressed() -> void:
 		speech.call("pharmacist_says", "Next patient, please.", true)
 
 
-## The speech autoload, resolved by node path rather than by its global name.
+## The voice, resolved by node path rather than by its global name.
 ##
 ## A project that was already open in the editor when the autoload was registered
 ## does not know the identifier yet and refuses to *parse* `Speech.speak(...)` — the
 ## whole card fails to load, which is far worse than a missing voice. A path lookup
 ## parses in both cases and is correct once the project is reloaded.
 func _speech() -> Node:
-	return get_node_or_null("/root/Speech")
+	var registered := get_node_or_null("/root/Speech")
+	if registered != null:
+		return registered
+	# The autoload is the normal home, but it only exists once the project has been
+	# loaded with it registered. A card whose voice silently disappears because the
+	# editor session predates the autoload is indistinguishable from a broken
+	# feature — which is precisely how "the characters do not talk" was reported. So
+	# the card stands a speech node up itself and keeps it for its own lifetime.
+	if _speech_fallback == null or not is_instance_valid(_speech_fallback):
+		push_warning("PatientConsole: the Speech autoload is not registered — the "
+			+ "project was open before it was added. Using a local voice node; "
+			+ "reload the project to use the shared one.")
+		_speech_fallback = SpeechScript.new()
+		_speech_fallback.name = "Speech"
+		add_child(_speech_fallback)
+	return _speech_fallback
 
 
-## Stop talking, whoever is speaking. Silent no-op when there is no synthesiser.
+## Stop talking, whoever is speaking. Silent no-op when there is no synthesiser,
+## and it never *creates* a voice node: this runs from `_exit_tree`, where adding a
+## child is the one thing that must not happen.
 func _silence() -> void:
-	var speech := _speech()
+	var speech := get_node_or_null("/root/Speech")
+	if speech == null and _speech_fallback != null and is_instance_valid(_speech_fallback):
+		speech = _speech_fallback
 	if speech != null:
 		speech.call("stop")
 

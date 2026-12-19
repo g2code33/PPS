@@ -290,8 +290,10 @@ def build():
             "patient's words are always on screen as well, so a machine with no synthesiser "
             "loses the voice and not the case.",
             "The two ambience beds are 12 s seamless loops with no mains hum and no edge fade; "
-            "they must be imported with edit/loop_mode=1 and must not be re-armed on finish, or "
-            "the loop acquires a silent hole every 12 s.",
+            "they must be imported with edit/loop_mode=1 and must not be re-armed on finish. No "
+            "scene plays them: room tone was removed after it was reported as a bad background "
+            "sound, so the game has no continuous sound anywhere (ADR-016). They remain for a "
+            "scene that opts in with ambience_key.",
             "The GDD still forbids music during consultations; the pharmacy keeps room tone only.",
             "UI sounds are quiet, short and non-musical (GDD section 10)."
         ],

@@ -851,7 +851,7 @@ scenarios = PackedStringArray("scn_headache_adult", "scn_cough_adult")
 script = ExtResource("10_console")
 [node name="RoomAudio" type="Node" parent="."]
 script = ExtResource("17_roomaudio")
-ambience_key = "ambience_pharmacy_room"
+ambience_key = ""
 
 [node name="Footsteps" type="Node" parent="."]
 script = ExtResource("18_footsteps")
