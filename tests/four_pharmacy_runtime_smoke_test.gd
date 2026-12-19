@@ -1,0 +1,74 @@
+extends SceneTree
+## Milestone 0 cross-pharmacy runtime smoke test.
+## This proves scene instantiation and shared runtime contracts only; it does not
+## claim interactive clinical, NPC navigation, performance, or device coverage.
+
+const PHARMACIES := [
+	{"id": "DADMUM", "scene": "res://scenes/gameplay/pharmacy_play.tscn", "root": "PharmacyPlay"},
+	{"id": "J_AND_J", "scene": "res://scenes/candidates/jj_pharmacy_stage2_greybox.tscn", "root": "JJPharmacyStage2Greybox"},
+	{"id": "ADOM", "scene": "res://scenes/pharmacy_02/pharmacy_02_entry.tscn", "root": "Pharmacy02Entry"},
+	{"id": "KRONUM", "scene": "res://scenes/pharmacy_03/kronum_community_pharmacy_entry.tscn", "root": "KronumCommunityPharmacyEntry"},
+]
+
+var _checks := 0
+var _failures: Array[String] = []
+
+func _initialize() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	for pharmacy in PHARMACIES:
+		await _check_pharmacy(pharmacy)
+	_report()
+
+func _check_pharmacy(spec: Dictionary) -> void:
+	var id := str(spec["id"])
+	var packed := load(str(spec["scene"])) as PackedScene
+	_check(packed != null, id + ": PackedScene loads")
+	if packed == null:
+		return
+	var world := packed.instantiate() as Node3D
+	_check(world != null, id + ": root instantiates as Node3D")
+	if world == null:
+		return
+	root.add_child(world)
+	current_scene = world
+	await process_frame
+	await physics_frame
+	_check(world.name == str(spec["root"]), id + ": expected root name")
+	var environment := world.get_node_or_null("Environment")
+	var player := world.get_node_or_null("Player")
+	_check(environment != null, id + ": shared Environment instance exists")
+	_check(player != null, id + ": shared Player instance exists")
+	if player != null:
+		_check(player.get_node_or_null("Body") is CharacterBody3D, id + ": player Body is CharacterBody3D")
+		_check(player.get_node_or_null("Body/CameraRig") != null, id + ": player CameraRig exists")
+	# Some pharmacies keep static geometry under Environment; Adom builds its
+	# collision and fixtures from the entry director. Validate the assembled world
+	# rather than imposing one scene-tree layout on every pharmacy.
+	var collision_count := world.find_children("*", "CollisionShape3D", true, false).size()
+	var nav_count := world.find_children("*", "NavigationRegion3D", true, false).size()
+	_check(collision_count > 0, id + ": assembled runtime exposes collision geometry")
+	_check(nav_count > 0 or world.find_children("*", "StaticBody3D", true, false).size() > 0,
+		id + ": assembled runtime exposes navigation or static world geometry")
+	if id == "DADMUM":
+		_check(world.get_node_or_null("Patients") != null, id + ": patient subsystem is present")
+		_check(world.get_node_or_null("ResultsScreen") != null, id + ": results surface is present")
+	else:
+		_check(world.get_node_or_null("Player/Body") != null, id + ": entry scene has playable body")
+	world.queue_free()
+	await process_frame
+
+func _check(condition: bool, label: String) -> void:
+	_checks += 1
+	if condition:
+		print("PASS ", label)
+	else:
+		_failures.append(label)
+		push_error("FAIL " + label)
+
+func _report() -> void:
+	print("FOUR PHARMACY RUNTIME SMOKE: %d checks, %d failures" % [_checks, _failures.size()])
+	for failure in _failures:
+		print("FAILED ", failure)
+	quit(1 if not _failures.is_empty() else 0)
