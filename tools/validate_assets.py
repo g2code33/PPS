@@ -197,11 +197,13 @@ def validate_mtl(path: Path, rep: Report) -> None:
             rep.error(rel, f"line {line_no} uses absolute texture path '{raw}'")
             continue
         relative_texture = raw.replace("\\", "/")
-        candidates = [
-            (path.parent / relative_texture).resolve(),
-            (path.parent / "Textures" / Path(relative_texture).name).resolve(),
-        ]
-        if not any(candidate.is_file() for candidate in candidates):
+        relative_candidate = (path.parent / relative_texture).resolve()
+        sibling_candidate = (path.parent / "Textures" / Path(relative_texture).name).resolve()
+        if not relative_candidate.is_file() and sibling_candidate.is_file() \
+                and "/" not in relative_texture:
+            rep.error(rel, f"line {line_no} uses bare texture basename '{raw}'; "
+                      "use the importer-relative 'Textures/<name>' path")
+        elif not relative_candidate.is_file() and not sibling_candidate.is_file():
             rep.error(rel, f"line {line_no} references missing texture '{raw}'")
 
 

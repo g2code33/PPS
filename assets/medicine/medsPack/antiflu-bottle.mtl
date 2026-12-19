@@ -8,6 +8,6 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 2
-map_Kd AntiFlu-cought syrup-bottle-albedo.png
-map_Ns AntiFlu-cought syrup-bottle-ROUGHNESS.png
-map_Bump -bm 1.000000 bottle1-NORMAL.png
+map_Kd Textures/AntiFlu-cought syrup-bottle-albedo.png
+map_Ns Textures/AntiFlu-cought syrup-bottle-ROUGHNESS.png
+map_Bump -bm 1.000000 Textures/bottle1-NORMAL.png

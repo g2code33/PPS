@@ -8,9 +8,9 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 2
-map_Kd blister-albedo.png
-map_d blister-albedo.png
-map_Bump -bm 1.000000 blister-NORMAL.png
+map_Kd Textures/blister-albedo.png
+map_d Textures/blister-albedo.png
+map_Bump -bm 1.000000 Textures/blister-NORMAL.png
 
 newmtl viagrinil-Blister.001
 Ns 250.000000
@@ -19,6 +19,6 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 2
-map_Kd blister-albedo.png
-map_d blister-albedo.png
-map_Bump -bm 1.000000 blister-NORMAL.png
+map_Kd Textures/blister-albedo.png
+map_d Textures/blister-albedo.png
+map_Bump -bm 1.000000 Textures/blister-NORMAL.png

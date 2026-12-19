@@ -7,11 +7,11 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 2
-map_Kd LorennaMakeupCheeckbones.png
-map_Ns LorennaMakeupCheeckbones_ROUGHNESS.png
-map_d LorennaMakeupCheeckbones.png
-map_refl LorennaMakeupCheeckbones_metallic.png
-map_Bump -bm 1.000000 LorennaMakeupCheeckbones_NORMAL.png
+map_Kd Textures/LorennaMakeupCheeckbones.png
+map_Ns Textures/LorennaMakeupCheeckbones_ROUGHNESS.png
+map_d Textures/LorennaMakeupCheeckbones.png
+map_refl Textures/LorennaMakeupCheeckbones_metallic.png
+map_Bump -bm 1.000000 Textures/LorennaMakeupCheeckbones_NORMAL.png
 
 newmtl Lorenna_Cheekbones.001
 Ka 1.000000 1.000000 1.000000
@@ -19,8 +19,8 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 2
-map_Kd LorennaMakeupCheeckbones.png
-map_Ns LorennaMakeupCheeckbones_ROUGHNESS.png
-map_d LorennaMakeupCheeckbones.png
-map_refl LorennaMakeupCheeckbones_metallic.png
-map_Bump -bm 1.000000 LorennaMakeupCheeckbones_NORMAL.png
+map_Kd Textures/LorennaMakeupCheeckbones.png
+map_Ns Textures/LorennaMakeupCheeckbones_ROUGHNESS.png
+map_d Textures/LorennaMakeupCheeckbones.png
+map_refl Textures/LorennaMakeupCheeckbones_metallic.png
+map_Bump -bm 1.000000 Textures/LorennaMakeupCheeckbones_NORMAL.png

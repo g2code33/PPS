@@ -7,8 +7,8 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 2
-map_Kd LorennaMakeupEyes.png
-map_Ns LorennaMakeupEyes_ROUGHNESS.png
-map_d LorennaMakeupEyes.png
-map_refl LorennaMakeupEyes_METALLIC.png
-map_Bump -bm 1.000000 LorennaMakeupEyes_NORMAL.png
+map_Kd Textures/LorennaMakeupEyes.png
+map_Ns Textures/LorennaMakeupEyes_ROUGHNESS.png
+map_d Textures/LorennaMakeupEyes.png
+map_refl Textures/LorennaMakeupEyes_METALLIC.png
+map_Bump -bm 1.000000 Textures/LorennaMakeupEyes_NORMAL.png

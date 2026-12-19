@@ -8,6 +8,6 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 2
-map_Kd FlowerPoint.png
-map_d FlowerPoint.png
-map_Bump -bm 1.000000 longBox2-NORMAL.png
+map_Kd Textures/FlowerPoint.png
+map_d Textures/FlowerPoint.png
+map_Bump -bm 1.000000 Textures/longBox2-NORMAL.png

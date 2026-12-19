@@ -7,7 +7,7 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 2
-map_Kd Sexual.png
-map_Ns bottles2-ROUGHNESS.png
-map_d Sexual.png
-map_Bump -bm 1.000000 bottles2-NORMAL.png
+map_Kd Textures/Sexual.png
+map_Ns Textures/bottles2-ROUGHNESS.png
+map_d Textures/Sexual.png
+map_Bump -bm 1.000000 Textures/bottles2-NORMAL.png

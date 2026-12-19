@@ -8,6 +8,6 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 2
-map_Kd BANANAL.png
-map_Ns tube2-ROUGHNESS.png
-map_Bump -bm 1.000000 tube2-NORMAL.png
+map_Kd Textures/BANANAL.png
+map_Ns Textures/tube2-ROUGHNESS.png
+map_Bump -bm 1.000000 Textures/tube2-NORMAL.png
