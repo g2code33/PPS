@@ -1,24 +1,21 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://ckjdru5sd1l4u"]
 
+[ext_resource type="Script" uid="uid://ccnatfrye3j6e" path="res://scripts/candidates/jj_pharmacy_greybox_director.gd" id="Director"]
 [ext_resource type="PackedScene" path="res://scenes/candidates/jj_pharmacy_stage2_environment.tscn" id="Environment"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="Player"]
-[ext_resource type="Script" path="res://scripts/candidates/jj_pharmacy_greybox_director.gd" id="Director"]
-[ext_resource type="Script" path="res://tests/jj_pharmacy_stage2_test.gd" id="TestHarness"]
+[ext_resource type="Script" uid="uid://cyib6na3iyqnq" path="res://tests/jj_pharmacy_stage2_test.gd" id="TestHarness"]
 
-[node name="JJPharmacyStage2Greybox" type="Node3D"]
+[node name="JJPharmacyStage2Greybox" type="Node3D" unique_id=1694332422]
 
-[node name="Environment" parent="." instance=ExtResource("Environment")]
+[node name="Environment" parent="." unique_id=1968549700 instance=ExtResource("Environment")]
+transform = Transform3D(1, 0, 0, 0, 0.99568045, 0.09284629, 0, -0.09284629, 0.99568045, 3.0782025, 0.15863132, -1.7803788)
 
-[node name="Player" parent="." instance=ExtResource("Player")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.60)
+[node name="Player" parent="." unique_id=912192275 instance=ExtResource("Player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.20988894, 1.249984, 5.6)
 start_spawn_id = "entrance"
 
-[node name="Body" parent="Player" index="0"]
-bounds_x = Vector2(-8.55, 8.55)
-bounds_z = Vector2(-6.55, 6.55)
-
-[node name="Director" type="Node3D" parent="."]
+[node name="Director" type="Node3D" parent="." unique_id=725558518]
 script = ExtResource("Director")
 
-[node name="TestHarness" type="Node" parent="."]
+[node name="TestHarness" type="Node" parent="." unique_id=1007632555]
 script = ExtResource("TestHarness")

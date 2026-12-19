@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://rgapj5r2qt6k"
-path="res://.godot/imported/SEXUAL-CHOCO.obj-560fb55b851b861d330477cea0640808.mesh"
+path="res://.godot/imported/SEXUAL-CHOCO.obj-fe0a3d1050753ebb87b86888df520e22.mesh"
 
 [deps]
 
-files=["res://.godot/imported/SEXUAL-CHOCO.obj-560fb55b851b861d330477cea0640808.mesh"]
+files=["res://.godot/imported/SEXUAL-CHOCO.obj-fe0a3d1050753ebb87b86888df520e22.mesh"]
 
-source_file="res://medsPack/SEXUAL-CHOCO.obj"
-dest_files=["res://.godot/imported/SEXUAL-CHOCO.obj-560fb55b851b861d330477cea0640808.mesh", "res://.godot/imported/SEXUAL-CHOCO.obj-560fb55b851b861d330477cea0640808.mesh"]
+source_file="res://assets/medicine/medsPack/SEXUAL-CHOCO.obj"
+dest_files=["res://.godot/imported/SEXUAL-CHOCO.obj-fe0a3d1050753ebb87b86888df520e22.mesh", "res://.godot/imported/SEXUAL-CHOCO.obj-fe0a3d1050753ebb87b86888df520e22.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

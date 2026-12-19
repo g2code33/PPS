@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://d2pejx0uyvqyd"
-path="res://.godot/imported/KIND-MAN.obj-458b0afcc2b7694420fbe8cb7721b48f.mesh"
+path="res://.godot/imported/KIND-MAN.obj-cefbda7ff1ac173b3361a3da9ccf0fa4.mesh"
 
 [deps]
 
-files=["res://.godot/imported/KIND-MAN.obj-458b0afcc2b7694420fbe8cb7721b48f.mesh"]
+files=["res://.godot/imported/KIND-MAN.obj-cefbda7ff1ac173b3361a3da9ccf0fa4.mesh"]
 
-source_file="res://medsPack/KIND-MAN.obj"
-dest_files=["res://.godot/imported/KIND-MAN.obj-458b0afcc2b7694420fbe8cb7721b48f.mesh", "res://.godot/imported/KIND-MAN.obj-458b0afcc2b7694420fbe8cb7721b48f.mesh"]
+source_file="res://assets/medicine/medsPack/KIND-MAN.obj"
+dest_files=["res://.godot/imported/KIND-MAN.obj-cefbda7ff1ac173b3361a3da9ccf0fa4.mesh", "res://.godot/imported/KIND-MAN.obj-cefbda7ff1ac173b3361a3da9ccf0fa4.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

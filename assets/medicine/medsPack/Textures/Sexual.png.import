@@ -3,22 +3,25 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://eqwgy03jovop"
-path.s3tc="res://.godot/imported/Sexual.png-32b54add254b95214bf11536e041dac8.s3tc.ctex"
+path.s3tc="res://.godot/imported/Sexual.png-ee1924577b2a45431aad4e3558912278.s3tc.ctex"
+path.etc2="res://.godot/imported/Sexual.png-ee1924577b2a45431aad4e3558912278.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
-source_file="res://medsPack/Textures/Sexual.png"
-dest_files=["res://.godot/imported/Sexual.png-32b54add254b95214bf11536e041dac8.s3tc.ctex"]
+source_file="res://assets/medicine/medsPack/Textures/Sexual.png"
+dest_files=["res://.godot/imported/Sexual.png-ee1924577b2a45431aad4e3558912278.s3tc.ctex", "res://.godot/imported/Sexual.png-ee1924577b2a45431aad4e3558912278.etc2.ctex"]
 
 [params]
 
 compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
@@ -26,6 +29,10 @@ mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
 process/fix_alpha_border=true
 process/premult_alpha=false
 process/normal_map_invert_y=false

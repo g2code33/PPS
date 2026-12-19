@@ -3,22 +3,25 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://db2ojof7wbof2"
-path.s3tc="res://.godot/imported/Lilith-ROUGHNESS.png-226448568f555b8f1d3cba53a2a17e55.s3tc.ctex"
+path.s3tc="res://.godot/imported/Lilith-ROUGHNESS.png-17baaa4f24b0b09d8f8e3874ab99c5ce.s3tc.ctex"
+path.etc2="res://.godot/imported/Lilith-ROUGHNESS.png-17baaa4f24b0b09d8f8e3874ab99c5ce.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
-source_file="res://medsPack/Textures/Lilith-ROUGHNESS.png"
-dest_files=["res://.godot/imported/Lilith-ROUGHNESS.png-226448568f555b8f1d3cba53a2a17e55.s3tc.ctex"]
+source_file="res://assets/medicine/medsPack/Textures/Lilith-ROUGHNESS.png"
+dest_files=["res://.godot/imported/Lilith-ROUGHNESS.png-17baaa4f24b0b09d8f8e3874ab99c5ce.s3tc.ctex", "res://.godot/imported/Lilith-ROUGHNESS.png-17baaa4f24b0b09d8f8e3874ab99c5ce.etc2.ctex"]
 
 [params]
 
 compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
@@ -26,6 +29,10 @@ mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
 process/fix_alpha_border=true
 process/premult_alpha=false
 process/normal_map_invert_y=false

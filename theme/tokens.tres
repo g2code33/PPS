@@ -1,92 +1,4 @@
-[gd_resource type="Theme" load_steps=8 format=3]
-
-; PPS design tokens — single source of truth for interface colour, type and spacing.
-; Every colour here maps to docs/VISUAL_DESIGN_BIBLE.md section 4.2.
-; Rule: screens reference these tokens; no screen hard-codes a colour.
-;
-; Serialised theme items use the pattern <ItemType>/<data_type>/<name>.
-; Custom item groups: "Colors", "FontSizes", "Spacing".
-; Cards and header bands are built in scenes from these tokens (panel style +
-; accent rule), because PanelContainer only reads the registered "panel" style.
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-content_margin_left = 20.0
-content_margin_top = 16.0
-content_margin_right = 20.0
-content_margin_bottom = 16.0
-bg_color = Color(1, 1, 1, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.902, 0.914, 0.922, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-shadow_size = 2
-shadow_color = Color(0.122, 0.149, 0.165, 0.08)
-shadow_offset = Vector2(0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
-content_margin_left = 18.0
-content_margin_top = 14.0
-content_margin_right = 18.0
-content_margin_bottom = 14.0
-bg_color = Color(0.025, 0.075, 0.062, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.78, 0.62, 0.25, 0.78)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-anti_aliasing = true
-shadow_size = 5
-shadow_color = Color(0, 0, 0, 0.20)
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_hover"]
-content_margin_left = 18.0
-content_margin_top = 14.0
-content_margin_right = 18.0
-content_margin_bottom = 14.0
-bg_color = Color(0.075, 0.22, 0.17, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.98, 0.81, 0.35, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-anti_aliasing = true
-shadow_size = 9
-shadow_color = Color(0.72, 0.48, 0.12, 0.25)
-shadow_offset = Vector2(0, 2)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_pressed"]
-content_margin_left = 18.0
-content_margin_top = 14.0
-content_margin_right = 18.0
-content_margin_bottom = 14.0
-bg_color = Color(0.10, 0.14, 0.11, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 0.91, 0.6, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-anti_aliasing = true
-shadow_size = 8
-shadow_color = Color(0.72, 0.48, 0.12, 0.3)
-shadow_offset = Vector2(0, 1)
+[gd_resource type="Theme" format=3 uid="uid://di4cv37yr5ub0"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_disabled"]
 content_margin_left = 18.0
@@ -98,7 +10,7 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.50, 0.55, 0.51, 0.40)
+border_color = Color(0.5, 0.55, 0.51, 0.4)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
@@ -119,43 +31,118 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
-anti_aliasing = true
-shadow_size = 10
 shadow_color = Color(0.72, 0.48, 0.12, 0.3)
+shadow_size = 10
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_hover"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.075, 0.22, 0.17, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.98, 0.81, 0.35, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.72, 0.48, 0.12, 0.25)
+shadow_size = 9
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.025, 0.075, 0.062, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.78, 0.62, 0.25, 0.78)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0, 0, 0, 0.2)
+shadow_size = 5
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button_pressed"]
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 18.0
+content_margin_bottom = 14.0
+bg_color = Color(0.1, 0.14, 0.11, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.91, 0.6, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(0.72, 0.48, 0.12, 0.3)
+shadow_size = 8
+shadow_offset = Vector2(0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.902, 0.914, 0.922, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.122, 0.149, 0.165, 0.08)
+shadow_size = 2
 shadow_offset = Vector2(0, 1)
 
 [resource]
 default_font_size = 16
-Colors/colors/primary = Color(0.059, 0.42, 0.31, 1)
-Colors/colors/primary_hover = Color(0.075, 0.51, 0.38, 1)
-Colors/colors/accent = Color(0.949, 0.788, 0.298, 1)
-Colors/colors/on_accent = Color(0.122, 0.149, 0.165, 1)
-Colors/colors/surface = Color(1, 1, 1, 1)
-Colors/colors/surface_alt = Color(0.973, 0.976, 0.98, 1)
-Colors/colors/border = Color(0.902, 0.914, 0.922, 1)
-Colors/colors/text_primary = Color(0.122, 0.149, 0.165, 1)
-Colors/colors/text_secondary = Color(0.31, 0.357, 0.384, 1)
-Colors/colors/text_on_primary = Color(1, 1, 1, 1)
-Colors/colors/warning = Color(0.788, 0.471, 0.055, 1)
-Colors/colors/danger = Color(0.71, 0.2, 0.2, 1)
-Colors/colors/success = Color(0.059, 0.42, 0.31, 1)
-Colors/colors/scrim = Color(0.122, 0.149, 0.165, 0.45)
-Colors/colors/header_shade = Color(0.973, 0.976, 0.98, 1)
-FontSizes/font_sizes/h1 = 28
-FontSizes/font_sizes/h2 = 22
-FontSizes/font_sizes/body = 16
-FontSizes/font_sizes/caption = 13
-Spacing/constants/unit = 8
 Button/colors/font_color = Color(0.94, 0.95, 0.91, 1)
-Button/colors/font_hover_color = Color(0.949, 0.788, 0.298, 1)
-Button/colors/font_pressed_color = Color(0.949, 0.788, 0.298, 1)
 Button/colors/font_disabled_color = Color(0.62, 0.67, 0.63, 1)
 Button/colors/font_focus_color = Color(0.949, 0.788, 0.298, 1)
-Button/constants/outline_size = 1
+Button/colors/font_hover_color = Color(0.949, 0.788, 0.298, 1)
 Button/colors/font_outline_color = Color(0.012, 0.025, 0.023, 0.8)
-Button/styles/normal = SubResource("StyleBoxFlat_button")
-Button/styles/hover = SubResource("StyleBoxFlat_button_hover")
-Button/styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+Button/colors/font_pressed_color = Color(0.949, 0.788, 0.298, 1)
+Button/constants/outline_size = 1
 Button/styles/disabled = SubResource("StyleBoxFlat_button_disabled")
 Button/styles/focus = SubResource("StyleBoxFlat_focus")
+Button/styles/hover = SubResource("StyleBoxFlat_button_hover")
+Button/styles/normal = SubResource("StyleBoxFlat_button")
+Button/styles/pressed = SubResource("StyleBoxFlat_button_pressed")
+Colors/colors/accent = Color(0.949, 0.788, 0.298, 1)
+Colors/colors/border = Color(0.902, 0.914, 0.922, 1)
+Colors/colors/danger = Color(0.71, 0.2, 0.2, 1)
+Colors/colors/header_shade = Color(0.973, 0.976, 0.98, 1)
+Colors/colors/on_accent = Color(0.122, 0.149, 0.165, 1)
+Colors/colors/primary = Color(0.059, 0.42, 0.31, 1)
+Colors/colors/primary_hover = Color(0.075, 0.51, 0.38, 1)
+Colors/colors/scrim = Color(0.122, 0.149, 0.165, 0.45)
+Colors/colors/success = Color(0.059, 0.42, 0.31, 1)
+Colors/colors/surface = Color(1, 1, 1, 1)
+Colors/colors/surface_alt = Color(0.973, 0.976, 0.98, 1)
+Colors/colors/text_on_primary = Color(1, 1, 1, 1)
+Colors/colors/text_primary = Color(0.122, 0.149, 0.165, 1)
+Colors/colors/text_secondary = Color(0.31, 0.357, 0.384, 1)
+Colors/colors/warning = Color(0.788, 0.471, 0.055, 1)
+FontSizes/font_sizes/body = 16
+FontSizes/font_sizes/caption = 13
+FontSizes/font_sizes/h1 = 28
+FontSizes/font_sizes/h2 = 22
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_panel")
+Spacing/constants/unit = 8

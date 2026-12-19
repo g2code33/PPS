@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://3g5hmdao53nl"
-path="res://.godot/imported/CleanBreath.obj-bdee2f811db7aeb193feda37e1750109.mesh"
+path="res://.godot/imported/CleanBreath.obj-0535f5766f07ecad3469d21a38ae355a.mesh"
 
 [deps]
 
-files=["res://.godot/imported/CleanBreath.obj-bdee2f811db7aeb193feda37e1750109.mesh"]
+files=["res://.godot/imported/CleanBreath.obj-0535f5766f07ecad3469d21a38ae355a.mesh"]
 
-source_file="res://medsPack/CleanBreath.obj"
-dest_files=["res://.godot/imported/CleanBreath.obj-bdee2f811db7aeb193feda37e1750109.mesh", "res://.godot/imported/CleanBreath.obj-bdee2f811db7aeb193feda37e1750109.mesh"]
+source_file="res://assets/medicine/medsPack/CleanBreath.obj"
+dest_files=["res://.godot/imported/CleanBreath.obj-0535f5766f07ecad3469d21a38ae355a.mesh", "res://.godot/imported/CleanBreath.obj-0535f5766f07ecad3469d21a38ae355a.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

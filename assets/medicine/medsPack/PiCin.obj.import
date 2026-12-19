@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://b636gges80i00"
-path="res://.godot/imported/PiCin.obj-916e6cc6fec0e70082f59ee1a08a439d.mesh"
+path="res://.godot/imported/PiCin.obj-41b6de92baf6ffc07101f6f43e578280.mesh"
 
 [deps]
 
-files=["res://.godot/imported/PiCin.obj-916e6cc6fec0e70082f59ee1a08a439d.mesh"]
+files=["res://.godot/imported/PiCin.obj-41b6de92baf6ffc07101f6f43e578280.mesh"]
 
-source_file="res://medsPack/PiCin.obj"
-dest_files=["res://.godot/imported/PiCin.obj-916e6cc6fec0e70082f59ee1a08a439d.mesh", "res://.godot/imported/PiCin.obj-916e6cc6fec0e70082f59ee1a08a439d.mesh"]
+source_file="res://assets/medicine/medsPack/PiCin.obj"
+dest_files=["res://.godot/imported/PiCin.obj-41b6de92baf6ffc07101f6f43e578280.mesh", "res://.godot/imported/PiCin.obj-41b6de92baf6ffc07101f6f43e578280.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false
