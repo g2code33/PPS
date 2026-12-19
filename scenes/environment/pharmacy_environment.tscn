@@ -218,7 +218,7 @@ surface_material_override/0 = SubResource("Mat_InteriorSign")
 
 [node name="InteriorSignText" type="Label3D" parent="Room"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.87, -3.21)
-text = "THE PRACTICE"
+text = "DADMUM PHARMACY"
 font_size = 38
 pixel_size = 0.008
 modulate = Color(0.96, 0.92, 0.78, 1)
@@ -325,7 +325,7 @@ surface_material_override/0 = SubResource("Mat_Sign")
 
 [node name="SignText" type="Label3D" parent="Exterior"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 2.72, 3.75)
-text = "PPS  |  COMMUNITY PHARMACY"
+text = "DADMUM PHARMACY"
 font_size = 34
 pixel_size = 0.008
 modulate = Color(0.96, 0.92, 0.78, 1)

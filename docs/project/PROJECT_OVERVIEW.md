@@ -3,7 +3,7 @@
 **Full identity:** Pharmacy Practice Simulator (PPS)
 **Category:** Realistic 3D educational serious game
 **Primary audience:** Pharmacy students at all academic levels
-**Initial environment:** Ghanaian community pharmacy
+**Initial environment:** DADMUM PHARMACY — a Ghanaian community pharmacy
 **Document status:** Phase 1 — baseline. Owner-approved decisions from the master directive.
 
 ---
