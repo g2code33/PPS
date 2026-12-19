@@ -132,6 +132,10 @@ static func _wire_button_feedback(button: Button, audio_kit: Node) -> void:
 static func _focus_on_pointer(button: Button) -> void:
 	if not is_instance_valid(button) or button.focus_mode == Control.FOCUS_NONE:
 		return
+	# A disabled row must never wear the selection: the gold keyline says "this is
+	# the action Enter will take", and hovering a greyed-out entry is not that.
+	if button.disabled:
+		return
 	if button.has_focus():
 		return
 	button.grab_focus()

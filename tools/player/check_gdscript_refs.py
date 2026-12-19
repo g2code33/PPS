@@ -84,7 +84,9 @@ PROJECT_ONLY_METHODS = {"seek", "stop"}
 
 #: Variables that hold an engine object rather than one of this project's scripts,
 #: so an engine method of the same name is the correct target for them.
-ENGINE_VARS = {"_anim"}
+#: `_music_player` is an AudioStreamPlayer (music_director.gd): its `stop()` is
+#: Godot's, not the project's Openable.stop().
+ENGINE_VARS = {"_anim", "_music_player"}
 
 
 def _is_project_type(obj: str) -> bool:

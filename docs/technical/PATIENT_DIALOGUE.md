@@ -82,9 +82,13 @@ forever, which reads as a bug rather than as a patient.
 IDLE → QUEUED → ARRIVING → CONSULTING → CLOSING → LEAVING → DONE
 ```
 
-- `QUEUED` — standing in the waiting area. `ask()` returns `spoken: false`.
+- `QUEUED` — staged and waiting. `ask()` returns `spoken: false`.
 - `ARRIVING` — walking to the counter waypoint (`walk_to`). Arrival starts the
-  consultation.
+  consultation. A patient is called from the shopfront doorway marker
+  (`PlayerSpawn_SP01`), so the first thing the student sees is a customer
+  walking in from the street and coming to the counter, not a body appearing at
+  it. The first customer is called by the shop (`auto_greet`), not by the
+  student; the student calls the next one once the conversation is over.
 - `CONSULTING` — dialogue is live; the actor plays Listening while the student
   speaks and Talking while the patient does.
 - `CLOSING` — requirements met. The patient does **not** walk out the instant the
@@ -147,8 +151,8 @@ editing the player script to serve a different purpose mid-project.
 
 ### Movement
 
-Straight-line steering toward a waypoint, **no navmesh**. The waiting area and the
-counter are one open zone (`world_spec.TEST_PASSAGES`, route C1), so a pathfinder
+Straight-line steering toward a waypoint, **no navmesh**. The doorway, the
+waiting area and the counter are one open zone (`world_spec.TEST_PASSAGES`, route C1), so a pathfinder
 would add a dependency to solve a problem this room does not have. If a patient
 ever has to cross the gondola, this must be replaced — recorded, not discovered
 later.
@@ -162,6 +166,14 @@ later.
 **Reception** — nobody at the counter: how many are waiting, a *Call the next
 patient* button, and any blocked slots. This is what makes the loop reachable
 without guessing an unlisted key.
+
+Both states are one **card**, 384 px wide, vertically centred on the right edge and
+as tall as its content — ink glass, one gold hairline, a gold spine on the leading
+edge, 18 px corners and a soft shadow, with a faint ink vignette behind it so pale
+shelving cannot wash the text out. It is a card, not a wall: the patient stays
+visible while the history is read. Painting the reception never opens the panel —
+an event from the queue must not throw a card over a student who did not ask for
+one; `P`, the HUD, a session start and the close control decide visibility.
 
 **Consultation** — the patient's name and opening line, the transcript (student
 lines in one tint, patient lines in another, newly disclosed facts tinted briefly,

@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "generated_by": "tools/audio/generate_audio.py",
-  "note": "Every file in this directory is synthesised in-repo by the generator above. No third-party audio, no samples, no downloads. Licence: original to this project (effectively CC0 for the audio files themselves).",
+  "note": "Every file in this directory is synthesised in-repo by the generator above. No third-party audio, no samples, no downloads. Licence: original to this project (effectively CC0 for the audio files themselves). Menu music is not generated here: it is supplied and lives in assets/audio/music/ (ADR-014).",
   "limitations": [
     "ambience_distant_street.wav is a synthesised distant-traffic approximation, not a recording of any real place and not verifiably Ghanaian.",
-    "No voice or music is included; the GDD makes voice a stretch goal and forbids music during consultations.",
+    "No voice is included; the GDD makes voice a stretch goal. No music is generated here; the supplied menu theme in assets/audio/music/ is a separate asset with its own provenance, and the GDD still forbids music during consultations.",
     "UI sounds are quiet, short and non-musical (GDD section 10)."
   ],
   "files": [

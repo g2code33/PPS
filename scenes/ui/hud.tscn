@@ -2,6 +2,7 @@
 
 ; HUD drop-in: thin objective line top-centre + menu button top-right.
 ; One panel at a time; never covers the counter; no icons without words.
+; The bottom strip is the full key legend for the play scene.
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
@@ -78,16 +79,29 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -54.0
-offset_right = 650.0
-offset_bottom = -18.0
+offset_top = -86.0
+offset_right = 1010.0
+offset_bottom = -20.0
 theme = ExtResource("2_theme")
 mouse_filter = 2
 
-[node name="Controls" type="Label" parent="Root/ControlsPanel"]
+; Every binding the play scene answers to, in two rows. A legend that lists some
+; of the keys is worse than none: the player assumes the rest are unbound.
+[node name="Controls" type="VBoxContainer" parent="Root/ControlsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+mouse_filter = 2
+
+[node name="Move" type="Label" parent="Root/ControlsPanel/Controls"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "WASD Move  ·  Mouse Look / Click  ·  Shift Run  ·  E Use  ·  P Patients  ·  V View"
+text = "W A S D  Walk  ·  Mouse  Look  ·  Shift  Run  ·  Wheel  Zoom"
+vertical_alignment = 1
+
+[node name="Actions" type="Label" parent="Root/ControlsPanel/Controls"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "E  Use / Sit / Stand  ·  Q  Carry  ·  P  Patients  ·  V  View  ·  C  Shoulder  ·  R  Reset View  ·  Esc  Menu"
 vertical_alignment = 1
 
 [node name="FeedbackBanner" parent="Root" instance=ExtResource("3_banner")]

@@ -252,3 +252,37 @@ six into production.
 
 **Consequences.** A design change is a data change plus a regeneration. A failing
 validation is a stop condition, not a warning to ignore.
+
+---
+
+## ADR-014 — Menu music is one autoload, and it stops in the pharmacy
+**Status:** Accepted · post-Phase 2
+
+**Context.** A menu theme was supplied for the game. It has to start on the first
+screen and keep playing across every menu. Starting it per scene restarts the loop
+on every transition, which turns a soundtrack into a stutter; a second consumer of
+one piece of audio state is exactly the case ADR-004 describes.
+
+**Decision.** One autoload, `Music` (`scripts/audio/music_director.gd`), owns the
+soundtrack: a playlist of every importable file in `assets/audio/music/`, played in
+a fixed order and looped, with the playlist itself acting as the loop (no stream
+loops on its own, so a finished track always hands over cleanly). No shuffle —
+GDD §6 makes a repeatable run a requirement of the teaching case. It starts with the first screen, loops, and fades out whenever the
+current scene is under `res://scenes/gameplay/`. It watches the *current scene*
+rather than being told by each screen, so a menu added later cannot forget to
+announce itself and the pause menu (a CanvasLayer inside the play scene) counts as
+"still in play".
+
+**Why the fade-out is part of the decision.** GDD §10 forbids music during a
+consultation: a student listening to a tune is a student not listening to the
+patient. Music is a menu property, not a global one, and the pharmacy keeps only
+its room ambience.
+
+**Consequences.**
+- The theme rides the `Music` bus under `Master`, so Mute and the Master slider
+  reach it with no extra wiring. There is deliberately no separate Music slider in
+  Settings yet; adding one is a settings-screen change, not an audio change.
+- No track committed means silence plus one log warning, never a crash or a boot
+  failure (ADR-005 still forbids standing in a placeholder asset).
+- `tools/player/check_gdscript_refs.py` treats `_music_player` as an engine object,
+  because its `stop()` is Godot's, not `Openable.stop()`.

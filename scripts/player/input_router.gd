@@ -61,15 +61,35 @@ func _ready() -> void:
 	capture_mouse()
 
 
+## Keep the flag honest. A menu can release the cursor without going through
+## `release_mouse()` (the pause menu and the OS both do), and a flag that still
+## claims "captured" then swallows look input: the mouse moves, the camera does
+## not. Reading the engine's mode every frame makes the two impossible to drift.
+func _process(delta: float) -> void:
+	mouse_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	_step_look(delta)
+
+
+## Reclaim the cursor when the window comes back. Alt-tabbing drops the OS
+## capture behind our back, so a returning player would otherwise find a live
+## game they cannot steer.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_IN and look_enabled and move_enabled:
+		capture_mouse()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT:
-		if not mouse_captured:
+		# Ask the engine, not the flag: if anything released the cursor the first
+		# click takes it back instead of firing an interaction into a game the
+		# player cannot look around in.
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			capture_mouse()
 		else:
 			interact_pressed.emit()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and mouse_captured:
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		if not look_enabled:
 			return
 		var sens := mouse_sensitivity * sensitivity_scale
@@ -103,7 +123,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _process(delta: float) -> void:
+func _step_look(delta: float) -> void:
 	if look_enabled:
 		var stick := Vector2(
 			Input.get_axis("look_left", "look_right"),

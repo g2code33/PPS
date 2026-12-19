@@ -38,6 +38,15 @@ extends CanvasLayer
 signal question_asked(intent_id: String, free_text: String)
 signal close_requested()
 
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+## One ink, one gold, one paper — the same three the menus are built from, so the
+## panel reads as part of the game rather than as a debug overlay.
+const INK := Color(0.020, 0.048, 0.043, 0.94)
+const GOLD := Color(0.94, 0.76, 0.30, 1.0)
+const PAPER := Color(0.94, 0.95, 0.91, 1.0)
+const MUTED := Color(0.70, 0.77, 0.72, 1.0)
+
 ## Human headings for the engine's category ids. A table rather than a match, so
 ## adding a category is one line of data.
 const CATEGORY_TITLES := {
@@ -54,9 +63,11 @@ const CATEGORY_TITLES := {
 	"closing": "CLOSING",
 }
 
-## Width of the panel as a fraction of the viewport. Wide enough for a fact-sized
-## sentence to wrap twice, narrow enough to leave the patient visible.
-@export var panel_width_fraction: float = 0.44
+## Card width in pixels. A card, not a wall: the patient has to stay visible while
+## the student reads the history.
+@export var card_width: float = 384.0
+## Distance from the right edge, and the breathing room above and below the card.
+@export var edge_margin: float = 24.0
 ## Seconds a newly spoken line stays tinted. A tint, not a flash.
 @export var highlight_seconds: float = 0.6
 
@@ -66,17 +77,24 @@ var _input_router: Node = null
 
 var _root: Control
 var _panel: PanelContainer
+var _eyebrow: Label
 var _patient_name: Label
+var _close_icon: Button
 var _complaint: Label
 var _transcript: VBoxContainer
 var _scroll: ScrollContainer
 var _questions: VBoxContainer
+var _questions_scroll: ScrollContainer
+var _free_row: HBoxContainer
 var _free_edit: LineEdit
 var _free_send: Button
 var _hint: Label
 var _status: Label
 var _close_button: Button
+var _footer_hint: Label
 var _reception: VBoxContainer
+var _reception_count: Label
+var _reception_caption: Label
 var _reception_label: Label
 var _call_button: Button
 
@@ -88,7 +106,8 @@ func _ready() -> void:
 	layer = 6
 	_build()
 	close_requested.connect(_request_close)
-	visible = true
+	# Painted while hidden: the state is prepared, but the panel does not cover
+	# the room until somebody asks for it.
 	_show_reception()
 	visible = false
 
@@ -100,113 +119,302 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
+	# A soft ink vignette down the right edge. The card has to sit *on* something:
+	# against the bare room, pale shelving shows through the margin and the text
+	# loses contrast exactly where the shop is brightest.
+	var scrim := TextureRect.new()
+	scrim.name = "Scrim"
+	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scrim.anchor_left = 0.52
+	scrim.anchor_right = 1.0
+	scrim.anchor_top = 0.0
+	scrim.anchor_bottom = 1.0
+	scrim.offset_left = 0.0
+	scrim.offset_right = 0.0
+	scrim.offset_top = 0.0
+	scrim.offset_bottom = 0.0
+	scrim.stretch_mode = TextureRect.STRETCH_SCALE
+	scrim.texture = _edge_gradient()
+	_root.add_child(scrim)
+
 	_panel = PanelContainer.new()
 	_panel.name = "Panel"
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
+	_panel.custom_minimum_size = Vector2(card_width, 0.0)
+	_style_card()
+	# Content-sized and centred on the right edge: as tall as it needs to be and
+	# no taller. The old panel was anchored top-to-bottom, so two lines of
+	# reception copy came with 600 px of empty white above and below them.
+	_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	_panel.offset_left = -card_width - edge_margin
+	_panel.offset_right = -edge_margin
+	_panel.offset_top = 0.0
+	_panel.offset_bottom = 0.0
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	_root.add_child(_panel)
 
 	var margin := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 14)
+	margin.name = "Margin"
+	margin.add_theme_constant_override("margin_left", 20)
+	margin.add_theme_constant_override("margin_right", 20)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_bottom", 14)
 	_panel.add_child(margin)
 
 	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
+	col.name = "Column"
+	col.add_theme_constant_override("separation", 10)
 	margin.add_child(col)
 
-	# Header: who is standing there. Name and their own words, nothing clinical.
-	_patient_name = Label.new()
-	_patient_name.add_theme_font_size_override("font_size", 20)
-	col.add_child(_patient_name)
+	col.add_child(_build_header())
+	col.add_child(_hairline())
 
+	# --- the consultation ---------------------------------------------------
 	_complaint = Label.new()
+	_complaint.name = "Complaint"
+	_complaint.add_theme_font_size_override("font_size", 13)
+	_complaint.add_theme_color_override("font_color", Color(0.93, 0.88, 0.72, 0.92))
 	_complaint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_complaint.modulate = Color(1.0, 1.0, 1.0, 0.82)
 	col.add_child(_complaint)
 
-	col.add_child(HSeparator.new())
-
-	# Transcript: the record. Grows, scrolls, never truncates.
 	_scroll = ScrollContainer.new()
-	_scroll.custom_minimum_size = Vector2(0.0, 220.0)
+	_scroll.name = "Transcript"
+	_scroll.custom_minimum_size = Vector2(0.0, 132.0)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	col.add_child(_scroll)
 
 	_transcript = VBoxContainer.new()
+	_transcript.name = "Lines"
 	_transcript.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_transcript.add_theme_constant_override("separation", 6)
 	_scroll.add_child(_transcript)
 
-	col.add_child(HSeparator.new())
-
 	_status = Label.new()
-	_status.add_theme_font_size_override("font_size", 12)
-	_status.modulate = Color(1.0, 1.0, 1.0, 0.68)
+	_status.name = "Status"
+	_status.add_theme_font_size_override("font_size", 11)
+	_status.add_theme_color_override("font_color", Color(0.70, 0.77, 0.72, 0.78))
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_status)
 
-	# The question list. One scroll region, grouped by category heading.
-	var q_scroll := ScrollContainer.new()
-	q_scroll.custom_minimum_size = Vector2(0.0, 240.0)
-	q_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(q_scroll)
+	_questions_scroll = ScrollContainer.new()
+	_questions_scroll.name = "Questions"
+	_questions_scroll.custom_minimum_size = Vector2(0.0, 168.0)
+	_questions_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(_questions_scroll)
 
 	_questions = VBoxContainer.new()
+	_questions.name = "Intents"
 	_questions.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_questions.add_theme_constant_override("separation", 3)
-	q_scroll.add_child(_questions)
+	_questions.add_theme_constant_override("separation", 4)
+	_questions_scroll.add_child(_questions)
 
-	# Free text, clearly optional.
-	var free_row := HBoxContainer.new()
-	free_row.add_theme_constant_override("separation", 6)
-	col.add_child(free_row)
+	_free_row = HBoxContainer.new()
+	_free_row.name = "FreeText"
+	_free_row.add_theme_constant_override("separation", 6)
+	col.add_child(_free_row)
 
 	_free_edit = LineEdit.new()
 	_free_edit.placeholder_text = "Type a question (optional)"
 	_free_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_free_edit.custom_minimum_size = Vector2(0.0, 42.0)
 	_free_edit.text_submitted.connect(_on_free_submitted)
-	free_row.add_child(_free_edit)
+	_style_field(_free_edit)
+	_free_row.add_child(_free_edit)
 
 	_free_send = Button.new()
+	_free_send.name = "Ask"
 	_free_send.text = "Ask"
 	_free_send.pressed.connect(_on_free_pressed)
-	free_row.add_child(_free_send)
+	MenuStyle.style_button(_free_send)
+	_free_send.custom_minimum_size = Vector2(68.0, 44.0)
+	_free_row.add_child(_free_send)
 
 	_hint = Label.new()
-	_hint.text = "Every question below is enough to finish the consultation. " \
-		+ "Typing is optional and only matches the questions listed."
-	_hint.add_theme_font_size_override("font_size", 11)
+	_hint.text = "Every question below finishes the case. Typing is optional and only matches the listed questions."
+	_hint.add_theme_font_size_override("font_size", 10)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_hint.modulate = Color(1.0, 1.0, 1.0, 0.6)
+	_hint.add_theme_color_override("font_color", Color(0.70, 0.77, 0.72, 0.55))
 	col.add_child(_hint)
 
-	# Reception: shown when no patient is at the counter.
+	# --- the reception ------------------------------------------------------
 	_reception = VBoxContainer.new()
-	_reception.add_theme_constant_override("separation", 6)
+	_reception.name = "Reception"
+	_reception.add_theme_constant_override("separation", 8)
 	col.add_child(_reception)
 
+	_reception_count = Label.new()
+	_reception_count.name = "Count"
+	_reception_count.add_theme_font_size_override("font_size", 40)
+	_reception_count.add_theme_color_override("font_color", GOLD)
+	_reception.add_child(_reception_count)
+
+	_reception_caption = Label.new()
+	_reception_caption.name = "Caption"
+	_reception_caption.add_theme_font_size_override("font_size", 13)
+	_reception_caption.add_theme_color_override("font_color", MUTED)
+	_reception.add_child(_reception_caption)
+
 	_reception_label = Label.new()
+	_reception_label.name = "Detail"
+	_reception_label.add_theme_font_size_override("font_size", 11)
+	_reception_label.add_theme_color_override("font_color", Color(0.70, 0.77, 0.72, 0.62))
 	_reception_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_reception.add_child(_reception_label)
 
 	_call_button = Button.new()
+	_call_button.name = "Call"
 	_call_button.text = "Call the next patient"
 	_call_button.pressed.connect(_on_call_pressed)
+	MenuStyle.style_button(_call_button)
 	_reception.add_child(_call_button)
 
+	# --- footer -------------------------------------------------------------
 	_close_button = Button.new()
+	_close_button.name = "End"
 	_close_button.text = "End the consultation"
 	_close_button.disabled = true
 	_close_button.pressed.connect(func() -> void: close_requested.emit())
+	MenuStyle.style_button(_close_button)
 	col.add_child(_close_button)
 
-	_panel.anchor_left = 1.0 - panel_width_fraction
-	_panel.anchor_right = 1.0
-	_panel.anchor_top = 0.0
-	_panel.anchor_bottom = 1.0
-	_panel.offset_left = 0.0
-	_panel.offset_right = -16.0
-	_panel.offset_top = 16.0
-	_panel.offset_bottom = -16.0
+	_footer_hint = Label.new()
+	_footer_hint.name = "FooterHint"
+	_footer_hint.add_theme_font_size_override("font_size", 10)
+	_footer_hint.add_theme_color_override("font_color", Color(0.70, 0.77, 0.72, 0.5))
+	_footer_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(_footer_hint)
+
+
+## The header: mode eyebrow, who is on the other side of the counter, and a close
+## control that a mouse can reach without discovering a key first.
+func _build_header() -> Control:
+	var row := HBoxContainer.new()
+	row.name = "Header"
+	row.add_theme_constant_override("separation", 10)
+
+	var titles := VBoxContainer.new()
+	titles.name = "Titles"
+	titles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titles.add_theme_constant_override("separation", 0)
+	row.add_child(titles)
+
+	_eyebrow = Label.new()
+	_eyebrow.name = "Eyebrow"
+	_eyebrow.add_theme_font_size_override("font_size", 10)
+	_eyebrow.add_theme_color_override("font_color", GOLD)
+	titles.add_child(_eyebrow)
+
+	_patient_name = Label.new()
+	_patient_name.name = "Title"
+	_patient_name.add_theme_font_size_override("font_size", 22)
+	_patient_name.add_theme_color_override("font_color", PAPER)
+	titles.add_child(_patient_name)
+
+	_close_icon = Button.new()
+	_close_icon.name = "Close"
+	_close_icon.text = "×"
+	_close_icon.tooltip_text = "Close the panel (Esc)"
+	_close_icon.custom_minimum_size = Vector2(44.0, 44.0)
+	_close_icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_close_icon.pressed.connect(func() -> void: dismiss())
+	_style_close_button(_close_icon)
+	row.add_child(_close_icon)
+	return row
+
+
+# --- styling ----------------------------------------------------------------
+
+## Ink glass, one gold hairline, a heavier gold spine on the leading edge, 18 px
+## corners and a soft shadow, so the card lifts off the room instead of sitting
+## flat on top of it.
+func _style_card() -> void:
+	var style := StyleBoxFlat.new()
+	style.bg_color = INK
+	style.border_color = Color(0.94, 0.76, 0.30, 0.34)
+	style.set_border_width_all(1)
+	style.border_width_left = 3
+	style.set_corner_radius_all(18)
+	style.anti_aliasing = true
+	style.shadow_size = 26
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.44)
+	style.shadow_offset = Vector2(-6.0, 8.0)
+	_panel.add_theme_stylebox_override("panel", style)
+
+
+func _style_close_button(button: Button) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(1.0, 1.0, 1.0, 0.05)
+	normal.border_color = Color(0.94, 0.76, 0.30, 0.18)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(12)
+	normal.anti_aliasing = true
+	var hot := normal.duplicate() as StyleBoxFlat
+	hot.bg_color = Color(1.0, 1.0, 1.0, 0.10)
+	hot.border_color = Color(0.94, 0.76, 0.30, 0.85)
+	hot.set_border_width_all(2)
+	button.add_theme_stylebox_override("normal", normal)
+	button.add_theme_stylebox_override("hover", hot)
+	button.add_theme_stylebox_override("focus", hot)
+	button.add_theme_stylebox_override("pressed", hot)
+	button.add_theme_color_override("font_color", Color(0.94, 0.95, 0.91, 0.72))
+	button.add_theme_color_override("font_hover_color", GOLD)
+	button.add_theme_color_override("font_focus_color", GOLD)
+	button.add_theme_color_override("font_pressed_color", GOLD)
+	button.add_theme_font_size_override("font_size", 18)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+
+func _style_field(field: LineEdit) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(1.0, 1.0, 1.0, 0.04)
+	normal.border_color = Color(0.70, 0.77, 0.72, 0.22)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(10)
+	normal.content_margin_left = 12
+	normal.content_margin_right = 12
+	var hot := normal.duplicate() as StyleBoxFlat
+	hot.border_color = Color(0.94, 0.76, 0.30, 0.75)
+	hot.set_border_width_all(2)
+	field.add_theme_stylebox_override("normal", normal)
+	field.add_theme_stylebox_override("focus", hot)
+	field.add_theme_color_override("font_color", PAPER)
+	field.add_theme_color_override("font_placeholder_color",
+		Color(0.70, 0.77, 0.72, 0.55))
+	field.add_theme_font_size_override("font_size", 13)
+
+
+func _hairline() -> ColorRect:
+	var rule := ColorRect.new()
+	rule.name = "Rule"
+	rule.color = Color(0.94, 0.76, 0.30, 0.26)
+	rule.custom_minimum_size = Vector2(0.0, 1.0)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rule
+
+
+func _edge_gradient() -> GradientTexture2D:
+	var gradient := Gradient.new()
+	gradient.set_color(0, Color(0.012, 0.025, 0.023, 0.0))
+	gradient.set_color(1, Color(0.012, 0.025, 0.023, 0.62))
+	var texture := GradientTexture2D.new()
+	texture.gradient = gradient
+	texture.fill_from = Vector2(0.0, 0.0)
+	texture.fill_to = Vector2(1.0, 0.0)
+	texture.width = 128
+	texture.height = 4
+	return texture
+
+
+## Letter-spaced small caps, done by hand: a 10 px eyebrow with normal tracking
+## reads as a caption, and this one is a section marker.
+func _spaced(text: String) -> String:
+	var out := ""
+	for i in text.length():
+		if i > 0:
+			out += " "
+		out += text[i]
+	return out
 
 
 # --- wiring -----------------------------------------------------------------
@@ -231,11 +439,33 @@ func bind_input_router(router: Node) -> void:
 func open_reception() -> void:
 	if _session != null:
 		visible = true
+		_pop_in()
 		_release_mouse()
 		return
 	_show_reception()
 	visible = true
+	_pop_in()
 	_release_mouse()
+
+
+## The card arrives rather than appearing: a 0.18 s fade and a hair of scale from
+## the edge it is anchored to. Reduced motion turns it into a cut, because a moving
+## panel is exactly what that setting exists to remove.
+func _pop_in() -> void:
+	if _panel == null or _panel.size.x <= 0.0:
+		return
+	_panel.pivot_offset = Vector2(_panel.size.x, _panel.size.y * 0.5)
+	if UiSettings.reduced_motion():
+		_panel.modulate.a = 1.0
+		_panel.scale = Vector2.ONE
+		return
+	_panel.modulate.a = 0.0
+	_panel.scale = Vector2(0.985, 0.985)
+	var tween := create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(_panel, "modulate:a", 1.0, 0.16)
+	tween.tween_property(_panel, "scale", Vector2.ONE, 0.18) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func dismiss() -> void:
@@ -247,12 +477,16 @@ func dismiss() -> void:
 func _on_patient_blocked(_slot: String, character_id: String, reason: String) -> void:
 	# Surfaced in the panel rather than only in the log: a missing export is a
 	# content bug that a student should not have to read a console to discover.
+	# Repainting while a consultation is on screen would wipe the transcript it is
+	# being read from, so the note waits for the next reception paint.
 	_blocked.append("%s: %s" % [character_id, reason])
-	_show_reception()
+	if _session == null:
+		_refresh_reception()
 
 
 func _on_queue_finished() -> void:
-	_show_reception()
+	if _session == null:
+		_refresh_reception()
 
 
 func _on_ready_to_serve(session: Node) -> void:
@@ -292,7 +526,17 @@ func open(session: Node) -> void:
 	_clear_transcript()
 	_rebuild_questions()
 	_free_edit.text = ""
+	_eyebrow.text = _spaced("CONSULTATION")
+	_complaint.visible = true
+	_scroll.visible = true
+	_status.visible = true
+	_questions_scroll.visible = true
+	_free_row.visible = true
+	_hint.visible = true
+	_close_button.visible = true
+	_footer_hint.text = "Esc or P to close  ·  the consultation keeps running"
 	visible = true
+	_pop_in()
 	_reception.visible = false
 	_release_mouse()
 	_refresh_status()
@@ -313,23 +557,37 @@ func _show_reception() -> void:
 	# once built; an early call before that must do nothing, not crash.
 	if _reception == null:
 		return
-	visible = true
+	# Paint, do not summon. A queue event must never throw the card open over a
+	# student who did not ask for it; whatever opened the panel owns `visible`.
+	_session = null
+	_eyebrow.text = _spaced("RECEPTION")
+	_patient_name.text = "Waiting room"
 	_reception.visible = true
-	_close_button.visible = false
-	_free_edit.visible = false
-	_free_send.visible = false
-	_hint.visible = false
-	_patient_name.text = "Reception"
+	_complaint.visible = false
 	_complaint.text = ""
+	_scroll.visible = false
+	_status.visible = false
 	_status.text = ""
+	_questions_scroll.visible = false
+	_free_row.visible = false
+	_hint.visible = false
+	_close_button.visible = false
+	_footer_hint.text = "Esc or P to close"
 	_clear_transcript()
 	_refresh_reception()
 
 
 func _refresh_reception() -> void:
+	if _reception_count == null:
+		return
+	# The big numeral is only a count of people; every other state says itself in
+	# words, because "0" in gold would read as a bug rather than as "all done".
+	_reception_count.text = ""
+	_reception_caption.text = ""
 	if _spawner == null:
 		_reception_label.text = "No patient system in this scene."
 		_call_button.disabled = true
+		_call_button.text = "Call the next patient"
 		return
 	var q: Dictionary = _spawner.call("queue_status")
 	var remaining := int(q.get("remaining", 0))
@@ -337,15 +595,21 @@ func _refresh_reception() -> void:
 	if current != "":
 		_reception_label.text = "A patient is at the counter."
 		_call_button.disabled = true
+		_call_button.text = "Someone is being served"
 		return
 	if remaining <= 0 and int(q.get("index", -1)) >= int(q.get("registered", 0)) - 1:
 		_reception_label.text = "Every patient in the queue has been served."
 		_call_button.disabled = true
+		_call_button.text = "Queue finished"
 		return
-	var text := "Waiting to be seen: %d patient(s)." % (remaining + 1)
+	var waiting := remaining + 1
+	_reception_count.text = str(waiting)
+	_reception_caption.text = "patient waiting" if waiting == 1 else "patients waiting"
+	var text := "Waiting to be seen: %d patient(s)." % waiting
 	if not _blocked.is_empty():
 		text += "\nNot staged: " + ", ".join(_blocked)
 	_reception_label.text = text
+	_call_button.text = "Call the next patient"
 	_call_button.disabled = false
 
 
@@ -388,7 +652,10 @@ func _append_student_line(intent_id: String, free_text: String) -> void:
 	var label := Label.new()
 	label.text = "You: " + said
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.modulate = Color(0.78, 0.86, 0.95, 0.95)
+	label.add_theme_font_size_override("font_size", 12)
+	# The student's own words are dimmer than the patient's: the thing being read
+	# twice is what the patient said.
+	label.add_theme_color_override("font_color", Color(0.70, 0.80, 0.90, 0.86))
 	_transcript.add_child(label)
 	_scroll_to_end()
 
@@ -399,9 +666,10 @@ func _append_patient_line(text: String, newly_disclosed: bool) -> void:
 	var label := Label.new()
 	label.text = "%s: %s" % [_patient_name.text, text]
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", 13)
 	# Newly disclosed facts are tinted briefly so the student can see that the
 	# question they just chose produced something. Nothing is hidden or scored.
-	label.modulate = Color(1.0, 0.95, 0.72) if newly_disclosed else Color(1, 1, 1)
+	label.modulate = Color(1.0, 0.95, 0.72) if newly_disclosed else PAPER
 	_transcript.add_child(label)
 	_scroll_to_end()
 	if newly_disclosed:
@@ -446,6 +714,10 @@ func _rebuild_questions() -> void:
 		var asked := int(intent.get("asked", 0))
 		button.text = str(intent.get("label", intent.get("intent_id", "")))
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		# Same gold-follows-focus grammar as every other menu row in the game.
+		MenuStyle.style_button(button)
+		button.add_theme_font_size_override("font_size", 14)
+		button.add_theme_constant_override("h_separation", 10)
 		# Asked-before questions stay available and stay readable: repeating a
 		# question is a legitimate thing to do, and the vague patient *requires* it.
 		if asked > 0:
@@ -461,9 +733,9 @@ func _rebuild_questions() -> void:
 
 func _category_heading(category: String) -> Control:
 	var label := Label.new()
-	label.text = _category_title(category)
-	label.add_theme_font_size_override("font_size", 12)
-	label.modulate = Color(1.0, 1.0, 1.0, 0.55)
+	label.text = _spaced(_category_title(category))
+	label.add_theme_font_size_override("font_size", 10)
+	label.add_theme_color_override("font_color", Color(0.94, 0.76, 0.30, 0.85))
 	return label
 
 
@@ -507,16 +779,20 @@ func _refresh_status() -> void:
 			lines.append("Danger signs screened: %d of %d." % [
 				int(summary.get("danger_signs_found", 0)),
 				int(summary.get("danger_signs_total", 0))])
-	_status.text = "  ".join(lines)
+	_status.text = "  ·  ".join(lines)
 	var complete := bool(summary.get("complete", false))
 	var phase := str(status.get("phase", ""))
 	_close_button.disabled = not complete or phase != "CONSULTING"
+	# A button label does not wrap and this card is 384 px wide, so the condition
+	# goes in the tooltip and the button keeps one short line.
+	_close_button.text = "End the consultation"
 	if phase in ["CLOSING", "LEAVING"]:
 		_close_button.text = "Patient is leaving"
+		_close_button.tooltip_text = ""
 	elif complete:
-		_close_button.text = "End the consultation"
+		_close_button.tooltip_text = "Close the consultation and let them go."
 	else:
-		_close_button.text = "End the consultation (requirements not yet met)"
+		_close_button.tooltip_text = "Cover the required questions first."
 
 
 # --- free text --------------------------------------------------------------

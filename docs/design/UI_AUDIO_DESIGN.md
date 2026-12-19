@@ -56,6 +56,9 @@ selected today, deliberately.
 - Clinical panels: theme `panel` StyleBoxFlat, white fill and restrained borders.
 - Focus: gold keyline plus 44 px+ targets; every screen's first control is focused on
   entry so keyboard/gamepad works without the mouse, and the gold moves with it.
+- Unavailable entries (network features that do not exist yet) stay visible for
+  discoverability but leave the keyboard order: the selection skips them instead of
+  stopping on a row that cannot be entered, and hovering one never lights it.
 - One panel visible at a time. The HUD shows at most the objective line and a Menu
   button; panels (console, dispensing, info cards) occupy the same layer discipline.
 
@@ -80,7 +83,7 @@ New practice → `learning_mode.tscn` (Step 1/3) → `level_select.tscn` (2/3) �
 | Settings | `settings_menu.tscn` | Game-style Sound / Display / Controls tabs; changes apply live | Escape → menu |
 | Progress | `progress_screen.tscn` | Encounters, average score, safety-capped count, milestones | Escape → menu |
 | Help | `help.tscn` | Modes, levels, 13 workflow steps, disclaimers | Escape → menu |
-| Pause | `pause_menu.tscn` | Resume / restart / return to menu / quit | Menu button; no Escape (Escape stays with mouse settings) |
+| Pause | `pause_menu.tscn` | Resume / settings / restart / return to menu / quit | Escape opens and closes it; the Menu button does the same |
 | Results | `results_screen.tscn` | Post-encounter debrief: score, safety banner, did-well / missed / areas | Again → scenario select; Return → menu |
 
 In-game overlays (all in `pharmacy_play.tscn`): HUD (objective line + Menu button),
@@ -108,12 +111,30 @@ yet applied.
 
 ## 4. Audio design
 
-Constraints honoured: **no music** (the consultation stays quiet; nothing to license),
-no third-party samples, no voice. Every sound is synthesised in-repo.
+Constraints honoured: **no music during a consultation** (GDD §10), no third-party
+samples, no voice. Every *sound effect* is synthesised in-repo. The menu theme is the
+one supplied asset and is covered separately below.
+
+### Menu music
+
+One playlist, owned by the `Music` autoload (`scripts/audio/music_director.gd`,
+ADR-014). Every `.ogg` / `.mp3` / `.wav` in `assets/audio/music/` is a track; they
+play in a fixed order (anything named `menu_theme.*` first, then alphabetical) and
+the list loops. Order is not shuffled, because a repeatable run is a requirement of
+the teaching case.
+
+It starts with the first screen (the splash), fades in over 1.2 s, and fades out
+when the current scene is a gameplay scene — the pharmacy keeps its room ambience
+and its consultations, nothing else. The rule is applied by watching
+`get_tree().current_scene`, so no menu has to announce itself and the pause menu is
+correctly treated as "still in play"; coming back out resumes the track that was
+playing rather than starting the list again. See the README in that folder for the
+ffmpeg conversion — Godot cannot import `.m4a`, `.aac` or `.flac`. No file committed
+means silence and one log warning, never a failed boot.
 
 ### Buses
 
-`Master → Ambience → SFX`. Created by `AudioKit.ensure_buses()`; volumes persisted to
+`Master → Music / Ambience / SFX`. Created by `AudioKit.ensure_buses()`; volumes persisted to
 `user://pps_ui_settings.cfg [audio]` (schema v1) with the display section preserved
 across writes (and vice-versa) by both writers. Mute maps Master to −80 dB; bus
 indices via `bus_index()`.
@@ -139,8 +160,12 @@ Volume controls live in Settings (Master/Ambience/SFX sliders + Mute) and take e
 live via `AudioKit.set_volumes()`. Interface sounds play only on explicit user action;
 there are no hover sounds on keyboard navigation paths that would machine-gun.
 
-**Licensing:** every audio file is original to this project (synthesised); no attribution
-obligations; recorded in `THIRD_PARTY_NOTICES.md` and `docs/production/ASSET_REGISTER.md` §13.
+**Licensing:** every synthesised sound effect is original to this project; no
+attribution obligations; recorded in `THIRD_PARTY_NOTICES.md` and
+`docs/production/ASSET_REGISTER.md` §13. The menu theme is supplied music: its title,
+author and licence must be recorded in `assets/audio/AUDIO_REGISTER.json` when the
+file lands, because shipping music without its licence recorded is how a project
+loses the right to its own soundtrack.
 Nothing in this section has been heard by a human reviewer — see Limitations.
 
 ## 5. Accessibility

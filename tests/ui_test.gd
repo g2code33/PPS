@@ -46,12 +46,21 @@ func _run_tests() -> void:
 	await test_splash_transition_guard_and_reduced_motion()
 	test_game_first_menu_copy_and_backdrop_asset()
 	await test_menu_lists_clear_the_controls_hint()
+	await test_secondary_controls_keep_their_own_width()
+	await test_unavailable_rows_leave_the_selection_order()
+	await test_career_name_field_accepts_enter()
 	test_play_menu_contract()
 	test_level_hints_and_case_card_focus()
 	test_settings_categories_toggle()
 	await test_fullscreen_is_the_first_launch_default()
 	test_graphics_quality_scales_with_display_resolution()
 	test_hud_contract()
+	test_hud_legend_lists_every_binding()
+	await test_patient_console_is_a_compact_card()
+	test_music_starts_with_the_first_screen()
+	test_play_scene_starts_the_pharmacist_behind_the_counter()
+	test_escape_is_owned_by_one_node_in_play()
+	test_mouse_capture_follows_the_engine_state()
 	test_pause_menu_opens_without_router()
 	test_results_screen_renders_schema1_assessment()
 	test_disclaimers_present()
@@ -190,9 +199,9 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 
 
 func test_menu_lists_clear_the_controls_hint() -> void:
-	# The button list used to overrun its column and draw the availability line on
-	# top of the controls hint, so both were unreadable at the bottom of the
-	# screen. Assert real geometry: the last action must end above the hint band.
+	# The PLAY list used to overrun its column and draw the availability line on
+	# top of the BACK row, and the whole block ran into the controls hint. Assert
+	# real geometry rather than trusting the offsets in the scene file.
 	for entry in [["res://scenes/ui/main_menu.tscn", "MenuColumn", "ControlsHint"],
 			["res://scenes/ui/play_menu.tscn", "Column", "ControlsHint"],
 			["res://scenes/ui/new_game_mode.tscn", "Column", "ControlsHint"],
@@ -202,13 +211,20 @@ func test_menu_lists_clear_the_controls_hint() -> void:
 		await process_frame
 		var column := scene.get_node(entry[1]) as Control
 		var hint := scene.get_node(entry[2]) as Control
+		var hint_top := hint.get_global_rect().position.y
 		var last_bottom := column.get_global_rect().position.y
 		for child in column.get_children():
-			if child is Button:
+			if child is Control:
 				var rect := (child as Control).get_global_rect()
 				last_bottom = maxf(last_bottom, rect.position.y + rect.size.y)
-		_check(last_bottom <= hint.get_global_rect().position.y,
-			"%s keeps its actions clear of the controls hint" % entry[0])
+		_check(last_bottom <= hint_top,
+			"%s keeps its content clear of the controls hint" % entry[0])
+		if entry[0].ends_with("play_menu.tscn"):
+			var footer := scene.get_node("Availability") as Control
+			var footer_rect := footer.get_global_rect()
+			_check(footer_rect.position.y >= last_bottom
+				and footer_rect.position.y + footer_rect.size.y <= hint_top,
+				"PLAY menu footer line sits between the list and the controls hint")
 		scene.free()
 
 
@@ -223,11 +239,57 @@ func test_play_menu_contract() -> void:
 	_check(actual == expected, "PLAY menu exposes the required options and BACK control")
 	_check(play.get_node("Column/NewGame").has_focus(),
 		"PLAY menu focuses NEW GAME when no saved practice is available")
+	var unavailable_focusable := 0
+	for name in ["Multiplayer", "PpsArena", "Online"]:
+		var row := play.get_node("Column/" + name) as Button
+		if not row.disabled or row.focus_mode != Control.FOCUS_NONE:
+			unavailable_focusable += 1
 	_check(play.get_node("Column/Multiplayer").disabled
 		and play.get_node("Column/PpsArena").disabled
 		and play.get_node("Column/Online").disabled,
 		"unavailable network entries are visible but not falsely interactive")
+	_check(unavailable_focusable == 0,
+		"unavailable entries are skipped by keyboard navigation instead of taking the selection")
 	play.free()
+
+
+func test_secondary_controls_keep_their_own_width() -> void:
+	# BACK is a secondary action. Stretched to the width of the option list it
+	# reads as a third, equal choice and its plate runs to the right edge.
+	for path in ["res://scenes/ui/play_menu.tscn",
+			"res://scenes/ui/new_game_mode.tscn",
+			"res://scenes/ui/save_slot_create.tscn"]:
+		var scene := (load(path) as PackedScene).instantiate()
+		root.add_child(scene)
+		await process_frame
+		var back := scene.get_node("Column/Back") as Button
+		_check(back.size.x <= back.custom_minimum_size.x + 1.0,
+			"%s keeps BACK at its own width" % path)
+		scene.free()
+
+
+func test_unavailable_rows_leave_the_selection_order() -> void:
+	var mode_scene := (load("res://scenes/ui/new_game_mode.tscn") as PackedScene).instantiate()
+	root.add_child(mode_scene)
+	await process_frame
+	var locum := mode_scene.get_node("Column/Locum") as Button
+	_check(locum.disabled and locum.focus_mode == Control.FOCUS_NONE,
+		"LOCUM is skipped by the keyboard while no career pharmacy exists")
+	var career := mode_scene.get_node("Column/Career") as Button
+	_check(root.gui_get_focus_owner() == career,
+		"NEW GAME puts the selection on CAREER MODE, never on LOCUM")
+	mode_scene.free()
+
+
+func test_career_name_field_accepts_enter() -> void:
+	var scene := (load("res://scenes/ui/save_slot_create.tscn") as PackedScene).instantiate()
+	root.add_child(scene)
+	await process_frame
+	var field := scene.get_node("Column/CareerName") as LineEdit
+	_check(field != null
+		and not field.get_signal_connection_list("text_submitted").is_empty(),
+		"ENTER in the career name field accepts the typed name")
+	scene.free()
 
 
 func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
@@ -259,7 +321,9 @@ func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
 				disconnected.append("%s:%s" % [path, node.name])
 			if node is BaseButton:
 				var button := node as BaseButton
-				if button.focus_mode == Control.FOCUS_NONE:
+				# A disabled control is deliberately out of the keyboard order: focus
+				# must not stop on a row the player cannot enter.
+				if not button.disabled and button.focus_mode == Control.FOCUS_NONE:
 					disconnected.append("%s:%s (not keyboard-focusable)" % [path, node.name])
 				if button.get_combined_minimum_size().y < 44.0:
 					undersized.append("%s:%s" % [path, node.name])
@@ -445,6 +509,138 @@ func test_hud_contract() -> void:
 	_check(hud.has_method("set_perspective"), "HUD updates perspective control")
 	_check(hud.has_signal("perspective_requested"), "HUD exposes perspective control")
 	hud.free()
+
+
+func test_hud_legend_lists_every_binding() -> void:
+	var packed := load("res://scenes/ui/hud.tscn") as PackedScene
+	var hud := packed.instantiate()
+	root.add_child(hud)
+	var panel := hud.get_node("Root/ControlsPanel") as Control
+	var rows := panel.find_children("*", "Label", true, false)
+	var legend := ""
+	for row in rows:
+		legend += (row as Label).text + "\n"
+	# One clipped line cannot hold every binding, so the legend has to wrap onto
+	# rows; a subset is worse than nothing because the player assumes the rest do
+	# not exist.
+	_check(rows.size() >= 2, "the controls legend wraps instead of clipping")
+	# Jump is deliberately off in this scene (jump_velocity 0), so the legend must
+	# not advertise it: a binding listed but dead is worse than one omitted.
+	for key in ["W A S D", "Mouse", "Shift", "Wheel", "Q", "P", "V", "C", "R", "Esc"]:
+		_check(key in legend, "the controls legend names the %s binding" % key)
+	_check("Sit" in legend and "Stand" in legend,
+		"the controls legend says how to sit down and get up")
+	_check(not ("Jump" in legend) and not ("Space" in legend),
+		"the controls legend does not advertise the disabled jump")
+	hud.free()
+
+
+func test_patient_console_is_a_compact_card() -> void:
+	# The panel used to be anchored from 44% of the width to the right edge and from
+	# the top edge to the bottom edge, on the default theme: a white wall with two
+	# lines of invisible text in it. It is a card now, and a card has a width.
+	var console := CanvasLayer.new()
+	console.set_script(load("res://scripts/ui/patient_console.gd"))
+	root.add_child(console)
+	await process_frame
+	await process_frame
+	var panel := console.get_node_or_null("Root/Panel") as PanelContainer
+	_check(panel != null, "the patient console builds a single card")
+	if panel == null:
+		console.free()
+		return
+	_check(not console.visible, "the console does not cover the room until it is opened")
+	_check(panel.size.x <= 420.0 and panel.size.x >= 320.0,
+		"the card is card-width (%.0f px), not a wall" % panel.size.x)
+	# Anchored to the vertical centre, so its height is its content's height.
+	_check(is_equal_approx(panel.anchor_top, panel.anchor_bottom),
+		"the card is content-sized and centred, not full height")
+	_check(panel.size.y < 520.0,
+		"the reception card is small (%.0f px tall)" % panel.size.y)
+	var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	_check(style != null and style.corner_radius_top_left >= 12
+		and style.border_color.a > 0.2,
+		"the card is rounded with a visible keyline")
+	_check(style != null and style.border_width_left >= 3,
+		"the card carries a gold spine on its leading edge")
+	_check(console.get_node_or_null("Root/Scrim") != null,
+		"a vignette sits behind the card so pale shelving cannot wash out the text")
+	_check(console.get_node_or_null("Root/Panel/Margin/Column/Header/Titles/Eyebrow") != null,
+		"the card labels its own mode")
+	var call_button := console.get_node_or_null(
+		"Root/Panel/Margin/Column/Reception/Call") as Button
+	_check(call_button != null and call_button.get_combined_minimum_size().y >= 44.0,
+		"the call button keeps the 44 px target")
+	console.free()
+
+
+func test_music_starts_with_the_first_screen() -> void:
+	# The bed is one autoload, so it starts before any screen asks for it and
+	# survives scene changes without restarting its loop.
+	var path := "res://scripts/audio/music_director.gd"
+	_check(ResourceLoader.exists(path), "the music director script exists")
+	var source := FileAccess.get_file_as_string(path)
+	var project := FileAccess.get_file_as_string("res://project.godot")
+	_check('Music="*res://scripts/audio/music_director.gd"' in project,
+		"the music director is registered as an autoload")
+	_check("func _ready()" in source and "_play()" in source,
+		"the director starts the theme itself, not the first menu")
+	_check("res://scenes/gameplay/" in source,
+		"the theme stops in gameplay, where the GDD forbids music")
+	# A single track would still be a soundtrack; three supplied pieces need the
+	# list, and the list is what "add this song too" becomes.
+	_check("func load_tracks()" in source and "_on_finished" in source,
+		"the soundtrack is a playlist that advances on each finished track")
+	_check("names.sort()" in source,
+		"the playlist order is deterministic, not the folder's listing order")
+	_check(DirAccess.dir_exists_absolute("res://assets/audio/music"),
+		"the music folder exists, so a delivered track has a home")
+	_check("push_warning" in source,
+		"a missing track warns instead of failing the boot")
+
+
+func test_play_scene_starts_the_pharmacist_behind_the_counter() -> void:
+	var play := FileAccess.get_file_as_string("res://scenes/gameplay/pharmacy_play.tscn")
+	var env := FileAccess.get_file_as_string("res://scenes/environment/pharmacy_environment.tscn")
+	_check('default_spawn_id = "behind counter"' in play,
+		"the play scene starts the player behind the counter")
+	_check('start_spawn_id = "behind counter"' in play,
+		"the player rig agrees with the scene's spawn id")
+	_check('metadata/spawn_id = "behind counter"' in env,
+		"the environment defines the behind-counter spawn the scene asks for")
+	var project := FileAccess.get_file_as_string("res://project.godot")
+	var at := project.find("camera_reset={")
+	var reset_block := project.substr(at, 500) if at >= 0 else ""
+	# C was bound to both shoulder swap and camera reset, so reset never fired.
+	_check('"physical_keycode":82' in reset_block,
+		"camera reset is bound to R and no longer collides with shoulder swap")
+
+
+func test_escape_is_owned_by_one_node_in_play() -> void:
+	var session := FileAccess.get_file_as_string("res://scripts/gameplay/play_session.gd")
+	var settings := FileAccess.get_file_as_string("res://scripts/ui/player_settings.gd")
+	var pause := FileAccess.get_file_as_string("res://scripts/ui/pause_menu.gd")
+	# The defect: no play-scene script read "pause", so Escape did nothing, while
+	# the settings overlay claimed the key for an unrelated panel.
+	_check('is_action_pressed("pause")' in session and "_route_escape" in session,
+		"the play scene routes Escape to the pause menu")
+	_check('if visible and event.is_action_pressed("pause")' in settings,
+		"the settings overlay only claims Escape while it is open")
+	_check("func is_open()" in pause, "the pause menu reports whether it is open")
+	_check('settings_requested' in pause and 'func _on_pause_settings_requested' in session,
+		"the pause menu hands the settings overlay its camera state")
+
+
+func test_mouse_capture_follows_the_engine_state() -> void:
+	var router := FileAccess.get_file_as_string("res://scripts/player/input_router.gd")
+	# The defect: a local flag said "captured" while the engine had released the
+	# cursor, so look input was swallowed and the first click did nothing.
+	_check("Input.mouse_mode == Input.MOUSE_MODE_CAPTURED" in router,
+		"mouse look asks the engine whether the cursor is captured")
+	_check("if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:" in router,
+		"a click with the cursor loose takes it back instead of being eaten")
+	_check("NOTIFICATION_WM_WINDOW_FOCUS_IN" in router,
+		"returning to the window reclaims the cursor")
 
 
 func test_pause_menu_opens_without_router() -> void:

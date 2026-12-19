@@ -150,6 +150,24 @@ Existing project input mappings were extended, not replaced: `jump`, `zoom_in`,
 `zoom_out`, `camera_reset` and `camera_shoulder` were added; every pre-existing
 action is untouched.
 
+Bindings, as shipped: **W A S D** walk, **mouse** look, **Shift** run, **wheel**
+zoom, **E** use (and sit at / stand from a seat), **Q** carry, **P** patient
+console, **V** first/third person, **C** swap shoulder, **R** reset the view,
+**Escape** pause. `camera_reset` was originally on **C** as well, so pressing C
+swapped the shoulder and then immediately recentred it — indistinguishable from
+doing nothing. It is on **R** now; `Space` is bound but jump is off in this
+scene, so the HUD legend omits it rather than advertising a dead key.
+
+### 4.0.1 Cursor capture
+
+The cursor is captured by `InputRouter.capture_mouse()` and released by whoever
+opens an overlay. `mouse_captured` is re-derived from `Input.mouse_mode` every
+frame instead of being trusted: a menu can release the cursor through the engine
+without telling the router, and a stale `true` silently swallows look input — the
+mouse moves, the camera does not. For the same reason, a left click while the
+cursor is loose recaptures it instead of firing an interaction, and regaining
+window focus recaptures when no overlay is open.
+
 ### 4.1 Settings
 
 `scripts/ui/player_settings.gd` binds three controls — mouse sensitivity

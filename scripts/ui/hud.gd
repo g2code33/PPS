@@ -36,8 +36,10 @@ func _style_controls() -> void:
 	_objective_text.add_theme_color_override("font_color", Color(0.94, 0.95, 0.91, 1))
 	$Root/ObjectivePanel/ObjectiveRow/ObjectiveTag.add_theme_color_override(
 		"font_color", Color(0.94, 0.76, 0.30, 1))
-	$Root/ControlsPanel/Controls.add_theme_color_override(
-		"font_color", Color(0.91, 0.95, 0.93, 1))
+	# The legend is several labels now (one per row); colour them all.
+	for row in _controls_panel.find_children("*", "Label", true, false):
+		(row as Label).add_theme_color_override(
+			"font_color", Color(0.91, 0.95, 0.93, 1))
 
 
 func set_perspective(first_person: bool) -> void:

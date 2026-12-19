@@ -20,7 +20,6 @@ const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
-	MenuStyle.style_button(_new_game, $AudioKit)
 	_refresh_availability()
 	_new_game.grab_focus()
 	MenuStyle.fade_in(self)
@@ -37,17 +36,30 @@ func _refresh_availability() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(ENC_CFG) == OK:
 		has_save = has_save or str(cfg.get_value("encounter", "scenario_id", "")) != ""
-	_continue.disabled = not has_save
-	_continue.tooltip_text = "Resume the most recent saved practice." if has_save \
-		else "No saved practice is available yet."
-	$Column/Multiplayer.disabled = true
-	$Column/PpsArena.disabled = true
-	$Column/Online.disabled = true
-	$Column/Multiplayer.tooltip_text = "Multiplayer systems are not connected yet."
-	$Column/PpsArena.tooltip_text = "PPS Arena systems are not connected yet."
-	$Column/Online.tooltip_text = "Online systems are not connected yet."
-	_availability.text = "NETWORK FEATURES COMING LATER  ·  NEW GAME IS AVAILABLE NOW" \
-		if not has_save else "SELECT CONTINUE TO RETURN TO YOUR LAST PRACTICE"
+	# Unavailable rows stay visible for discoverability, but they leave the
+	# selection order: a row the player cannot enter must not collect the gold
+	# keyline or stop the arrow keys on its way past.
+	_set_row_availability(_continue, has_save,
+		"Resume the most recent saved practice.", "No saved practice is available yet.")
+	_set_row_availability($Column/Multiplayer, false,
+		"Multiplayer systems are not connected yet.", "")
+	_set_row_availability($Column/PpsArena, false,
+		"PPS Arena systems are not connected yet.", "")
+	_set_row_availability($Column/Online, false,
+		"Online systems are not connected yet.", "")
+	_availability.text = ("CONTINUE RESUMES YOUR LAST PRACTICE" if has_save
+		else "NEW GAME IS AVAILABLE NOW") \
+		+ "  ·  MULTIPLAYER, ARENA AND ONLINE COME LATER"
+
+
+## A row is only a selection target when it can actually be entered. Keyboard and
+## pointer both honour focus_mode, so an unavailable row is skipped instead of
+## wearing the gold keyline and swallowing Enter.
+func _set_row_availability(row: Button, available: bool,
+		available_tip: String, unavailable_tip: String) -> void:
+	row.disabled = not available
+	row.focus_mode = Control.FOCUS_ALL if available else Control.FOCUS_NONE
+	row.tooltip_text = available_tip if available else unavailable_tip
 
 
 func _go(path: String) -> void:

@@ -9,9 +9,9 @@ extends Node3D
 ## exported GLB is left visibly empty and named in `blocked_slots()`.
 ##
 ## It also owns the one piece of behaviour the brief asks for that neither the
-## actor nor the session can own by itself: **who is next**. Patients arrive, take
-## a place in the waiting area, wait their turn, are called, are served, and leave
-## — one at a time, in a fixed order, with no randomness.
+## actor nor the session can own by itself: **who is next**. A customer walks in
+## through the shopfront, comes to the counter, is served, and leaves by the same
+## door — one at a time, in a fixed order, with no randomness.
 ##
 ## Why one at a time and in a fixed order
 ## --------------------------------------
@@ -47,13 +47,28 @@ const ENCOUNTER_CONTEXT_SCRIPT := preload("res://scripts/gameplay/encounter_cont
 @export var waiting_slot: StringName = &"CharSlot_PATIENT_ADULT_M"
 ## Where a patient stands to be served. The at-counter marker.
 @export var counter_slot: StringName = &"CharSlot_PATIENT_ADULT_F"
-## Where patients walk out to. The room's doorway marker.
-@export var exit_slot: StringName = &"PlayerSpawn_SP04"
+## Where a called patient first appears: the doorway, so they walk in from the
+## street and come to the counter instead of materialising at it.
+@export var entrance_slot: StringName = &"PlayerSpawn_SP01"
+## False puts the patient straight at the counter, for any scene that wants a
+## customer already in place rather than walking in.
+@export var enter_through_door: bool = true
+## Where patients walk out to. The same doorway, so the shop empties the way it
+## filled. (This used to point at the clinical-room marker, which walked people
+## out through the back wall.)
+@export var exit_slot: StringName = &"PlayerSpawn_SP01"
 ## Node3D the patient faces while at the counter. The player rig if empty.
 @export var counter_speaker_path: NodePath = NodePath("../../Player")
 ## Call the next patient as soon as the current one leaves. Off lets the caller
 ## drive `call_next()` from a UI ("Ready for the next patient").
 @export var auto_advance: bool = true
+## Call the first patient without being asked. The shop has a customer in it from
+## the moment the shift starts; waiting for the student to press P left an empty
+## counter, which is not what a pharmacy looks like.
+@export var auto_greet: bool = true
+## Seconds before that first patient is called, so the door animation and the
+## room have a beat to settle.
+@export var first_call_delay: float = 1.5
 ## Seconds between a patient leaving and the next being called. Not a game timer;
 ## the pause is so the doorway is not occupied by two people at once.
 @export var between_patients: float = 1.0
@@ -72,7 +87,10 @@ var _current: Node = null
 var _cooldown: float = 0.0
 var _slots: Dictionary = {}
 var _counter_point: Vector3 = Vector3.ZERO
+var _entrance_point: Vector3 = Vector3.ZERO
+var _has_entrance: bool = false
 var _exit_point: Vector3 = Vector3.ZERO
+var _greet_countdown: float = -1.0
 var _speaker: Node3D = null
 var encounter_context: RefCounted = null
 
@@ -83,7 +101,17 @@ func _ready() -> void:
 	if _speaker == null:
 		push_warning("PatientSpawner: no counter speaker; patients will not turn to face anyone")
 	_counter_point = _slot_position(counter_slot, Vector3.ZERO)
-	_exit_point = _slot_position(exit_slot, Vector3(0.0, 0.0, 4.0))
+	# The door is a player spawn marker, not a CharSlot, so it is looked up by
+	# name under the same root rather than through the slot dictionary.
+	var door := _marker_node(entrance_slot)
+	_has_entrance = door != null
+	if door != null:
+		_entrance_point = door.global_position
+		_exit_point = _entrance_point
+	else:
+		# No doorway in this scene: fall back to the waiting area for arrivals and
+		# a point out past the shopfront for departures.
+		_exit_point = _marker_position(exit_slot, Vector3(0.0, 0.0, 4.0))
 	if _slots.is_empty():
 		push_warning("PatientSpawner: no CharSlot markers found under %s" % str(slots_root))
 	encounter_context = ENCOUNTER_CONTEXT_SCRIPT.load_selected()
@@ -101,12 +129,18 @@ func _ready() -> void:
 	if console != null and console.has_method("bind"):
 		console.call("bind", self)
 	stage_all()
-	# The first patient is already standing in the waiting area; the student calls
-	# them over. Calling automatically would start a conversation the student has
-	# not walked up to.
+	# The first customer is called by the shop, not by the student: they walk in
+	# and come to the counter. The student calls *the next* one, once this
+	# conversation is over.
+	if auto_greet:
+		_greet_countdown = maxf(0.0, first_call_delay)
 
 
 func _process(delta: float) -> void:
+	if _greet_countdown > 0.0:
+		_greet_countdown = maxf(0.0, _greet_countdown - delta)
+		if _greet_countdown == 0.0 and _current == null:
+			call_next()
 	if _cooldown > 0.0:
 		_cooldown = maxf(0.0, _cooldown - delta)
 		if _cooldown == 0.0 and auto_advance:
@@ -132,6 +166,28 @@ func _scan_slots() -> void:
 	for child in root.get_children():
 		if child is Node3D and String(child.name).begins_with("CharSlot_"):
 			_slots[String(child.name)] = child
+
+
+## Where a called patient first appears. The doorway by default; the waiting
+## area when the door is not wanted or not present.
+func _arrival_point() -> Vector3:
+	if enter_through_door and _has_entrance:
+		return _entrance_point
+	return _slot_position(waiting_slot, Vector3.ZERO)
+
+
+## Any marker under the slots root by node name, `CharSlot_*` or not. The door is
+## a player spawn marker, so it is not in the `CharSlot_*` dictionary.
+func _marker_node(marker_name: StringName) -> Node3D:
+	var root := get_node_or_null(slots_root)
+	if root == null:
+		return null
+	return root.get_node_or_null(String(marker_name)) as Node3D
+
+
+func _marker_position(marker_name: StringName, fallback: Vector3) -> Vector3:
+	var node := _marker_node(marker_name)
+	return node.global_position if node != null else fallback
 
 
 func _slot_position(slot: StringName, fallback: Vector3) -> Vector3:
@@ -271,8 +327,8 @@ func _make_session(doc: Dictionary, visible_now: bool) -> Node:
 
 # --- queue ------------------------------------------------------------------
 
-## Bring the next waiting patient to the counter. Returns false when there is
-## nobody left, or when a consultation is already in progress.
+## Walk the next customer in from the door and send them to the counter. Returns
+## false when there is nobody left, or when a consultation is already in progress.
 func call_next() -> bool:
 	if _current != null:
 		return false
@@ -281,14 +337,17 @@ func call_next() -> bool:
 		queue_finished.emit()
 		return false
 	var session: Node = sessions[_queue_index]
+	var start_point := _arrival_point()
+	# Appear at the door, then walk: the same straight-line steering the actor
+	# already uses for the counter, so no new movement code and no teleport.
 	var view: Node3D = session.get_parent() as Node3D
 	if view != null:
 		view.visible = true
-		view.global_position = _slot_position(waiting_slot, Vector3.ZERO)
-	session.set("wait_point", _slot_position(waiting_slot, Vector3.ZERO))
+		view.global_position = start_point
+	session.set("wait_point", start_point)
 	session.set("counter_point", _counter_point)
 	session.set("exit_point", _exit_point)
-	session.call("place_waiting", _slot_position(waiting_slot, Vector3.ZERO))
+	session.call("place_waiting", start_point)
 	var ok: bool = session.call("call_to_counter")
 	if ok:
 		_current = session

@@ -324,7 +324,7 @@ text = "Controls"
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "W A S D     MOVE\nMOUSE       LOOK\nSHIFT       SPRINT\nE           INTERACT\nV           CAMERA VIEW\nC           SHOULDER\nESC         BACK / PAUSE"
+text = "W A S D     WALK\nMOUSE       LOOK\nSHIFT       RUN\nWHEEL       ZOOM\nE           USE / SIT / STAND\nQ           CARRY\nP           PATIENTS\nV           VIEW\nC           SHOULDER\nR           RESET VIEW\nESC         MENU / BACK"
 autowrap_mode = 2
 
 [connection signal="pressed" from="SafeArea/Column/Header/Back" to="." method="_on_back_pressed"]
