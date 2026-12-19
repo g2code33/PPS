@@ -42,6 +42,11 @@ extends Node
 ## folder what is there instead of insisting on a name a deliverer may not have
 ## used.
 const MUSIC_DIR := "res://assets/audio/music"
+## Played only when the folder above holds no supplied track. Holds the generated
+## `menu_theme.ogg` from tools/audio/generate_music.py, so the game is not silent
+## while the licensed soundtrack is on its way — and so a supplied track, dropped
+## in the folder above, immediately takes over without any code change.
+const FALLBACK_DIR := "res://assets/audio/music/fallback"
 ## Tried first, in this order, before the rest of the folder. `menu_theme` is the
 ## conventional name for "the one track", kept so a single-file delivery still
 ## plays first.
@@ -91,8 +96,8 @@ func _ready() -> void:
 	add_child(_music_player)
 	_tracks = load_tracks()
 	if _tracks.is_empty():
-		push_warning("MusicDirector: no importable track in %s; running without music."
-			% MUSIC_DIR)
+		push_warning("MusicDirector: no importable track in %s or %s; running without music."
+			% [MUSIC_DIR, FALLBACK_DIR])
 		return
 	# The first screen is already up by the time an autoload is ready, so this is
 	# "when the game starts", not "when the splash finishes".
@@ -101,31 +106,42 @@ func _ready() -> void:
 
 # --- playlist ---------------------------------------------------------------
 
-## Every importable track in the folder, preferred names first, then the rest in
-## alphabetical order. Alphabetical rather than discovery order because the folder
-## listing is not guaranteed to be stable between platforms.
+## The supplied tracks, or — when there are none — the generated fallback. A
+## delivery dropped into the folder always wins; the fallback never plays over it.
 func load_tracks() -> Array[AudioStream]:
+	var supplied := _scan(MUSIC_DIR)
+	if not supplied.is_empty():
+		return supplied
+	return _scan(FALLBACK_DIR)
+
+
+## Every importable track in one folder, preferred names first, then the rest in
+## alphabetical order. Alphabetical rather than discovery order because a folder
+## listing is not guaranteed to be stable between platforms.
+func _scan(folder: String) -> Array[AudioStream]:
 	var found: Array[AudioStream] = []
 	var seen := {}
 	for file_name in PREFERRED_NAMES:
-		_add_track(found, seen, file_name)
-	var dir := DirAccess.open(MUSIC_DIR)
+		_add_track(found, seen, folder, file_name)
+	var dir := DirAccess.open(folder)
 	if dir != null:
 		var names := dir.get_files()
 		names.sort()
 		for raw_name in names:
 			# An exported build also lists import sidecars.
-			_add_track(found, seen, raw_name.trim_suffix(".import").trim_suffix(".remap"))
+			_add_track(found, seen, folder,
+				raw_name.trim_suffix(".import").trim_suffix(".remap"))
 	return found
 
 
-func _add_track(into: Array[AudioStream], seen: Dictionary, file_name: String) -> void:
+func _add_track(into: Array[AudioStream], seen: Dictionary, folder: String,
+		file_name: String) -> void:
 	if file_name == "" or seen.has(file_name):
 		return
 	seen[file_name] = true
 	if not (file_name.get_extension().to_lower() in TRACK_EXTENSIONS):
 		return
-	var path := "%s/%s" % [MUSIC_DIR, file_name]
+	var path := "%s/%s" % [folder, file_name]
 	if not ResourceLoader.exists(path):
 		return
 	var stream := load(path) as AudioStream

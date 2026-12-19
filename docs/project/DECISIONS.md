@@ -284,5 +284,55 @@ its room ambience.
   Settings yet; adding one is a settings-screen change, not an audio change.
 - No track committed means silence plus one log warning, never a crash or a boot
   failure (ADR-005 still forbids standing in a placeholder asset).
+- **Amended (2026-12-19).** "No track committed" was true of supplied music only and
+  turned the first screen silent, which is a bug and not a licence. A *generated*
+  theme now lives in `assets/audio/music/fallback/`, written by
+  `tools/audio/generate_music.py`, and the loader reads the top folder first and the
+  fallback folder only when the top folder is empty. A supplied track therefore
+  wins with no code change, and the fallback is not a placeholder in the ADR-005
+  sense: it is a finished 30 s composition that is replaced when better music
+  arrives.
 - `tools/player/check_gdscript_refs.py` treats `_music_player` as an engine object,
   because its `stop()` is Godot's, not `Openable.stop()`.
+
+---
+
+## ADR-015 — Dialogue is spoken by the operating system, one line at a time
+**Status:** Accepted · post-Phase 2
+
+**Context.** The pharmacist and the patient were on-screen text only, and a
+consultation read in silence is the wrong skill model: the game teaches talking to
+people, and a student who only reads never practises hearing a complaint, a
+qualifier, or a refusal. The requirement is now explicit — both speakers must be
+*heard*, and the voices must be distinguishable.
+
+**Decision.** One autoload, `Speech` (`scripts/audio/speech.gd`), speaks the
+dialogue through `DisplayServer.tts_*`. Two speakers are mapped to different
+installed voices, with pitch/rate differences (0.88/0.98 vs 1.18/1.04) when the
+machine has only one. Lines are queued one at a time; a new question interrupts the
+previous exchange, the patient's answer never interrupts its own question.
+`PatientConsole` speaks the opening line, the pharmacist's question and the
+patient's answer, and calls `Speech.stop()` on close, dismiss and scene teardown.
+
+**Why not recorded voice acting.** The patient's lines are generated from scenario
+data, so no fixed script exists to record; adding a scenario would otherwise mean an
+actor. A corpus of two voices is also a licence negotiation and hundreds of
+megabytes for lines that change with the content.
+
+**Why the mixer is read from the bus.** OS speech bypasses Godot's audio buses
+entirely. If `Speech` did not read the Master bus, Mute would silence the game and
+leave the patient talking. Bus volume is therefore the single source of truth for
+"is the game silent", and no second copy of `pps_ui_settings.cfg` is parsed.
+
+**Consequences.**
+- A machine with no synthesiser (headless CI, Linux without speech-dispatcher) gets
+  one warning and no voice. Every line remains in the transcript, so nothing about
+  the case is lost — voice is additive, never the only channel (WCAG 1.2.1).
+- Speech is not recorded, not lip-synced (the patient models have no mouth rig) and
+  does not duck Music or Ambience: those bus volumes are tweened by
+  `music_director.gd`, and a second writer is how a bus ends up stuck loud or stuck
+  silent.
+- A watchdog advances the queue if a backend never reports completion, so one
+  stalled line cannot make both speakers mute for the rest of the session.
+- ADR-004 gains a second exception, and it is the same kind as the first: state that
+  outlives every scene and has more than one consumer.

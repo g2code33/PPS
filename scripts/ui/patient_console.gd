@@ -102,6 +102,12 @@ var _buttons: Array[Button] = []
 var _blocked: Array[String] = []
 
 
+func _exit_tree() -> void:
+	# The scene is being replaced (menu, results, quit). Speech is an autoload and
+	# would otherwise finish the line into the next screen.
+	Speech.stop()
+
+
 func _ready() -> void:
 	layer = 6
 	_build()
@@ -314,7 +320,7 @@ func _build_header() -> Control:
 	_close_icon = Button.new()
 	_close_icon.name = "Close"
 	_close_icon.text = "×"
-	_close_icon.tooltip_text = "Close the panel (Esc)"
+	_close_icon.tooltip_text = "Close the panel (P)"
 	_close_icon.custom_minimum_size = Vector2(44.0, 44.0)
 	_close_icon.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	_close_icon.pressed.connect(func() -> void: dismiss())
@@ -470,6 +476,7 @@ func _pop_in() -> void:
 
 func dismiss() -> void:
 	visible = false
+	Speech.stop()
 	if _input_router != null and _input_router.has_method("capture_mouse"):
 		_input_router.call("capture_mouse")
 
@@ -521,8 +528,11 @@ func open(session: Node) -> void:
 	var doc: Dictionary = engine.get("scenario") as Dictionary
 	var patient: Dictionary = doc.get("patient", {})
 	_patient_name.text = str(patient.get("display_name", "Patient"))
-	_complaint.text = "“%s”" % str(doc.get("opening_line",
-		doc.get("presenting_complaint", "")))
+	var opening := str(doc.get("opening_line", doc.get("presenting_complaint", "")))
+	_complaint.text = "“%s”" % opening
+	# The patient is heard before they are read: the first line of every case is
+	# spoken as the card arrives.
+	Speech.patient_says(opening, true)
 	_clear_transcript()
 	_rebuild_questions()
 	_free_edit.text = ""
@@ -534,7 +544,7 @@ func open(session: Node) -> void:
 	_free_row.visible = true
 	_hint.visible = true
 	_close_button.visible = true
-	_footer_hint.text = "Esc or P to close  ·  the consultation keeps running"
+	_footer_hint.text = "P to close  ·  the consultation keeps running"
 	visible = true
 	_pop_in()
 	_reception.visible = false
@@ -545,6 +555,9 @@ func open(session: Node) -> void:
 ## Close the console without affecting the session.
 func close() -> void:
 	_session = null
+	# A closed card that keeps talking is the exact complaint this feature is
+	# meant to answer, so the voice stops with the panel.
+	Speech.stop()
 	_clear_transcript()
 	_show_reception()
 
@@ -572,7 +585,7 @@ func _show_reception() -> void:
 	_free_row.visible = false
 	_hint.visible = false
 	_close_button.visible = false
-	_footer_hint.text = "Esc or P to close"
+	_footer_hint.text = "P to close"
 	_clear_transcript()
 	_refresh_reception()
 
@@ -620,6 +633,8 @@ func _on_call_pressed() -> void:
 	var ok: bool = _spawner.call("call_next")
 	if not ok:
 		_refresh_reception()
+		return
+	Speech.pharmacist_says("Next patient, please.")
 
 
 ## True while a consultation is on screen.
@@ -637,8 +652,17 @@ func ask(intent_id: String, free_text: String = "") -> void:
 	var turn: Dictionary = _session.call("ask", intent_id, free_text)
 	if not bool(turn.get("spoken", false)):
 		return
+	# Two voices, in order: what the pharmacist said, then what the patient
+	# answered. The question is spoken with `interrupt` so a new question starts a
+	# new exchange instead of queueing behind the answer to the last one.
+	var asked := free_text.strip_edges()
+	if asked == "":
+		asked = _utterance_for(intent_id)
+	Speech.pharmacist_says(asked, true)
 	_append_student_line(intent_id, free_text)
-	_append_patient_line(str(turn.get("text", "")), bool(turn.get("disclosed_new", false)))
+	var answer := str(turn.get("text", ""))
+	Speech.patient_says(answer, false)
+	_append_patient_line(answer, bool(turn.get("disclosed_new", false)))
 	_rebuild_questions()
 	_refresh_status()
 
@@ -822,8 +846,3 @@ func _release_mouse() -> void:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed("ui_cancel"):
-		# The patient session remains active; hiding the panel never discards it.
-		dismiss()
-		get_viewport().set_input_as_handled()

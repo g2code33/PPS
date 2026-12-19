@@ -86,13 +86,10 @@ func bind(router: Node, camera_rig: Node = null) -> void:
 	_apply_camera_preferences()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	# Escape only closes this panel. Opening it is the pause menu's job: two nodes
-	# racing for the same key meant Escape opened whichever handler ran first,
-	# which is how it ended up doing nothing the player expected.
-	if visible and event.is_action_pressed("pause"):
-		close()
-		get_viewport().set_input_as_handled()
+# Escape is deliberately not handled here. PlaySession owns the key for the whole
+# scene: it closes this overlay *and* reopens the pause menu behind it, which is the
+# step a local handler cannot take because it would have to mark the event handled
+# to stop the pause menu from also acting on it.
 
 
 func open() -> void:

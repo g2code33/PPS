@@ -57,6 +57,9 @@ func _run_tests() -> void:
 	test_hud_contract()
 	test_hud_legend_lists_every_binding()
 	await test_patient_console_is_a_compact_card()
+	test_the_third_person_camera_is_reachable_and_never_inside_the_body()
+	test_the_generated_theme_plays_until_a_supplied_one_lands()
+	test_dialogue_is_spoken_in_two_voices_and_stops_with_the_card()
 	test_music_starts_with_the_first_screen()
 	test_play_scene_starts_the_pharmacist_behind_the_counter()
 	test_escape_is_owned_by_one_node_in_play()
@@ -574,6 +577,94 @@ func test_patient_console_is_a_compact_card() -> void:
 	console.free()
 
 
+func test_the_third_person_camera_is_reachable_and_never_inside_the_body() -> void:
+	# "Which button does that" is a UI bug in its own right: the legend said "View".
+	var hud := FileAccess.get_file_as_string("res://scenes/ui/hud.tscn")
+	_check("V  1st/3rd" in hud, "the legend spells V out as first/third person")
+	var project := FileAccess.get_file_as_string("res://project.godot")
+	var at := project.find("toggle_perspective={")
+	var block := project.substr(at, 400) if at >= 0 else ""
+	_check('"physical_keycode":86' in block, "V is bound to the perspective toggle")
+	var rig := FileAccess.get_file_as_string("res://scripts/player/camera_rig.gd")
+	var player := FileAccess.get_file_as_string("res://scripts/player/player.gd")
+	_check("func toggle_perspective()" in rig and "perspective_changed.emit" in rig,
+		"the rig owns the switch and announces it")
+	_check("perspective_toggled.connect" in player,
+		"the router's V signal reaches the rig")
+	_check("boom_collapsed" in rig and "is_boom_collapsed" in player,
+		"a camera pushed inside the body hides the body instead of drawing its inside")
+	_check("start_first_person = false" in FileAccess.get_file_as_string(
+		"res://scenes/player/player.tscn"),
+		"the room starts in third person, so V is the way back to first")
+
+
+func test_the_generated_theme_plays_until_a_supplied_one_lands() -> void:
+	var director := FileAccess.get_file_as_string("res://scripts/audio/music_director.gd")
+	_check('const FALLBACK_DIR := "res://assets/audio/music/fallback"' in director,
+		"the fallback folder is declared, not hard-coded twice")
+	_check("var supplied := _scan(MUSIC_DIR)" in director
+		and "if not supplied.is_empty():" in director,
+		"a supplied track wins over the generated fallback")
+	var ogg := "res://assets/audio/music/fallback/menu_theme.ogg"
+	_check(FileAccess.file_exists(ogg),
+		"the generated theme is present, so the first screen is not silent")
+	_check(FileAccess.file_exists(ogg + ".import"),
+		"the theme has an import file, so a build can see it without an editor pass")
+	_check("loop=true" in FileAccess.get_file_as_string(ogg + ".import"),
+		"the fallback loops in the stream itself; it is written to join without a seam")
+
+
+func test_dialogue_is_spoken_in_two_voices_and_stops_with_the_card() -> void:
+	var path := "res://scripts/audio/speech.gd"
+	_check(ResourceLoader.exists(path), "the speech script exists")
+	var source := FileAccess.get_file_as_string(path)
+	var project := FileAccess.get_file_as_string("res://project.godot")
+	_check('Speech="*res://scripts/audio/speech.gd"' in project,
+		"speech is an autoload, so it survives the scene it is spoken in")
+	_check("DisplayServer.tts_speak" in source and "DisplayServer.tts_get_voices" in source,
+		"speech goes through the operating system's synthesiser")
+	# Two speakers must not sound alike: either two installed voices, or one voice
+	# with a pitch/rate difference.
+	var pharmacist := _speech_number(source, "SPEAKER_PHARMACIST")
+	var patient := _speech_number(source, "SPEAKER_PATIENT")
+	_check(pharmacist > 0.0 and patient > 0.0 and not is_equal_approx(pharmacist, patient),
+		"the two speakers are given different pitch values (%.2f vs %.2f)" % [pharmacist, patient])
+	_check("func stop()" in source and "tts_stop" in source,
+		"there is a way to stop talking")
+	_check("is_bus_mute" in source,
+		"speech follows the game's Mute, because OS speech bypasses the buses")
+	var console := FileAccess.get_file_as_string("res://scripts/ui/patient_console.gd")
+	_check("Speech.patient_says(opening" in console,
+		"the opening line is spoken as the card arrives")
+	_check("Speech.pharmacist_says(asked" in console and "Speech.patient_says(answer" in console,
+		"the question and the answer are spoken by their own speakers, in that order")
+	_check(console.count("Speech.stop()") >= 3,
+		"closing the card, dismissing it and leaving the scene all stop the voice")
+	# A machine with no synthesiser must go quiet, not wedge.
+	var speech: Node = load(path).new()
+	root.add_child(speech)
+	speech.call("pharmacist_says", "How can I help you today?")
+	speech.call("patient_says", "I have had a headache for three days.")
+	if bool(speech.call("has_voices")):
+		_check(int(speech.call("queued_lines")) <= 2,
+			"at most the question and its answer are queued")
+	else:
+		_check(int(speech.call("queued_lines")) == 0,
+			"no synthesiser: nothing is queued and nothing waits forever")
+	speech.call("stop")
+	_check(not bool(speech.call("is_speaking")), "stop() ends the consultation's voice")
+	speech.free()
+
+
+## First number after "KEY: " in a source file, or 0.0 when absent.
+func _speech_number(source: String, key: String) -> float:
+	var at := source.find(key + ": ")
+	if at < 0:
+		return 0.0
+	var tail := source.substr(at + key.length() + 2, 8)
+	return float(tail.split(",")[0].strip_edges())
+
+
 func test_music_starts_with_the_first_screen() -> void:
 	# The bed is one autoload, so it starts before any screen asks for it and
 	# survives scene changes without restarting its loop.
@@ -620,13 +711,27 @@ func test_escape_is_owned_by_one_node_in_play() -> void:
 	var session := FileAccess.get_file_as_string("res://scripts/gameplay/play_session.gd")
 	var settings := FileAccess.get_file_as_string("res://scripts/ui/player_settings.gd")
 	var pause := FileAccess.get_file_as_string("res://scripts/ui/pause_menu.gd")
-	# The defect: no play-scene script read "pause", so Escape did nothing, while
-	# the settings overlay claimed the key for an unrelated panel.
+	# The defect, twice over: first no play-scene script read "pause", so Escape did
+	# nothing; then four siblings (three cards and the patient console) read it
+	# unconditionally and marked it handled before the scene could. Escape has one
+	# owner again.
 	_check('is_action_pressed("pause")' in session and "_route_escape" in session,
 		"the play scene routes Escape to the pause menu")
-	_check('if visible and event.is_action_pressed("pause")' in settings,
-		"the settings overlay only claims Escape while it is open")
+	_check("func _unhandled_input" not in settings,
+		"the settings overlay leaves Escape to the one owner that can reopen the menu")
 	_check("func is_open()" in pause, "the pause menu reports whether it is open")
+	# The cards may close on Escape, but only while they are up.
+	for path in ["res://scripts/ui/inventory_panel.gd",
+			"res://scripts/ui/measurements_card.gd",
+			"res://scripts/ui/medicine_info.gd"]:
+		var card := FileAccess.get_file_as_string(path)
+		_check('if _panel.visible and event.is_action_pressed("pause")' in card,
+			"%s only claims Escape while it is open" % path.get_file())
+	# The patient card is a permanent fixture of the room, so its CanvasLayer is
+	# visible almost always; claiming Escape there would mean the menu never opens.
+	var console_source := FileAccess.get_file_as_string("res://scripts/ui/patient_console.gd")
+	_check("is_action_pressed" not in console_source,
+		"the patient card leaves Escape alone and closes on P")
 	_check('settings_requested' in pause and 'func _on_pause_settings_requested' in session,
 		"the pause menu hands the settings overlay its camera state")
 

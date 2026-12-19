@@ -33,6 +33,23 @@ done
 Keep the delivered names (spaces are fine in a Godot resource path). The loader
 sorts them alphabetically, so `GEN Z III`, `MANDY`, `SOLIDAD` play in that order.
 
+## The fallback (`fallback/`)
+
+`fallback/menu_theme.ogg` is **generated**, not supplied: eight bars at 64 BPM
+(30.0 s), Am7 – Fmaj7 – Cmaj7 – G6, 22.05 kHz mono, peak 0.72, written by
+`tools/audio/generate_music.py`:
+
+```sh
+python3 tools/audio/generate_music.py   # needs ffmpeg on PATH for the OGG step
+```
+
+It exists so the first screen is never silent while a licensed soundtrack is still
+on its way, and it is deliberately duller than a real track so nobody mistakes it
+for one. The loader prefers **this folder**: as soon as one `.ogg` / `.mp3` / `.wav`
+lands above `fallback/`, the generated theme stops being used and may be deleted.
+Its `.import` sets `loop=true` (the piece is written to loop without a seam); do not
+copy that flag onto a supplied song, which is expected to end and hand over.
+
 ## Provenance
 
 Unlike `assets/audio/original/`, which is synthesised in-repo by

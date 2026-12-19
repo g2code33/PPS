@@ -190,6 +190,24 @@ authoritative when both are supplied.
 Input handling lives in the console, not on the patient, so the patient object has
 no knowledge of the player and touch input can be added to one place later.
 
+### The lines are spoken as well as printed
+
+`Speech` (autoload, `scripts/audio/speech.gd`, ADR-015) gives each line a voice
+through the operating system's synthesiser. The console speaks on three events and
+nowhere else:
+
+| Event | Voice | Interrupts |
+| --- | --- | --- |
+| `open()` — the card arrives | patient, reading `opening_line` | yes |
+| `ask()` — a question is chosen | pharmacist, reading the question's `utterance` (or the typed text) | yes |
+| the answer that `ask()` returns | patient, reading the turn's `text` | no — it must follow the question |
+| *Call the next patient* | pharmacist, "Next patient, please." | yes |
+
+`close()`, `dismiss()` and `_exit_tree()` call `Speech.stop()`, so the talking ends
+with the card and with the scene. The transcript is painted from the same strings,
+in the same order, in the same frame: what is heard and what is read cannot drift
+apart, and a machine with no synthesiser loses only the audio.
+
 ---
 
 ## 6. What is deliberately not here
@@ -200,6 +218,7 @@ no knowledge of the player and touch input can be added to one place later.
 | Final assessment / scoring | Excluded by the brief for this phase |
 | `summary()` returning a score | `summary()` returns bookkeeping only — facts disclosed, required facts missing, danger signs screened, rapport. No score, no grade. Asserted by test |
 | Generative dialogue | Forbidden: it could invent a medical fact or override reviewed data |
+| Recorded voice acting | No fixed script exists to record — the lines come from scenario data — and a voice corpus is a licence and a large delivery. OS voices instead (ADR-015) |
 | Autonomous patient behaviour | Forbidden: random actions interrupt teaching |
 | Navmesh pathfinding | Not needed for this room; would be a dependency for no gain |
 

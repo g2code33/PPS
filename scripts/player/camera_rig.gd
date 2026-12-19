@@ -16,6 +16,11 @@ extends Node3D
 ## running. Each is a comfort cost paid for a thrill this game does not sell.
 
 signal perspective_changed(is_first_person: bool)
+## True when the third-person camera has been pushed so close to the pivot that it
+## is inside the character. The player hides the model then: rendering the inside of
+## a head reads as "third person is broken", which is exactly how a cramped aisle
+## was reported.
+signal boom_collapsed(collapsed: bool)
 
 @export_group("Common")
 @export var fov_first_person: float = 75.0
@@ -45,6 +50,10 @@ signal perspective_changed(is_first_person: bool)
 ## Layer 1 (World). The player capsule is on layer 2, so the boom can never be
 ## shoved outward by the body it is following.
 @export_flags_3d_physics var collision_mask: int = 1
+## Below this the camera is inside the body: the model is hidden rather than drawn
+## from the inside. The camera keeps working — it just stops showing a character it
+## would otherwise be standing in.
+@export var body_clear_distance: float = 0.60
 
 ## World-space yaw of the rig. The player root stays at yaw 0.
 var yaw: float = 0.0
@@ -57,6 +66,7 @@ var _shoulder_current: float = 0.35
 var _target_fov: float = 75.0
 var _current_fov: float = 75.0
 var _is_seated: bool = false
+var _boom_collapsed: bool = false
 var _seated_eye_height: float = 1.20
 
 @onready var _pitch_pivot: Node3D = $PitchPivot
@@ -155,6 +165,20 @@ func _process(delta: float) -> void:
 	_camera.position = Vector3(0.0, 0.0, _boom_current)
 	_current_fov = lerpf(_current_fov, _target_fov, t)
 	_camera.fov = _current_fov
+	_update_boom_collapse()
+
+
+## True when the third-person camera sits inside the character.
+func is_boom_collapsed() -> bool:
+	return _boom_collapsed
+
+
+func _update_boom_collapse() -> void:
+	var collapsed: bool = not is_first_person and _boom_current < body_clear_distance
+	if collapsed == _boom_collapsed:
+		return
+	_boom_collapsed = collapsed
+	boom_collapsed.emit(collapsed)
 
 
 ## Longest boom that does not put the camera inside geometry.
@@ -200,6 +224,7 @@ func snap_to_target() -> void:
 	_camera.position = Vector3(0.0, 0.0, _boom_current)
 	_camera.fov = fov_first_person if is_first_person else fov_third_person
 	_current_fov = _camera.fov
+	_update_boom_collapse()
 
 
 func camera() -> Camera3D:
