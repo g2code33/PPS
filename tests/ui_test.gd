@@ -105,6 +105,16 @@ func test_splash_transition_guard_and_reduced_motion() -> void:
 	var splash := (load(SPLASH_SCENE) as PackedScene).instantiate()
 	root.add_child(splash)
 	await process_frame
+	var logo := splash.get_node("Column/Logo") as TextureRect
+	var splash_source := FileAccess.get_file_as_string(SPLASH_SCENE)
+	_check(logo != null and logo.texture != null
+		and "PPS_OFFICIAL_LOGO_PRIMARY.png" in splash_source,
+		"splash shows the official PPS game logo")
+	_check(not ("res://icon.svg" in splash_source),
+		"splash no longer references the retired placeholder icon")
+	var project_source := FileAccess.get_file_as_string("res://project.godot")
+	_check("res://assets/ui/PPS_OFFICIAL_LOGO_SECONDARY.png" in project_source,
+		"project icon is the official PPS game logo")
 	var continue_button := splash.get_node("Column/Continue") as Button
 	_check(root.gui_get_focus_owner() == continue_button,
 		"splash focuses Continue after entering the scene tree")
