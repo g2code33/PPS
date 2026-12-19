@@ -4,7 +4,7 @@ extends Control
 ## entered until their underlying systems exist.
 
 const BACK := "res://scenes/ui/main_menu.tscn"
-const NEW_GAME := "res://scenes/ui/learning_mode.tscn"
+const NEW_GAME := "res://scenes/ui/new_game_mode.tscn"
 const PLAY_SESSION := "res://scenes/gameplay/pharmacy_play.tscn"
 const ENC_CFG := "user://pps_encounter.cfg"
 const PROGRESS_JSON := "user://progress.json"

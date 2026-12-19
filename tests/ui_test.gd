@@ -9,6 +9,8 @@ const SCENES := [
 	SPLASH_SCENE,
 	"res://scenes/ui/main_menu.tscn",
 	"res://scenes/ui/play_menu.tscn",
+	"res://scenes/ui/new_game_mode.tscn",
+	"res://scenes/ui/save_slot_create.tscn",
 	"res://scenes/ui/learning_mode.tscn",
 	LEVEL_SELECT_SCENE,
 	"res://scenes/ui/scenario_select.tscn",
