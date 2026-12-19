@@ -5,7 +5,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/splash.gd" id="1_splash"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
-[ext_resource type="Texture2D" path="res://assets/ui/PPS_OFFICIAL_LOGO_SECONDARY.png" id="3_logo"]
+[ext_resource type="Texture2D" path="res://assets/ui/PPS_OFFICIAL_LOGO_PRIMARY.png" id="3_logo"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="4_kit"]
 [ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="5_backdrop"]
 
@@ -41,28 +41,18 @@ theme_override_constants/separation = 14
 alignment = 1
 
 [node name="Logo" type="TextureRect" parent="Column"]
-custom_minimum_size = Vector2(72, 72)
+custom_minimum_size = Vector2(336, 224)
 layout_mode = 2
+size_flags_horizontal = 0
 texture = ExtResource("3_logo")
 expand_mode = 1
-stretch_mode = 4
-
-[node name="Title" type="Label" parent="Column"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 82
-text = "PPS"
+stretch_mode = 5
+mouse_filter = 2
 
 [node name="Rule" type="ColorRect" parent="Column"]
 custom_minimum_size = Vector2(128, 3)
 layout_mode = 2
 color = Color(0.949, 0.788, 0.298, 1)
-
-[node name="Tagline" type="Label" parent="Column"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.918, 0.945, 0.933, 1)
-theme_override_font_sizes/font_size = 16
-text = "PHARMACY PRACTICE SIMULATOR"
 
 [node name="Invitation" type="Label" parent="Column"]
 layout_mode = 2

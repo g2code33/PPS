@@ -11,7 +11,9 @@ The official PPS game logos are stored here under stable, descriptive names:
 
 Both files are approved brand artwork for use in the game UI and promotional materials.
 
-`PPS_OFFICIAL_LOGO_SECONDARY.png` (the square variant) is also the project icon:
-`project.godot` `config/icon` and the iOS export preset point at it, and the
-splash screen (`scenes/ui/splash.tscn`) displays it. The former `res://icon.svg`
-(mortar-and-pestle mark) was removed; do not reintroduce it.
+`PPS_OFFICIAL_LOGO_SECONDARY.png` (the square variant) is the project icon:
+`project.godot` `config/icon` and the iOS export preset point at it.
+`PPS_OFFICIAL_LOGO_PRIMARY.png` (the wide variant) is the hero logo on the main
+menu (`scenes/ui/main_menu.tscn`) and the splash screen (`scenes/ui/splash.tscn`).
+The former `res://icon.svg` (mortar-and-pestle mark) was removed; do not
+reintroduce it.
