@@ -101,7 +101,7 @@ vertical_alignment = 1
 [node name="Actions" type="Label" parent="Root/ControlsPanel/Controls"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "E  Use / Sit / Stand  ·  Q  Carry  ·  P  Patients  ·  V  View  ·  C  Shoulder  ·  R  Reset View  ·  Esc  Menu"
+text = "E  Use / Sit / Stand  ·  Q  Carry  ·  P  Patients  ·  V  1st/3rd  ·  C  Shoulder  ·  R  Reset View  ·  Esc  Menu"
 vertical_alignment = 1
 
 [node name="FeedbackBanner" parent="Root" instance=ExtResource("3_banner")]

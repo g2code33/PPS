@@ -99,6 +99,7 @@ is a very visible bug for a two-line fix.
 | Collision probe | 0.20 m sphere, layer 1 only |
 | Probe margin | 0.20 m |
 | Minimum boom | 0.35 m (never collapses to zero) |
+| Body hidden below | 0.60 m of boom (camera would be inside the model) |
 
 The pivot sits *below* eye level and the camera looks slightly down over the
 shoulder. That is what makes a 1.7 m body readable in a 3.2 m room without
@@ -121,6 +122,13 @@ inside a wall will not.
 
 The player capsule is on collision layer 2 and the probe mask is layer 1 only,
 so the boom can never collide with the player it is following.
+
+**When the boom is crushed, the body is hidden.** Standing with your back to a shelf
+leaves 0.35 m of boom, which puts the camera inside the character: the view fills
+with the inside of a head and the mode reads as broken. The rig reports it
+(`boom_collapsed`) and the player hides the model below 0.60 m, so a tight aisle
+gives a clean over-the-shoulder view instead of a black shape. The model comes back
+the moment there is room for it.
 
 **Renders.** `tools/player/render_player_views.py` reproduces the rig geometry
 as a geometry preview and writes five views to `docs/design/diagrams/player/`:
@@ -153,7 +161,10 @@ action is untouched.
 Bindings, as shipped: **W A S D** walk, **mouse** look, **Shift** run, **wheel**
 zoom, **E** use (and sit at / stand from a seat), **Q** carry, **P** patient
 console, **V** first/third person, **C** swap shoulder, **R** reset the view,
-**Escape** pause. `camera_reset` was originally on **C** as well, so pressing C
+**Escape** pause. The HUD legend spells **V** out as *1st/3rd* rather than "View",
+and the HUD's top-right button carries the current mode ("3rd person") and switches
+it — the key and the button are the same gesture, so a player who does not read
+legends can still find it. `camera_reset` was originally on **C** as well, so pressing C
 swapped the shoulder and then immediately recentred it — indistinguishable from
 doing nothing. It is on **R** now; `Space` is bound but jump is off in this
 scene, so the HUD legend omits it rather than advertising a dead key.

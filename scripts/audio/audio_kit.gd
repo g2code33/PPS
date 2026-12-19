@@ -1,16 +1,20 @@
 extends Node
-## AudioKit — the per-scene audio owner. No autoloads (ADR-004); every top-level
-## scene that wants sound carries one of these as a child node.
+## AudioKit — the per-scene audio owner. Deliberately not an autoload (ADR-004
+## keeps those for state that outlives a scene): every top-level scene that wants
+## sound carries one of these as a child node.
 ##
 ## What it does: guarantees the two extra buses exist (Ambience, SFX under
 ## Master), applies the persisted volume configuration from
-## user://pps_ui_settings.cfg, plays one-shot UI and object sounds, and loops
-## the room ambience (re-armed on finish, because the waves were baked with
-## faded edges — no import flags are required for looping).
+## user://pps_ui_settings.cfg, plays one-shot UI and object sounds, and fades the
+## room ambience in and out. The beds are 12 s seamless loops imported with
+## edit/loop_mode=1, so this never re-arms them on `finished`: the earlier version
+## faded both edges and restarted, which put a hole of silence in the room every
+## 12 s and was reported as a broken background sound.
 ##
-## What it deliberately does not do: no music (there is none yet, and the GDD
-## forbids music during consultations), no voice (subtitles are always present),
-## no spatialisation of UI sounds.
+## What it deliberately does not do: no music (the `Music` autoload owns it, and
+## the GDD forbids music during consultations), no voice (spoken dialogue is the
+## `Speech` autoload, ADR-015 — OS speech bypasses these buses entirely), no
+## spatialisation of UI sounds.
 ##
 ## Persistence matches player_settings.gd: a small ConfigFile in user://, keyed
 ## and versioned. Failing to load or save must never block play.
@@ -20,6 +24,14 @@ const SCHEMA_VERSION := 1
 
 const BUS_AMBIENCE := "Ambience"
 const BUS_SFX := "SFX"
+
+## Bottom of a fade. Not -80: the bed should not be heard switching off.
+const SILENT_DB := -36.0
+## Long enough to feel like a room settling, short enough not to be an event.
+const AMBIENCE_FADE_SECONDS := 1.4
+## Default share of the ambience bus. The beds are quiet in absolute terms, but
+## 70 % of a noise floor is still a noise floor; 45 % sits under the room.
+const DEFAULT_AMBIENCE_PERCENT := 45.0
 
 ## key -> path. One table; adding a sound is one line.
 const STREAMS := {
@@ -114,7 +126,7 @@ func apply_config() -> void:
 	if int(cfg.get_value("meta", "schema_version", 1)) != SCHEMA_VERSION:
 		return
 	_set_bus("Master", float(cfg.get_value("audio", "master_percent", 100.0)))
-	_set_bus(BUS_AMBIENCE, float(cfg.get_value("audio", "ambience_percent", 70.0)))
+	_set_bus(BUS_AMBIENCE, float(cfg.get_value("audio", "ambience_percent", DEFAULT_AMBIENCE_PERCENT)))
 	_set_bus(BUS_SFX, float(cfg.get_value("audio", "sfx_percent", 80.0)))
 	var muted := bool(cfg.get_value("audio", "muted", false))
 	AudioServer.set_bus_mute(bus_index("Master"), muted)
@@ -155,11 +167,11 @@ func _preserve_display(cfg: ConfigFile) -> void:
 func saved_volumes() -> Dictionary:
 	var cfg := ConfigFile.new()
 	if not _config_current(cfg):
-		return {"master_percent": 100.0, "ambience_percent": 70.0,
+		return {"master_percent": 100.0, "ambience_percent": DEFAULT_AMBIENCE_PERCENT,
 		"sfx_percent": 80.0, "muted": false}
 	return {
 		"master_percent": float(cfg.get_value("audio", "master_percent", 100.0)),
-		"ambience_percent": float(cfg.get_value("audio", "ambience_percent", 70.0)),
+		"ambience_percent": float(cfg.get_value("audio", "ambience_percent", DEFAULT_AMBIENCE_PERCENT)),
 		"sfx_percent": float(cfg.get_value("audio", "sfx_percent", 80.0)),
 		"muted": bool(cfg.get_value("audio", "muted", false)),
 	}
@@ -203,23 +215,29 @@ func start_ambience(key: String) -> void:
 	_ambience_player = AudioStreamPlayer.new()
 	_ambience_player.stream = stream
 	_ambience_player.bus = BUS_AMBIENCE
+	# The beds loop in the stream itself (`edit/loop_mode=1` in the .import files)
+	# and are written without edge fades, so the loop point is inaudible. The old
+	# arrangement — faded edges plus a re-arm on `finished` — dipped to silence
+	# once per loop, which is heard as pumping and is why the room tone was
+	# reported as bad.
+	_ambience_player.volume_db = SILENT_DB
 	add_child(_ambience_player)
-	_ambience_player.finished.connect(_on_ambience_finished)
 	_ambience_player.play()
+	var fade := create_tween()
+	fade.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	fade.tween_property(_ambience_player, "volume_db", 0.0, AMBIENCE_FADE_SECONDS)
 
 
 func stop_ambience() -> void:
-	if _ambience_player != null:
-		_ambience_player.stop()
-		_ambience_player.queue_free()
-		_ambience_player = null
-
-
-func _on_ambience_finished() -> void:
-	# The wave was baked with faded edges; re-arming gives a seamless-enough loop
-	# without touching import settings.
-	if _ambience_player != null:
-		_ambience_player.play()
+	if _ambience_player == null:
+		return
+	var player := _ambience_player
+	_ambience_player = null
+	# Fade before freeing: cutting a running noise bed dead is a click.
+	var fade := create_tween()
+	fade.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	fade.tween_property(player, "volume_db", SILENT_DB, AMBIENCE_FADE_SECONDS * 0.5)
+	fade.tween_callback(player.queue_free)
 
 
 func _set_bus(bus_name: String, percent: float) -> void:

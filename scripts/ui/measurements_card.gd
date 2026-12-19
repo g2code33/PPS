@@ -82,6 +82,10 @@ func close() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
+	# Only while this card is on screen. Ungated, this handler read Escape
+	# everywhere in the pharmacy and marked it handled before PlaySession could
+	# route it to the pause menu, so Escape looked dead — and it "closed" a card
+	# that was already closed.
+	if _panel.visible and event.is_action_pressed("pause"):
 		close()
 		get_viewport().set_input_as_handled()
