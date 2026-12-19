@@ -9,5 +9,5 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 2
-map_Kd C:/Kiipin.png
-map_Bump -bm 1.000000 C:/Flat_Box_NORMAL-3.png
+map_Kd Kiipin.png
+map_Bump -bm 1.000000 Flat_Box_NORMAL-3.png

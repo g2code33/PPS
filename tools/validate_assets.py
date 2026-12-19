@@ -168,6 +168,43 @@ def relative_label(path: Path) -> str:
         return str(path)
 
 
+MTL_MAP_RE = re.compile(
+    r"^\s*(?:map_Kd|map_Ka|map_Ks|map_Ns|map_d|map_refl|map_Bump|bump)\s+"
+    r"(?:-bm\s+[^\s]+\s+)?(.+?)\s*$",
+    re.IGNORECASE,
+)
+ABSOLUTE_ASSET_RE = re.compile(r"^(?:[A-Za-z]:[\\/]|file://|/Users/|/home/)")
+
+
+def validate_mtl(path: Path, rep: Report) -> None:
+    """Validate legacy Wavefront material maps used by OBJ assets.
+
+    Godot resolves MTL texture names relative to the MTL file. Absolute Windows
+    paths are not portable and commonly degrade into missing resources on import.
+    """
+    rel = relative_label(path)
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError as exc:
+        rep.error(rel, f"cannot read MTL: {exc}")
+        return
+    for line_no, line in enumerate(lines, 1):
+        match = MTL_MAP_RE.match(line)
+        if not match:
+            continue
+        raw = match.group(1).strip().strip('"')
+        if ABSOLUTE_ASSET_RE.match(raw):
+            rep.error(rel, f"line {line_no} uses absolute texture path '{raw}'")
+            continue
+        relative_texture = raw.replace("\\", "/")
+        candidates = [
+            (path.parent / relative_texture).resolve(),
+            (path.parent / "Textures" / Path(relative_texture).name).resolve(),
+        ]
+        if not any(candidate.is_file() for candidate in candidates):
+            rep.error(rel, f"line {line_no} references missing texture '{raw}'")
+
+
 def validate_file(path: Path, registered: set[str], rep: Report) -> str | None:
     rel = relative_label(path)
     stem = path.stem
@@ -250,6 +287,8 @@ def main() -> int:
         cat = validate_file(path, registered, rep)
         if cat:
             by_category[cat] = by_category.get(cat, 0) + 1
+    for path in sorted(asset_root.rglob("*.mtl")):
+        validate_mtl(path, rep)
 
     print(f"PPS asset validation — {len(files)} file(s) under {asset_root}")
     for cat, n in sorted(by_category.items()):

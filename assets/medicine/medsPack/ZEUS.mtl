@@ -8,6 +8,6 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 2
-map_Kd C:/ZEUS.png
-map_d C:/ZEUS.png
-map_Bump -bm 1.000000 C:/Small_Box-NORMAL.png
+map_Kd ZEUS.png
+map_d ZEUS.png
+map_Bump -bm 1.000000 Small_Box-NORMAL.png

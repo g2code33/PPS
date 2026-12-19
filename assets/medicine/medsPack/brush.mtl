@@ -8,7 +8,7 @@ Ks 0.000000 0.000000 0.000000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 1
-map_Kd C:/brush_albedo.png
-map_d C:/brush_albedo.png
-map_refl C:/brush_METALLIC.png
-map_Bump -bm 1.000000 C:/brush_NORMAL.png
+map_Kd brush_albedo.png
+map_d brush_albedo.png
+map_refl brush_METALLIC.png
+map_Bump -bm 1.000000 brush_NORMAL.png
