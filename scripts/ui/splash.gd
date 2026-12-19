@@ -15,7 +15,7 @@ var _transitioning: bool = false
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
-	MenuStyle.style_button(_continue_button, true)
+	MenuStyle.style_button(_continue_button)
 	_continue_button.grab_focus()
 	if UiSettings.reduced_motion():
 		return

@@ -23,7 +23,7 @@ func _ready() -> void:
 
 func _style_menu() -> void:
 	MenuStyle.apply(self)
-	MenuStyle.style_button(_play_button, true, $AudioKit)
+	MenuStyle.style_button(_play_button, $AudioKit)
 
 
 func _play_intro() -> void:

@@ -40,10 +40,10 @@ mouse_filter = 2
 [node name="Column" type="VBoxContainer" parent="."]
 anchors_preset = 0
 offset_left = 76.0
-offset_top = 272.0
+offset_top = 232.0
 offset_right = 540.0
-offset_bottom = 690.0
-theme_override_constants/separation = 6
+offset_bottom = 632.0
+theme_override_constants/separation = 5
 
 [node name="Header" type="Label" parent="Column"]
 layout_mode = 2
@@ -63,65 +63,70 @@ layout_mode = 2
 color = Color(0.949, 0.788, 0.298, 1)
 
 [node name="Continue" type="Button" parent="Column"]
-custom_minimum_size = Vector2(420, 54)
+custom_minimum_size = Vector2(420, 52)
 layout_mode = 2
 text = "CONTINUE"
 alignment = 0
 theme_override_font_sizes/font_size = 19
 
 [node name="NewGame" type="Button" parent="Column"]
-custom_minimum_size = Vector2(420, 58)
+custom_minimum_size = Vector2(420, 56)
 layout_mode = 2
 text = "NEW GAME"
 alignment = 0
 theme_override_font_sizes/font_size = 21
 
 [node name="Multiplayer" type="Button" parent="Column"]
-custom_minimum_size = Vector2(420, 54)
+custom_minimum_size = Vector2(420, 46)
 layout_mode = 2
 text = "MULTIPLAYER"
 alignment = 0
 theme_override_font_sizes/font_size = 19
 
 [node name="PpsArena" type="Button" parent="Column"]
-custom_minimum_size = Vector2(420, 54)
+custom_minimum_size = Vector2(420, 46)
 layout_mode = 2
 text = "PPS ARENA"
 alignment = 0
 theme_override_font_sizes/font_size = 19
 
 [node name="Online" type="Button" parent="Column"]
-custom_minimum_size = Vector2(420, 54)
+custom_minimum_size = Vector2(420, 46)
 layout_mode = 2
 text = "ONLINE"
 alignment = 0
 theme_override_font_sizes/font_size = 19
 
-[node name="Availability" type="Label" parent="Column"]
-custom_minimum_size = Vector2(420, 32)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.76, 0.82, 0.78, 1)
-theme_override_font_sizes/font_size = 12
-text = ""
-autowrap_mode = 2
-
 [node name="Back" type="Button" parent="Column"]
-custom_minimum_size = Vector2(180, 48)
+custom_minimum_size = Vector2(180, 46)
 layout_mode = 2
 icon = ExtResource("5_back")
 text = "BACK"
 alignment = 0
+
+[node name="Availability" type="Label" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 76.0
+offset_top = -88.0
+offset_right = 560.0
+offset_bottom = -56.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.76, 0.82, 0.78, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 2
 
 [node name="ControlsHint" type="Label" parent="."]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 76.0
-offset_top = -52.0
+offset_top = -46.0
 offset_right = 510.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.78, 0.84, 0.80, 1)
-theme_override_font_sizes/font_size = 12
+offset_bottom = -20.0
+theme_override_colors/font_color = Color(0.66, 0.72, 0.68, 1)
+theme_override_font_sizes/font_size = 11
 text = "SELECT    ENTER    BACK    ESC"
 
 [connection signal="pressed" from="Column/Continue" to="." method="_on_continue_pressed"]

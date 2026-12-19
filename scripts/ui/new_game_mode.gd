@@ -13,7 +13,7 @@ const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
-	MenuStyle.style_button(_career, true, $AudioKit)
+	MenuStyle.style_button(_career, $AudioKit)
 	_locum.disabled = true
 	_locum.tooltip_text = "Locum becomes available after a Career Mode pharmacy is unlocked."
 	_career.grab_focus()

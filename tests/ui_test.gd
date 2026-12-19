@@ -28,6 +28,7 @@ const SCENES := [
 	"res://scenes/ui/player_settings.tscn",
 ]
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
 
 var _checks: int = 0
@@ -44,6 +45,7 @@ func _run_tests() -> void:
 	test_opening_flow_has_cinematic_backdrop()
 	await test_splash_transition_guard_and_reduced_motion()
 	test_game_first_menu_copy_and_backdrop_asset()
+	await test_menu_lists_clear_the_controls_hint()
 	test_play_menu_contract()
 	test_level_hints_and_case_card_focus()
 	test_settings_categories_toggle()
@@ -152,12 +154,32 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 		and "pps_menu_backdrop_cinematic.jpg" in backdrop_scene,
 		"cinematic backdrop references the checked-in pharmacy artwork")
 	_check(backdrop != null, "main menu contains the cinematic pharmacy image layer")
-	var primary := menu.get_node("MenuColumn/Play") as Button
-	_check(primary.custom_minimum_size.y >= 60.0
-		and primary.get_theme_stylebox("normal") != null
-		and primary.get_theme_stylebox("hover") != null
-		and primary.get_theme_stylebox("focus") != null,
-		"primary actions use large cinematic button states and visible focus")
+	var play_button := menu.get_node("MenuColumn/Play") as Button
+	var rest := play_button.get_theme_stylebox("normal") as StyleBoxFlat
+	var selected := play_button.get_theme_stylebox("focus") as StyleBoxFlat
+	_check(play_button.custom_minimum_size.y >= 44.0
+		and rest != null and selected != null
+		and selected.border_color.is_equal_approx(MenuStyle.GOLD),
+		"actions keep a visible gold selection keyline and a 44 px+ target")
+	# A solid gold face belongs to no button: a permanently lit first row competes
+	# with the moving selection and leaves two highlights on screen at once.
+	_check(rest != null and selected != null
+		and not rest.bg_color.is_equal_approx(MenuStyle.GOLD)
+		and not selected.bg_color.is_equal_approx(MenuStyle.GOLD),
+		"no action is filled solid gold, resting or selected")
+	var shared_rest := true
+	for child in menu.get_node("MenuColumn").get_children():
+		if child is Button:
+			var box := (child as Button).get_theme_stylebox("normal") as StyleBoxFlat
+			if box == null or rest == null or not box.bg_color.is_equal_approx(
+					rest.bg_color):
+				shared_rest = false
+	_check(shared_rest,
+		"every main-menu action rests on the same dark fill")
+	var tutorial := menu.get_node("MenuColumn/Tutorial") as Button
+	tutorial.grab_focus()
+	_check(root.gui_get_focus_owner() == tutorial,
+		"the selection moves off PLAY when another action takes focus")
 	var expected := ["PLAY", "TUTORIAL", "PROGRESS", "SETTINGS", "CREDITS", "EXIT GAME"]
 	var actual: Array[String] = []
 	for child in menu.get_node("MenuColumn").get_children():
@@ -165,6 +187,29 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 			actual.append((child as Button).text)
 	_check(actual == expected, "main menu exposes the exact six required options")
 	menu.free()
+
+
+func test_menu_lists_clear_the_controls_hint() -> void:
+	# The button list used to overrun its column and draw the availability line on
+	# top of the controls hint, so both were unreadable at the bottom of the
+	# screen. Assert real geometry: the last action must end above the hint band.
+	for entry in [["res://scenes/ui/main_menu.tscn", "MenuColumn", "ControlsHint"],
+			["res://scenes/ui/play_menu.tscn", "Column", "ControlsHint"],
+			["res://scenes/ui/new_game_mode.tscn", "Column", "ControlsHint"],
+			["res://scenes/ui/save_slot_create.tscn", "Column", "ControlsHint"]]:
+		var scene := (load(entry[0]) as PackedScene).instantiate()
+		root.add_child(scene)
+		await process_frame
+		var column := scene.get_node(entry[1]) as Control
+		var hint := scene.get_node(entry[2]) as Control
+		var last_bottom := column.get_global_rect().position.y
+		for child in column.get_children():
+			if child is Button:
+				var rect := (child as Control).get_global_rect()
+				last_bottom = maxf(last_bottom, rect.position.y + rect.size.y)
+		_check(last_bottom <= hint.get_global_rect().position.y,
+			"%s keeps its actions clear of the controls hint" % entry[0])
+		scene.free()
 
 
 func test_play_menu_contract() -> void:

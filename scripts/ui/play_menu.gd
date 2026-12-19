@@ -14,13 +14,13 @@ const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
 @onready var _continue: Button = $Column/Continue
 @onready var _new_game: Button = $Column/NewGame
-@onready var _availability: Label = $Column/Availability
+@onready var _availability: Label = $Availability
 
 
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
-	MenuStyle.style_button(_new_game, true, $AudioKit)
+	MenuStyle.style_button(_new_game, $AudioKit)
 	_refresh_availability()
 	_new_game.grab_focus()
 	MenuStyle.fade_in(self)
