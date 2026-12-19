@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dyp2q524b3ig0"
+path="res://.godot/imported/tampon.obj-0b400698533d2e632b22bc6d71dc0872.mesh"
+
+[deps]
+
+files=["res://.godot/imported/tampon.obj-0b400698533d2e632b22bc6d71dc0872.mesh"]
+
+source_file="res://medsPack/tampon.obj"
+dest_files=["res://.godot/imported/tampon.obj-0b400698533d2e632b22bc6d71dc0872.mesh", "res://.godot/imported/tampon.obj-0b400698533d2e632b22bc6d71dc0872.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

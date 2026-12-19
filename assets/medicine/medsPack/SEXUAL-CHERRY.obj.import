@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dd0lqwdjp8y56"
+path="res://.godot/imported/SEXUAL-CHERRY.obj-27751667e54bc131284470d82b4dc7d8.mesh"
+
+[deps]
+
+files=["res://.godot/imported/SEXUAL-CHERRY.obj-27751667e54bc131284470d82b4dc7d8.mesh"]
+
+source_file="res://medsPack/SEXUAL-CHERRY.obj"
+dest_files=["res://.godot/imported/SEXUAL-CHERRY.obj-27751667e54bc131284470d82b4dc7d8.mesh", "res://.godot/imported/SEXUAL-CHERRY.obj-27751667e54bc131284470d82b4dc7d8.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

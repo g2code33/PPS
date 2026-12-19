@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c5eg2pyboltao"
+path="res://.godot/imported/herbaltonic-bottle.obj-ec3b9cdeb04bb9ccf9c3689b39c9896c.mesh"
+
+[deps]
+
+files=["res://.godot/imported/herbaltonic-bottle.obj-ec3b9cdeb04bb9ccf9c3689b39c9896c.mesh"]
+
+source_file="res://medsPack/herbaltonic-bottle.obj"
+dest_files=["res://.godot/imported/herbaltonic-bottle.obj-ec3b9cdeb04bb9ccf9c3689b39c9896c.mesh", "res://.godot/imported/herbaltonic-bottle.obj-ec3b9cdeb04bb9ccf9c3689b39c9896c.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

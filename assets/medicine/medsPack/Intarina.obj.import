@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cqlh1uxgqi017"
+path="res://.godot/imported/Intarina.obj-7ad20de33a8b781e0093a4d59a6bb1cf.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Intarina.obj-7ad20de33a8b781e0093a4d59a6bb1cf.mesh"]
+
+source_file="res://medsPack/Intarina.obj"
+dest_files=["res://.godot/imported/Intarina.obj-7ad20de33a8b781e0093a4d59a6bb1cf.mesh", "res://.godot/imported/Intarina.obj-7ad20de33a8b781e0093a4d59a6bb1cf.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

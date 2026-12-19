@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://cn7hksxctsdnk"
+path="res://.godot/imported/Lorenna_Eyes2.obj-8886d50c6cfc047fdd63030af71f527b.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Lorenna_Eyes2.obj-8886d50c6cfc047fdd63030af71f527b.mesh"]
+
+source_file="res://medsPack/Lorenna_Eyes2.obj"
+dest_files=["res://.godot/imported/Lorenna_Eyes2.obj-8886d50c6cfc047fdd63030af71f527b.mesh", "res://.godot/imported/Lorenna_Eyes2.obj-8886d50c6cfc047fdd63030af71f527b.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

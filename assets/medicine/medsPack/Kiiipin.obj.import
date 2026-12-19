@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://b36mqtpclq0cp"
+path="res://.godot/imported/Kiiipin.obj-3af81d888037a3611a95f369ea751384.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Kiiipin.obj-3af81d888037a3611a95f369ea751384.mesh"]
+
+source_file="res://medsPack/Kiiipin.obj"
+dest_files=["res://.godot/imported/Kiiipin.obj-3af81d888037a3611a95f369ea751384.mesh", "res://.godot/imported/Kiiipin.obj-3af81d888037a3611a95f369ea751384.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

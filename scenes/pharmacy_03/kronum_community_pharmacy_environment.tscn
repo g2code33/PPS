@@ -1,6 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/pharmacy_03/PPS_ENV_KRONUM_COMMUNITY_PHARMACY.glb" id="1_kronum"]
+
+[ext_resource type="PackedScene" path="res://scenes/medicine/medipack_display.tscn" id="2_medicines"]
 
 [sub_resource type="BoxShape3D" id="Box_floor"]
 size = Vector3(8.0, 0.12, 7.7)
@@ -69,3 +71,7 @@ position = Vector3(0, 2.8, 0)
 omni_range = 12.0
 light_color = Color(0.48, 0.64, 1, 1)
 light_energy = 2.2
+
+[node name="MedicinePackDisplay" parent="." instance=ExtResource("2_medicines")]
+position = Vector3(0, 0.9, -2.7)
+

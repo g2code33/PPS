@@ -1,0 +1,1067 @@
+[gd_scene load_steps=247 format=3 uid="uid://virph31h118r"]
+
+[ext_resource type="ArrayMesh" uid="uid://dk342qdosuy1y" path="res://assets/medicine/medsPack/AfterDay-Blister.obj" id="1_pqk0e"]
+[ext_resource type="Texture2D" uid="uid://confygcjyh1to" path="res://assets/medicine/medsPack/Textures/blisters-contraceptives-3.png" id="2_aswlb"]
+[ext_resource type="Texture2D" uid="uid://cxsa4wj5mbodl" path="res://assets/medicine/medsPack/Textures/blisters-contraceptives-3-NORMAL.png" id="3_skq6o"]
+[ext_resource type="ArrayMesh" uid="uid://dh4uukffvkaga" path="res://assets/medicine/medsPack/AfterDay.obj" id="4_kufj3"]
+[ext_resource type="Texture2D" uid="uid://itp2khe0ji6r" path="res://assets/medicine/medsPack/Textures/AfterDay.png" id="5_i7nkd"]
+[ext_resource type="Texture2D" uid="uid://bc4l3nievt7cs" path="res://assets/medicine/medsPack/Textures/Flat_Box_NORMAL-3.png" id="6_7np8q"]
+[ext_resource type="ArrayMesh" uid="uid://eqdl77m24uuw" path="res://assets/medicine/medsPack/antiflu.obj" id="7_vs43m"]
+[ext_resource type="Texture2D" uid="uid://fyc0uwx1adu5" path="res://assets/medicine/medsPack/Textures/AntiFlu-cought syrup.png" id="8_abk75"]
+[ext_resource type="Texture2D" uid="uid://cdqebdrorof31" path="res://assets/medicine/medsPack/Textures/TallBox-NORMAL.png" id="9_tny4o"]
+[ext_resource type="ArrayMesh" uid="uid://cy1dbo4v3a7hg" path="res://assets/medicine/medsPack/antiflu-bottle.obj" id="10_vfq8p"]
+[ext_resource type="Texture2D" uid="uid://diixn60ivb5jt" path="res://assets/medicine/medsPack/Textures/AntiFlu-cought syrup-bottle-albedo.png" id="11_m3kvd"]
+[ext_resource type="Texture2D" uid="uid://beiofna86so2c" path="res://assets/medicine/medsPack/Textures/bottle2-NORMAL.png" id="12_spvjb"]
+[ext_resource type="Texture2D" uid="uid://dogp28lakkifd" path="res://assets/medicine/medsPack/Textures/AntiFlu-cought syrup-bottle-ROUGHNESS.png" id="13_6xt2o"]
+[ext_resource type="ArrayMesh" uid="uid://ciduqcc2vjt63" path="res://assets/medicine/medsPack/ANTONIO.obj" id="14_y8akp"]
+[ext_resource type="Texture2D" uid="uid://cvun7d0jllhkb" path="res://assets/medicine/medsPack/Textures/ANTONIO.png" id="15_ur6ar"]
+[ext_resource type="Texture2D" uid="uid://ja46sk5mh134" path="res://assets/medicine/medsPack/Textures/tube2-NORMAL.png" id="16_cqy6o"]
+[ext_resource type="Texture2D" uid="uid://b2ollvrqngwtc" path="res://assets/medicine/medsPack/Textures/tube2-ROUGHNESS.png" id="17_c2l8o"]
+[ext_resource type="ArrayMesh" uid="uid://dingorcb6bqcm" path="res://assets/medicine/medsPack/BANANAL.obj" id="18_2c8ld"]
+[ext_resource type="Texture2D" uid="uid://t78vx7gkj6ou" path="res://assets/medicine/medsPack/Textures/BANANAL.png" id="19_dobm4"]
+[ext_resource type="ArrayMesh" uid="uid://c3dw0pdvn1vxo" path="res://assets/medicine/medsPack/Blister.obj" id="20_dpmw6"]
+[ext_resource type="Texture2D" uid="uid://d2usebghywqy4" path="res://assets/medicine/medsPack/Textures/blister-sidel-albedo.png" id="21_p0bhf"]
+[ext_resource type="Texture2D" uid="uid://dk1n3q0b3hdhu" path="res://assets/medicine/medsPack/Textures/blister-NORMAL.png" id="22_gpb8u"]
+[ext_resource type="ArrayMesh" uid="uid://dr4efh1ehwb4x" path="res://assets/medicine/medsPack/brush.001.obj" id="23_mxfgq"]
+[ext_resource type="Texture2D" uid="uid://brehuhyrofn5h" path="res://assets/medicine/medsPack/Textures/brush_albedo.png" id="24_j0grl"]
+[ext_resource type="Texture2D" uid="uid://b1cxshia8m2o5" path="res://assets/medicine/medsPack/Textures/brush_METALLIC.png" id="25_3u0tc"]
+[ext_resource type="Texture2D" uid="uid://cxd2axwlvpcwa" path="res://assets/medicine/medsPack/Textures/brush_NORMAL.png" id="25_l1k5f"]
+[ext_resource type="ArrayMesh" uid="uid://bfjj886kds3jx" path="res://assets/medicine/medsPack/brush.obj" id="27_4jakp"]
+[ext_resource type="ArrayMesh" uid="uid://ibs638jihl34" path="res://assets/medicine/medsPack/CleanBreath-bottle.obj" id="28_2ks2t"]
+[ext_resource type="Texture2D" uid="uid://b062er4ky77fw" path="res://assets/medicine/medsPack/Textures/CleanBreath-bottle.png" id="29_gwdqq"]
+[ext_resource type="Texture2D" uid="uid://c7oyd6uhiuiyg" path="res://assets/medicine/medsPack/Textures/bottle2-METALLIC.png" id="30_nxap0"]
+[ext_resource type="Texture2D" uid="uid://dbnkf37gb3ngw" path="res://assets/medicine/medsPack/Textures/bottle1-NORMAL.png" id="31_3fn7t"]
+[ext_resource type="Texture2D" uid="uid://qgufsidiiihu" path="res://assets/medicine/medsPack/Textures/bottle1-ROUGHNESS.png" id="32_qjth7"]
+[ext_resource type="ArrayMesh" uid="uid://3g5hmdao53nl" path="res://assets/medicine/medsPack/CleanBreath.obj" id="33_q6rwk"]
+[ext_resource type="Texture2D" uid="uid://wr1bqxlvhvuy" path="res://assets/medicine/medsPack/Textures/CleanBreath.png" id="34_y52fb"]
+[ext_resource type="Texture2D" uid="uid://udyj8n6s0fda" path="res://assets/medicine/medsPack/Textures/TallBox-NORMAL-2.png" id="35_8ks57"]
+[ext_resource type="ArrayMesh" uid="uid://bhg58f7qtgggi" path="res://assets/medicine/medsPack/CondomWrapper2.obj" id="36_th1xu"]
+[ext_resource type="Texture2D" uid="uid://dndyohuxk2v6f" path="res://assets/medicine/medsPack/Textures/condom3.png" id="37_041dw"]
+[ext_resource type="Texture2D" uid="uid://c3is0oncrb3bp" path="res://assets/medicine/medsPack/Textures/condom-NORMAL2.png" id="38_bykkx"]
+[ext_resource type="ArrayMesh" uid="uid://cg4kcy2w6cstw" path="res://assets/medicine/medsPack/CondomWrapper.obj" id="39_6toja"]
+[ext_resource type="Texture2D" uid="uid://cwdxsks4bbmqu" path="res://assets/medicine/medsPack/Textures/condom.png" id="40_pu3jt"]
+[ext_resource type="Texture2D" uid="uid://ll7hbxaumkgk" path="res://assets/medicine/medsPack/Textures/condom-NORMAL.png" id="41_1ls5r"]
+[ext_resource type="ArrayMesh" uid="uid://ddlpk73c6a40i" path="res://assets/medicine/medsPack/DevilsDoDelights.obj" id="42_agxrq"]
+[ext_resource type="Texture2D" uid="uid://dja7ixkjoka03" path="res://assets/medicine/medsPack/Textures/DevilsDoDelights.png" id="43_tbagk"]
+[ext_resource type="Texture2D" uid="uid://bojao81fckqt3" path="res://assets/medicine/medsPack/Textures/DevilsDoDelights-NORMAL.png" id="44_4akni"]
+[ext_resource type="ArrayMesh" uid="uid://b6lorcifx05fd" path="res://assets/medicine/medsPack/DrBrownsQuickexit-bottle.obj" id="45_ylvm0"]
+[ext_resource type="Texture2D" uid="uid://c41nxd4ptjkor" path="res://assets/medicine/medsPack/Textures/DrBrownQuickExit-bottle.png" id="46_q6gvu"]
+[ext_resource type="ArrayMesh" uid="uid://46sbwxf5l1vj" path="res://assets/medicine/medsPack/DrBrownsQuickexit.obj" id="47_nmt4e"]
+[ext_resource type="Texture2D" uid="uid://c5anfwqlbpjy3" path="res://assets/medicine/medsPack/Textures/DrBrownQuickExit.png" id="48_ipa4y"]
+[ext_resource type="ArrayMesh" uid="uid://b2vgebwn717b" path="res://assets/medicine/medsPack/FemaleCondom.obj" id="49_scv8m"]
+[ext_resource type="ArrayMesh" uid="uid://bax3l772koyin" path="res://assets/medicine/medsPack/FLOW.obj" id="50_20vee"]
+[ext_resource type="Texture2D" uid="uid://dhk2r61xxkvy1" path="res://assets/medicine/medsPack/Textures/FLOW.png" id="51_l7s40"]
+[ext_resource type="Texture2D" uid="uid://cvwh5p5ws4kly" path="res://assets/medicine/medsPack/Textures/bigBox-NORMAL2.png" id="52_h6i61"]
+[ext_resource type="ArrayMesh" uid="uid://bbnq1po1l7aga" path="res://assets/medicine/medsPack/FlowerPoint-tube.obj" id="53_o3l3e"]
+[ext_resource type="Texture2D" uid="uid://bgwlyl3v6ne8h" path="res://assets/medicine/medsPack/Textures/FlowerPointtubes.png" id="54_is3i3"]
+[ext_resource type="Texture2D" uid="uid://clhvj83liv7bo" path="res://assets/medicine/medsPack/Textures/tubes-METALLIC.png" id="55_fs4vt"]
+[ext_resource type="Texture2D" uid="uid://coo0hxnn1m8ky" path="res://assets/medicine/medsPack/Textures/tube-NORMAL.png" id="56_22eh5"]
+[ext_resource type="Texture2D" uid="uid://l36fgnqyjjfk" path="res://assets/medicine/medsPack/Textures/tubes-ROUGHNESS.png" id="57_ch6fa"]
+[ext_resource type="ArrayMesh" uid="uid://d0nobmrf5wk2t" path="res://assets/medicine/medsPack/FlowerPoint.obj" id="58_wmmg0"]
+[ext_resource type="Texture2D" uid="uid://diwndyojkchwe" path="res://assets/medicine/medsPack/Textures/FlowerPoint.png" id="59_h3py4"]
+[ext_resource type="Texture2D" uid="uid://b3nl44c1410eu" path="res://assets/medicine/medsPack/Textures/longBox-NORMAL.png" id="60_c0udr"]
+[ext_resource type="ArrayMesh" uid="uid://dspky51tv4v6o" path="res://assets/medicine/medsPack/Gentilence.obj" id="61_q4uf1"]
+[ext_resource type="Texture2D" uid="uid://67xphcxx6qnw" path="res://assets/medicine/medsPack/Textures/gentilence.png" id="62_5p0uo"]
+[ext_resource type="Texture2D" uid="uid://pmurm8nejvq1" path="res://assets/medicine/medsPack/Textures/gentilence-NORMAL.png" id="63_cykcu"]
+[ext_resource type="Texture2D" uid="uid://yslo6osaajcb" path="res://assets/medicine/medsPack/Textures/bottles2-ROUGHNESS.png" id="64_k5v6b"]
+[ext_resource type="ArrayMesh" uid="uid://c5eg2pyboltao" path="res://assets/medicine/medsPack/herbaltonic-bottle.obj" id="65_0jskv"]
+[ext_resource type="Texture2D" uid="uid://cmu8bm6k1bxof" path="res://assets/medicine/medsPack/Textures/Herbaltonic-bottle.png" id="66_bro6q"]
+[ext_resource type="ArrayMesh" uid="uid://wsuriiqn6rd3" path="res://assets/medicine/medsPack/herbaltonic.obj" id="67_50ltw"]
+[ext_resource type="Texture2D" uid="uid://dacpiki862ycs" path="res://assets/medicine/medsPack/Textures/herbaltonic.png" id="68_ktfar"]
+[ext_resource type="ArrayMesh" uid="uid://dfx8btgk53vxm" path="res://assets/medicine/medsPack/HOWDOYOUTURNTHISON.obj" id="69_l2ok2"]
+[ext_resource type="Texture2D" uid="uid://bco1yykw0jjjb" path="res://assets/medicine/medsPack/Textures/HOWDOYOUTURMNTHISON.png" id="70_cxfjx"]
+[ext_resource type="Texture2D" uid="uid://go2jegx8othl" path="res://assets/medicine/medsPack/Textures/Flat_Box_NORMAL.png" id="71_1bdb2"]
+[ext_resource type="ArrayMesh" uid="uid://c1ahm72v5hrrb" path="res://assets/medicine/medsPack/I-QUEEN.obj" id="72_o2djw"]
+[ext_resource type="Texture2D" uid="uid://ckrrraaoos8re" path="res://assets/medicine/medsPack/Textures/I-Queen.png" id="73_a0dso"]
+[ext_resource type="ArrayMesh" uid="uid://bh0rainv55k76" path="res://assets/medicine/medsPack/IbuPro-Blister.obj" id="74_wj6r1"]
+[ext_resource type="Texture2D" uid="uid://cw66lftlg3lox" path="res://assets/medicine/medsPack/Textures/blister-albedo.png" id="75_1mrbe"]
+[ext_resource type="ArrayMesh" uid="uid://bgacywdynwsos" path="res://assets/medicine/medsPack/IbuPro.obj" id="75_ilbc5"]
+[ext_resource type="Texture2D" uid="uid://7wq11djfuktm" path="res://assets/medicine/medsPack/Textures/ibupro.png" id="77_vx8r6"]
+[ext_resource type="Texture2D" uid="uid://cing0xhs0v8le" path="res://assets/medicine/medsPack/Textures/Flat_Box_NORMAL-2.png" id="78_3y4xe"]
+[ext_resource type="ArrayMesh" uid="uid://cqlh1uxgqi017" path="res://assets/medicine/medsPack/Intarina.obj" id="79_v6fdy"]
+[ext_resource type="Texture2D" uid="uid://luhtw7ca2hgs" path="res://assets/medicine/medsPack/Textures/Intarina.png" id="80_o3ynk"]
+[ext_resource type="ArrayMesh" uid="uid://bom12l6mqkl16" path="res://assets/medicine/medsPack/IrenesVagiClean-tube.obj" id="81_7i8v8"]
+[ext_resource type="Texture2D" uid="uid://cgya12gt7ob86" path="res://assets/medicine/medsPack/Textures/IrenesVagiClean-tubes.png" id="82_jty0u"]
+[ext_resource type="ArrayMesh" uid="uid://gpr3mg7pdon7" path="res://assets/medicine/medsPack/IrenesVagiClean.obj" id="83_qeeh5"]
+[ext_resource type="Texture2D" uid="uid://2l4ta20ebbrf" path="res://assets/medicine/medsPack/Textures/IrenesVagiClean.png" id="84_wltfj"]
+[ext_resource type="ArrayMesh" uid="uid://byviiank6ftia" path="res://assets/medicine/medsPack/IronJuice-bottle.obj" id="85_e0q0m"]
+[ext_resource type="Texture2D" uid="uid://bj28le8lkuir1" path="res://assets/medicine/medsPack/Textures/IronJuice-bottle.png" id="86_74p6a"]
+[ext_resource type="ArrayMesh" uid="uid://np848yj24vci" path="res://assets/medicine/medsPack/IronJuice.obj" id="87_v3120"]
+[ext_resource type="Texture2D" uid="uid://c6757sy8ccwt8" path="res://assets/medicine/medsPack/Textures/IronJuice.png" id="88_buc00"]
+[ext_resource type="ArrayMesh" uid="uid://b36mqtpclq0cp" path="res://assets/medicine/medsPack/Kiiipin.obj" id="89_aukrv"]
+[ext_resource type="Texture2D" uid="uid://d1drh3hgx54j0" path="res://assets/medicine/medsPack/Textures/Kiipin.png" id="90_rcqvl"]
+[ext_resource type="ArrayMesh" uid="uid://d2pejx0uyvqyd" path="res://assets/medicine/medsPack/KIND-MAN.obj" id="91_pbhps"]
+[ext_resource type="Texture2D" uid="uid://c50p3nbilvwy7" path="res://assets/medicine/medsPack/Textures/KIND-MAN.png" id="92_a4rq7"]
+[ext_resource type="Texture2D" uid="uid://m1hmawjpkfqm" path="res://assets/medicine/medsPack/Textures/Small_Box-NORMAL.png" id="93_2d3rr"]
+[ext_resource type="ArrayMesh" uid="uid://big8xjfw4ekvj" path="res://assets/medicine/medsPack/Lilith-Blister.obj" id="94_jsy6h"]
+[ext_resource type="Texture2D" uid="uid://vc1wnjrok0n2" path="res://assets/medicine/medsPack/Textures/blisters-contraceptives-2.png" id="95_43qw1"]
+[ext_resource type="ArrayMesh" uid="uid://b5ew8lwxqoeua" path="res://assets/medicine/medsPack/Lilith.obj" id="95_jrrfb"]
+[ext_resource type="Texture2D" uid="uid://b8sm6pjk1bpia" path="res://assets/medicine/medsPack/Textures/blisters-contraceptives-1-NORMAL.png" id="96_m31ch"]
+[ext_resource type="Texture2D" uid="uid://vmg4u4cfusqh" path="res://assets/medicine/medsPack/Textures/Lilith.png" id="98_a5uqv"]
+[ext_resource type="Texture2D" uid="uid://db2ojof7wbof2" path="res://assets/medicine/medsPack/Textures/Lilith-ROUGHNESS.png" id="99_4wtdk"]
+[ext_resource type="ArrayMesh" uid="uid://dyy0lbxa57sq0" path="res://assets/medicine/medsPack/Lorenna_Cheekbones.obj" id="100_t4bna"]
+[ext_resource type="Texture2D" uid="uid://dlusrcneja51i" path="res://assets/medicine/medsPack/Textures/LorennaMakeupCheeckbones.png" id="101_euk1x"]
+[ext_resource type="Texture2D" uid="uid://c7jhkwakd220m" path="res://assets/medicine/medsPack/Textures/LorennaMakeupCheeckbones_metallic.png" id="102_0a84q"]
+[ext_resource type="Texture2D" uid="uid://j1xshqxpgqw7" path="res://assets/medicine/medsPack/Textures/LorennaMakeupCheeckbones_NORMAL.png" id="103_6pf8n"]
+[ext_resource type="Texture2D" uid="uid://cl8ovc3ku5rvu" path="res://assets/medicine/medsPack/Textures/LorennaMakeupCheeckbones_ROUGHNESS.png" id="104_gcdif"]
+[ext_resource type="ArrayMesh" uid="uid://c2guyi35qb2pp" path="res://assets/medicine/medsPack/Lorenna_Cheekbones_base.obj" id="105_kv803"]
+[ext_resource type="ArrayMesh" uid="uid://dpjxga63g2a2i" path="res://assets/medicine/medsPack/Lorenna_Cheekbones_lid.obj" id="106_d5lyk"]
+[ext_resource type="ArrayMesh" uid="uid://bsfokuw7xx4q0" path="res://assets/medicine/medsPack/Lorenna_Eyes_applier.obj" id="107_6rrtm"]
+[ext_resource type="ArrayMesh" uid="uid://bgfstuh0v3flq" path="res://assets/medicine/medsPack/Lorenna_Eyes_bottle.obj" id="108_ekm31"]
+[ext_resource type="Texture2D" uid="uid://gmf6810a3i63" path="res://assets/medicine/medsPack/Textures/LorennaMakeupEyes.png" id="109_upbra"]
+[ext_resource type="Texture2D" uid="uid://bnshk2jaf2rcq" path="res://assets/medicine/medsPack/Textures/LorennaMakeupEyes_METALLIC.png" id="110_mfmyy"]
+[ext_resource type="Texture2D" uid="uid://b3jn8f1vwc80h" path="res://assets/medicine/medsPack/Textures/LorennaMakeupEyes_NORMAL.png" id="111_nvm22"]
+[ext_resource type="Texture2D" uid="uid://bt4df08vtpvtf" path="res://assets/medicine/medsPack/Textures/LorennaMakeupEyes_ROUGHNESS.png" id="112_e08ur"]
+[ext_resource type="ArrayMesh" uid="uid://cxx655wnii7ne" path="res://assets/medicine/medsPack/Lorenna_Eyes_liquid.obj" id="113_f4i1f"]
+[ext_resource type="ArrayMesh" uid="uid://d3esbm6yfhiyo" path="res://assets/medicine/medsPack/Lorenna_Lips_cover.obj" id="114_txo76"]
+[ext_resource type="ArrayMesh" uid="uid://bqlpda02te84r" path="res://assets/medicine/medsPack/Lorenna_Lips_open.obj" id="115_yxnck"]
+[ext_resource type="Texture2D" uid="uid://butfo75ynjssu" path="res://assets/medicine/medsPack/Textures/LorennaMakeup.png" id="116_a2j1t"]
+[ext_resource type="Texture2D" uid="uid://bn8oi7xfsasql" path="res://assets/medicine/medsPack/Textures/LorennaMakeup_metallic.png" id="117_ey8f8"]
+[ext_resource type="Texture2D" uid="uid://dl3xw7xwkrix8" path="res://assets/medicine/medsPack/Textures/LorennaMakeup_NORMAL.png" id="118_i7dmd"]
+[ext_resource type="Texture2D" uid="uid://dpnmw48xlqqbp" path="res://assets/medicine/medsPack/Textures/LorennaMakeup_ROUGHNESS.png" id="119_bnudf"]
+[ext_resource type="ArrayMesh" uid="uid://bofejomdqctqx" path="res://assets/medicine/medsPack/Lorenna_Something.obj" id="120_c0io8"]
+[ext_resource type="Texture2D" uid="uid://brrvlbgbvg1aa" path="res://assets/medicine/medsPack/Textures/LorennaMakeup_idk.png" id="121_elbwd"]
+[ext_resource type="Texture2D" uid="uid://b0b6l6e3lmeod" path="res://assets/medicine/medsPack/Textures/LorennaMakeup_idk_metallic.png" id="122_qj55a"]
+[ext_resource type="Texture2D" uid="uid://26xi1q6pu2e1" path="res://assets/medicine/medsPack/Textures/LorennaMakeup_idk_NORMAL.png" id="123_dp0c5"]
+[ext_resource type="Texture2D" uid="uid://cr5xc6dphy1bm" path="res://assets/medicine/medsPack/Textures/LorennaMakeup_idk_ROUGHNESS.png" id="124_eaye0"]
+[ext_resource type="ArrayMesh" uid="uid://btjg688ap1bf2" path="res://assets/medicine/medsPack/Lorenna_Something_lid.obj" id="125_67pun"]
+[ext_resource type="ArrayMesh" uid="uid://bja55v0o66y76" path="res://assets/medicine/medsPack/LuvIt.obj" id="126_34c8n"]
+[ext_resource type="Texture2D" uid="uid://bgki6xwfdf62v" path="res://assets/medicine/medsPack/Textures/LuvIt.png" id="127_uny15"]
+[ext_resource type="ArrayMesh" uid="uid://b2aos7mqvrfvn" path="res://assets/medicine/medsPack/MAR.obj" id="128_semrw"]
+[ext_resource type="Texture2D" uid="uid://sguyvhrdvume" path="res://assets/medicine/medsPack/Textures/MAR.png" id="129_s1teu"]
+[ext_resource type="Texture2D" uid="uid://luywyhtushqj" path="res://assets/medicine/medsPack/Textures/bigBox-NORMAL.png" id="130_htmjv"]
+[ext_resource type="ArrayMesh" uid="uid://o32nwux3jiy8" path="res://assets/medicine/medsPack/no-BB.obj" id="131_75e85"]
+[ext_resource type="Texture2D" uid="uid://b43wsxibpyt4a" path="res://assets/medicine/medsPack/Textures/no-Bebe.png" id="132_fhaea"]
+[ext_resource type="ArrayMesh" uid="uid://dcyqg4pynvodg" path="res://assets/medicine/medsPack/no-BB-Blister.obj" id="132_ib7o1"]
+[ext_resource type="Texture2D" uid="uid://060aqkukuksc" path="res://assets/medicine/medsPack/Textures/blisters-contraceptives-1.png" id="134_cn0d1"]
+[ext_resource type="ArrayMesh" uid="uid://cb0j1enx25q1v" path="res://assets/medicine/medsPack/PainTetol-Blister.obj" id="135_u608s"]
+[ext_resource type="ArrayMesh" uid="uid://ndrr17qr17xv" path="res://assets/medicine/medsPack/PainTetol.obj" id="136_pmt6v"]
+[ext_resource type="Texture2D" uid="uid://dmemd6onkra4x" path="res://assets/medicine/medsPack/Textures/PainTetol.png" id="137_kdarx"]
+[ext_resource type="ArrayMesh" uid="uid://b30q4agtqr3gu" path="res://assets/medicine/medsPack/Pax_Ventris-bottle.obj" id="138_smb7a"]
+[ext_resource type="Texture2D" uid="uid://ex4sj7rvs1x0" path="res://assets/medicine/medsPack/Textures/Pax Ventris-bottle.png" id="139_jlef0"]
+[ext_resource type="ArrayMesh" uid="uid://mihmkvk0fbp6" path="res://assets/medicine/medsPack/Pax_Ventris.obj" id="140_6o2u0"]
+[ext_resource type="Texture2D" uid="uid://1xdmy7pyrqdy" path="res://assets/medicine/medsPack/Textures/Pax_Ventris.png" id="141_ahw05"]
+[ext_resource type="ArrayMesh" uid="uid://b636gges80i00" path="res://assets/medicine/medsPack/PiCin.obj" id="142_8om7x"]
+[ext_resource type="Texture2D" uid="uid://bch12l1uercpu" path="res://assets/medicine/medsPack/Textures/PiCin.png" id="143_ivuey"]
+[ext_resource type="ArrayMesh" uid="uid://b6ys801gikw55" path="res://assets/medicine/medsPack/PrOxyen-PR.obj" id="144_b2un8"]
+[ext_resource type="Texture2D" uid="uid://7pcf1m7vrx0o" path="res://assets/medicine/medsPack/Textures/PrOxyen-PR.png" id="145_kfvxl"]
+[ext_resource type="Texture2D" uid="uid://tf1nux4q45qc" path="res://assets/medicine/medsPack/Textures/PrOxyen-PR-NORMAL.png" id="146_g3o5v"]
+[ext_resource type="ArrayMesh" uid="uid://0ux76m6r2m0o" path="res://assets/medicine/medsPack/PrOxigen-Blister.obj" id="147_7rxrd"]
+[ext_resource type="ArrayMesh" uid="uid://dop8xfmmdq0nw" path="res://assets/medicine/medsPack/ROCKETTEAM.obj" id="148_scesa"]
+[ext_resource type="Texture2D" uid="uid://cid0lhlohrhwb" path="res://assets/medicine/medsPack/Textures/ROCKETTEAM.png" id="149_g68uh"]
+[ext_resource type="ArrayMesh" uid="uid://dd0lqwdjp8y56" path="res://assets/medicine/medsPack/SEXUAL-CHERRY.obj" id="150_nncaa"]
+[ext_resource type="Texture2D" uid="uid://bjrpi0ml2ujb6" path="res://assets/medicine/medsPack/Textures/Sexual-cherry.png" id="151_kkjhi"]
+[ext_resource type="Texture2D" uid="uid://b08dx6jifmiy3" path="res://assets/medicine/medsPack/Textures/bottles2-NORMAL.png" id="152_6w6nj"]
+[ext_resource type="ArrayMesh" uid="uid://rgapj5r2qt6k" path="res://assets/medicine/medsPack/SEXUAL-CHOCO.obj" id="153_llhs8"]
+[ext_resource type="Texture2D" uid="uid://cjlsvm5yqsqvj" path="res://assets/medicine/medsPack/Textures/Sexual-choco.png" id="154_jh6lv"]
+[ext_resource type="ArrayMesh" uid="uid://bjco6ew3gmucv" path="res://assets/medicine/medsPack/SEXUAL-LIME.obj" id="155_0c4xy"]
+[ext_resource type="Texture2D" uid="uid://ek4tq7wou5ex" path="res://assets/medicine/medsPack/Textures/Sexual-lime.png" id="156_3nfq8"]
+[ext_resource type="ArrayMesh" uid="uid://bkf1qggjsbwhq" path="res://assets/medicine/medsPack/SEXUAL.obj" id="157_tklm2"]
+[ext_resource type="Texture2D" uid="uid://eqwgy03jovop" path="res://assets/medicine/medsPack/Textures/Sexual.png" id="158_ewpnh"]
+[ext_resource type="ArrayMesh" uid="uid://d3hjq1dd5cl80" path="res://assets/medicine/medsPack/Stallion-Forte.obj" id="159_hy8bj"]
+[ext_resource type="Texture2D" uid="uid://d3p2ahhi41emr" path="res://assets/medicine/medsPack/Textures/Stallion-Forte.png" id="160_jcqi0"]
+[ext_resource type="ArrayMesh" uid="uid://dyp2q524b3ig0" path="res://assets/medicine/medsPack/tampon.obj" id="161_gp87x"]
+[ext_resource type="Texture2D" uid="uid://djqgwvwg8d71a" path="res://assets/medicine/medsPack/Textures/tampon.png" id="162_rd5ic"]
+[ext_resource type="Texture2D" uid="uid://dyexrlp7ogqn7" path="res://assets/medicine/medsPack/Textures/tampon-NORMAL.png" id="163_6eqwp"]
+[ext_resource type="ArrayMesh" uid="uid://bk4nj076ikxhs" path="res://assets/medicine/medsPack/Vagiplus-tube.obj" id="164_nyhr3"]
+[ext_resource type="ArrayMesh" uid="uid://db1sf16ohe7uf" path="res://assets/medicine/medsPack/Vagiplus.obj" id="165_7tp0b"]
+[ext_resource type="Texture2D" uid="uid://csxd0pf6ccxyp" path="res://assets/medicine/medsPack/Textures/Vagiplusplus-tube.png" id="165_bx6fa"]
+[ext_resource type="Texture2D" uid="uid://eyhx75lvopvk" path="res://assets/medicine/medsPack/Textures/Vagiplusplus.png" id="166_ygt15"]
+[ext_resource type="Texture2D" uid="uid://fc8o8trns5yl" path="res://assets/medicine/medsPack/Textures/longBox2-NORMAL.png" id="167_y7q87"]
+[ext_resource type="ArrayMesh" uid="uid://dfti4ere00v52" path="res://assets/medicine/medsPack/ZEUS.obj" id="169_5xat1"]
+[ext_resource type="Texture2D" uid="uid://bqiabpx2636vd" path="res://assets/medicine/medsPack/Textures/ZEUS.png" id="170_47vyd"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ay1ql"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("2_aswlb")
+normal_enabled = true
+normal_texture = ExtResource("3_skq6o")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e3faa"]
+transparency = 1
+albedo_texture = ExtResource("2_aswlb")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jujo4"]
+albedo_texture = ExtResource("5_i7nkd")
+normal_enabled = true
+normal_texture = ExtResource("6_7np8q")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xlb0s"]
+albedo_texture = ExtResource("8_abk75")
+normal_enabled = true
+normal_texture = ExtResource("9_tny4o")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m1ns4"]
+albedo_texture = ExtResource("11_m3kvd")
+roughness_texture = ExtResource("13_6xt2o")
+normal_enabled = true
+normal_texture = ExtResource("12_spvjb")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0i044"]
+albedo_texture = ExtResource("15_ur6ar")
+roughness_texture = ExtResource("17_c2l8o")
+normal_enabled = true
+normal_texture = ExtResource("16_cqy6o")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_my0wc"]
+albedo_texture = ExtResource("19_dobm4")
+roughness_texture = ExtResource("17_c2l8o")
+normal_enabled = true
+normal_texture = ExtResource("16_cqy6o")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5lems"]
+transparency = 3
+alpha_hash_scale = 1.0
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("21_p0bhf")
+normal_enabled = true
+normal_scale = 7.95
+normal_texture = ExtResource("22_gpb8u")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oqrhv"]
+transparency = 1
+albedo_texture = ExtResource("21_p0bhf")
+albedo_texture_force_srgb = true
+roughness = 0.22
+clearcoat_roughness = 1.0
+refraction_scale = -0.35
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ki6lh"]
+transparency = 1
+albedo_texture = ExtResource("24_j0grl")
+metallic = 1.0
+metallic_texture = ExtResource("25_3u0tc")
+normal_enabled = true
+normal_texture = ExtResource("25_l1k5f")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_armgv"]
+transparency = 1
+albedo_texture = ExtResource("24_j0grl")
+metallic = 1.0
+metallic_texture = ExtResource("25_3u0tc")
+normal_enabled = true
+normal_texture = ExtResource("25_l1k5f")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dfvnt"]
+albedo_texture = ExtResource("29_gwdqq")
+metallic = 1.0
+metallic_texture = ExtResource("30_nxap0")
+roughness_texture = ExtResource("32_qjth7")
+normal_enabled = true
+normal_texture = ExtResource("31_3fn7t")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i45l1"]
+albedo_texture = ExtResource("34_y52fb")
+normal_enabled = true
+normal_texture = ExtResource("35_8ks57")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cy1ei"]
+transparency = 1
+depth_draw_mode = 1
+albedo_texture = ExtResource("37_041dw")
+roughness = 0.06
+normal_enabled = true
+normal_scale = 1.35
+normal_texture = ExtResource("38_bykkx")
+refraction_scale = 0.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qcu4x"]
+transparency = 1
+depth_draw_mode = 1
+albedo_texture = ExtResource("40_pu3jt")
+roughness = 0.23
+normal_enabled = true
+normal_texture = ExtResource("41_1ls5r")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mur3q"]
+albedo_texture = ExtResource("43_tbagk")
+roughness = 0.3
+normal_enabled = true
+normal_texture = ExtResource("44_4akni")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wlk11"]
+albedo_texture = ExtResource("46_q6gvu")
+metallic = 1.0
+metallic_texture = ExtResource("30_nxap0")
+roughness = 0.02
+roughness_texture = ExtResource("32_qjth7")
+roughness_texture_channel = 4
+normal_enabled = true
+normal_texture = ExtResource("12_spvjb")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ry5nr"]
+albedo_texture = ExtResource("48_ipa4y")
+normal_enabled = true
+normal_texture = ExtResource("9_tny4o")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ta0uw"]
+transparency = 1
+cull_mode = 1
+depth_draw_mode = 1
+albedo_texture = ExtResource("37_041dw")
+roughness = 0.12
+normal_enabled = true
+normal_scale = 3.35
+normal_texture = ExtResource("38_bykkx")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rtv2u"]
+albedo_texture = ExtResource("51_l7s40")
+normal_enabled = true
+normal_texture = ExtResource("52_h6i61")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hwala"]
+albedo_texture = ExtResource("54_is3i3")
+metallic = 1.0
+metallic_texture = ExtResource("55_fs4vt")
+roughness_texture = ExtResource("57_ch6fa")
+normal_enabled = true
+normal_texture = ExtResource("56_22eh5")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_em1s7"]
+albedo_texture = ExtResource("59_h3py4")
+normal_enabled = true
+normal_texture = ExtResource("60_c0udr")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hdt3t"]
+transparency = 1
+depth_draw_mode = 1
+albedo_texture = ExtResource("62_5p0uo")
+roughness_texture = ExtResource("64_k5v6b")
+normal_enabled = true
+normal_scale = 2.36
+normal_texture = ExtResource("63_cykcu")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rxcoh"]
+albedo_texture = ExtResource("66_bro6q")
+metallic = 1.0
+metallic_texture = ExtResource("31_3fn7t")
+roughness_texture = ExtResource("64_k5v6b")
+normal_enabled = true
+normal_scale = 0.61
+normal_texture = ExtResource("12_spvjb")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sabyt"]
+albedo_texture = ExtResource("68_ktfar")
+normal_enabled = true
+normal_texture = ExtResource("35_8ks57")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b87tt"]
+albedo_texture = ExtResource("70_cxfjx")
+normal_enabled = true
+normal_texture = ExtResource("71_1bdb2")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ebiwv"]
+albedo_texture = ExtResource("73_a0dso")
+normal_enabled = true
+normal_texture = ExtResource("6_7np8q")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_srj5r"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("75_1mrbe")
+normal_enabled = true
+normal_texture = ExtResource("22_gpb8u")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pfrm3"]
+transparency = 1
+albedo_texture = ExtResource("75_1mrbe")
+roughness = 0.0
+normal_enabled = true
+normal_texture = ExtResource("22_gpb8u")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qgpn6"]
+albedo_texture = ExtResource("77_vx8r6")
+normal_enabled = true
+normal_texture = ExtResource("78_3y4xe")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ukp2g"]
+albedo_texture = ExtResource("80_o3ynk")
+normal_enabled = true
+normal_texture = ExtResource("78_3y4xe")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hcujb"]
+albedo_texture = ExtResource("82_jty0u")
+metallic = 1.0
+metallic_texture = ExtResource("55_fs4vt")
+roughness_texture = ExtResource("57_ch6fa")
+normal_enabled = true
+normal_texture = ExtResource("56_22eh5")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cydai"]
+albedo_texture = ExtResource("84_wltfj")
+normal_enabled = true
+normal_texture = ExtResource("60_c0udr")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hanbm"]
+albedo_texture = ExtResource("86_74p6a")
+metallic = 1.0
+metallic_texture = ExtResource("30_nxap0")
+roughness_texture = ExtResource("32_qjth7")
+normal_enabled = true
+normal_texture = ExtResource("31_3fn7t")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m22q5"]
+albedo_texture = ExtResource("88_buc00")
+normal_enabled = true
+normal_texture = ExtResource("9_tny4o")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r7ns3"]
+albedo_texture = ExtResource("90_rcqvl")
+normal_enabled = true
+normal_texture = ExtResource("35_8ks57")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kacw6"]
+transparency = 1
+depth_draw_mode = 1
+albedo_texture = ExtResource("92_a4rq7")
+normal_enabled = true
+normal_texture = ExtResource("93_2d3rr")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mubuy"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("95_43qw1")
+normal_enabled = true
+normal_texture = ExtResource("96_m31ch")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lb2av"]
+transparency = 1
+albedo_texture = ExtResource("95_43qw1")
+roughness = 0.0
+normal_enabled = true
+normal_texture = ExtResource("96_m31ch")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2kcl0"]
+albedo_texture = ExtResource("98_a5uqv")
+roughness_texture = ExtResource("99_4wtdk")
+normal_enabled = true
+normal_texture = ExtResource("78_3y4xe")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oisy8"]
+transparency = 1
+depth_draw_mode = 1
+albedo_texture = ExtResource("101_euk1x")
+metallic = 1.0
+metallic_texture = ExtResource("102_0a84q")
+roughness_texture = ExtResource("104_gcdif")
+normal_enabled = true
+normal_texture = ExtResource("103_6pf8n")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8k2wi"]
+albedo_texture = ExtResource("101_euk1x")
+roughness_texture = ExtResource("104_gcdif")
+normal_enabled = true
+normal_texture = ExtResource("103_6pf8n")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dpery"]
+albedo_texture = ExtResource("101_euk1x")
+metallic = 1.0
+metallic_texture = ExtResource("102_0a84q")
+roughness_texture = ExtResource("104_gcdif")
+normal_enabled = true
+normal_texture = ExtResource("103_6pf8n")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qrvrm"]
+transparency = 1
+depth_draw_mode = 1
+albedo_texture = ExtResource("101_euk1x")
+metallic = 1.0
+metallic_texture = ExtResource("102_0a84q")
+roughness_texture = ExtResource("104_gcdif")
+normal_enabled = true
+normal_texture = ExtResource("103_6pf8n")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pgtq6"]
+transparency = 1
+albedo_texture = ExtResource("109_upbra")
+metallic = 1.0
+metallic_texture = ExtResource("110_mfmyy")
+roughness_texture = ExtResource("112_e08ur")
+normal_enabled = true
+normal_texture = ExtResource("111_nvm22")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4xcnj"]
+albedo_texture = ExtResource("109_upbra")
+metallic = 1.0
+metallic_texture = ExtResource("110_mfmyy")
+roughness_texture = ExtResource("112_e08ur")
+normal_enabled = true
+normal_texture = ExtResource("111_nvm22")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l6lfj"]
+albedo_texture = ExtResource("109_upbra")
+metallic = 1.0
+metallic_texture = ExtResource("110_mfmyy")
+roughness_texture = ExtResource("112_e08ur")
+normal_enabled = true
+normal_texture = ExtResource("111_nvm22")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_05yh5"]
+albedo_texture = ExtResource("116_a2j1t")
+metallic = 1.0
+metallic_texture = ExtResource("117_ey8f8")
+roughness = 0.0
+roughness_texture = ExtResource("119_bnudf")
+normal_enabled = true
+normal_texture = ExtResource("118_i7dmd")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_upmem"]
+transparency = 1
+albedo_texture = ExtResource("116_a2j1t")
+metallic = 1.0
+metallic_texture = ExtResource("117_ey8f8")
+roughness = 0.0
+roughness_texture = ExtResource("119_bnudf")
+normal_enabled = true
+normal_texture = ExtResource("118_i7dmd")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b8xmq"]
+albedo_texture = ExtResource("121_elbwd")
+metallic = 1.0
+metallic_texture = ExtResource("122_qj55a")
+roughness_texture = ExtResource("124_eaye0")
+normal_enabled = true
+normal_texture = ExtResource("123_dp0c5")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sqtun"]
+albedo_texture = ExtResource("121_elbwd")
+metallic = 1.0
+metallic_texture = ExtResource("122_qj55a")
+roughness_texture = ExtResource("124_eaye0")
+normal_enabled = true
+normal_texture = ExtResource("123_dp0c5")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0gyo7"]
+transparency = 1
+albedo_texture = ExtResource("121_elbwd")
+metallic = 1.0
+metallic_texture = ExtResource("122_qj55a")
+roughness_texture = ExtResource("124_eaye0")
+normal_enabled = true
+normal_texture = ExtResource("123_dp0c5")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yjmmq"]
+albedo_texture = ExtResource("127_uny15")
+metallic = 1.0
+roughness_texture = ExtResource("17_c2l8o")
+normal_enabled = true
+normal_texture = ExtResource("16_cqy6o")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0so6u"]
+albedo_texture = ExtResource("129_s1teu")
+normal_enabled = true
+normal_scale = -0.16
+normal_texture = ExtResource("130_htmjv")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p7nu6"]
+albedo_texture = ExtResource("132_fhaea")
+roughness = 0.32
+normal_enabled = true
+normal_texture = ExtResource("6_7np8q")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c1mcv"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("134_cn0d1")
+normal_enabled = true
+normal_scale = 2.0
+normal_texture = ExtResource("96_m31ch")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_devd5"]
+transparency = 1
+depth_draw_mode = 1
+albedo_texture = ExtResource("134_cn0d1")
+metallic = 0.52
+roughness = 0.0
+normal_enabled = true
+normal_texture = ExtResource("96_m31ch")
+refraction_scale = 0.41
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fcrq1"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("75_1mrbe")
+roughness = 0.0
+normal_enabled = true
+normal_scale = 2.0
+normal_texture = ExtResource("22_gpb8u")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1tror"]
+transparency = 1
+depth_draw_mode = 1
+albedo_texture = ExtResource("75_1mrbe")
+roughness = 0.0
+normal_enabled = true
+normal_scale = 2.0
+normal_texture = ExtResource("22_gpb8u")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hil6d"]
+albedo_texture = ExtResource("137_kdarx")
+normal_enabled = true
+normal_texture = ExtResource("71_1bdb2")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8vl83"]
+albedo_texture = ExtResource("139_jlef0")
+metallic = 1.0
+metallic_texture = ExtResource("30_nxap0")
+roughness = 0.27
+roughness_texture = ExtResource("32_qjth7")
+normal_enabled = true
+normal_texture = ExtResource("12_spvjb")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_h7klr"]
+albedo_texture = ExtResource("141_ahw05")
+normal_enabled = true
+normal_texture = ExtResource("9_tny4o")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nah4c"]
+albedo_texture = ExtResource("143_ivuey")
+normal_enabled = true
+normal_texture = ExtResource("93_2d3rr")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_taunv"]
+albedo_texture = ExtResource("145_kfvxl")
+normal_enabled = true
+normal_texture = ExtResource("146_g3o5v")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fjttp"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("75_1mrbe")
+roughness = 0.0
+normal_enabled = true
+normal_scale = 2.0
+normal_texture = ExtResource("22_gpb8u")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e1ftk"]
+transparency = 1
+albedo_texture = ExtResource("75_1mrbe")
+roughness = 0.0
+normal_enabled = true
+normal_scale = 2.0
+normal_texture = ExtResource("22_gpb8u")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ya5w5"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+albedo_texture = ExtResource("149_g68uh")
+normal_enabled = true
+normal_texture = ExtResource("93_2d3rr")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_at3k8"]
+transparency = 1
+albedo_texture = ExtResource("151_kkjhi")
+roughness_texture = ExtResource("64_k5v6b")
+normal_enabled = true
+normal_texture = ExtResource("152_6w6nj")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wirtm"]
+transparency = 1
+albedo_texture = ExtResource("154_jh6lv")
+roughness_texture = ExtResource("64_k5v6b")
+normal_enabled = true
+normal_texture = ExtResource("152_6w6nj")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n0hkt"]
+transparency = 1
+albedo_texture = ExtResource("156_3nfq8")
+roughness_texture = ExtResource("64_k5v6b")
+normal_enabled = true
+normal_texture = ExtResource("152_6w6nj")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f0xkm"]
+transparency = 1
+albedo_texture = ExtResource("158_ewpnh")
+roughness_texture = ExtResource("64_k5v6b")
+normal_enabled = true
+normal_texture = ExtResource("152_6w6nj")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iohm3"]
+albedo_texture = ExtResource("160_jcqi0")
+normal_enabled = true
+normal_texture = ExtResource("6_7np8q")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gvscc"]
+transparency = 1
+albedo_texture = ExtResource("162_rd5ic")
+normal_enabled = true
+normal_texture = ExtResource("163_6eqwp")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2bt80"]
+albedo_texture = ExtResource("165_bx6fa")
+metallic = 1.0
+metallic_texture = ExtResource("55_fs4vt")
+normal_enabled = true
+normal_texture = ExtResource("56_22eh5")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_igmpt"]
+transparency = 1
+albedo_texture = ExtResource("166_ygt15")
+normal_enabled = true
+normal_texture = ExtResource("167_y7q87")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_27qbe"]
+albedo_texture = ExtResource("170_47vyd")
+normal_enabled = true
+normal_texture = ExtResource("93_2d3rr")
+
+[node name="PPSMedipackDisplay" type="Node3D"]
+scale = Vector3(0.08, 0.08, 0.08)
+metadata/asset_id = "PPS_PROD_MEDIPACK_LIBRARY"
+
+[node name="AfterDay-blister" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.39325, 0, 0.0368438)
+mesh = ExtResource("1_pqk0e")
+surface_material_override/0 = SubResource("StandardMaterial3D_ay1ql")
+surface_material_override/1 = SubResource("StandardMaterial3D_e3faa")
+
+[node name="AfterDay" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)
+mesh = ExtResource("4_kufj3")
+surface_material_override/0 = SubResource("StandardMaterial3D_jujo4")
+
+[node name="Antiflu" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.30618, 0, -1.09538)
+mesh = ExtResource("7_vs43m")
+surface_material_override/0 = SubResource("StandardMaterial3D_xlb0s")
+
+[node name="Antiflu-bottle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2422, 0.169094, -2.25727)
+mesh = ExtResource("10_vfq8p")
+surface_material_override/0 = SubResource("StandardMaterial3D_m1ns4")
+
+[node name="Antonio" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.4435, 0, -7.99858)
+mesh = ExtResource("14_y8akp")
+surface_material_override/0 = SubResource("StandardMaterial3D_0i044")
+
+[node name="Bananal" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17, 0, -7)
+mesh = ExtResource("18_2c8ld")
+surface_material_override/0 = SubResource("StandardMaterial3D_my0wc")
+
+[node name="Blister" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.4071, 0, -5)
+mesh = ExtResource("20_dpmw6")
+surface_material_override/0 = SubResource("StandardMaterial3D_5lems")
+surface_material_override/1 = SubResource("StandardMaterial3D_oqrhv")
+
+[node name="Brush_001" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.3087, 0, -26.5083)
+mesh = ExtResource("23_mxfgq")
+surface_material_override/0 = SubResource("StandardMaterial3D_ki6lh")
+
+[node name="Brush" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5993, 0, -27.7393)
+mesh = ExtResource("27_4jakp")
+surface_material_override/0 = SubResource("StandardMaterial3D_armgv")
+
+[node name="CleanBreath-bottle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.24683, 0, 3.57676)
+mesh = ExtResource("28_2ks2t")
+surface_material_override/0 = SubResource("StandardMaterial3D_dfvnt")
+
+[node name="CleanBreath" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75638, 0, 3.94475)
+mesh = ExtResource("33_q6rwk")
+surface_material_override/0 = SubResource("StandardMaterial3D_i45l1")
+
+[node name="CondomWrapper2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.7458, 0, -3.47588)
+mesh = ExtResource("36_th1xu")
+surface_material_override/0 = SubResource("StandardMaterial3D_cy1ei")
+
+[node name="CondomWrapper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.6461, 0.0710332, -3.52723)
+mesh = ExtResource("39_6toja")
+surface_material_override/0 = SubResource("StandardMaterial3D_qcu4x")
+
+[node name="DevilsDoDelights" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.90051, 0, -8.56159)
+mesh = ExtResource("42_agxrq")
+surface_material_override/0 = SubResource("StandardMaterial3D_mur3q")
+
+[node name="DrBrownsQuickexit-bottle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.37419, 0, 8.83938)
+mesh = ExtResource("45_ylvm0")
+surface_material_override/0 = SubResource("StandardMaterial3D_wlk11")
+
+[node name="DrBrownsQuickexit" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.15463, 0, 9.62662)
+mesh = ExtResource("47_nmt4e")
+surface_material_override/0 = SubResource("StandardMaterial3D_ry5nr")
+
+[node name="FemaleCondom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.6268, 0, 1.43899)
+mesh = ExtResource("49_scv8m")
+surface_material_override/0 = SubResource("StandardMaterial3D_ta0uw")
+
+[node name="Flow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.7966, 0, 4.39433)
+mesh = ExtResource("50_20vee")
+surface_material_override/0 = SubResource("StandardMaterial3D_rtv2u")
+
+[node name="FlowerPoint-tube" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 24.7247, 0, 15.0634)
+mesh = ExtResource("53_o3l3e")
+surface_material_override/0 = SubResource("StandardMaterial3D_hwala")
+
+[node name="FlowerPoint" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.2344, 0, 16.0622)
+mesh = ExtResource("58_wmmg0")
+surface_material_override/0 = SubResource("StandardMaterial3D_em1s7")
+
+[node name="Gentilence" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.9776, 0, -8.09985)
+mesh = ExtResource("61_q4uf1")
+surface_material_override/0 = SubResource("StandardMaterial3D_hdt3t")
+
+[node name="Herbaltonic-bottle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.57368, 0, 13.8962)
+mesh = ExtResource("65_0jskv")
+surface_material_override/0 = SubResource("StandardMaterial3D_rxcoh")
+
+[node name="Herbaltonic" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8628, 0, 13.992)
+mesh = ExtResource("67_50ltw")
+surface_material_override/0 = SubResource("StandardMaterial3D_sabyt")
+
+[node name="Howdoyouturnthison" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.5609, 0, -6.99974)
+mesh = ExtResource("69_l2ok2")
+surface_material_override/0 = SubResource("StandardMaterial3D_b87tt")
+
+[node name="I-queen" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.8702, 0, 0.860574)
+mesh = ExtResource("72_o2djw")
+surface_material_override/0 = SubResource("StandardMaterial3D_ebiwv")
+
+[node name="IbuPro-blister" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.59598, 0, 3.16426)
+mesh = ExtResource("74_wj6r1")
+surface_material_override/0 = SubResource("StandardMaterial3D_srj5r")
+surface_material_override/1 = SubResource("StandardMaterial3D_pfrm3")
+
+[node name="IbuPro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.118784, 0, 3.15336)
+mesh = ExtResource("75_ilbc5")
+surface_material_override/0 = SubResource("StandardMaterial3D_qgpn6")
+
+[node name="Intarina" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.5116, 0, 5.62706)
+mesh = ExtResource("79_v6fdy")
+surface_material_override/0 = SubResource("StandardMaterial3D_ukp2g")
+
+[node name="IrenesVagiClean-tube" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.019, 0, 25.1405)
+mesh = ExtResource("81_7i8v8")
+surface_material_override/0 = SubResource("StandardMaterial3D_hcujb")
+
+[node name="IrenesVagiClean" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.1927, 0, 27.1195)
+mesh = ExtResource("83_qeeh5")
+surface_material_override/0 = SubResource("StandardMaterial3D_cydai")
+
+[node name="IronJuice-bottle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.88722, 0, 18.5466)
+mesh = ExtResource("85_e0q0m")
+surface_material_override/0 = SubResource("StandardMaterial3D_hanbm")
+
+[node name="IronJuice" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.89931, 0, 18.238)
+mesh = ExtResource("87_v3120")
+surface_material_override/0 = SubResource("StandardMaterial3D_m22q5")
+
+[node name="Kiiipin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 34.73, 0, 5.39103)
+mesh = ExtResource("89_aukrv")
+surface_material_override/0 = SubResource("StandardMaterial3D_r7ns3")
+
+[node name="Kind-man" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.9974, 0, 13.0051)
+mesh = ExtResource("91_pbhps")
+surface_material_override/0 = SubResource("StandardMaterial3D_kacw6")
+
+[node name="Lilith-blister" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.0647, 0, -0.0162396)
+mesh = ExtResource("94_jsy6h")
+surface_material_override/0 = SubResource("StandardMaterial3D_mubuy")
+surface_material_override/1 = SubResource("StandardMaterial3D_lb2av")
+
+[node name="Lilith" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.84478, 0, 0.185366)
+mesh = ExtResource("95_jrrfb")
+surface_material_override/0 = SubResource("StandardMaterial3D_2kcl0")
+
+[node name="LorennaCheekbones" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.3933, 0, -21.1923)
+mesh = ExtResource("100_t4bna")
+surface_material_override/0 = SubResource("StandardMaterial3D_oisy8")
+
+[node name="LorennaCheekbonesBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.021, 0, -21.2536)
+mesh = ExtResource("105_kv803")
+surface_material_override/0 = SubResource("StandardMaterial3D_8k2wi")
+surface_material_override/1 = SubResource("StandardMaterial3D_dpery")
+
+[node name="LorennaCheekbonesLid" type="MeshInstance3D" parent="LorennaCheekbonesBase"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.30363, -4.63346)
+mesh = ExtResource("106_d5lyk")
+skeleton = NodePath("../..")
+surface_material_override/0 = SubResource("StandardMaterial3D_qrvrm")
+
+[node name="LorennaEyesBottle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.3749, 0, -23.7134)
+mesh = ExtResource("108_ekm31")
+surface_material_override/0 = SubResource("StandardMaterial3D_pgtq6")
+
+[node name="LorennaEyesLiquid" type="MeshInstance3D" parent="LorennaEyesBottle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.388462)
+mesh = ExtResource("113_f4i1f")
+skeleton = NodePath("../..")
+surface_material_override/0 = SubResource("StandardMaterial3D_4xcnj")
+
+[node name="LorennaEyesApplier" type="MeshInstance3D" parent="LorennaEyesBottle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.26156, 0.366144)
+mesh = ExtResource("107_6rrtm")
+skeleton = NodePath("../..")
+surface_material_override/0 = SubResource("StandardMaterial3D_l6lfj")
+
+[node name="LorennaLipsOpen" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.0516, 0, -17.2509)
+mesh = ExtResource("115_yxnck")
+surface_material_override/0 = SubResource("StandardMaterial3D_05yh5")
+
+[node name="LorennaLipsCover" type="MeshInstance3D" parent="LorennaLipsOpen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.69447, 0)
+mesh = ExtResource("114_txo76")
+skeleton = NodePath("../..")
+surface_material_override/0 = SubResource("StandardMaterial3D_upmem")
+
+[node name="LorennaSomething" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.0733, 0, -25.492)
+mesh = ExtResource("120_c0io8")
+surface_material_override/0 = SubResource("StandardMaterial3D_b8xmq")
+surface_material_override/1 = SubResource("StandardMaterial3D_sqtun")
+
+[node name="LorennaSomethingLid" type="MeshInstance3D" parent="LorennaSomething"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.561084, -2.0625)
+mesh = ExtResource("125_67pun")
+skeleton = NodePath("../..")
+surface_material_override/0 = SubResource("StandardMaterial3D_0gyo7")
+
+[node name="LuvIt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.80108, 0, -8.32534)
+mesh = ExtResource("126_34c8n")
+surface_material_override/0 = SubResource("StandardMaterial3D_yjmmq")
+
+[node name="Mar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.9687, 9.53674e-07, 4.10266)
+mesh = ExtResource("128_semrw")
+surface_material_override/0 = SubResource("StandardMaterial3D_0so6u")
+
+[node name="No-bb" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.9858, 0, 0.148765)
+mesh = ExtResource("131_75e85")
+surface_material_override/0 = SubResource("StandardMaterial3D_p7nu6")
+
+[node name="No-bb-blister" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.8424, 0, -0.0820098)
+mesh = ExtResource("132_ib7o1")
+surface_material_override/0 = SubResource("StandardMaterial3D_c1mcv")
+surface_material_override/1 = SubResource("StandardMaterial3D_devd5")
+
+[node name="PainTetol-blister" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0888, 0, 3.69535)
+mesh = ExtResource("135_u608s")
+surface_material_override/0 = SubResource("StandardMaterial3D_fcrq1")
+surface_material_override/1 = SubResource("StandardMaterial3D_1tror")
+
+[node name="PainTetol" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.38339, 0, 3.7738)
+mesh = ExtResource("136_pmt6v")
+surface_material_override/0 = SubResource("StandardMaterial3D_hil6d")
+
+[node name="PaxVentris-bottle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.67985, 0, 22.1535)
+mesh = ExtResource("138_smb7a")
+surface_material_override/0 = SubResource("StandardMaterial3D_8vl83")
+
+[node name="PaxVentris" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.82032, 4.76837e-07, 22.4138)
+mesh = ExtResource("140_6o2u0")
+surface_material_override/0 = SubResource("StandardMaterial3D_h7klr")
+
+[node name="PiCin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.8585, 0, 11.785)
+mesh = ExtResource("142_8om7x")
+surface_material_override/0 = SubResource("StandardMaterial3D_nah4c")
+
+[node name="PrOxyen-pr" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.8942, 0, 3.84934)
+mesh = ExtResource("144_b2un8")
+surface_material_override/0 = SubResource("StandardMaterial3D_taunv")
+
+[node name="PrOxigen-blister" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.7741, 0, 3.75819)
+mesh = ExtResource("147_7rxrd")
+surface_material_override/0 = SubResource("StandardMaterial3D_fjttp")
+surface_material_override/1 = SubResource("StandardMaterial3D_e1ftk")
+
+[node name="Rocketteam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.1608, 0, 17.9034)
+mesh = ExtResource("148_scesa")
+surface_material_override/0 = SubResource("StandardMaterial3D_ya5w5")
+
+[node name="Sexual-cherry" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.290914, -4.76837e-07, -8.28367)
+mesh = ExtResource("150_nncaa")
+surface_material_override/0 = SubResource("StandardMaterial3D_at3k8")
+
+[node name="Sexual-choco" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.73681, 0, -7.82955)
+mesh = ExtResource("153_llhs8")
+surface_material_override/0 = SubResource("StandardMaterial3D_wirtm")
+
+[node name="Sexual-lime" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.74734, 0, -7.44261)
+mesh = ExtResource("155_0c4xy")
+surface_material_override/0 = SubResource("StandardMaterial3D_n0hkt")
+
+[node name="Sexual" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13.8294, 0, -6.91618)
+mesh = ExtResource("157_tklm2")
+surface_material_override/0 = SubResource("StandardMaterial3D_f0xkm")
+
+[node name="Stallion-forte" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5571, 0, -6.9632)
+mesh = ExtResource("159_hy8bj")
+surface_material_override/0 = SubResource("StandardMaterial3D_iohm3")
+
+[node name="Tampon" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.2978, 4.76837e-07, 6.52781)
+mesh = ExtResource("161_gp87x")
+surface_material_override/0 = SubResource("StandardMaterial3D_gvscc")
+
+[node name="Vagiplus-tube" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25.6656, 0, 36.0924)
+mesh = ExtResource("164_nyhr3")
+surface_material_override/0 = SubResource("StandardMaterial3D_2bt80")
+
+[node name="Vagiplus" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.5795, 0, 37.2999)
+mesh = ExtResource("165_7tp0b")
+surface_material_override/0 = SubResource("StandardMaterial3D_igmpt")
+
+[node name="Zeus" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.6588, 0, 18.2945)
+mesh = ExtResource("169_5xat1")
+surface_material_override/0 = SubResource("StandardMaterial3D_27qbe")

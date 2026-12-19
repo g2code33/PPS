@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dingorcb6bqcm"
+path="res://.godot/imported/BANANAL.obj-a769e745c078590e40bd54cea1d73132.mesh"
+
+[deps]
+
+files=["res://.godot/imported/BANANAL.obj-a769e745c078590e40bd54cea1d73132.mesh"]
+
+source_file="res://medsPack/BANANAL.obj"
+dest_files=["res://.godot/imported/BANANAL.obj-a769e745c078590e40bd54cea1d73132.mesh", "res://.godot/imported/BANANAL.obj-a769e745c078590e40bd54cea1d73132.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

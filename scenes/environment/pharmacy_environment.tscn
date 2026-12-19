@@ -1,4 +1,4 @@
-[gd_scene load_steps=37 format=3]
+[gd_scene load_steps=38 format=3]
 
 [ext_resource type="PackedScene" path="res://assets/environment/PPS_ENV_PHARMACY_STATIC.glb" id="1_static"]
 [ext_resource type="PackedScene" path="res://assets/environment/PPS_ENV_PHARMACY_FURNITURE.glb" id="2_furn"]
@@ -9,6 +9,8 @@
 [ext_resource type="Resource" path="res://resources/environment/nav_regions.tres" id="6_nav"]
 [ext_resource type="Resource" path="res://resources/environment/spawn_points.tres" id="7_spawn"]
 [ext_resource type="Resource" path="res://resources/environment/interaction_points.tres" id="8_ip"]
+
+[ext_resource type="PackedScene" path="res://scenes/medicine/medipack_display.tscn" id="10_medicines"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_1"]
 sky_top_color = Color(0.27, 0.49, 0.68, 1)
@@ -732,3 +734,7 @@ metadata/resource = ExtResource("7_spawn")
 
 [node name="InteractionPoints" type="Node" parent="Data"]
 metadata/resource = ExtResource("8_ip")
+
+[node name="MedicinePackDisplay" parent="Room" instance=ExtResource("10_medicines")]
+position = Vector3(0, 1.05, -5.7)
+

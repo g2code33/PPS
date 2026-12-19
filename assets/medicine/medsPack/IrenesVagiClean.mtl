@@ -1,0 +1,13 @@
+# Blender 3.3.1 MTL File: 'LongBoxes.blend'
+# www.blender.org
+
+newmtl IrenesVagiClean
+Ns 699.504150
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+illum 2
+map_Kd C:/IrenesVagiClean.png
+map_d C:/IrenesVagiClean.png
+map_Bump -bm 1.000000 C:/longBox2-NORMAL.png

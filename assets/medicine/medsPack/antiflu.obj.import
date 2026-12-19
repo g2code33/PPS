@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://eqdl77m24uuw"
+path="res://.godot/imported/antiflu.obj-3c90806f9f1e0a8ac7233707df4a89c2.mesh"
+
+[deps]
+
+files=["res://.godot/imported/antiflu.obj-3c90806f9f1e0a8ac7233707df4a89c2.mesh"]
+
+source_file="res://medsPack/antiflu.obj"
+dest_files=["res://.godot/imported/antiflu.obj-3c90806f9f1e0a8ac7233707df4a89c2.mesh", "res://.godot/imported/antiflu.obj-3c90806f9f1e0a8ac7233707df4a89c2.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

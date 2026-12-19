@@ -212,6 +212,8 @@ stage-3 in-engine import, which is the other condition for `integrated`.
 | `PPS_PROD_CARTON_ATLAS` | Packaging artwork atlas | PACK | n/a — procedural Blender | PPS | n/a — not built | self-authored | No | Yes | none yet | 2026-12-06 | pending |
 | `PPS_PROD_DISPENSED_BAG` | Dispensing bag | PACK | n/a — procedural Blender | PPS | `assets/pack/PPS_PROD_DISPENSED_BAG.glb` | self-authored | No | Yes | none yet | 2026-12-06 | approved |
 
+| `PPS_PROD_MEDIPACK_LIBRARY` | MEDIPACK visual medicine model library | PACK | supplied MEDIPACKS.zip; Godot runtime edition integrated | PPS project owner (permission confirmed) | `assets/medicine/medsPack/` and `scenes/medicine/medipack_display.tscn` | Redistribution permission confirmed by project owner; no standalone licence text was included in source upload | As supplied | Yes, per owner confirmation | 70 visual models and supporting textures; clinical meaning is not inferred from artwork | 2026-12-19 | approved |
+
 ---
 
 ## 7. Clinical equipment

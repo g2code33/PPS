@@ -1,6 +1,8 @@
-[gd_scene load_steps=251 format=3]
+[gd_scene load_steps=252 format=3]
 
 [ext_resource type="Script" path="res://scripts/candidates/jj_pharmacy_access_gate.gd" id="AccessGate"]
+
+[ext_resource type="PackedScene" path="res://scenes/medicine/medipack_display.tscn" id="10_medicines"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Wall"]
 albedo_color = Color(0.9137, 0.9098, 0.8784, 1.0000)
@@ -2518,3 +2520,7 @@ groups=["player_spawn", "jj_spawn"]
 position = Vector3(0, 0, -4.7)
 metadata/spawn_id = "staff_aisle"
 groups=["player_spawn", "jj_spawn"]
+
+[node name="MedicinePackDisplay" parent="." instance=ExtResource("10_medicines")]
+position = Vector3(0, 1.0, -5.8)
+

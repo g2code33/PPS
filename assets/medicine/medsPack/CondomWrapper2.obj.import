@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bhg58f7qtgggi"
+path="res://.godot/imported/CondomWrapper2.obj-f7ecffd5e7794fccd2cf7abb50108729.mesh"
+
+[deps]
+
+files=["res://.godot/imported/CondomWrapper2.obj-f7ecffd5e7794fccd2cf7abb50108729.mesh"]
+
+source_file="res://medsPack/CondomWrapper2.obj"
+dest_files=["res://.godot/imported/CondomWrapper2.obj-f7ecffd5e7794fccd2cf7abb50108729.mesh", "res://.godot/imported/CondomWrapper2.obj-f7ecffd5e7794fccd2cf7abb50108729.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false
