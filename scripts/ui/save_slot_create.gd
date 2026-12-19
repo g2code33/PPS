@@ -10,6 +10,10 @@ const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 @onready var _name_field: LineEdit = $Column/CareerName
 @onready var _status: Label = $Column/Status
 
+# One career per press: ENTER can repeat faster than the scene transition, and a
+# double submit would write two slots with different ids.
+var _submitting: bool = false
+
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
@@ -23,11 +27,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_back_pressed()
 
 func _on_create_pressed() -> void:
+	if _submitting:
+		return
 	var career_name := _name_field.text.strip_edges()
 	if career_name.is_empty():
 		_status.text = "ENTER A CAREER NAME BEFORE CONTINUING"
 		_name_field.grab_focus()
 		return
+	_submitting = true
 	var slots: Array = _load_slots()
 	var slot := {
 		"id": "career_%d" % Time.get_unix_time_from_system(),
@@ -39,10 +46,18 @@ func _on_create_pressed() -> void:
 	var file := FileAccess.open(SLOTS_PATH, FileAccess.WRITE)
 	if file == null:
 		_status.text = "COULD NOT CREATE THE CAREER SLOT"
+		_submitting = false
 		return
 	file.store_string(JSON.stringify(slots))
 	file.close()
 	await MenuStyle.transition_to(get_tree(), NEXT)
+
+## ENTER in the name field accepts the form. The controls hint on this screen has
+## always promised "ENTER", but LineEdit emitted text_submitted into nothing, so
+## the key did nothing until the player clicked CREATE CAREER.
+func _on_name_submitted(_text: String) -> void:
+	_on_create_pressed()
+
 
 func _load_slots() -> Array:
 	if not FileAccess.file_exists(SLOTS_PATH):

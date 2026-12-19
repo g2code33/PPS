@@ -48,6 +48,7 @@ func _run_tests() -> void:
 	await test_menu_lists_clear_the_controls_hint()
 	await test_secondary_controls_keep_their_own_width()
 	await test_unavailable_rows_leave_the_selection_order()
+	await test_career_name_field_accepts_enter()
 	test_play_menu_contract()
 	test_level_hints_and_case_card_focus()
 	test_settings_categories_toggle()
@@ -272,6 +273,17 @@ func test_unavailable_rows_leave_the_selection_order() -> void:
 	_check(root.gui_get_focus_owner() == career,
 		"NEW GAME puts the selection on CAREER MODE, never on LOCUM")
 	mode_scene.free()
+
+
+func test_career_name_field_accepts_enter() -> void:
+	var scene := (load("res://scenes/ui/save_slot_create.tscn") as PackedScene).instantiate()
+	root.add_child(scene)
+	await process_frame
+	var field := scene.get_node("Column/CareerName") as LineEdit
+	_check(field != null
+		and not field.get_signal_connection_list("text_submitted").is_empty(),
+		"ENTER in the career name field accepts the typed name")
+	scene.free()
 
 
 func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
