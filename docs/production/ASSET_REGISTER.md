@@ -331,8 +331,10 @@ stage-3 in-engine import, which is the other condition for `integrated`.
 
 ## 13. Interface icons and audio (UI layer)
 
-All UI icons and all audio files are original works created for this project. The 18
-SVG icons were drawn as vector art for the interface; the 26 WAV files are synthesised
+All UI icons and the 26 synthesised WAV files are original works created for this
+project; the three **menu music tracks are third-party commercial recordings** and are
+listed separately below. The 18 SVG icons were drawn as vector art for the interface;
+the 26 WAV files are synthesised
 in-repo by `tools/audio/generate_audio.py` (oscillators, envelopes, filtered noise;
 no samples, no downloads, nothing third-party). Per-file provenance for audio lives in
 `assets/audio/AUDIO_REGISTER.json`. Licence for everything in this section: original
@@ -343,6 +345,9 @@ shipped UI scenes) and `approved` for audio until the in-engine audition stage c
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `PPS_AUD_UI_ICONS` | Interface icon set (18 icons) | AUD | n/a — self-authored SVGs | PPS | `assets/ui/icons/` | original to project | No | Yes | n/a | 2026-12-06 | integrated |
 | `PPS_AUD_ORIGINAL_SET` | Synthesised audio set (26 files) | AUD | n/a — synthesised by `tools/audio/generate_audio.py` | PPS | `assets/audio/original/` | original to project | No | Yes | n/a | 2026-12-06 | approved |
+| `PPS_AUD_MUSIC_GENZ3` | "GEN Z III" — Fameye ft. ManamePee & AlorG | AUD | supplied by project owner (Drive `arena/PPS`) | Fameye; prod. Kux | `assets/audio/music/GEN Z III.ogg` | ℗ 2026 Fameye Worldwide / ONErpm — **no redistribution licence recorded** | Yes — copyright line on Credits needed before release | No | `.m4a` → Ogg Vorbis q4, cover stream dropped | 2026-12-19 | needs clearance |
+| `PPS_AUD_MUSIC_MANDY` | "Mandy" — Westlife | AUD | supplied by project owner (Drive `arena/PPS`) | Westlife; prod. Steve Mac | `assets/audio/music/MANDY.ogg` | ℗ 2003 BMG UK & Ireland Ltd. / Sony Music — **no redistribution licence recorded** | Yes | No | `.m4a` → Ogg Vorbis q4 | 2026-12-19 | needs clearance |
+| `PPS_AUD_MUSIC_SOLEDAD` | "Soledad" — Westlife | AUD | supplied by project owner (Drive `arena/PPS`) | Westlife; prod. Kreuger & Magnusson | `assets/audio/music/SOLIDAD.ogg` | ℗ 2000 BMG Entertainment Intl. UK & Ireland / Sony Music — **no redistribution licence recorded** | Yes | No | `.m4a` → Ogg Vorbis q4 (cover stream dropped) | 2026-12-19 | needs clearance |
 
 ---
 

@@ -44,9 +44,24 @@ Ogg Vorbis at the same sample rate and stereo, video/cover streams dropped:
 | `MANDY.ogg` | 3:21 | 2.9 MB | 2nd |
 | `SOLIDAD.ogg` | 3:59 | 3.6 MB | 3rd |
 
-They play in that order, then loop. **Their licence is not recorded** — see
-`../AUDIO_REGISTER.json` → `supplied_music`, which marks it as outstanding: the
-title, author and licence of each track has to be written there before release.
+They play in that order, then loop.
+
+### Provenance
+
+| File | Title / artist | Copyright | Credits |
+| --- | --- | --- | --- |
+| `GEN Z III.ogg` | "GEN Z III" — Fameye featuring ManamePee and AlorG | ℗ 2026 Fameye Worldwide, under exclusive licence to ONErpm · single, 2026-12-10 | Produced by Kux; mixed and mastered by LiquidBeatz |
+| `MANDY.ogg` | "Mandy" — Westlife | ℗ 2003 BMG UK & Ireland Ltd., distributed by Sony Music Entertainment / RCA Records · single, 2003-11-17 (album *Turnaround*) | Scott English / Richard Kerr; Chappell-Morris Music / EMI Music Publishing; produced by Steve Mac |
+| `SOLIDAD.ogg` | "Soledad" — Westlife | ℗ 2000 BMG Entertainment International UK & Ireland Limited, distributed by Sony Music Entertainment / RCA Records · album *Coast to Coast*, 2000-11-06 | Rami Yacoub, Andreas Carlsson, K.C. Porter; produced by David Kreuger and Per Magnusson |
+
+The file is named `SOLIDAD` after the delivery; the song is "Soledad".
+
+**These are commercial recordings, and the copyright lines say who owns them — they
+are not a grant of permission.** No redistribution licence is recorded. A private
+teaching build is one thing; publishing, selling or streaming the game needs
+clearance from the rights holders first. The same details are machine-readable in
+`../AUDIO_REGISTER.json` → `supplied_music`, and every track can be swapped without
+touching code.
 
 `SOLIDAD.m4a` carried an embedded cover image; the conversion used `-vn` so the
 file is Vorbis audio only. A "video" stream in an audio file makes Godot's Ogg

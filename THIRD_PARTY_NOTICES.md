@@ -28,7 +28,23 @@ here and shown on the in-game Credits screen.
 - **3D environment, characters and props** — every imported asset is listed in
   `docs/ASSET_REGISTER.md` with its source and licence; no attribution obligations are
   outstanding at the time of writing.
-- No music is shipped. Silence is a deliberate part of the consultation design.
+- **Menu music** (`assets/audio/music/*.ogg`, 3 files) — **third-party commercial
+  recordings, supplied by the project owner.** Not original to this project, and not
+  covered by the licence of anything else here:
+
+  | File | Title / artist | Copyright |
+  | --- | --- | --- |
+  | `GEN Z III.ogg` | "GEN Z III" — Fameye featuring ManamePee and AlorG | ℗ 2026 Fameye Worldwide, under exclusive licence to ONErpm |
+  | `MANDY.ogg` | "Mandy" — Westlife | ℗ 2003 BMG UK & Ireland Ltd., distributed by Sony Music Entertainment / RCA Records |
+  | `SOLIDAD.ogg` | "Soledad" — Westlife | ℗ 2000 BMG Entertainment International UK & Ireland Limited, distributed by Sony Music Entertainment / RCA Records |
+
+  **No licence to redistribute is recorded for any of them.** The copyright lines
+  state who owns the recordings; they are not a grant of permission. A private
+  teaching build is one thing; publishing, selling or streaming the game needs
+  clearance from the rights holders first. Per-file provenance, credits and the same
+  caveat live in `assets/audio/AUDIO_REGISTER.json` → `supplied_music`.
+- No music plays during a consultation, and no room tone plays anywhere: silence is a
+  deliberate part of the consultation design.
 
 ## Code libraries / addons
 _None._

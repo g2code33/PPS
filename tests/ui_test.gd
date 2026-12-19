@@ -641,6 +641,18 @@ func test_the_supplied_soundtrack_is_present_and_in_order() -> void:
 		sorted_names.append(name.get_basename())
 	_check(sorted_names == expected,
 		"alphabetical order is GEN Z III, MANDY, SOLIDAD")
+	# The register is the record of where this music came from. A supplied track with
+	# no copyright line is a track nobody can prove may be used, so the rule the docs
+	# state is checked by machine instead of by memory.
+	var parsed: Variant = JSON.parse_string(
+		FileAccess.get_file_as_string("res://assets/audio/AUDIO_REGISTER.json"))
+	_check(parsed is Dictionary, "the audio register parses as JSON")
+	var supplied: Array = (parsed as Dictionary).get("supplied_music", []) if parsed is Dictionary else []
+	_check(supplied.size() >= 3, "the register lists every supplied track")
+	for entry in supplied:
+		var track: Dictionary = entry
+		_check(str(track.get("title", "")) != "" and str(track.get("copyright", "")) != "",
+			"%s records a title and a copyright line" % str(track.get("file", "?")))
 
 
 func test_the_generated_theme_plays_until_a_supplied_one_lands() -> void:

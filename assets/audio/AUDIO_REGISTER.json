@@ -146,19 +146,35 @@
       "file": "assets/audio/music/GEN Z III.ogg",
       "bytes": 3343272,
       "played_in": "menus only (res://scenes/ui/); ADR-014, ADR-016",
-      "licence": "NOT RECORDED \u2014 title, author and licence must be written here before release; shipping music without that is how a project loses the right to its own soundtrack."
+      "title": "GEN Z III",
+      "artists": "Fameye featuring ManamePee and AlorG",
+      "release": "single, released 2026-12-10",
+      "copyright": "℗ 2026 Fameye Worldwide, under exclusive licence to ONErpm",
+      "credits": "Produced by Kux; mixed and mastered by LiquidBeatz",
+      "clearance": "Commercial recording. The rights holder is stated above; no licence to redistribute has been recorded. Fine for a private teaching build; public distribution, sale or streaming needs clearance from the rights holder first. The file can be swapped without touching code."
     },
     {
       "file": "assets/audio/music/MANDY.ogg",
       "bytes": 2939198,
       "played_in": "menus only (res://scenes/ui/); ADR-014, ADR-016",
-      "licence": "NOT RECORDED \u2014 title, author and licence must be written here before release; shipping music without that is how a project loses the right to its own soundtrack."
+      "title": "Mandy",
+      "artists": "Westlife",
+      "release": "single, released 2003-11-17; also on the album Turnaround",
+      "copyright": "℗ 2003 BMG UK & Ireland Ltd., distributed by Sony Music Entertainment / RCA Records",
+      "credits": "Written by Scott English and Richard Kerr; published by Chappell-Morris Music / EMI Music Publishing; produced by Steve Mac",
+      "clearance": "Commercial recording. The rights holder is stated above; no licence to redistribute has been recorded. Fine for a private teaching build; public distribution, sale or streaming needs clearance from the rights holder first. The file can be swapped without touching code."
     },
     {
       "file": "assets/audio/music/SOLIDAD.ogg",
       "bytes": 3609593,
       "played_in": "menus only (res://scenes/ui/); ADR-014, ADR-016",
-      "licence": "NOT RECORDED \u2014 title, author and licence must be written here before release; shipping music without that is how a project loses the right to its own soundtrack."
+      "title": "Soledad",
+      "artists": "Westlife",
+      "release": "album Coast to Coast, released 2000-11-06",
+      "copyright": "℗ 2000 BMG Entertainment International UK & Ireland Limited, distributed by Sony Music Entertainment / RCA Records",
+      "credits": "Written by Rami Yacoub, Andreas Carlsson and K.C. Porter; produced by David Kreuger and Per Magnusson",
+      "clearance": "Commercial recording. The rights holder is stated above; no licence to redistribute has been recorded. Fine for a private teaching build; public distribution, sale or streaming needs clearance from the rights holder first. The file can be swapped without touching code.",
+      "note": "The file is named SOLIDAD after the delivery; the song is \"Soledad\". Renaming it is playlist-neutral - it still sorts third."
     }
   ]
 }
