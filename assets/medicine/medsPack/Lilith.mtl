@@ -1,0 +1,13 @@
+# Blender 3.3.1 MTL File: 'FlatBoxes.blend'
+# www.blender.org
+
+newmtl Lilith
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd C:/Lilith.png
+map_Ns C:/Lilith-ROUGHNESS.png
+map_Bump -bm 0.500000 C:/Flat_Box_NORMAL-2.png

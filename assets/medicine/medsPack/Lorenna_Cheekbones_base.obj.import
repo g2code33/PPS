@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://c2guyi35qb2pp"
+path="res://.godot/imported/Lorenna_Cheekbones_base.obj-291253640bc936f31cdfaf360ef4afdd.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Lorenna_Cheekbones_base.obj-291253640bc936f31cdfaf360ef4afdd.mesh"]
+
+source_file="res://medsPack/Lorenna_Cheekbones_base.obj"
+dest_files=["res://.godot/imported/Lorenna_Cheekbones_base.obj-291253640bc936f31cdfaf360ef4afdd.mesh", "res://.godot/imported/Lorenna_Cheekbones_base.obj-291253640bc936f31cdfaf360ef4afdd.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

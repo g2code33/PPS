@@ -1,15 +1,10 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_new_practice.svg" id="4_i_new"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_continue.svg" id="5_i_cont"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_progress.svg" id="6_i_prog"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_settings.svg" id="7_i_sett"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_help.svg" id="8_i_help"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_quit.svg" id="9_i_quit"]
-[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="10_backdrop"]
+[ext_resource type="Texture2D" path="res://assets/ui/PPS_OFFICIAL_LOGO_PRIMARY.png" id="4_logo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="5_backdrop"]
 
 [node name="MainMenu" type="Control"]
 anchors_preset = 15
@@ -23,157 +18,89 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.01, 0.025, 0.022, 1)
+mouse_filter = 2
 
-[node name="CinematicBackdrop" parent="." instance=ExtResource("10_backdrop")]
+[node name="CinematicBackdrop" parent="." instance=ExtResource("5_backdrop")]
 
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_kit")
 
-[node name="BrandColumn" type="VBoxContainer" parent="."]
+[node name="BrandLogo" type="TextureRect" parent="."]
 anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 0.0
 offset_left = 68.0
-offset_top = 42.0
-offset_right = 620.0
-offset_bottom = 232.0
-theme_override_constants/separation = 6
-alignment = 0
-
-[node name="Eyebrow" type="Label" parent="BrandColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
-theme_override_font_sizes/font_size = 13
-text = "COMMUNITY PHARMACY"
-
-[node name="BrandName" type="Label" parent="BrandColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 64
-text = "PPS"
-
-[node name="BrandSub" type="Label" parent="BrandColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
-theme_override_font_sizes/font_size = 18
-text = "THE PRACTICE"
-
-[node name="BrandRule" type="ColorRect" parent="BrandColumn"]
-custom_minimum_size = Vector2(180, 3)
-layout_mode = 2
-size_flags_horizontal = 0
-color = Color(0.949, 0.788, 0.298, 1)
-
-[node name="BrandTag" type="Label" parent="BrandColumn"]
-custom_minimum_size = Vector2(480, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.87, 0.92, 0.89, 1)
-theme_override_font_sizes/font_size = 14
-text = "The counter is open.
-Your next shift starts now."
-autowrap_mode = 2
-
-[node name="Edition" type="Label" parent="BrandColumn"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.62, 0.72, 0.68, 1)
-theme_override_font_sizes/font_size = 11
-text = "GHANA  •  EDUCATIONAL SIMULATION  •  v0.1"
-visible = false
+offset_top = 34.0
+offset_right = 430.0
+offset_bottom = 282.0
+texture = ExtResource("4_logo")
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
 
 [node name="MenuColumn" type="VBoxContainer" parent="."]
 anchors_preset = 0
-anchor_left = 0.0
-anchor_top = 0.0
-anchor_right = 0.0
-anchor_bottom = 1.0
-offset_left = 68.0
-offset_top = 250.0
-offset_right = 520.0
-offset_bottom = -32.0
-theme_override_constants/separation = 8
+offset_left = 76.0
+offset_top = 304.0
+offset_right = 430.0
+offset_bottom = 690.0
+theme_override_constants/separation = 5
 
-[node name="MenuTitle" type="Label" parent="MenuColumn"]
+[node name="Play" type="Button" parent="MenuColumn"]
+custom_minimum_size = Vector2(360, 58)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 18
-text = "READY FOR YOUR SHIFT?"
-visible = true
+text = "PLAY"
+alignment = 0
+theme_override_font_sizes/font_size = 22
 
-[node name="MenuSub" type="Label" parent="MenuColumn"]
+[node name="Tutorial" type="Button" parent="MenuColumn"]
+custom_minimum_size = Vector2(360, 52)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.79, 0.75, 1)
-theme_override_font_sizes/font_size = 14
-text = "Step into a community pharmacy and work the counter."
-autowrap_mode = 2
-visible = true
-
-[node name="NewPractice" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 60)
-layout_mode = 2
-icon = ExtResource("4_i_new")
-text = "Enter the pharmacy"
+text = "TUTORIAL"
 alignment = 0
 theme_override_font_sizes/font_size = 18
-
-[node name="ContinuePractice" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 48)
-layout_mode = 2
-icon = ExtResource("5_i_cont")
-text = "Continue practice"
-alignment = 0
-theme_override_font_sizes/font_size = 17
 
 [node name="Progress" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 48)
+custom_minimum_size = Vector2(360, 52)
 layout_mode = 2
-icon = ExtResource("6_i_prog")
-text = "Progress & milestones"
+text = "PROGRESS"
 alignment = 0
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 18
 
 [node name="Settings" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 48)
+custom_minimum_size = Vector2(360, 52)
 layout_mode = 2
-icon = ExtResource("7_i_sett")
-text = "Settings"
+text = "SETTINGS"
 alignment = 0
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 18
 
-[node name="Help" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 48)
+[node name="Credits" type="Button" parent="MenuColumn"]
+custom_minimum_size = Vector2(360, 52)
 layout_mode = 2
-icon = ExtResource("8_i_help")
-text = "How to practise"
+text = "CREDITS"
 alignment = 0
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 18
 
-[node name="Quit" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(412, 48)
+[node name="ExitGame" type="Button" parent="MenuColumn"]
+custom_minimum_size = Vector2(360, 52)
 layout_mode = 2
-icon = ExtResource("9_i_quit")
-text = "Quit"
+text = "EXIT GAME"
 alignment = 0
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 18
 
-[node name="Footnote" type="Label" parent="."]
+[node name="ControlsHint" type="Label" parent="."]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_bottom = 1.0
-anchor_left = 0.0
-anchor_right = 1.0
-offset_left = 450.0
-offset_top = -44.0
-offset_right = -24.0
-offset_bottom = -16.0
-theme_override_colors/font_color = Color(0.62, 0.72, 0.68, 1)
+offset_left = 76.0
+offset_top = -52.0
+offset_right = 510.0
+offset_bottom = -22.0
+theme_override_colors/font_color = Color(0.78, 0.84, 0.80, 1)
 theme_override_font_sizes/font_size = 12
-text = "PPS v0.1.0-dev · Educational simulation · No patient data"
+text = "SELECT    ENTER    BACK    ESC"
 
-[connection signal="pressed" from="MenuColumn/NewPractice" to="." method="_on_new_practice_pressed"]
-[connection signal="pressed" from="MenuColumn/ContinuePractice" to="." method="_on_continue_pressed"]
+[connection signal="pressed" from="MenuColumn/Play" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="MenuColumn/Tutorial" to="." method="_on_tutorial_pressed"]
 [connection signal="pressed" from="MenuColumn/Progress" to="." method="_on_progress_pressed"]
 [connection signal="pressed" from="MenuColumn/Settings" to="." method="_on_settings_pressed"]
-[connection signal="pressed" from="MenuColumn/Help" to="." method="_on_help_pressed"]
-[connection signal="pressed" from="MenuColumn/Quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="MenuColumn/Credits" to="." method="_on_credits_pressed"]
+[connection signal="pressed" from="MenuColumn/ExitGame" to="." method="_on_exit_game_pressed"]

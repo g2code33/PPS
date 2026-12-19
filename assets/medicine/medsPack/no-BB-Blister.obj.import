@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://dcyqg4pynvodg"
+path="res://.godot/imported/no-BB-Blister.obj-15c6e2cd352ff735409d4308d7239cf7.mesh"
+
+[deps]
+
+files=["res://.godot/imported/no-BB-Blister.obj-15c6e2cd352ff735409d4308d7239cf7.mesh"]
+
+source_file="res://medsPack/no-BB-Blister.obj"
+dest_files=["res://.godot/imported/no-BB-Blister.obj-15c6e2cd352ff735409d4308d7239cf7.mesh", "res://.godot/imported/no-BB-Blister.obj-15c6e2cd352ff735409d4308d7239cf7.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

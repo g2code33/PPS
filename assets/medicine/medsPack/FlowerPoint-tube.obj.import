@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bbnq1po1l7aga"
+path="res://.godot/imported/FlowerPoint-tube.obj-47c2c36b2ea71f9dfcdc8fa0d7b55dca.mesh"
+
+[deps]
+
+files=["res://.godot/imported/FlowerPoint-tube.obj-47c2c36b2ea71f9dfcdc8fa0d7b55dca.mesh"]
+
+source_file="res://medsPack/FlowerPoint-tube.obj"
+dest_files=["res://.godot/imported/FlowerPoint-tube.obj-47c2c36b2ea71f9dfcdc8fa0d7b55dca.mesh", "res://.godot/imported/FlowerPoint-tube.obj-47c2c36b2ea71f9dfcdc8fa0d7b55dca.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

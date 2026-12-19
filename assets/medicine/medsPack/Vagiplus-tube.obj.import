@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bk4nj076ikxhs"
+path="res://.godot/imported/Vagiplus-tube.obj-9676216f9ce8f0c06c2faa3e5c9c434c.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Vagiplus-tube.obj-9676216f9ce8f0c06c2faa3e5c9c434c.mesh"]
+
+source_file="res://medsPack/Vagiplus-tube.obj"
+dest_files=["res://.godot/imported/Vagiplus-tube.obj-9676216f9ce8f0c06c2faa3e5c9c434c.mesh", "res://.godot/imported/Vagiplus-tube.obj-9676216f9ce8f0c06c2faa3e5c9c434c.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

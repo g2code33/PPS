@@ -1,0 +1,13 @@
+# Blender 3.3.1 MTL File: 'SexyStuff3.blend'
+# www.blender.org
+
+newmtl I-QUEEN
+Ns 640.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+illum 2
+map_Kd C:/I-Queen.png
+map_d C:/I-Queen.png
+map_Bump -bm 1.000000 C:/Small_Box-NORMAL3.png

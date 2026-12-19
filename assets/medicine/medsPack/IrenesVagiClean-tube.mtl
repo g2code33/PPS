@@ -1,0 +1,14 @@
+# Blender 3.3.1 MTL File: 'LongBoxes.blend'
+# www.blender.org
+
+newmtl IrenesVagiClean-tube
+Ka 0.377273 0.377273 0.377273
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 3
+map_Kd C:/IrenesVagiClean-tubes.png
+map_Ns C:/tubes-ROUGHNESS.png
+map_refl C:/tubes-METALLIC.png
+map_Bump -bm 1.000000 C:/tube-NORMAL.png

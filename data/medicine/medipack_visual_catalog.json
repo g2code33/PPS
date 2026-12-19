@@ -1,0 +1,300 @@
+{
+  "catalog_id": "PPS_MEDIPACK_VISUAL_LIBRARY",
+  "display_scene": "res://scenes/medicine/medipack_display.tscn",
+  "runtime_root": "res://assets/medicine/medsPack",
+  "source_archives": [
+    "MedsPack-GODOT.zip",
+    "MedsPack.zip",
+    "medsPack-Coppecube.rar"
+  ],
+  "runtime_edition": "MedsPack-GODOT.zip",
+  "availability": [
+    "DADMUM PHARMACY",
+    "J & J PHARMACY",
+    "Adom Community Pharmacy",
+    "KRONUM COMMUNITY PHARMACY"
+  ],
+  "clinical_policy": "Visual assets only; no clinical facts, indications, strengths, or dispensing rules are inferred from artwork labels.",
+  "products": [
+    {
+      "visual_id": "antonio",
+      "model": "res://assets/medicine/medsPack/ANTONIO.obj"
+    },
+    {
+      "visual_id": "afterday",
+      "model": "res://assets/medicine/medsPack/AfterDay.obj"
+    },
+    {
+      "visual_id": "afterday_blister",
+      "model": "res://assets/medicine/medsPack/AfterDay-Blister.obj"
+    },
+    {
+      "visual_id": "bananal",
+      "model": "res://assets/medicine/medsPack/BANANAL.obj"
+    },
+    {
+      "visual_id": "blister",
+      "model": "res://assets/medicine/medsPack/Blister.obj"
+    },
+    {
+      "visual_id": "cleanbreath",
+      "model": "res://assets/medicine/medsPack/CleanBreath.obj"
+    },
+    {
+      "visual_id": "cleanbreath_bottle",
+      "model": "res://assets/medicine/medsPack/CleanBreath-bottle.obj"
+    },
+    {
+      "visual_id": "condomwrapper",
+      "model": "res://assets/medicine/medsPack/CondomWrapper.obj"
+    },
+    {
+      "visual_id": "condomwrapper2",
+      "model": "res://assets/medicine/medsPack/CondomWrapper2.obj"
+    },
+    {
+      "visual_id": "devilsdodelights",
+      "model": "res://assets/medicine/medsPack/DevilsDoDelights.obj"
+    },
+    {
+      "visual_id": "drbrownsquickexit",
+      "model": "res://assets/medicine/medsPack/DrBrownsQuickexit.obj"
+    },
+    {
+      "visual_id": "drbrownsquickexit_bottle",
+      "model": "res://assets/medicine/medsPack/DrBrownsQuickexit-bottle.obj"
+    },
+    {
+      "visual_id": "flow",
+      "model": "res://assets/medicine/medsPack/FLOW.obj"
+    },
+    {
+      "visual_id": "femalecondom",
+      "model": "res://assets/medicine/medsPack/FemaleCondom.obj"
+    },
+    {
+      "visual_id": "flowerpoint",
+      "model": "res://assets/medicine/medsPack/FlowerPoint.obj"
+    },
+    {
+      "visual_id": "flowerpoint_tube",
+      "model": "res://assets/medicine/medsPack/FlowerPoint-tube.obj"
+    },
+    {
+      "visual_id": "gentilence",
+      "model": "res://assets/medicine/medsPack/Gentilence.obj"
+    },
+    {
+      "visual_id": "howdoyouturnthison",
+      "model": "res://assets/medicine/medsPack/HOWDOYOUTURNTHISON.obj"
+    },
+    {
+      "visual_id": "i_queen",
+      "model": "res://assets/medicine/medsPack/I-QUEEN.obj"
+    },
+    {
+      "visual_id": "ibupro",
+      "model": "res://assets/medicine/medsPack/IbuPro.obj"
+    },
+    {
+      "visual_id": "ibupro_blister",
+      "model": "res://assets/medicine/medsPack/IbuPro-Blister.obj"
+    },
+    {
+      "visual_id": "intarina",
+      "model": "res://assets/medicine/medsPack/Intarina.obj"
+    },
+    {
+      "visual_id": "irenesvagiclean",
+      "model": "res://assets/medicine/medsPack/IrenesVagiClean.obj"
+    },
+    {
+      "visual_id": "irenesvagiclean_tube",
+      "model": "res://assets/medicine/medsPack/IrenesVagiClean-tube.obj"
+    },
+    {
+      "visual_id": "ironjuice",
+      "model": "res://assets/medicine/medsPack/IronJuice.obj"
+    },
+    {
+      "visual_id": "ironjuice_bottle",
+      "model": "res://assets/medicine/medsPack/IronJuice-bottle.obj"
+    },
+    {
+      "visual_id": "kind_man",
+      "model": "res://assets/medicine/medsPack/KIND-MAN.obj"
+    },
+    {
+      "visual_id": "kiiipin",
+      "model": "res://assets/medicine/medsPack/Kiiipin.obj"
+    },
+    {
+      "visual_id": "lilith",
+      "model": "res://assets/medicine/medsPack/Lilith.obj"
+    },
+    {
+      "visual_id": "lilith_blister",
+      "model": "res://assets/medicine/medsPack/Lilith-Blister.obj"
+    },
+    {
+      "visual_id": "lorenna_cheekbones",
+      "model": "res://assets/medicine/medsPack/Lorenna_Cheekbones.obj"
+    },
+    {
+      "visual_id": "lorenna_cheekbones_base",
+      "model": "res://assets/medicine/medsPack/Lorenna_Cheekbones_base.obj"
+    },
+    {
+      "visual_id": "lorenna_cheekbones_lid",
+      "model": "res://assets/medicine/medsPack/Lorenna_Cheekbones_lid.obj"
+    },
+    {
+      "visual_id": "lorenna_eyes",
+      "model": "res://assets/medicine/medsPack/Lorenna_Eyes.obj"
+    },
+    {
+      "visual_id": "lorenna_eyes2",
+      "model": "res://assets/medicine/medsPack/Lorenna_Eyes2.obj"
+    },
+    {
+      "visual_id": "lorenna_eyes_applier",
+      "model": "res://assets/medicine/medsPack/Lorenna_Eyes_applier.obj"
+    },
+    {
+      "visual_id": "lorenna_eyes_bottle",
+      "model": "res://assets/medicine/medsPack/Lorenna_Eyes_bottle.obj"
+    },
+    {
+      "visual_id": "lorenna_eyes_liquid",
+      "model": "res://assets/medicine/medsPack/Lorenna_Eyes_liquid.obj"
+    },
+    {
+      "visual_id": "lorenna_lips",
+      "model": "res://assets/medicine/medsPack/Lorenna_Lips.obj"
+    },
+    {
+      "visual_id": "lorenna_lips_cover",
+      "model": "res://assets/medicine/medsPack/Lorenna_Lips_cover.obj"
+    },
+    {
+      "visual_id": "lorenna_lips_open",
+      "model": "res://assets/medicine/medsPack/Lorenna_Lips_open.obj"
+    },
+    {
+      "visual_id": "lorenna_something",
+      "model": "res://assets/medicine/medsPack/Lorenna_Something.obj"
+    },
+    {
+      "visual_id": "lorenna_something_lid",
+      "model": "res://assets/medicine/medsPack/Lorenna_Something_lid.obj"
+    },
+    {
+      "visual_id": "luvit",
+      "model": "res://assets/medicine/medsPack/LuvIt.obj"
+    },
+    {
+      "visual_id": "mar",
+      "model": "res://assets/medicine/medsPack/MAR.obj"
+    },
+    {
+      "visual_id": "paintetol",
+      "model": "res://assets/medicine/medsPack/PainTetol.obj"
+    },
+    {
+      "visual_id": "paintetol_blister",
+      "model": "res://assets/medicine/medsPack/PainTetol-Blister.obj"
+    },
+    {
+      "visual_id": "pax_ventris",
+      "model": "res://assets/medicine/medsPack/Pax_Ventris.obj"
+    },
+    {
+      "visual_id": "pax_ventris_bottle",
+      "model": "res://assets/medicine/medsPack/Pax_Ventris-bottle.obj"
+    },
+    {
+      "visual_id": "picin",
+      "model": "res://assets/medicine/medsPack/PiCin.obj"
+    },
+    {
+      "visual_id": "proxigen_blister",
+      "model": "res://assets/medicine/medsPack/PrOxigen-Blister.obj"
+    },
+    {
+      "visual_id": "proxyen_pr",
+      "model": "res://assets/medicine/medsPack/PrOxyen-PR.obj"
+    },
+    {
+      "visual_id": "rocketteam",
+      "model": "res://assets/medicine/medsPack/ROCKETTEAM.obj"
+    },
+    {
+      "visual_id": "sexual",
+      "model": "res://assets/medicine/medsPack/SEXUAL.obj"
+    },
+    {
+      "visual_id": "sexual_cherry",
+      "model": "res://assets/medicine/medsPack/SEXUAL-CHERRY.obj"
+    },
+    {
+      "visual_id": "sexual_choco",
+      "model": "res://assets/medicine/medsPack/SEXUAL-CHOCO.obj"
+    },
+    {
+      "visual_id": "sexual_lime",
+      "model": "res://assets/medicine/medsPack/SEXUAL-LIME.obj"
+    },
+    {
+      "visual_id": "stallion_forte",
+      "model": "res://assets/medicine/medsPack/Stallion-Forte.obj"
+    },
+    {
+      "visual_id": "vagiplus",
+      "model": "res://assets/medicine/medsPack/Vagiplus.obj"
+    },
+    {
+      "visual_id": "vagiplus_tube",
+      "model": "res://assets/medicine/medsPack/Vagiplus-tube.obj"
+    },
+    {
+      "visual_id": "zeus",
+      "model": "res://assets/medicine/medsPack/ZEUS.obj"
+    },
+    {
+      "visual_id": "antiflu",
+      "model": "res://assets/medicine/medsPack/antiflu.obj"
+    },
+    {
+      "visual_id": "antiflu_bottle",
+      "model": "res://assets/medicine/medsPack/antiflu-bottle.obj"
+    },
+    {
+      "visual_id": "brush",
+      "model": "res://assets/medicine/medsPack/brush.obj"
+    },
+    {
+      "visual_id": "brush_001",
+      "model": "res://assets/medicine/medsPack/brush.001.obj"
+    },
+    {
+      "visual_id": "herbaltonic",
+      "model": "res://assets/medicine/medsPack/herbaltonic.obj"
+    },
+    {
+      "visual_id": "herbaltonic_bottle",
+      "model": "res://assets/medicine/medsPack/herbaltonic-bottle.obj"
+    },
+    {
+      "visual_id": "no_bb",
+      "model": "res://assets/medicine/medsPack/no-BB.obj"
+    },
+    {
+      "visual_id": "no_bb_blister",
+      "model": "res://assets/medicine/medsPack/no-BB-Blister.obj"
+    },
+    {
+      "visual_id": "tampon",
+      "model": "res://assets/medicine/medsPack/tampon.obj"
+    }
+  ]
+}

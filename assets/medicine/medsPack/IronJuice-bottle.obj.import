@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://byviiank6ftia"
+path="res://.godot/imported/IronJuice-bottle.obj-d988a21685fadcf89e14b44b49f69115.mesh"
+
+[deps]
+
+files=["res://.godot/imported/IronJuice-bottle.obj-d988a21685fadcf89e14b44b49f69115.mesh"]
+
+source_file="res://medsPack/IronJuice-bottle.obj"
+dest_files=["res://.godot/imported/IronJuice-bottle.obj-d988a21685fadcf89e14b44b49f69115.mesh", "res://.godot/imported/IronJuice-bottle.obj-d988a21685fadcf89e14b44b49f69115.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

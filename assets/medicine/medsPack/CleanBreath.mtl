@@ -1,0 +1,13 @@
+# Blender 3.3.1 MTL File: 'TallBoxes.blend'
+# www.blender.org
+
+newmtl CleanBreath
+Ns 769.607422
+Ka 0.077273 0.077273 0.077273
+Ks 0.304545 0.304545 0.304545
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 3
+map_Kd C:/CleanBreath.png
+map_Bump -bm 1.000000 C:/TallBox-NORMAL-2.png

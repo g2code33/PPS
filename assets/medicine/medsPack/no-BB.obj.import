@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://o32nwux3jiy8"
+path="res://.godot/imported/no-BB.obj-1cca7edb6f79efc1a5274cc447787341.mesh"
+
+[deps]
+
+files=["res://.godot/imported/no-BB.obj-1cca7edb6f79efc1a5274cc447787341.mesh"]
+
+source_file="res://medsPack/no-BB.obj"
+dest_files=["res://.godot/imported/no-BB.obj-1cca7edb6f79efc1a5274cc447787341.mesh", "res://.godot/imported/no-BB.obj-1cca7edb6f79efc1a5274cc447787341.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://d2pejx0uyvqyd"
+path="res://.godot/imported/KIND-MAN.obj-458b0afcc2b7694420fbe8cb7721b48f.mesh"
+
+[deps]
+
+files=["res://.godot/imported/KIND-MAN.obj-458b0afcc2b7694420fbe8cb7721b48f.mesh"]
+
+source_file="res://medsPack/KIND-MAN.obj"
+dest_files=["res://.godot/imported/KIND-MAN.obj-458b0afcc2b7694420fbe8cb7721b48f.mesh", "res://.godot/imported/KIND-MAN.obj-458b0afcc2b7694420fbe8cb7721b48f.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

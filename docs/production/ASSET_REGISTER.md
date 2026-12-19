@@ -186,6 +186,8 @@ stage-3 in-engine import, which is the other condition for `integrated`.
 | `PPS_ENV_PHARMACY_FURNITURE` | Built-in furniture assembly | ENV | derived | PPS | `assets/environment/PPS_ENV_PHARMACY_FURNITURE.glb` | self-authored (inherited) | No | Yes | merged from `FURN`/`SHELF` assets at plan coordinates | 2026-12-06 | approved |
 | `PPS_ENV_PHARMACY_PROPS` | Loose props and signage assembly | ENV | derived | PPS | `assets/environment/PPS_ENV_PHARMACY_PROPS.glb` | self-authored (inherited) | No | Yes | merged from `PROP`/`SIGN`/`EQUIP` assets | 2026-12-06 | approved |
 | `PPS_ENV_PHARMACY_STOCK` | Shelf stock instances | ENV | derived | PPS | `assets/environment/PPS_ENV_PHARMACY_STOCK.glb` | self-authored (inherited) | No | Yes | 196 instances of 12 `PACK` assets, one per real shelf board | 2026-12-06 | approved |
+| `PPS_ENV_HIGH_STREET_CHEMIST` | Pharmacy 02 runtime environment assembly | ENV | derived from supplied CC0 pack | PPS | `assets/pharmacy_02/PPS_ENV_HIGH_STREET_CHEMIST.glb` | CC0 1.0 Universal | No | Yes | batched static runtime conversion; staff-gate wall panel omitted | 2026-12-19 | approved |
+| `PPS_ENV_KRONUM_COMMUNITY_PHARMACY` | Fourth pharmacy runtime environment assembly | ENV | supplied assembled Night Drugstore GLB | geneshokai | `assets/pharmacy_03/PPS_ENV_KRONUM_COMMUNITY_PHARMACY.glb` | Creator-supplied licence; redistribution permission confirmed by PPS project owner | Credit appreciated (`3D props: geneshokai`) | Yes, per confirmed permission | static 24-mesh/36-placement assembly; PPS adds walkable collision and lighting | 2026-12-19 | approved |
 
 ---
 
@@ -209,6 +211,8 @@ stage-3 in-engine import, which is the other condition for `integrated`.
 | `PPS_PROD_STORAGE_CONTAINER` | Stackable medicine bin | PACK | n/a — procedural Blender | PPS | `assets/pack/PPS_PROD_STORAGE_CONTAINER.glb` | self-authored | No | Yes | none yet | 2026-12-06 | approved |
 | `PPS_PROD_CARTON_ATLAS` | Packaging artwork atlas | PACK | n/a — procedural Blender | PPS | n/a — not built | self-authored | No | Yes | none yet | 2026-12-06 | pending |
 | `PPS_PROD_DISPENSED_BAG` | Dispensing bag | PACK | n/a — procedural Blender | PPS | `assets/pack/PPS_PROD_DISPENSED_BAG.glb` | self-authored | No | Yes | none yet | 2026-12-06 | approved |
+
+| `PPS_PROD_MEDIPACK_LIBRARY` | MEDIPACK visual medicine model library | PACK | supplied MEDIPACKS.zip; Godot runtime edition integrated | PPS project owner (permission confirmed) | `assets/medicine/medsPack/` and `scenes/medicine/medipack_display.tscn` | Redistribution permission confirmed by project owner; no standalone licence text was included in source upload | As supplied | Yes, per owner confirmation | 70 visual models and supporting textures; clinical meaning is not inferred from artwork | 2026-12-19 | approved |
 
 ---
 

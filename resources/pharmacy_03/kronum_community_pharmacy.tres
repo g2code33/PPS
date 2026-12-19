@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PPSPharmacyIdentity" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/pharmacy_02/pharmacy_02_identity.gd" id="1_identity"]
+
+[resource]
+script = ExtResource("1_identity")
+pharmacy_name = "KRONUM COMMUNITY PHARMACY"
+tagline = "PRACTICE - COUNSEL - COMMUNITY"
+temporary_identity = false
+accent_color = Color(0.12, 0.34, 0.55, 1)

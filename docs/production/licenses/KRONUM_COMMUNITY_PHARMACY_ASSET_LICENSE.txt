@@ -1,0 +1,13 @@
+[EN] Late-Night Drugstore (PSX-style 3D Kit) - LICENSE
+Copyright (c) 2026 geneshokai. All rights reserved except as granted below.
+1. You may (royalty-free, free or paid copies): use the models in commercial and non-commercial games, apps, renders, videos, illustrations and other media; modify, recolour, combine and rearrange them; use them as stream/VTuber/video backgrounds, including monetised channels; ship them inside a compiled or packaged product where they are not offered as standalone files.
+2. You may not: resell, redistribute, share or sublicense the raw or modified asset files (GLB, .blend or any format) on their own or in another asset pack, template or model library, free or paid; upload them to asset stores, marketplaces or file-sharing sites; include them in datasets for AI/machine-learning training; claim the original models as your own work.
+3. No warranty: provided "as is"; the author is not liable for any damage from its use.
+4. Credit appreciated but not required (e.g. "3D props: geneshokai").
+
+[JA] 深夜のドラッグストア（PSX風3Dキット）利用規約
+Copyright (c) 2026 geneshokai。以下で許可するもの以外の権利は作者が持ちます。
+1. できること（無料・有料問わず、使用料なし）：商用・非商用のゲーム・アプリ・レンダー・動画・イラスト等での使用／改変・色変え・組み合わせ・配置変更／収益化チャンネルを含む配信・VTuber・動画の背景／単体ファイルとして取り出せない形で完成品（ゲームのビルド等）に入れて配布。
+2. できないこと：素材ファイル（GLB・.blend等、改変版も含む）を単体または他の素材パック・テンプレート・モデル集として再配布・販売・共有・再許諾すること（無料・有料問わず）／素材ストア・マーケット・ファイル共有サイトへのアップ／AI・機械学習の学習用データセットへの利用／元のモデルを自作と偽ること。
+3. 保証なし：現状のまま提供し、使用による損害に作者は責任を負いません。
+4. クレジット表記は任意（例：「3D props: geneshokai」）。
