@@ -28,10 +28,34 @@ godot --headless --path . --script res://tests/patient_dialogue_test.gd
 godot --headless --path . --script res://tests/ui_test.gd
 godot --headless --path . --script res://tests/dispensing_test.gd
 godot --headless --path . --quit-after 180 res://scenes/tests/medicine_test_room.tscn
-godot --headless --path . --quit-after 600 res://scenes/tests/interaction_test_room.tscn
+godot --headless --path . --quit-after 5000 res://scenes/tests/interaction_test_room.tscn
 godot --headless --path . --quit-after 600 res://scenes/tests/player_test_room.tscn
 ```
 
-The patient test covers dialogue, staging, model compatibility, and timed talk/listen animation. The UI test covers the splash flow, repeat-input guard, reduced motion, focus, settings, and screen instantiation. The dispensing test defers its setup until the SceneTree is ready so medicine and inventory services load before rule evaluation.
+The interaction scene is asynchronous; allow enough frames for its report. The patient test covers dialogue, staging, model compatibility, and timed talk/listen animation. The UI test covers the splash flow, repeat-input guard, reduced motion, focus, settings, and screen instantiation. The dispensing test defers its setup until the SceneTree is ready so medicine and inventory services load before rule evaluation.
+
+## Rendered visual/input harness
+
+`tests/visual_input_test.gd` checks menu focus, the patient-console shortcut, and pause-menu shortcuts through Godot input dispatch. Headless mode runs those checks but skips PNG capture because the dummy renderer has no framebuffer:
+
+```sh
+godot --headless --path . --script res://tests/visual_input_test.gd
+```
+
+On a display-equipped machine, require actual screenshots:
+
+```sh
+godot --path . --script res://tests/visual_input_test.gd -- --require-visual
+```
+
+The default output is `build/visual/`, which is ignored by Git. `--output=PATH` changes it. Under Xvfb with Mesa, the equivalent command is:
+
+```sh
+xvfb-run -a -s "-screen 0 1280x720x24" \
+  godot --path . --audio-driver Dummy --rendering-method gl_compatibility \
+  --rendering-driver opengl3 --script res://tests/visual_input_test.gd -- --require-visual
+```
+
+A headless `--require-visual` run intentionally exits nonzero; it is not a visual pass.
 
 `clinical_reasoning_test.gd` and `learning_assessment_test.gd` are lint-only mirrors. They have no executable test harness and should not be passed to Godot with `--script`.

@@ -65,6 +65,9 @@ var _anim: AnimationPlayer = null
 var _prev_state: State = State.WAITING
 var _speech_generation: int = 0
 var _speech_pending: bool = false
+var _visual: Node3D = null
+var _visual_position_offset := Vector3.ZERO
+var _visual_yaw_offset := 0.0
 
 
 func _ready() -> void:
@@ -99,6 +102,28 @@ func _physics_process(delta: float) -> void:
 			_face_if_needed(delta)
 		_:
 			pass
+
+
+## The exported model is a sibling of the collision actor under PatientView.
+## Keep that existing hierarchy, but make the visible model follow the actor's
+## local transform; the walk clips are in-place and provide no root motion.
+func bind_visual(visual: Node3D) -> void:
+	_visual = visual
+	if _visual == null:
+		return
+	_visual_position_offset = _visual.position
+	_visual_yaw_offset = _visual.rotation.y
+
+
+func _process(_delta: float) -> void:
+	sync_visual_transform()
+
+
+func sync_visual_transform() -> void:
+	if _visual == null or not is_instance_valid(_visual):
+		return
+	_visual.position = position + _visual_position_offset
+	_visual.rotation.y = rotation.y + _visual_yaw_offset
 
 
 func _step_travel(delta: float) -> void:

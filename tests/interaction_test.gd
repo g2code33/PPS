@@ -69,6 +69,7 @@ func _run() -> void:
 	await _test_debounce()
 	_sensor.set("world_occlusion_mask", world_occlusion_mask)
 	await _test_wall_blocks_detection()
+	await _test_patient_interaction_route()
 
 
 func _test_reception_overlay_toggle() -> void:
@@ -501,6 +502,66 @@ func _test_wall_blocks_detection() -> void:
 		_sensor.get("current") != gondola and occluded,
 		"distance %.2f m, current %s, ray %s" % [actual_distance,
 			_name_of(_sensor.get("current")), str(occluded)])
+
+
+func _test_patient_interaction_route() -> void:
+	var spawner := _world.get_node("Patients")
+	var console := _world.get_node("PatientConsole") as CanvasLayer
+	if console.visible:
+		console.call("dismiss")
+	var session: Node = spawner.call("current_session")
+	if session == null:
+		if not bool(spawner.call("call_next")):
+			_fail("patient route", "no patient could be called")
+			return
+		session = spawner.call("current_session")
+	session.call("begin_consultation")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var actor := session.get("actor") as Node3D
+	if actor == null:
+		_fail("patient route", "patient session has no actor")
+		return
+	var adapter := actor.get_node_or_null("PatientInteraction") as Node3D
+	_check("patient route: live session creates an interaction adapter", adapter != null,
+		"adapter missing")
+	if adapter == null:
+		return
+	# Isolate range/aim from the room's geometry, then use the real sensor and
+	# arbiter rather than invoking the patient adapter directly.
+	var previous_occlusion_mask := int(_sensor.get("world_occlusion_mask"))
+	_sensor.set("world_occlusion_mask", 0)
+	await _stand_facing("behind counter", adapter)
+	_check("patient route: sensor addresses the visible patient",
+		_sensor.get("current") == adapter and _system.get("target") == adapter,
+		"sensor=%s, system=%s" % [_name_of(_sensor.get("current")),
+			_name_of(_system.get("target"))])
+	var body_was_processing := _body.is_physics_processing()
+	_body.set_physics_process(false)
+	_body.global_position = adapter.global_position + Vector3(8.0, 0.0, 0.0)
+	await _settle(0.15)
+	var away_result: Dictionary = _system.call("activate", "")
+	_check("patient route: away from the patient cannot open a consultation",
+		not bool(away_result.get("ok", true)) and not console.visible,
+		str(away_result))
+	_body.set_physics_process(body_was_processing)
+	await _stand_facing("behind counter", adapter)
+	_rig.set("yaw", float(_rig.get("yaw")) + PI)
+	_rig.call("snap_to_target")
+	await _settle(0.15)
+	_check("patient route: looking away rejects the patient",
+		not bool(_sensor.call("can_address", adapter)),
+		"sensor still addresses the patient while looking away")
+	await _stand_facing("behind counter", adapter)
+	var result: Dictionary = _system.call("activate", "")
+	_check("patient route: arbitrated talk opens the addressed consultation",
+		bool(result.get("ok", false)) and console.visible
+		and console.get("_session") == session, str(result))
+	console.call("dismiss")
+	_check("patient route: dismissal returns to the room", not console.visible,
+		"consultation card remained visible")
+	session.call("_begin_leaving")
+	_sensor.set("world_occlusion_mask", previous_occlusion_mask)
 
 
 # --- helpers -------------------------------------------------------------

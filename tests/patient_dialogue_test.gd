@@ -30,6 +30,7 @@ func _run_tests() -> void:
 	_test_session_lifecycle()
 	_test_patient_identity_guard()
 	_test_spawner_identity_staging()
+	await _test_patient_interaction_adapter()
 	await _test_patient_speech_animation()
 	_finish()
 
@@ -94,6 +95,14 @@ func _test_spawner_identity_staging() -> void:
 	var staged_view: Node3D = staged_actor.get_parent()
 	_check(staged_view.get_node_or_null("Model") != null,
 		"compatible patient staging instances the imported 3D model")
+	var staged_model := staged_view.get_node_or_null("Model") as Node3D
+	if staged_model != null:
+		staged_actor.global_position += Vector3(0.25, 0.0, 0.10)
+		staged_actor.sync_visual_transform()
+		_check(staged_model.position.is_equal_approx(staged_actor.position),
+			"the visible patient follows the collision actor without root motion")
+		staged_actor.global_position -= Vector3(0.25, 0.0, 0.10)
+		staged_actor.sync_visual_transform()
 	_check(blocked == ["PPS_CHAR_PATIENT_ADULT_M"],
 		"staging reports the incompatible adult-male model without substituting it")
 	var reception: Label = console.get("_reception_label")
@@ -131,6 +140,47 @@ func _test_spawner_identity_staging() -> void:
 				"queue did not finish after the last patient's exit")
 	spawner.free()
 	console.free()
+
+
+func _test_patient_interaction_adapter() -> void:
+	var paths := _scenario_paths()
+	if paths.is_empty():
+		return
+	var eng := _load_engine(paths[0])
+	if eng == null:
+		return
+	var actor := CharacterBody3D.new()
+	actor.set_script(load(ACTOR))
+	root.add_child(actor)
+	var session: Node = load(SESSION).new()
+	root.add_child(session)
+	session.set("engine", eng)
+	session.set("actor", actor)
+	session.call("place_waiting", Vector3.ZERO)
+	session.call("begin_consultation")
+	var interaction := Node3D.new()
+	interaction.set_script(load("res://scripts/patient/patient_interactable.gd"))
+	interaction.set("session", session)
+	actor.add_child(interaction)
+	var requested: Array[Node] = []
+	interaction.connect("talk_requested", func(s: Node) -> void: requested.append(s))
+	var actions: Array = interaction.call("actions")
+	_check(actions.size() == 1 and str(actions[0].get("id", "")) == "talk",
+		"a live patient exposes one explicit talk action")
+	var probe := interaction.get_node_or_null("Probe") as StaticBody3D
+	_check(probe != null and probe.collision_layer == 4 and probe.collision_mask == 0,
+		"patient interaction uses a non-physical layer-4 detection probe")
+	var result: Dictionary = interaction.call("activate", actor, "talk")
+	_check(bool(result.get("ok", false)) and requested == [session],
+		"talk activation requests the owning patient session")
+	interaction.call("set_active", false)
+	_check((interaction.call("actions") as Array).is_empty(),
+		"a departing patient no longer offers talk")
+	interaction.queue_free()
+	session.queue_free()
+	actor.queue_free()
+	eng.queue_free()
+	await process_frame
 
 
 func _test_patient_speech_animation() -> void:

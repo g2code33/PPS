@@ -217,7 +217,12 @@ func _set_outline(target: Node3D) -> void:
 	_outline.name = "InteractionOutline"
 	_outline.mesh = mesh
 	_outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	target.get_tree().current_scene.add_child(_outline)
+	var scene := target.get_tree().current_scene
+	if scene == null:
+		scene = target.get_parent()
+	if scene == null:
+		scene = target
+	scene.add_child(_outline)
 	_outline.global_position = aabb.get_center()
 
 
@@ -226,7 +231,12 @@ func _set_outline(target: Node3D) -> void:
 func _bounds_of(target: Node3D) -> AABB:
 	var found := false
 	var out := AABB()
-	for child in target.find_children("*", "MeshInstance3D", true, false):
+	var bounds_root := target
+	if target.has_method("interaction_bounds_root"):
+		bounds_root = target.call("interaction_bounds_root") as Node3D
+	if bounds_root == null:
+		bounds_root = target
+	for child in bounds_root.find_children("*", "MeshInstance3D", true, false):
 		var mi := child as MeshInstance3D
 		if mi.mesh == null:
 			continue
