@@ -1,8 +1,8 @@
-[gd_scene load_steps=252 format=3]
+[gd_scene load_steps=254 format=3]
 
 [ext_resource type="Script" path="res://scripts/candidates/jj_pharmacy_access_gate.gd" id="AccessGate"]
 
-[ext_resource type="PackedScene" path="res://scenes/medicine/medipack_display.tscn" id="10_medicines"]
+[ext_resource type="Script" path="res://scripts/candidates/jj_prescription_station.gd" id="PrescriptionStation"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_Wall"]
 albedo_color = Color(0.9137, 0.9098, 0.8784, 1.0000)
@@ -900,6 +900,13 @@ size = Vector3(1.16, 2.02, 0.065)
 
 [sub_resource type="BoxShape3D" id="D06SensorShape"]
 size = Vector3(1.5, 2.2, 1.4)
+
+[sub_resource type="BoxMesh" id="RxStationMesh"]
+size = Vector3(1.25, 0.12, 0.55)
+material = SubResource("Mat_GreenLight")
+
+[sub_resource type="BoxShape3D" id="RxStationShape"]
+size = Vector3(1.35, 1.35, 0.75)
 
 [sub_resource type="Environment" id="IndoorEnvironment"]
 background_mode = 1
@@ -2290,6 +2297,136 @@ collision_mask = 0
 [node name="Shape" type="CollisionShape3D" parent="D06_StaffAccessGate/InteractArea"]
 shape = SubResource("D06SensorShape")
 
+[node name="RX_INTAKE" type="Node3D" parent="." groups=["jj_prescription_station"]]
+position = Vector3(-2.45, 0.96, -3.92)
+script = ExtResource("PrescriptionStation")
+interaction_id = "RX_INTAKE"
+display_name = "Prescription intake"
+station_id = "RX_INTAKE"
+sequence_index = 0
+station_hint = "Receive and read the prescription before touching stock."
+[node name="WorkSurface" type="MeshInstance3D" parent="RX_INTAKE"]
+mesh = SubResource("RxStationMesh")
+position = Vector3(0, 0.12, 0)
+[node name="InteractArea" type="Area3D" parent="RX_INTAKE"]
+collision_layer = 4
+collision_mask = 0
+[node name="Shape" type="CollisionShape3D" parent="RX_INTAKE/InteractArea"]
+shape = SubResource("RxStationShape")
+
+[node name="Label_RX_INTAKE" type="Label3D" parent="."]
+position = Vector3(-2.45, 1.32, -3.92)
+text = "1  PRESCRIPTION INTAKE"
+font_size = 13
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
+[node name="RX_ASSESS" type="Node3D" parent="." groups=["jj_prescription_station"]]
+position = Vector3(-0.65, 0.96, -3.92)
+script = ExtResource("PrescriptionStation")
+interaction_id = "RX_ASSESS"
+display_name = "Clinical and legal checks"
+station_id = "RX_ASSESS"
+sequence_index = 1
+station_hint = "Record patient information, validity and safety findings."
+[node name="WorkSurface" type="MeshInstance3D" parent="RX_ASSESS"]
+mesh = SubResource("RxStationMesh")
+position = Vector3(0, 0.12, 0)
+[node name="InteractArea" type="Area3D" parent="RX_ASSESS"]
+collision_layer = 4
+collision_mask = 0
+[node name="Shape" type="CollisionShape3D" parent="RX_ASSESS/InteractArea"]
+shape = SubResource("RxStationShape")
+
+[node name="Label_RX_ASSESS" type="Label3D" parent="."]
+position = Vector3(-0.65, 1.32, -3.92)
+text = "2  CLINICAL AND LEGAL CHECKS"
+font_size = 13
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
+[node name="RX_PICK" type="Node3D" parent="." groups=["jj_prescription_station"]]
+position = Vector3(1.55, 0.96, -3.92)
+script = ExtResource("PrescriptionStation")
+interaction_id = "RX_PICK"
+display_name = "Pick and prepare"
+station_id = "RX_PICK"
+sequence_index = 2
+station_hint = "Select stock, confirm quantity and prepare the label."
+[node name="WorkSurface" type="MeshInstance3D" parent="RX_PICK"]
+mesh = SubResource("RxStationMesh")
+position = Vector3(0, 0.12, 0)
+[node name="InteractArea" type="Area3D" parent="RX_PICK"]
+collision_layer = 4
+collision_mask = 0
+[node name="Shape" type="CollisionShape3D" parent="RX_PICK/InteractArea"]
+shape = SubResource("RxStationShape")
+
+[node name="Label_RX_PICK" type="Label3D" parent="."]
+position = Vector3(1.55, 1.32, -3.92)
+text = "3  PICK AND PREPARE"
+font_size = 13
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
+[node name="RX_VERIFY" type="Node3D" parent="." groups=["jj_prescription_station"]]
+position = Vector3(3.25, 0.96, -3.92)
+script = ExtResource("PrescriptionStation")
+interaction_id = "RX_VERIFY"
+display_name = "Pharmacist final check"
+station_id = "RX_VERIFY"
+sequence_index = 3
+station_hint = "Check product, label and directions before handover."
+[node name="WorkSurface" type="MeshInstance3D" parent="RX_VERIFY"]
+mesh = SubResource("RxStationMesh")
+position = Vector3(0, 0.12, 0)
+[node name="InteractArea" type="Area3D" parent="RX_VERIFY"]
+collision_layer = 4
+collision_mask = 0
+[node name="Shape" type="CollisionShape3D" parent="RX_VERIFY/InteractArea"]
+shape = SubResource("RxStationShape")
+
+[node name="Label_RX_VERIFY" type="Label3D" parent="."]
+position = Vector3(3.25, 1.32, -3.92)
+text = "4  PHARMACIST FINAL CHECK"
+font_size = 13
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
+[node name="RX_HANDOVER" type="Node3D" parent="." groups=["jj_prescription_station"]]
+position = Vector3(4.95, 0.96, -1.02)
+script = ExtResource("PrescriptionStation")
+interaction_id = "RX_HANDOVER"
+display_name = "Prescription handover"
+station_id = "RX_HANDOVER"
+sequence_index = 4
+station_hint = "Counsel the patient and hand over only after final check."
+[node name="WorkSurface" type="MeshInstance3D" parent="RX_HANDOVER"]
+mesh = SubResource("RxStationMesh")
+position = Vector3(0, 0.12, 0)
+[node name="InteractArea" type="Area3D" parent="RX_HANDOVER"]
+collision_layer = 4
+collision_mask = 0
+[node name="Shape" type="CollisionShape3D" parent="RX_HANDOVER/InteractArea"]
+shape = SubResource("RxStationShape")
+
+[node name="Label_RX_HANDOVER" type="Label3D" parent="."]
+position = Vector3(4.95, 1.32, -1.02)
+text = "5  PRESCRIPTION HANDOVER"
+font_size = 13
+outline_size = 6
+pixel_size = 0.004
+modulate = Color(0.16, 0.25, 0.21, 1)
+
+
 [node name="OPENING_O01" type="Marker3D" parent="." groups=["jj_opening", "jj_opening_O01"]]
 metadata/opening_id = "O01"
 
@@ -2325,7 +2462,7 @@ modulate = Color(0.16, 0.25, 0.21, 1)
 
 [node name="SignRetail" type="Label3D" parent="."]
 position = Vector3(0, 3, 1)
-text = "RETAIL  /  OTC"
+text = "RETAIL  \u00b7  OTC"
 font_size = 25
 outline_size = 6
 pixel_size = 0.004
@@ -2520,7 +2657,3 @@ groups=["player_spawn", "jj_spawn"]
 position = Vector3(0, 0, -4.7)
 metadata/spawn_id = "staff_aisle"
 groups=["player_spawn", "jj_spawn"]
-
-[node name="MedicinePackDisplay" parent="." instance=ExtResource("10_medicines")]
-position = Vector3(0, 1.0, -5.8)
-
