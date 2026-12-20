@@ -23,6 +23,7 @@ workflow and the final assessment are deliberately absent.**
 | Body binding | `scripts/patient/patient_view.gd` | Instances the exported GLB for a cast id, or refuses loudly |
 | Encounter | `scripts/patient/patient_session.gd` | Phase machine around one patient; owns the "when" |
 | Staging | `scripts/patient/patient_spawner.gd` | Reads `CharSlot_*`, stages who can be staged, runs the queue |
+| World interaction | `scripts/patient/patient_interactable.gd` | Live-patient layer-4 probe and explicit talk action for the existing sensor/arbiter |
 | Conversation UI | `scripts/ui/patient_console.gd` | Transcript, grouped questions, optional free text, reception |
 
 Tests and validators:
@@ -173,7 +174,10 @@ edge, 18 px corners and a soft shadow, with a faint ink vignette behind it so pa
 shelving cannot wash the text out. It is a card, not a wall: the patient stays
 visible while the history is read. Painting the reception never opens the panel —
 an event from the queue must not throw a card over a student who did not ask for
-one; `P`, the HUD, a session start and the close control decide visibility.
+one. `P` remains the explicit reception/patient-menu route (or closes the current
+card); patient readiness only arms the action. The world `E`/HUD route opens a
+consultation through the existing `InteractionSystem`, so range, aim and
+arbitration still decide whether the addressed patient can be talked to.
 
 **Consultation** — the patient's name and opening line, the transcript (student
 lines in one tint, patient lines in another, newly disclosed facts tinted briefly,

@@ -39,7 +39,7 @@ static func fade_in(root: Control) -> void:
 		Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
-static func transition_to(tree: SceneTree, scene_path: String) -> void:
+static func transition_to(tree: SceneTree, scene_path: String) -> bool:
 	var overlay := ColorRect.new()
 	overlay.color = Color(0.008, 0.018, 0.016, 0.0)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -56,16 +56,17 @@ static func transition_to(tree: SceneTree, scene_path: String) -> void:
 		overlay.queue_free()
 		push_error("CinematicMenuStyle: could not open scene %s (%s)" % [
 			scene_path, error_string(result)])
-		return
+		return false
 	await tree.process_frame
 	if UiSettings.reduced_motion():
 		overlay.queue_free()
-		return
+		return true
 	var fade_in_tween := tree.root.create_tween()
 	fade_in_tween.tween_property(overlay, "color:a", 0.0, 0.28).set_trans(
 		Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	await fade_in_tween.finished
 	overlay.queue_free()
+	return true
 
 
 static func style_panel(panel: PanelContainer) -> void:

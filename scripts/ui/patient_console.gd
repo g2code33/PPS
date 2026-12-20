@@ -37,6 +37,8 @@ extends CanvasLayer
 
 signal question_asked(intent_id: String, free_text: String)
 signal close_requested()
+signal opened()
+signal closed()
 
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
@@ -74,6 +76,8 @@ const CATEGORY_TITLES := {
 
 var _spawner: Node = null
 var _session: Node = null
+## Set when a patient is ready but the player has not opened the card yet.
+var _pending_session: Node = null
 ## Created only when the autoload is missing; see `_speech()`.
 var _speech_fallback: Node
 var _input_router: Node = null
@@ -453,16 +457,50 @@ func bind_input_router(router: Node) -> void:
 
 
 func open_reception() -> void:
+	var was_visible := visible
 	_set_modal_input_locked(true)
 	if _session != null:
 		visible = true
 		_pop_in()
 		_release_mouse()
+		if not was_visible:
+			opened.emit()
 		return
 	_show_reception()
 	visible = true
 	_pop_in()
 	_release_mouse()
+	if not was_visible:
+		opened.emit()
+
+
+## Open the patient currently at the counter, or show reception when nobody is
+## ready. Returns true only when a live consultation was opened. `P` uses this
+## explicit patient-menu entry point; the world E/HUD route in PlaySession uses
+## InteractionSystem instead, so that route cannot bypass range and aim checks.
+func open_current() -> bool:
+	var session: Node = null
+	# The spawner is authoritative when it has a current patient. In particular,
+	# a dismissed consultation must not win over the next patient in the queue.
+	if _spawner != null and _spawner.has_method("current_session"):
+		session = _spawner.call("current_session") as Node
+	if session == null:
+		session = _session if is_instance_valid(_session) else null
+	if session == null:
+		session = _pending_session if is_instance_valid(_pending_session) else null
+	if session != null and is_instance_valid(session) and session.has_method("is_live") \
+			and bool(session.call("is_live")):
+		open(session)
+		return true
+	# A session that has left the live phase is not a consultation to reopen.
+	_disconnect_session()
+	_session = null
+	_pending_session = null
+	if visible:
+		_show_reception()
+	else:
+		open_reception()
+	return false
 
 
 ## The card arrives rather than appearing: a 0.18 s fade and a hair of scale from
@@ -486,9 +524,12 @@ func _pop_in() -> void:
 
 
 func dismiss() -> void:
+	var was_visible := visible
 	visible = false
 	_silence()
 	_set_modal_input_locked(false)
+	if was_visible:
+		closed.emit()
 
 
 func _on_patient_blocked(_slot: String, character_id: String, reason: String) -> void:
@@ -503,11 +544,15 @@ func _on_patient_blocked(_slot: String, character_id: String, reason: String) ->
 
 func _on_queue_finished() -> void:
 	if _session == null:
+		_pending_session = null
 		_refresh_reception()
 
 
 func _on_ready_to_serve(session: Node) -> void:
-	open(session)
+	# Arrival arms the patient action; it does not steal control from the player.
+	_pending_session = session
+	if _session == null:
+		_show_reception()
 
 
 func _request_close() -> void:
@@ -522,7 +567,9 @@ func _request_close() -> void:
 
 func _on_session_phase_changed(phase: String) -> void:
 	if phase == "DONE":
+		_disconnect_session()
 		_session = null
+		_pending_session = null
 		dismiss()
 		return
 	_refresh_status()
@@ -530,7 +577,11 @@ func _on_session_phase_changed(phase: String) -> void:
 
 ## Show the console for one consultation.
 func open(session: Node) -> void:
+	var was_visible := visible
+	if _session != session:
+		_disconnect_session()
 	_session = session
+	_pending_session = null
 	if _session.has_signal("phase_changed") \
 			and not _session.is_connected("phase_changed", _on_session_phase_changed):
 		_session.connect("phase_changed", _on_session_phase_changed)
@@ -563,17 +614,32 @@ func open(session: Node) -> void:
 	_reception.visible = false
 	_release_mouse()
 	_refresh_status()
+	if not was_visible:
+		opened.emit()
 
 
 ## Close the console without affecting the session.
 func close() -> void:
+	var was_visible := visible
+	_disconnect_session()
 	_session = null
+	_pending_session = null
 	# A closed card that keeps talking is the exact complaint this feature is
 	# meant to answer, so the voice stops with the panel.
 	_silence()
 	_clear_transcript()
 	_set_modal_input_locked(false)
 	_show_reception()
+	if was_visible:
+		closed.emit()
+
+
+func _disconnect_session() -> void:
+	if _session == null or not is_instance_valid(_session):
+		return
+	if _session.has_signal("phase_changed") \
+			and _session.is_connected("phase_changed", _on_session_phase_changed):
+		_session.disconnect("phase_changed", _on_session_phase_changed)
 
 
 ## The reception state: nobody is being served.
@@ -586,6 +652,7 @@ func _show_reception() -> void:
 		return
 	# Paint, do not summon. A queue event must never throw the card open over a
 	# student who did not ask for it; whatever opened the panel owns `visible`.
+	_disconnect_session()
 	_session = null
 	_eyebrow.text = _spaced("RECEPTION")
 	_patient_name.text = "Waiting room"

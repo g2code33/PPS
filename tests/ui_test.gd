@@ -57,8 +57,10 @@ func _run_tests() -> void:
 	await test_fullscreen_is_the_first_launch_default()
 	test_graphics_quality_scales_with_display_resolution()
 	test_hud_contract()
+	await test_hud_reference_state()
 	test_hud_legend_lists_every_binding()
 	await test_patient_console_is_a_compact_card()
+	await test_patient_console_current_patient()
 	test_the_third_person_camera_is_reachable_and_never_inside_the_body()
 	test_no_scene_plays_room_tone()
 	test_the_generated_theme_plays_until_a_supplied_one_lands()
@@ -166,8 +168,8 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 		"main menu uses the official PPS game logo")
 	var backdrop := menu.get_node("CinematicBackdrop/Pharmacy") as TextureRect
 	var backdrop_scene := FileAccess.get_file_as_string("res://scenes/ui/cinematic_backdrop.tscn")
-	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop.png")
-		and "pps_menu_backdrop.png" in backdrop_scene,
+	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop_cinematic.jpg")
+		and "pps_menu_backdrop_cinematic.jpg" in backdrop_scene,
 		"cinematic backdrop references the checked-in pharmacy artwork")
 	_check(backdrop != null, "main menu contains the cinematic pharmacy image layer")
 	var play_button := menu.get_node("MenuColumn/Play") as Button
@@ -544,6 +546,30 @@ func test_hud_contract() -> void:
 	hud.free()
 
 
+func test_hud_reference_state() -> void:
+	var hud := (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	root.add_child(hud)
+	await process_frame
+	hud.call("set_encounter", 1, "Community pharmacy practice", "Take the patient's history")
+	hud.call("set_shift", 1, 0.25)
+	hud.call("set_patient_prompt", true, "Ama Serwaa")
+	var objective := hud.get_node("Root/ObjectivePanel") as Control
+	var prompt := hud.get_node("Root/PatientPrompt") as Button
+	var progress := hud.get_node("Root/ShiftPanel/ShiftProgress") as ProgressBar
+	_check(objective.visible and "Take the patient's history" in (
+		hud.get_node("Root/ObjectivePanel/ObjectiveRow/ObjectiveText") as Label).text,
+		"HUD shows the selected patient's history objective")
+	_check(is_equal_approx(progress.value, 25.0),
+		"HUD shift progress uses the queue's 0–1 value")
+	_check(prompt.visible and "AMA SERWAA" in prompt.text,
+		"HUD shows a patient-specific speak action")
+	_check(prompt.get_combined_minimum_size().y >= 44.0,
+		"the patient speak action keeps a 44 px target")
+	hud.call("set_patient_prompt", false)
+	_check(not prompt.visible, "HUD hides the speak action when no patient is ready")
+	hud.free()
+
+
 func test_hud_legend_lists_every_binding() -> void:
 	var packed := load("res://scenes/ui/hud.tscn") as PackedScene
 	var hud := packed.instantiate()
@@ -604,6 +630,46 @@ func test_patient_console_is_a_compact_card() -> void:
 		"Root/Panel/Margin/Column/Reception/Call") as Button
 	_check(call_button != null and call_button.get_combined_minimum_size().y >= 44.0,
 		"the call button keeps the 44 px target")
+	console.free()
+
+
+func test_patient_console_current_patient() -> void:
+	var console := CanvasLayer.new()
+	console.set_script(load("res://scripts/ui/patient_console.gd"))
+	root.add_child(console)
+	await process_frame
+	var engine := Node.new()
+	engine.set_script(load("res://scripts/dialogue/dialogue_engine.gd"))
+	root.add_child(engine)
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://data/scenarios/records/scn_headache_adult.json")) as Dictionary
+	var load_error: String = engine.call("load_scenario", doc)
+	_check(load_error == "", "the console regression uses a valid real scenario")
+	if load_error != "":
+		engine.free()
+		console.free()
+		return
+	var session := Node.new()
+	session.set_script(load("res://scripts/patient/patient_session.gd"))
+	session.set("engine", engine)
+	root.add_child(session)
+	session.call("place_waiting", Vector3.ZERO)
+	session.call("begin_consultation")
+	console.call("_on_ready_to_serve", session)
+	_check(console.get("_pending_session") == session,
+		"patient readiness arms the console without opening it")
+	_check(not console.visible, "patient readiness does not steal the room view")
+	var opened: bool = console.call("open_current")
+	_check(opened and console.visible and console.get("_session") == session,
+		"open_current opens the ready patient's real consultation")
+	console.call("dismiss")
+	_check(not console.visible, "dismissing the card returns to the room")
+	var reopened: bool = console.call("open_current")
+	_check(reopened and console.visible and console.get("_session") == session,
+		"open_current reopens the same live consultation")
+	console.call("dismiss")
+	session.free()
+	engine.free()
 	console.free()
 
 
