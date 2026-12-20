@@ -70,6 +70,7 @@ func _run_tests() -> void:
 	test_pause_menu_opens_without_router()
 	test_results_screen_renders_schema1_assessment()
 	test_disclaimers_present()
+	await test_live_ui_scale_layout()
 	print("UI TESTS — %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -125,12 +126,20 @@ func test_stable_live_backdrop_and_reference_rows() -> void:
 	_check(pharmacy.scale.is_equal_approx(Vector2.ONE)
 		and pharmacy.pivot_offset.is_equal_approx(Vector2.ZERO),
 		"cinematic backdrop never moves its Control transform")
-	_check(material != null and material.shader.code.contains("TIME")
+	_check(material != null and material.shader.code.contains("motion_time")
 		and float(material.get_shader_parameter("motion_enabled")) == 1.0,
 		"cinematic backdrop has a live time-based shader")
+	var first_clock := float(material.get_shader_parameter("motion_time"))
+	await process_frame
+	await process_frame
+	var advanced_clock := float(material.get_shader_parameter("motion_time"))
+	_check(advanced_clock > first_clock,
+		"cinematic backdrop advances its clock instead of freezing on one frame")
 	backdrop.call("set_motion_enabled", false)
-	_check(is_equal_approx(float(material.get_shader_parameter("motion_enabled")), 0.0),
-		"reduced motion disables the live backdrop shader")
+	_check(is_equal_approx(float(material.get_shader_parameter("motion_enabled")), 0.0)
+		and is_equal_approx(float(material.get_shader_parameter("motion_time")), 0.0)
+		and not backdrop.is_processing(),
+		"reduced motion disables and resets the live backdrop shader")
 	backdrop.free()
 
 	for path in ["res://scenes/ui/new_game_mode.tscn", "res://scenes/ui/save_slot_create.tscn"]:
@@ -382,7 +391,7 @@ func test_character_selection_contract() -> void:
 	_check(encounters != null and encounters.item_count == 6,
 		"encounter selector is populated from all six scenario files")
 	_check(FileAccess.file_exists("res://scripts/ui/cinematic_backdrop.gd")
-		and "TIME" in FileAccess.get_file_as_string(
+		and "motion_time" in FileAccess.get_file_as_string(
 			"res://scenes/ui/cinematic_backdrop.tscn")
 		and "motion_enabled" in FileAccess.get_file_as_string(
 			"res://scenes/ui/cinematic_backdrop.tscn"),
@@ -1023,3 +1032,62 @@ func test_disclaimers_present() -> void:
 	_check("accredit" in help_text, "help screen disclaims accreditation")
 	_check("diagnostic" in help_text, "help screen disclaims diagnostics")
 	_check("accredit" in results_text, "results screen disclaims accreditation")
+
+
+func test_live_ui_scale_layout() -> void:
+	var tokens := load("res://theme/tokens.tres") as Theme
+	_check(tokens.get_color("accent_gold", "Colors").is_equal_approx(MenuStyle.GOLD)
+		and tokens.get_color("accent_teal", "Colors").is_equal_approx(MenuStyle.TEAL)
+		and tokens.get_color("glass", "Colors").is_equal_approx(MenuStyle.GLASS),
+		"PPS theme tokens carry the exact glass, gold and teal palette")
+	var original_scale := UiSettings.ui_scale()
+	var original_factor := root.content_scale_factor
+	var original_size := root.size
+	root.size = Vector2i(1280, 720)
+	for scale in [1.0, 1.25, 1.5]:
+		UiSettings.set_ui_scale(scale)
+		root.content_scale_factor = scale
+		var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
+		root.add_child(menu)
+		await process_frame
+		await process_frame
+		var menu_view := Rect2(Vector2.ZERO, menu.size)
+		var menu_inside := true
+		for path in ["MenuGlass", "BrandLogo", "MenuColumn", "ControlsHint"]:
+			var control := menu.get_node(path) as Control
+			if control.is_visible_in_tree() and not menu_view.encloses(control.get_global_rect()):
+				menu_inside = false
+		_check(menu_inside, "main menu surfaces stay inside the viewport at %s%%" % (scale * 100.0))
+		var rows_inside := true
+		for child in menu.get_node("MenuColumn").get_children():
+			if child is Control and not menu_view.encloses((child as Control).get_global_rect()):
+				rows_inside = false
+		_check(rows_inside, "all six main-menu actions remain visible at %s%%" % (scale * 100.0))
+		menu.free()
+		await process_frame
+
+		var hud := (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+		root.add_child(hud)
+		await process_frame
+		hud.call("set_encounter", 1, "Community pharmacy practice",
+			"Take the patient's history and check the prescription carefully")
+		hud.call("set_patient_prompt", true, "Ama Serwaa")
+		await process_frame
+		await process_frame
+		var hud_root := hud.get_node("Root") as Control
+		var hud_view := Rect2(Vector2.ZERO, hud_root.size)
+		var hud_inside := true
+		for path in ["ObjectivePanel", "LocationPanel", "ShiftPanel", "PatientPrompt",
+				"MenuButton", "PerspectiveButton", "QuickControls"]:
+			var control := hud.get_node("Root/" + path) as Control
+			if control.is_visible_in_tree() and not hud_view.encloses(control.get_global_rect()):
+				hud_inside = false
+		_check(hud_inside, "HUD regions stay inside the viewport at %s%%" % (scale * 100.0))
+		var objective := hud.get_node("Root/ObjectivePanel") as PanelContainer
+		_check(objective.size.y + 1.0 >= objective.get_combined_minimum_size().y,
+			"HUD objective grows to fit its text at %s%%" % (scale * 100.0))
+		hud.free()
+		await process_frame
+	UiSettings.set_ui_scale(original_scale)
+	root.content_scale_factor = original_factor
+	root.size = original_size

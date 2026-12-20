@@ -31,12 +31,12 @@ custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-color = Color(0.949, 0.788, 0.298, 0.72)
+color = Color(0.960784, 0.721569, 0.254902, 0.72)
 mouse_filter = 2
 
 [node name="LocationLabel" type="Label" parent="Root/LocationPanel"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
+theme_override_colors/font_color = Color(0.960784, 0.721569, 0.254902, 1)
 theme_override_font_sizes/font_size = 13
 text = "PHARMACY"
 vertical_alignment = 1
@@ -59,7 +59,7 @@ mouse_filter = 2
 [node name="ObjectiveTag" type="Label" parent="Root/ObjectivePanel/ObjectiveRow"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
+theme_override_colors/font_color = Color(0.960784, 0.721569, 0.254902, 1)
 text = "PATIENT ENCOUNTER 01"
 mouse_filter = 2
 
