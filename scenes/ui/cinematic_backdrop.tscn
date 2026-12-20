@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/pps_menu_backdrop.png" id="1_image"]
+[ext_resource type="Script" path="res://scripts/ui/cinematic_backdrop.gd" id="2_motion"]
 
 [sub_resource type="Shader" id="Shader_grade"]
 code = "shader_type canvas_item;\n\nvoid fragment() {\n\tfloat left_panel = 1.0 - smoothstep(0.24, 0.82, UV.x);\n\tfloat vignette = smoothstep(0.30, 0.96, distance(UV, vec2(0.5)));\n\tfloat alpha = 0.50 + left_panel * 0.27 + vignette * 0.08;\n\tCOLOR = vec4(0.008, 0.018, 0.016, clamp(alpha, 0.0, 0.82));\n}"
@@ -14,6 +15,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+script = ExtResource("2_motion")
 
 [node name="Pharmacy" type="TextureRect" parent="."]
 layout_mode = 1

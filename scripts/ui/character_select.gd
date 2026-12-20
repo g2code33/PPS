@@ -7,8 +7,8 @@ const SLOTS_PATH := "user://pps_career_slots.json"
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
-@onready var _confirm: Button = $Column/Confirm
-@onready var _status: Label = $Column/Status
+@onready var _confirm: Button = $Confirm
+@onready var _status: Label = $Status
 
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())

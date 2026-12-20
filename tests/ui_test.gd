@@ -305,12 +305,18 @@ func test_character_selection_contract() -> void:
 	var character_asset := "res://production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb"
 	_check(FileAccess.file_exists(character_asset),
 		"character selection references an available pharmacist character asset")
-	_check(screen.get_node("Column/Character/Body/Asset").text == "PPS_CHAR_PHARMACIST",
+	_check(screen.get_node("SelectionCard/Body/Asset").text == "PPS_CHAR_PHARMACIST",
 		"character selection exposes the truthful supported character identity")
-	_check(screen.get_node("Column/Confirm").text == "CONFIRM CHARACTER",
+	_check(screen.get_node("Confirm").text == "CONFIRM",
 		"character selection provides a clear confirmation action")
-	_check(screen.get_node("Column/Back").text == "BACK",
+	_check(screen.get_node("Back").text == "BACK",
 		"character selection provides a reversible back action")
+	_check(screen.get_node_or_null("PreviewFrame/Preview/Viewport/PreviewWorld/Model") != null,
+		"character selection renders the approved pharmacist as a live 3D preview")
+	_check(FileAccess.file_exists("res://scripts/ui/cinematic_backdrop.gd")
+		and "set_loops" in FileAccess.get_file_as_string(
+			"res://scripts/ui/cinematic_backdrop.gd"),
+		"shared menu backdrops have a live motion controller")
 	_check("character_select.tscn" in FileAccess.get_file_as_string(
 			"res://scripts/ui/save_slot_create.gd")
 		and "character_id" in FileAccess.get_file_as_string(
