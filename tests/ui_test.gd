@@ -246,6 +246,13 @@ func test_play_menu_contract() -> void:
 		if child is Button:
 			actual.append((child as Button).text)
 	_check(actual == expected, "PLAY menu exposes the required options and BACK control")
+	var reference_rows := true
+	for child in play.get_node("Column").get_children():
+		if child is Button:
+			var row_style := (child as Button).get_theme_stylebox("normal") as StyleBoxFlat
+			if row_style == null or row_style.bg_color.a != 0.0:
+				reference_rows = false
+	_check(reference_rows, "PLAY rows use the reference transparent treatment")
 	_check(play.get_node("Column/NewGame").has_focus(),
 		"PLAY menu focuses NEW GAME when no saved practice is available")
 	var unavailable_focusable := 0
