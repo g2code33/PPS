@@ -230,12 +230,27 @@ func _text_has(haystack: String, needle: String) -> bool:
 	if needle.length() > 4 or needle.contains(" "):
 		return haystack.contains(needle)
 	for ch in needle:
-		if not (ch >= "a" and ch <= "z"):
+		if not _is_ascii_lower(ch):
 			return haystack.contains(needle)
-	var re := RegEx.new()
-	if re.compile("(^|[^a-z])" + needle + "([^a-z]|$)") != OK:
-		return haystack.contains(needle)
-	return re.search(haystack) != null
+	# Match the old regular expression without depending on RegEx, which is not
+	# available in every exported Web runtime. Check each occurrence's boundaries
+	# directly so short keywords still cannot match inside a longer word.
+	var offset := 0
+	while offset < haystack.length():
+		var index := haystack.find(needle, offset)
+		if index < 0:
+			return false
+		var before_ok := index == 0 or not _is_ascii_lower(haystack[index - 1])
+		var after := index + needle.length()
+		var after_ok := after >= haystack.length() or not _is_ascii_lower(haystack[after])
+		if before_ok and after_ok:
+			return true
+		offset = index + 1
+	return false
+
+
+func _is_ascii_lower(character: String) -> bool:
+	return character >= "a" and character <= "z"
 
 
 ## The questions currently on offer, grouped by category, for a dialogue UI.
