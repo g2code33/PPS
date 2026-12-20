@@ -162,10 +162,10 @@ func _build() -> void:
 	_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 	_panel.offset_left = -card_width - edge_margin
 	_panel.offset_right = -edge_margin
-	_panel.offset_top = 0.0
-	_panel.offset_bottom = 0.0
+	_panel.offset_top = -220.0
+	_panel.offset_bottom = 220.0
 	_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_panel.grow_vertical = Control.GROW_DIRECTION_END
 	_root.add_child(_panel)
 
 	var margin := MarginContainer.new()
@@ -271,6 +271,8 @@ func _build() -> void:
 
 	_reception_label = Label.new()
 	_reception_label.name = "Detail"
+	_reception_label.custom_minimum_size = Vector2(card_width - 40.0, 0.0)
+	_reception_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_reception_label.add_theme_font_size_override("font_size", 11)
 	_reception_label.add_theme_color_override("font_color", Color(0.70, 0.77, 0.72, 0.62))
 	_reception_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -654,7 +656,7 @@ func _on_call_pressed() -> void:
 ## The voice, resolved by node path rather than by its global name.
 ##
 ## A project that was already open in the editor when the autoload was registered
-## does not know the identifier yet and refuses to *parse* `Speech.speak(...)` — the
+## does not know the identifier yet and refuses to parse a direct autoload call — the
 ## whole card fails to load, which is far worse than a missing voice. A path lookup
 ## parses in both cases and is correct once the project is reloaded.
 func _speech() -> Node:

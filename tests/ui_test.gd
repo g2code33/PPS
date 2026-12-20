@@ -166,8 +166,8 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 		"main menu uses the official PPS game logo")
 	var backdrop := menu.get_node("CinematicBackdrop/Pharmacy") as TextureRect
 	var backdrop_scene := FileAccess.get_file_as_string("res://scenes/ui/cinematic_backdrop.tscn")
-	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop_cinematic.jpg")
-		and "pps_menu_backdrop_cinematic.jpg" in backdrop_scene,
+	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop.png")
+		and "pps_menu_backdrop.png" in backdrop_scene,
 		"cinematic backdrop references the checked-in pharmacy artwork")
 	_check(backdrop != null, "main menu contains the cinematic pharmacy image layer")
 	var play_button := menu.get_node("MenuColumn/Play") as Button
