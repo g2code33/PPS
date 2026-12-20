@@ -58,6 +58,8 @@ func _run_tests() -> void:
 	test_graphics_quality_scales_with_display_resolution()
 	test_hud_contract()
 	test_hud_legend_lists_every_binding()
+	test_hud_bar_names_the_session()
+	test_the_session_bar_is_filled_from_the_encounter()
 	await test_patient_console_is_a_compact_card()
 	test_the_third_person_camera_is_reachable_and_never_inside_the_body()
 	test_no_scene_plays_room_tone()
@@ -542,6 +544,48 @@ func test_hud_contract() -> void:
 	_check(hud.has_method("set_perspective"), "HUD updates perspective control")
 	_check(hud.has_signal("perspective_requested"), "HUD exposes perspective control")
 	hud.free()
+
+
+func test_hud_bar_names_the_session() -> void:
+	# "Where am I?" is a question the bar answers without a click: mode, level and
+	# the scenario being graded. A student who has to open a menu to find out which
+	# case they are in has already lost the thread of the session.
+	var packed: PackedScene = load("res://scenes/ui/hud.tscn")
+	var hud := packed.instantiate()
+	root.add_child(hud)
+	_check(hud.has_method("set_session"), "the HUD names the session")
+	for path in ["Root/TopBar/Bar/ModeChip/ModeValue",
+			"Root/TopBar/Bar/LevelChip/LevelValue",
+			"Root/TopBar/Bar/ScenarioChip/ScenarioValue"]:
+		_check(hud.get_node_or_null(path) is Label, "the bar has a slot at %s" % path)
+	hud.call("set_session", "Guided Practice", "Level 100", "An adult with a persistent headache")
+	_check((hud.get_node("Root/TopBar/Bar/ModeChip/ModeValue") as Label).text == "Guided Practice",
+		"the bar shows the mode")
+	_check((hud.get_node("Root/TopBar/Bar/LevelChip/LevelValue") as Label).text == "Level 100",
+		"the bar shows the level")
+	_check((hud.get_node("Root/TopBar/Bar/ScenarioChip/ScenarioValue") as Label).text
+		== "An adult with a persistent headache", "the bar shows the scenario")
+	# An unresolved field is an em dash, not a collapsed chip: a two-chip bar looks
+	# broken, and "no level selected" is information the student can act on.
+	hud.call("set_session", "", "", "")
+	_check((hud.get_node("Root/TopBar/Bar/ModeChip/ModeValue") as Label).text == "—",
+		"an empty field reads as a dash")
+	hud.free()
+
+
+func test_the_session_bar_is_filled_from_the_encounter() -> void:
+	# The bar is filled by the one node that holds the resolved encounter. If it
+	# were filled from the menu instead, arriving by any other route (resume, a
+	# test room, a direct scene load) would leave it naming the previous case.
+	var session := FileAccess.get_file_as_string("res://scripts/gameplay/play_session.gd")
+	_check(session.contains("set_session"), "PlaySession fills the HUD bar")
+	_check(session.contains("encounter_context.title"),
+		"the scenario title comes from the encounter record")
+	var hud := FileAccess.get_file_as_string("res://scripts/ui/hud.gd")
+	_check(not hud.to_lower().contains("headache"),
+		"the HUD does not hard-code a scenario of its own")
+	var rig := FileAccess.get_file_as_string("res://scripts/ui/hud.gd")
+	_check("person" in rig, "the camera chip states the perspective in words")
 
 
 func test_hud_legend_lists_every_binding() -> void:

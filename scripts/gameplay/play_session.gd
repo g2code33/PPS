@@ -34,6 +34,18 @@ var encounter_context: RefCounted
 @onready var _inventory: Node = $InventoryService
 
 
+## Put mode, level and scenario in the HUD. Free roaming is a real state, not an
+## error, so it gets words rather than an empty bar.
+func _apply_session_bar() -> void:
+	if _hud == null or not _hud.has_method("set_session"):
+		return
+	if encounter_context != null and encounter_context.is_valid():
+		_hud.call("set_session", encounter_context.mode, encounter_context.level,
+			encounter_context.title)
+	else:
+		_hud.call("set_session", "Practice", "", "Free practice · DADMUM PHARMACY")
+
+
 func _ready() -> void:
 	encounter_context = EncounterContextScript.load_selected()
 	if encounter_context != null and encounter_context.is_valid():
@@ -45,6 +57,11 @@ func _ready() -> void:
 		encounter_context_loaded.emit(encounter_context)
 	else:
 		push_warning("PlaySession: no valid selected learning scenario; using room defaults")
+	# The HUD's bar names the session. It is filled here because this is the only
+	# node that holds the resolved encounter: a bar fed from the menu would go
+	# stale the moment the student arrives from a different route, and one fed by
+	# each panel would disagree with itself.
+	_apply_session_bar()
 	# The overlay lives outside the player, so it is given the router explicitly
 	# rather than reaching into another scene's internals by node path.
 	var router: Node = _player.get_node_or_null("Body/InputRouter")

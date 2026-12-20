@@ -375,3 +375,37 @@ tied to an event: a UI action, a property being used, a person speaking.
   deleting them is a two-line change if nobody ever opts in.
 - The settings screen has Master, SFX and Mute only. `ambience_percent` stays in
   `user://pps_ui_settings.cfg` so an existing saved mix is not rewritten.
+
+## ADR-017 — The play HUD names the session in one bar
+
+**Context.** The play scene showed an objective line, a legend and a Menu button.
+Nothing on screen said which mode the student was in, which academic level the case
+was written for, or which scenario they were about to be graded on. In a simulator
+whose whole point is that a level-100 tension headache and a level-400 antibiotic
+request are different lessons, that is not decoration: a student who has to open a
+menu to find out which case they are in has already lost the thread of it.
+
+**Decision.** One bar across the top of the play scene carries four things: mode,
+level, scenario title, and the camera state. The first three are read from the
+resolved `EncounterContext` in `PlaySession` — the only node that holds it — and
+pushed into the HUD through `set_session()`. An unresolved field renders as an em
+dash rather than collapsing, because a two-chip bar reads as a broken one and "no
+level selected" is information. The camera control lives in the same bar because it
+reports a state ("● 3rd person") and merely happens to be pressable; it is not an
+action competing with the objective.
+
+**Why not put it in the pause menu.** Because the answer has to be available
+*while* the consultation is happening, and because a menu is where you go when you
+have stopped playing. The objective line stays below the bar: it rewrites itself
+every few seconds, and text that changes inside a strip of static labels reads as a
+glitch.
+
+**Consequences.**
+- `scenes/ui/hud.tscn` is restructured; the Menu and camera buttons move inside the
+  bar, so their node paths change (`Root/TopBar/Bar/...`). `scripts/ui/hud.gd` is the
+  only file that had to follow, and `tests/ui_test.gd` covers the new contract.
+- The bar is filled once per session, not per frame; a scene that mounts the HUD
+  without a `PlaySession` (a test room) keeps its dashes rather than lying.
+- `preview_pps.html` at the repository root is the browser mirror used to review
+  this layout before it became a `.tscn`. It is a review instrument: no scene
+  references it, Godot never imports it, and it ships in no export.

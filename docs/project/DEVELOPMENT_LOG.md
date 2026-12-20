@@ -469,6 +469,31 @@ assets redirect to an unallowlisted host; TLS reset at the redirect).
 ~44 % of the 150 k budget; 24 materials; 83–109 draw calls; 4.3 MB environment GLBs).
 **Next.** Await owner approval; first gated step is the engine-run gate on real hardware.
 
+## 2026-12-19 — Browser preview + the session bar
+
+**Goal.** Show the HUD and consultation flow in a browser before porting it, and put
+mode / level / scenario on screen in the play scene.
+**Done.** `preview_pps.html` — a single-file, dependency-free 3D + HUD prototype of
+the DADMUM counter (software renderer, WASD + mouse, E to consult, V for camera,
+clickable patient and shelf, three-step panel with the headache case's real
+questions and outcomes). `tools/preview/serve_preview.py` serves it at `/`. In
+Godot: `scenes/ui/hud.tscn` gains a top bar (mode, level, scenario, camera chip,
+Menu); `scripts/ui/hud.gd` gains `set_session()`; `scripts/gameplay/play_session.gd`
+fills it from the resolved `EncounterContext`. ADR-017 records the decision.
+Two `character_select.tscn` buttons that shipped without an explicit 44 px floor are
+fixed (validator error, pre-existing).
+**Verified.** `gdparse` 0 failures across every `.gd`; 9/9 validators PASS;
+`validate_ui` 23 scenes, 0 errors, 0 warnings; `check_gdscript_refs` PASS;
+`test_validate_ui` 3 checks PASS. The preview's own logic is exercised headlessly in
+Node (21 checks: geometry finite, patient arrives, panel gating, camera toggle,
+pause, bar contents) — PASS.
+**Not verified.** No Godot execution: the new HUD has never been rendered, the bar
+has never been seen on screen, and no audio was heard. The browser preview was not
+screenshotted here (no browser in the sandbox); it was syntax-checked and driven
+through its logic only.
+**Measured.** Preview geometry: 297 painted polygons per frame in the test view.
+**Next.** Owner runs the play scene and reads the bar.
+
 ## Template for future entries
 
 ```markdown
