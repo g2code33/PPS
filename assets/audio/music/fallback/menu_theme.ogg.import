@@ -14,6 +14,6 @@ dest_files=["res://.godot/imported/menu_theme.ogg-536c3bb31b7d62636256bb90cb30d7
 
 loop=true
 loop_offset=0
-bar_beats=4
-beat_count=0
 bpm=0
+beat_count=0
+bar_beats=4

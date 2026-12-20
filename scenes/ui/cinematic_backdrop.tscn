@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/pps_menu_backdrop_cinematic.jpg" id="1_image"]
 [ext_resource type="Script" path="res://scripts/ui/cinematic_backdrop.gd" id="2_motion"]
@@ -8,6 +8,13 @@ code = "shader_type canvas_item;\n\nvoid fragment() {\n\t// Keep the pharmacy re
 
 [sub_resource type="ShaderMaterial" id="Material_grade"]
 shader = SubResource("Shader_grade")
+
+[sub_resource type="Shader" id="Shader_live"]
+code = "shader_type canvas_item;\n\nuniform float motion_enabled = 1.0;\n\nvoid fragment() {\n\tvec2 centered = UV - vec2(0.5);\n\tfloat t = TIME * 0.12;\n\tvec2 drift = vec2(sin(t), cos(t * 0.83)) * 0.008 * motion_enabled;\n\tvec2 live_uv = vec2(0.5) + centered * 0.94 + drift;\n\tvec2 sample_uv = mix(UV, live_uv, motion_enabled);\n\tvec4 artwork = texture(TEXTURE, clamp(sample_uv, vec2(0.001), vec2(0.999)));\n\tfloat light = 1.0 + 0.025 * sin(TIME * 0.45 + UV.x * 4.0 + UV.y * 2.0) * motion_enabled;\n\tCOLOR = artwork * COLOR;\n\tCOLOR.rgb *= light;\n}"
+
+[sub_resource type="ShaderMaterial" id="Material_live"]
+shader = SubResource("Shader_live")
+resource_local_to_scene = true
 
 [node name="CinematicBackdrop" type="Control"]
 layout_mode = 3
@@ -19,6 +26,7 @@ clip_contents = true
 script = ExtResource("2_motion")
 
 [node name="Pharmacy" type="TextureRect" parent="."]
+material = SubResource("Material_live")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

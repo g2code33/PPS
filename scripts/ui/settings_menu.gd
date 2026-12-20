@@ -143,6 +143,9 @@ func _on_reduced_motion_toggled(pressed: bool) -> void:
 	if _loading:
 		return
 	UiSettings.set_reduced_motion(pressed)
+	var backdrop := get_node_or_null("CinematicBackdrop")
+	if backdrop != null and backdrop.has_method("set_motion_enabled"):
+		backdrop.call("set_motion_enabled", not pressed)
 
 
 func _on_quality_selected(index: int) -> void:
