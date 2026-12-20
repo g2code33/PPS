@@ -4,13 +4,13 @@
 [ext_resource type="Script" path="res://scripts/ui/cinematic_backdrop.gd" id="2_motion"]
 
 [sub_resource type="Shader" id="Shader_grade"]
-code = "shader_type canvas_item;\n\nvoid fragment() {\n\t// Keep the pharmacy readable on the right while giving menu text a calm,\n\t// dark leading edge. The grade is resolution-independent because it uses UV.\n\tfloat left_panel = 1.0 - smoothstep(0.18, 0.72, UV.x);\n\tfloat vignette = smoothstep(0.35, 0.96, distance(UV, vec2(0.5)));\n\tfloat alpha = 0.10 + left_panel * 0.48 + vignette * 0.12;\n\tCOLOR = vec4(0.008, 0.018, 0.016, clamp(alpha, 0.0, 0.72));\n}"
+code = "shader_type canvas_item;\n\nvoid fragment() {\n\t// Navy glass grade keeps the pharmacy readable on the right while giving\n\t// menu text a calm, dark leading edge. UV grading is resolution-independent.\n\tfloat left_panel = 1.0 - smoothstep(0.18, 0.72, UV.x);\n\tfloat vignette = smoothstep(0.35, 0.96, distance(UV, vec2(0.5)));\n\tfloat alpha = 0.10 + left_panel * 0.48 + vignette * 0.12;\n\tCOLOR = vec4(0.043137, 0.058824, 0.090196, clamp(alpha, 0.0, 0.72));\n}"
 
 [sub_resource type="ShaderMaterial" id="Material_grade"]
 shader = SubResource("Shader_grade")
 
 [sub_resource type="Shader" id="Shader_live"]
-code = "shader_type canvas_item;\n\nuniform float motion_enabled = 1.0;\n\nvoid fragment() {\n\tvec2 centered = UV - vec2(0.5);\n\tfloat t = TIME * 0.12;\n\tvec2 drift = vec2(sin(t), cos(t * 0.83)) * 0.008 * motion_enabled;\n\tvec2 live_uv = vec2(0.5) + centered * 0.94 + drift;\n\tvec2 sample_uv = mix(UV, live_uv, motion_enabled);\n\tvec4 artwork = texture(TEXTURE, clamp(sample_uv, vec2(0.001), vec2(0.999)));\n\tfloat light = 1.0 + 0.025 * sin(TIME * 0.45 + UV.x * 4.0 + UV.y * 2.0) * motion_enabled;\n\tCOLOR = artwork * COLOR;\n\tCOLOR.rgb *= light;\n}"
+code = "shader_type canvas_item;\n\nuniform float motion_enabled = 1.0;\nuniform float motion_time = 0.0;\n\nvoid fragment() {\n\t// The 10% overscan leaves room for a gentle, bounded camera drift.\n\tfloat t = motion_time;\n\tvec2 centered = UV - vec2(0.5);\n\tfloat breathe = 0.015 * sin(t * 0.10) * motion_enabled;\n\tvec2 drift = vec2(sin(t * 0.12), sin(t * 0.09)) * 0.022 * motion_enabled;\n\tvec2 live_uv = vec2(0.5) + centered * (0.90 + breathe) + drift;\n\tvec2 sample_uv = mix(UV, live_uv, motion_enabled);\n\tvec4 artwork = texture(TEXTURE, clamp(sample_uv, vec2(0.001), vec2(0.999)));\n\tfloat light = 1.0 + (0.045 * sin(t * 0.35 + UV.x * 3.0 + UV.y * 2.0) + 0.015 * sin(t * 0.13)) * motion_enabled;\n\tCOLOR = artwork * COLOR;\n\tCOLOR.rgb *= light;\n}"
 
 [sub_resource type="ShaderMaterial" id="Material_live"]
 shader = SubResource("Shader_live")

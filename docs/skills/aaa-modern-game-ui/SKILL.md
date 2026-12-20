@@ -81,9 +81,11 @@ Motion rules for Intel HD 520-class hardware:
 - Allow at most **two or three simultaneous UI tweens**; kill a previous
   transition when the same control is retriggered.
 - Do not scale Container children, animate layout positions every frame, run
-  perpetual loops, or start full-screen particle/shader effects for a menu.
-- Avoid per-frame allocations and continuous full-screen redraws. A static
-  translucent panel is preferable to a blurred backdrop.
+  perpetual loops for interactive feedback, or start full-screen particle effects.
+  An explicitly requested ambient backdrop may use one bounded, reduced-motion-aware
+  shader clock, paused when hidden; never animate the menu controls themselves.
+- Avoid per-frame allocations and continuous full-screen redraws for ordinary UI.
+  A static translucent panel is preferable to a blurred backdrop.
 - Reduced motion must produce an immediate, fully visible state with no motion.
 
 ## Acceptance check
