@@ -86,6 +86,35 @@ static func style_panel(panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel", style)
 
 
+## Reference-style menu rows have no card fill. The gold keyline and label
+## travel with focus instead of leaving a permanent highlighted button.
+static func style_reference_row(button: Button) -> void:
+	var transparent := StyleBoxFlat.new()
+	transparent.bg_color = Color(0, 0, 0, 0)
+	transparent.set_border_width_all(0)
+	transparent.content_margin_left = 10
+	transparent.content_margin_right = 10
+	transparent.content_margin_top = 8
+	transparent.content_margin_bottom = 8
+	var hover := transparent.duplicate()
+	hover.border_color = Color(0.94, 0.76, 0.30, 0.70)
+	hover.border_width_bottom = 1
+	var focus := transparent.duplicate()
+	focus.border_color = Color(0.94, 0.76, 0.30, 1.0)
+	focus.border_width_bottom = 2
+	button.add_theme_stylebox_override("normal", transparent)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", focus)
+	button.add_theme_stylebox_override("focus", focus)
+	button.add_theme_stylebox_override("disabled", transparent)
+	button.add_theme_color_override("font_color", Color(0.94, 0.95, 0.91, 1.0))
+	button.add_theme_color_override("font_hover_color", Color(0.94, 0.76, 0.30, 1.0))
+	button.add_theme_color_override("font_focus_color", Color(0.94, 0.76, 0.30, 1.0))
+	button.add_theme_color_override("font_disabled_color", Color(0.70, 0.77, 0.72, 0.90))
+	button.add_theme_color_override("font_outline_color", Color(0.01, 0.025, 0.022, 0.85))
+	button.add_theme_constant_override("outline_size", 1)
+
+
 static func style_button(button: Button, audio_kit: Node = null) -> void:
 	# No action carries a solid gold plate. A full gold face on one row is not an
 	# emphasis — it is a second selection marker that never moves, so the menu

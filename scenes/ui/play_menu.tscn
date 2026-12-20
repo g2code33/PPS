@@ -63,36 +63,41 @@ layout_mode = 2
 color = Color(0.949, 0.788, 0.298, 1)
 
 [node name="Continue" type="Button" parent="Column"]
-custom_minimum_size = Vector2(420, 52)
+custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
+size_flags_horizontal = 0
 text = "CONTINUE"
 alignment = 0
 theme_override_font_sizes/font_size = 19
 
 [node name="NewGame" type="Button" parent="Column"]
-custom_minimum_size = Vector2(420, 56)
+custom_minimum_size = Vector2(280, 56)
 layout_mode = 2
+size_flags_horizontal = 0
 text = "NEW GAME"
 alignment = 0
 theme_override_font_sizes/font_size = 21
 
 [node name="Multiplayer" type="Button" parent="Column"]
-custom_minimum_size = Vector2(420, 46)
+custom_minimum_size = Vector2(280, 46)
 layout_mode = 2
+size_flags_horizontal = 0
 text = "MULTIPLAYER"
 alignment = 0
 theme_override_font_sizes/font_size = 19
 
 [node name="PpsArena" type="Button" parent="Column"]
-custom_minimum_size = Vector2(420, 46)
+custom_minimum_size = Vector2(280, 46)
 layout_mode = 2
+size_flags_horizontal = 0
 text = "PPS ARENA"
 alignment = 0
 theme_override_font_sizes/font_size = 19
 
 [node name="Online" type="Button" parent="Column"]
-custom_minimum_size = Vector2(420, 46)
+custom_minimum_size = Vector2(280, 46)
 layout_mode = 2
+size_flags_horizontal = 0
 text = "ONLINE"
 alignment = 0
 theme_override_font_sizes/font_size = 19

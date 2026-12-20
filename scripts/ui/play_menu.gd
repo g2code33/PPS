@@ -22,6 +22,9 @@ var _transitioning := false
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
+	for child in $Column.get_children():
+		if child is Button:
+			MenuStyle.style_reference_row(child as Button)
 	_refresh_availability()
 	_new_game.grab_focus()
 	MenuStyle.fade_in(self)
