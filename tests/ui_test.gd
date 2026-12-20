@@ -3,7 +3,6 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/ui_test.gd
 
 const SPLASH_SCENE := "res://scenes/ui/splash.tscn"
-const LEVEL_SELECT_SCENE := "res://scenes/ui/level_select.tscn"
 const GraphicsQualityScript := preload("res://scripts/graphics/graphics_quality.gd")
 const SCENES := [
 	SPLASH_SCENE,
@@ -12,10 +11,7 @@ const SCENES := [
 		"res://scenes/ui/new_game_mode.tscn",
 		"res://scenes/ui/save_slot_create.tscn",
 		"res://scenes/ui/character_select.tscn",
-		"res://scenes/ui/learning_mode.tscn",
-	LEVEL_SELECT_SCENE,
-	"res://scenes/ui/scenario_select.tscn",
-	"res://scenes/ui/settings_menu.tscn",
+		"res://scenes/ui/settings_menu.tscn",
 	"res://scenes/ui/help.tscn",
 	"res://scenes/ui/progress_screen.tscn",
 	"res://scenes/ui/pause_menu.tscn",
@@ -44,6 +40,7 @@ func _run_tests() -> void:
 	test_every_ui_scene_instantiates()
 	await test_interactive_controls_have_actions_and_game_scale_targets()
 	test_opening_flow_has_cinematic_backdrop()
+	await test_stable_live_backdrop_and_reference_rows()
 	await test_splash_transition_guard_and_reduced_motion()
 	test_game_first_menu_copy_and_backdrop_asset()
 	await test_menu_lists_clear_the_controls_hint()
@@ -52,7 +49,7 @@ func _run_tests() -> void:
 	await test_career_name_field_accepts_enter()
 	test_play_menu_contract()
 	test_character_selection_contract()
-	test_level_hints_and_case_card_focus()
+	test_consolidated_setup_interaction()
 	test_settings_categories_toggle()
 	await test_fullscreen_is_the_first_launch_default()
 	test_graphics_quality_scales_with_display_resolution()
@@ -105,9 +102,7 @@ func test_opening_flow_has_cinematic_backdrop() -> void:
 	for path in [
 		SPLASH_SCENE,
 		"res://scenes/ui/main_menu.tscn",
-		"res://scenes/ui/learning_mode.tscn",
-		"res://scenes/ui/level_select.tscn",
-		"res://scenes/ui/scenario_select.tscn",
+		"res://scenes/ui/character_select.tscn",
 		"res://scenes/ui/settings_menu.tscn",
 	]:
 		var scene := (load(path) as PackedScene).instantiate()
@@ -117,6 +112,60 @@ func test_opening_flow_has_cinematic_backdrop() -> void:
 			_check(scene.get_node_or_null("Column/Continue") is Button,
 				"splash exposes a visible continue action")
 		scene.free()
+
+
+func test_stable_live_backdrop_and_reference_rows() -> void:
+	var previous_motion := UiSettings.reduced_motion()
+	UiSettings.set_reduced_motion(false)
+	var backdrop := (load("res://scenes/ui/cinematic_backdrop.tscn") as PackedScene).instantiate()
+	root.add_child(backdrop)
+	await process_frame
+	var pharmacy := backdrop.get_node("Pharmacy") as TextureRect
+	var material := pharmacy.material as ShaderMaterial
+	_check(pharmacy.scale.is_equal_approx(Vector2.ONE)
+		and pharmacy.pivot_offset.is_equal_approx(Vector2.ZERO),
+		"cinematic backdrop never moves its Control transform")
+	_check(material != null and material.shader.code.contains("TIME")
+		and float(material.get_shader_parameter("motion_enabled")) == 1.0,
+		"cinematic backdrop has a live time-based shader")
+	backdrop.call("set_motion_enabled", false)
+	_check(is_equal_approx(float(material.get_shader_parameter("motion_enabled")), 0.0),
+		"reduced motion disables the live backdrop shader")
+	backdrop.free()
+
+	for path in ["res://scenes/ui/new_game_mode.tscn", "res://scenes/ui/save_slot_create.tscn"]:
+		var scene := (load(path) as PackedScene).instantiate()
+		root.add_child(scene)
+		await process_frame
+		var reference_rows := true
+		var primary_plate := true
+		for child in scene.get_node("Column").get_children():
+			if not child is Button:
+				continue
+			var row := child as Button
+			var normal := row.get_theme_stylebox("normal") as StyleBoxFlat
+			var form_primary: bool = path.ends_with("save_slot_create.tscn") and child.name == "Create"
+			if form_primary:
+				if normal == null or normal.bg_color.a <= 0.0:
+					primary_plate = false
+			elif normal == null or normal.bg_color.a != 0.0:
+				reference_rows = false
+			if not row.scale.is_equal_approx(Vector2.ONE):
+				reference_rows = false
+		_check(reference_rows, "%s uses stable consistent row styling" % path)
+		if path.ends_with("save_slot_create.tscn"):
+			_check(primary_plate, "career creation keeps a visible primary-action plate")
+			var field := scene.get_node("Column/CareerName") as LineEdit
+			_check(field.has_theme_stylebox_override("normal")
+				and field.has_theme_color_override("caret_color"),
+				"career name field uses the shared dark and gold text treatment")
+		var primary := scene.get_node("Column/Career" if path.ends_with("new_game_mode.tscn") else "Column/Create") as Button
+		primary.grab_focus()
+		await process_frame
+		_check(primary.scale.is_equal_approx(Vector2.ONE),
+			"%s keeps its focused row at unit scale" % path)
+		scene.free()
+	UiSettings.set_reduced_motion(previous_motion)
 
 
 func test_splash_transition_guard_and_reduced_motion() -> void:
@@ -314,23 +363,74 @@ func test_character_selection_contract() -> void:
 	var character_asset := "res://production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb"
 	_check(FileAccess.file_exists(character_asset),
 		"character selection references an available pharmacist character asset")
-	_check(screen.get_node("SelectionCard/Body/Asset").text == "PPS_CHAR_PHARMACIST",
-		"character selection exposes the truthful supported character identity")
-	_check(screen.get_node("Confirm").text == "CONFIRM",
-		"character selection provides a clear confirmation action")
+	var grid := screen.get_node("SetupGrid") as GridContainer
+	_check(grid.get_child_count() == 4,
+		"one setup screen contains pharmacist, practice, challenge and encounter sections")
+	for card in [["PharmacistCard", "PHARMACIST"], ["PracticeCard", "PRACTICE"],
+			["ChallengeCard", "CHALLENGE"], ["EncounterCard", "ENCOUNTER"]]:
+		var title := screen.get_node("SetupGrid/%s/Body/Header/Title" % card[0]) as Label
+		_check(title != null and title.text == card[1] and title.is_visible_in_tree(),
+			"setup section is visible and labeled: %s" % card[1])
+	_check(screen.get_node("StartShift").text == "START SHIFT",
+		"consolidated setup provides one clear Start Shift action")
 	_check(screen.get_node("Back").text == "BACK",
-		"character selection provides a reversible back action")
+		"consolidated setup provides a reversible back action")
 	_check(screen.get_node_or_null("PreviewFrame/Preview/Viewport/PreviewWorld/Model") != null,
-		"character selection renders the approved pharmacist as a live 3D preview")
+		"consolidated setup renders the approved pharmacist as a live 3D preview")
+	var encounters := screen.get_node(
+		"SetupGrid/EncounterCard/Body/EncounterOption") as OptionButton
+	_check(encounters != null and encounters.item_count == 6,
+		"encounter selector is populated from all six scenario files")
 	_check(FileAccess.file_exists("res://scripts/ui/cinematic_backdrop.gd")
-		and "set_loops" in FileAccess.get_file_as_string(
-			"res://scripts/ui/cinematic_backdrop.gd"),
-		"shared menu backdrops have a live motion controller")
+		and "TIME" in FileAccess.get_file_as_string(
+			"res://scenes/ui/cinematic_backdrop.tscn")
+		and "motion_enabled" in FileAccess.get_file_as_string(
+			"res://scenes/ui/cinematic_backdrop.tscn"),
+		"shared menu backdrops use a live reduced-motion-aware shader")
+	var setup_script := FileAccess.get_file_as_string("res://scripts/ui/character_select.gd")
 	_check("character_select.tscn" in FileAccess.get_file_as_string(
 			"res://scripts/ui/save_slot_create.gd")
-		and "character_id" in FileAccess.get_file_as_string(
-			"res://scripts/ui/character_select.gd"),
-			"Career slot flow persists the selected character before setup")
+		and "character_id" in setup_script
+		and "res://scenes/gameplay/pharmacy_play.tscn" in setup_script
+		and "learning_mode.tscn" not in setup_script
+		and "level_select.tscn" not in setup_script
+		and "scenario_select.tscn" not in setup_script,
+		"Career slot flow opens gameplay directly from the consolidated setup")
+	_check("Guided Learning" in FileAccess.get_file_as_string("res://scenes/ui/help.tscn")
+		and "Foundation, Intermediate and Advanced" in FileAccess.get_file_as_string(
+			"res://scenes/ui/help.tscn"),
+		"tutorial retains the explanations removed from the setup menu")
+	screen.free()
+
+
+func test_consolidated_setup_interaction() -> void:
+	var screen := (load("res://scenes/ui/character_select.tscn") as PackedScene).instantiate()
+	root.add_child(screen)
+	var encounters := screen.get_node(
+		"SetupGrid/EncounterCard/Body/EncounterOption") as OptionButton
+	encounters.select(0)
+	encounters.emit_signal("item_selected", 0)
+	_check(screen.get("_mode") == "independent" and screen.get("_level") == "advanced"
+		and screen.get("_selected_scenario_id") == "lern_chest_pain_independent_advanced",
+		"choosing an encounter synchronizes its practice and challenge")
+	var guided := screen.get_node(
+		"SetupGrid/PracticeCard/Body/PracticeOptions/Guided") as Button
+	guided.emit_signal("pressed")
+	_check(screen.get("_mode") == "guided" and screen.get("_level") == "advanced"
+		and screen.get("_selected_scenario_id") == "lern_severe_child_guided_advanced",
+		"changing practice chooses the matching encounter")
+	var foundation := screen.get_node(
+		"SetupGrid/ChallengeCard/Body/ChallengeOptions/Foundation") as Button
+	foundation.emit_signal("pressed")
+	_check(screen.get("_mode") == "guided" and screen.get("_level") == "foundation"
+		and screen.get("_selected_scenario_id") == "lern_headache_guided_foundation",
+		"changing challenge chooses the matching encounter")
+	var independent := screen.get_node(
+		"SetupGrid/PracticeCard/Body/PracticeOptions/Independent") as Button
+	independent.emit_signal("pressed")
+	_check(screen.get("_mode") == "independent" and screen.get("_level") == "foundation"
+		and screen.get("_selected_scenario_id") == "lern_diarrhoea_independent_foundation",
+		"all four setup choices remain usable together")
 	screen.free()
 
 
@@ -452,52 +552,6 @@ func test_graphics_quality_scales_with_display_resolution() -> void:
 		and int(graphics_quality.call(
 			"_auto_tier", "NVIDIA GeForce RTX 5090")) == GraphicsQualityScript.Tier.ULTRA_PLUS,
 		"hardware detection selects efficient low-end and native high-end presets")
-
-
-func test_level_hints_and_case_card_focus() -> void:
-	const ENCOUNTER_PATH := "user://pps_encounter.cfg"
-	var had_original := FileAccess.file_exists(ENCOUNTER_PATH)
-	var original_text := FileAccess.get_file_as_string(ENCOUNTER_PATH) if had_original else ""
-	var config := ConfigFile.new()
-	config.set_value("encounter", "mode", "guided")
-	config.set_value("encounter", "level", "foundation")
-	config.save(ENCOUNTER_PATH)
-	var guided := (load(LEVEL_SELECT_SCENE) as PackedScene).instantiate()
-	root.add_child(guided)
-	_check(guided.get_node("SafeArea/Column/Cards/FoundationCard/VBox/Hints").text == "6 HINTS",
-		"guided foundation practice displays its hint allowance")
-	guided.free()
-
-	config.set_value("encounter", "mode", "independent")
-	config.save(ENCOUNTER_PATH)
-	var independent := (load(LEVEL_SELECT_SCENE) as PackedScene).instantiate()
-	root.add_child(independent)
-	_check(independent.get_node("SafeArea/Column/Cards/FoundationCard/VBox/Hints").text
-		== "NO HINTS  ·  INDEPENDENT",
-		"independent practice clearly removes hints")
-	independent.free()
-
-	config.set_value("encounter", "mode", "")
-	config.set_value("encounter", "level", "")
-	config.save(ENCOUNTER_PATH)
-	var cases := (load("res://scenes/ui/scenario_select.tscn") as PackedScene).instantiate()
-	root.add_child(cases)
-	var rows := cases.get_node("SafeArea/Column/Scroll/CardCenter/Rows") as GridContainer
-	_check(rows.get_child_count() > 0, "case selection builds scenario cards from data")
-	if rows.get_child_count() > 0:
-		var begin := rows.get_child(0).find_child("BeginCase", true, false) as Button
-		_check(begin != null and begin.text == "BEGIN CASE",
-			"case cards expose a clear begin action")
-		_check(begin != null and root.gui_get_focus_owner() == begin,
-			"keyboard focus starts on the first case action")
-	cases.free()
-
-	if had_original:
-		var restore := FileAccess.open(ENCOUNTER_PATH, FileAccess.WRITE)
-		if restore != null:
-			restore.store_string(original_text)
-	else:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(ENCOUNTER_PATH))
 
 
 func test_settings_categories_toggle() -> void:

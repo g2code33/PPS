@@ -9,20 +9,36 @@
 [ext_resource type="PackedScene" path="res://production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb" id="7_model"]
 [ext_resource type="Script" path="res://scripts/ui/character_preview.gd" id="8_preview"]
 
-[sub_resource type="StyleBoxFlat" id="StyleCard"]
-bg_color = Color(0.02, 0.055, 0.048, 0.88)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.94, 0.76, 0.3, 0.82)
-corner_radius_top_left = 18
-corner_radius_top_right = 18
-corner_radius_bottom_right = 18
-corner_radius_bottom_left = 18
-shadow_color = Color(0, 0, 0, 0.45)
-shadow_size = 18
-shadow_offset = Vector2(0, 5)
+[sub_resource type="StyleBoxFlat" id="PreviewStyle"]
+bg_color = Color(0.012, 0.030, 0.026, 0.94)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.52, 0.70, 0.57, 0.48)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_color = Color(0, 0, 0, 0.34)
+shadow_size = 12
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="BadgeStyle"]
+bg_color = Color(0.012, 0.030, 0.026, 0.82)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.94, 0.76, 0.30, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+content_margin_left = 8.0
+content_margin_right = 8.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
 
 [node name="CharacterSelect" type="Control"]
 anchors_preset = 15
@@ -40,118 +56,92 @@ mouse_filter = 2
 
 [node name="CinematicBackdrop" parent="." instance=ExtResource("6_backdrop")]
 
+[node name="Scrim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.008, 0.018, 0.016, 0.46)
+mouse_filter = 2
+
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_kit")
 
 [node name="BrandLogo" type="TextureRect" parent="."]
-offset_left = 1050.0
-offset_top = 34.0
-offset_right = 1250.0
-offset_bottom = 164.0
+offset_left = 1090.0
+offset_top = 20.0
+offset_right = 1240.0
+offset_bottom = 94.0
 texture = ExtResource("4_logo")
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
 [node name="Header" type="VBoxContainer" parent="."]
-offset_left = 76.0
-offset_top = 52.0
-offset_right = 650.0
-offset_bottom = 150.0
-theme_override_constants/separation = 4
+offset_left = 40.0
+offset_top = 26.0
+offset_right = 850.0
+offset_bottom = 112.0
+theme_override_constants/separation = 2
 
 [node name="Eyebrow" type="Label" parent="Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.94, 0.76, 0.3, 1)
-theme_override_font_sizes/font_size = 14
-text = "NEW GAME  ·  03 / 06"
+theme_override_font_sizes/font_size = 12
+text = "NEW GAME  /  CAREER SETUP"
 
 [node name="Title" type="Label" parent="Header"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 34
-text = "SELECT PHARMACIST"
+theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
+theme_override_font_sizes/font_size = 36
+text = "BUILD YOUR SHIFT"
 
 [node name="Rule" type="ColorRect" parent="Header"]
-custom_minimum_size = Vector2(430, 2)
+custom_minimum_size = Vector2(360, 2)
 layout_mode = 2
 color = Color(0.94, 0.76, 0.3, 1)
+mouse_filter = 2
 
-[node name="SelectionCard" type="PanelContainer" parent="."]
-offset_left = 76.0
-offset_top = 190.0
-offset_right = 560.0
-offset_bottom = 632.0
-theme_override_styles/panel = SubResource("StyleCard")
+[node name="CareerLabel" type="Label" parent="."]
+offset_left = 890.0
+offset_top = 44.0
+offset_right = 1070.0
+offset_bottom = 70.0
+theme_override_colors/font_color = Color(0.70, 0.77, 0.72, 1)
+theme_override_font_sizes/font_size = 10
+text = "CAREER  /  NEW SHIFT"
+horizontal_alignment = 2
+clip_text = true
+mouse_filter = 2
 
-[node name="Body" type="VBoxContainer" parent="SelectionCard"]
-layout_mode = 2
-theme_override_constants/separation = 8
+[node name="SetupGrid" type="GridContainer" parent="."]
+offset_left = 40.0
+offset_top = 132.0
+offset_right = 896.0
+offset_bottom = 558.0
+columns = 2
+theme_override_constants/h_separation = 16
+theme_override_constants/v_separation = 16
 
-[node name="Selected" type="Label" parent="SelectionCard/Body"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.94, 0.76, 0.3, 1)
-theme_override_font_sizes/font_size = 12
-text = "✓  SELECTED CHARACTER"
-horizontal_alignment = 1
-
-[node name="Name" type="Label" parent="SelectionCard/Body"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 28
-text = "PHARMACIST"
-horizontal_alignment = 1
-
-[node name="Role" type="Label" parent="SelectionCard/Body"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.94, 0.76, 0.3, 1)
-theme_override_font_sizes/font_size = 15
-text = "COMMUNITY PHARMACY PRACTITIONER"
-horizontal_alignment = 1
-
-[node name="Divider" type="ColorRect" parent="SelectionCard/Body"]
-custom_minimum_size = Vector2(320, 1)
-layout_mode = 2
-color = Color(0.75, 0.82, 0.76, 0.25)
-
-[node name="Asset" type="Label" parent="SelectionCard/Body"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.76, 0.82, 0.78, 1)
-theme_override_font_sizes/font_size = 13
-text = "PPS_CHAR_PHARMACIST"
-horizontal_alignment = 1
-
-[node name="Description" type="Label" parent="SelectionCard/Body"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.84, 0.8, 1)
-theme_override_font_sizes/font_size = 14
-text = "Your pharmacist character for Career Mode."
-horizontal_alignment = 1
-
-[node name="Status" type="Label" parent="SelectionCard/Body"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
-theme_override_font_sizes/font_size = 12
-text = "LIVE PREVIEW  ·  APPROVED ASSET"
-horizontal_alignment = 1
-
-[node name="PreviewFrame" type="PanelContainer" parent="."]
-offset_left = 610.0
-offset_top = 175.0
-offset_right = 1204.0
-offset_bottom = 650.0
-theme_override_styles/panel = SubResource("StyleCard")
+[node name="PreviewFrame" type="Panel" parent="."]
+offset_left = 912.0
+offset_top = 132.0
+offset_right = 1240.0
+offset_bottom = 500.0
+theme_override_styles/panel = SubResource("PreviewStyle")
 mouse_filter = 2
 
 [node name="Preview" type="SubViewportContainer" parent="PreviewFrame"]
-layout_mode = 2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 stretch = true
 mouse_filter = 2
 
 [node name="Viewport" type="SubViewport" parent="PreviewFrame/Preview"]
 transparent_bg = true
 handle_input_locally = false
-size = Vector2i(594, 475)
+size = Vector2i(328, 368)
 render_target_update_mode = 4
 
 [node name="PreviewWorld" type="Node3D" parent="PreviewFrame/Preview/Viewport"]
@@ -170,8 +160,8 @@ light_energy = 3.5
 omni_range = 5.0
 
 [node name="Camera3D" type="Camera3D" parent="PreviewFrame/Preview/Viewport/PreviewWorld"]
-position = Vector3(0, 1.45, 3.6)
-fov = 38.0
+position = Vector3(0, 1.35, 3.15)
+fov = 36.0
 near = 0.05
 far = 20.0
 current = true
@@ -180,43 +170,91 @@ current = true
 rotation = Vector3(0, 3.1416, 0)
 scale = Vector3(0.2, 0.2, 0.2)
 
-[node name="Confirm" type="Button" parent="."]
-offset_left = 930.0
-offset_top = 670.0
-offset_right = 1204.0
-offset_bottom = 730.0
-custom_minimum_size = Vector2(274, 44)
-text = "CONFIRM"
-alignment = 1
-theme_override_font_sizes/font_size = 20
+[node name="PreviewBadge" type="PanelContainer" parent="."]
+offset_left = 928.0
+offset_top = 146.0
+offset_right = 1054.0
+offset_bottom = 174.0
+theme_override_styles/panel = SubResource("BadgeStyle")
+mouse_filter = 2
 
-[node name="Status" type="Label" parent="."]
-offset_left = 610.0
-offset_top = 680.0
-offset_right = 900.0
-offset_bottom = 720.0
-theme_override_colors/font_color = Color(0.76, 0.82, 0.78, 1)
+[node name="Label" type="Label" parent="PreviewBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.76, 0.3, 1)
+theme_override_font_sizes/font_size = 10
+text = "LIVE PREVIEW"
+horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="PreviewCaption" type="VBoxContainer" parent="."]
+offset_left = 912.0
+offset_top = 510.0
+offset_right = 1240.0
+offset_bottom = 558.0
+theme_override_constants/separation = 2
+
+[node name="PreviewName" type="Label" parent="PreviewCaption"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
+theme_override_font_sizes/font_size = 19
+text = "PHARMACIST"
+
+[node name="PreviewMeta" type="Label" parent="PreviewCaption"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.76, 0.3, 1)
+theme_override_font_sizes/font_size = 10
+text = "COMMUNITY PHARMACY"
+
+[node name="SetupSummary" type="Label" parent="."]
+offset_left = 176.0
+offset_top = 574.0
+offset_right = 820.0
+offset_bottom = 600.0
+theme_override_colors/font_color = Color(0.94, 0.76, 0.3, 1)
 theme_override_font_sizes/font_size = 12
 text = ""
+clip_text = true
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="."]
+offset_left = 176.0
+offset_top = 606.0
+offset_right = 820.0
+offset_bottom = 634.0
+theme_override_colors/font_color = Color(0.36, 0.78, 0.58, 1)
+theme_override_font_sizes/font_size = 11
+text = ""
+mouse_filter = 2
 
 [node name="Back" type="Button" parent="."]
-offset_left = 76.0
-offset_top = 670.0
-offset_right = 180.0
-offset_bottom = 724.0
-custom_minimum_size = Vector2(104, 44)
+offset_left = 40.0
+offset_top = 612.0
+offset_right = 152.0
+offset_bottom = 660.0
+custom_minimum_size = Vector2(112, 48)
 icon = ExtResource("5_back")
 text = "BACK"
 alignment = 0
 
-[node name="ControlsHint" type="Label" parent="."]
-offset_left = 76.0
-offset_top = 745.0
-offset_right = 500.0
-offset_bottom = 775.0
-theme_override_colors/font_color = Color(0.78, 0.84, 0.8, 1)
-theme_override_font_sizes/font_size = 12
-text = "SELECT    ENTER    BACK    ESC"
+[node name="StartShift" type="Button" parent="."]
+offset_left = 872.0
+offset_top = 592.0
+offset_right = 1240.0
+offset_bottom = 656.0
+custom_minimum_size = Vector2(368, 64)
+text = "START SHIFT"
+alignment = 1
+theme_override_font_sizes/font_size = 20
 
-[connection signal="pressed" from="Confirm" to="." method="_on_confirm_pressed"]
+[node name="ControlsHint" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 680.0
+offset_right = 800.0
+offset_bottom = 704.0
+theme_override_colors/font_color = Color(0.70, 0.77, 0.72, 1)
+theme_override_font_sizes/font_size = 10
+text = "ARROWS  SELECT    ENTER  START    ESC  BACK"
+mouse_filter = 2
+
 [connection signal="pressed" from="Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="StartShift" to="." method="_on_start_shift_pressed"]

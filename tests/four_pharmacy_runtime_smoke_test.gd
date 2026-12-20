@@ -23,6 +23,12 @@ func _run() -> void:
 
 func _check_pharmacy(spec: Dictionary) -> void:
 	var id := str(spec["id"])
+	if id == "J_AND_J":
+		# Godot's text scene parser must not be given a Unicode escape that it
+		# turns into a raw byte. Keep a real UTF-8 middle dot in the source.
+		var unsupported_escape := "\\" + "u00b7"
+		_check(not FileAccess.get_file_as_string(str(spec["scene"])).contains(unsupported_escape),
+			id + ": scene text has no unsupported Unicode escape")
 	var packed := load(str(spec["scene"])) as PackedScene
 	_check(packed != null, id + ": PackedScene loads")
 	if packed == null:

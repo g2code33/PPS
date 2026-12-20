@@ -19,13 +19,11 @@ func _ready() -> void:
 	if UiSettings.reduced_motion():
 		return
 	$Column.modulate.a = 0.0
-	$Column.scale = Vector2(0.94, 0.94)
-	$Column.pivot_offset = $Column.size * 0.5
+	$Column.scale = Vector2.ONE
+	$Column.pivot_offset = Vector2.ZERO
 	var tween := create_tween()
-	tween.set_parallel(true)
+	# Fade only: scaling a container moves every label and button with it.
 	tween.tween_property($Column, "modulate:a", 1.0, 1.0).set_ease(Tween.EASE_OUT)
-	tween.tween_property($Column, "scale", Vector2.ONE, 1.0) \
-		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func _unhandled_input(event: InputEvent) -> void:

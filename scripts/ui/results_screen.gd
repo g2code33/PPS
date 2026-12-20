@@ -10,7 +10,7 @@ extends CanvasLayer
 
 signal closed()
 
-const SCENARIO_SELECT := "res://scenes/ui/scenario_select.tscn"
+const SETUP := "res://scenes/ui/character_select.tscn"
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 var _assessment: Dictionary = {}
 
@@ -128,7 +128,7 @@ func _missed_block(item: Dictionary) -> VBoxContainer:
 
 
 func _on_again_pressed() -> void:
-	get_tree().change_scene_to_file(SCENARIO_SELECT)
+	get_tree().change_scene_to_file(SETUP)
 
 
 func _on_return_pressed() -> void:

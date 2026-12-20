@@ -18,6 +18,8 @@ static func apply(root: Node) -> void:
 			style_button(node as Button, audio_kit)
 		elif node is PanelContainer:
 			style_panel(node as PanelContainer)
+		elif node is LineEdit:
+			style_text_field(node as LineEdit)
 		elif node is Label:
 			var label := node as Label
 			var title := label.name.ends_with("Title") or label.name in [
@@ -69,6 +71,33 @@ static func transition_to(tree: SceneTree, scene_path: String) -> bool:
 	return true
 
 
+static func style_text_field(field: LineEdit) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = Color(0.025, 0.055, 0.050, 0.96)
+	normal.border_color = Color(0.68, 0.78, 0.70, 0.42)
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(6)
+	normal.content_margin_left = 14
+	normal.content_margin_right = 14
+	normal.content_margin_top = 10
+	normal.content_margin_bottom = 10
+	field.add_theme_stylebox_override("normal", normal)
+	var focus := normal.duplicate() as StyleBoxFlat
+	focus.border_color = GOLD
+	focus.set_border_width_all(2)
+	field.add_theme_stylebox_override("focus", focus)
+	field.add_theme_stylebox_override("read_only", normal)
+	field.add_theme_color_override("font_color", PAPER)
+	field.add_theme_color_override("font_placeholder_color", MUTED)
+	field.add_theme_color_override("font_selected_color", PAPER)
+	field.add_theme_color_override("selection_color", Color(0.94, 0.76, 0.30, 0.35))
+	field.add_theme_color_override("caret_color", GOLD)
+	field.add_theme_color_override("clear_button_color", PAPER)
+	field.add_theme_color_override("clear_button_color_pressed", GOLD)
+	field.add_theme_font_size_override("font_size", 16)
+	field.custom_minimum_size.y = maxf(field.custom_minimum_size.y, 44.0)
+
+
 static func style_panel(panel: PanelContainer) -> void:
 	var style := StyleBoxFlat.new()
 	style.bg_color = PANEL
@@ -89,6 +118,7 @@ static func style_panel(panel: PanelContainer) -> void:
 ## Reference-style menu rows have no card fill. The gold keyline and label
 ## travel with focus instead of leaving a permanent highlighted button.
 static func style_reference_row(button: Button) -> void:
+	_reset_button_transform(button)
 	var transparent := StyleBoxFlat.new()
 	transparent.bg_color = Color(0, 0, 0, 0)
 	transparent.set_border_width_all(0)
@@ -116,6 +146,7 @@ static func style_reference_row(button: Button) -> void:
 
 
 static func style_button(button: Button, audio_kit: Node = null) -> void:
+	_reset_button_transform(button)
 	# No action carries a solid gold plate. A full gold face on one row is not an
 	# emphasis — it is a second selection marker that never moves, so the menu
 	# shows "gold on PLAY" and "gold on the arrow keys" at the same time. The
@@ -147,11 +178,7 @@ static func _wire_button_feedback(button: Button, audio_kit: Node) -> void:
 	if button.has_meta("pps_menu_feedback_wired"):
 		return
 	button.set_meta("pps_menu_feedback_wired", true)
-	button.mouse_entered.connect(_animate_button.bind(button, true))
 	button.mouse_entered.connect(_focus_on_pointer.bind(button))
-	button.mouse_exited.connect(_animate_button.bind(button, false))
-	button.focus_entered.connect(_animate_button.bind(button, true))
-	button.focus_exited.connect(_animate_button.bind(button, false))
 	if audio_kit != null:
 		button.mouse_entered.connect(_play_hover.bind(audio_kit))
 		button.pressed.connect(_play_click.bind(audio_kit, button))
@@ -183,16 +210,11 @@ static func _play_click(audio_kit: Node, button: Button) -> void:
 	audio_kit.call("play", key)
 
 
-static func _animate_button(button: Button, active: bool) -> void:
-	if not is_instance_valid(button):
-		return
-	if UiSettings.reduced_motion():
-		button.scale = Vector2.ONE
-		return
-	button.pivot_offset = button.size * 0.5
-	var tween := button.create_tween()
-	tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_property(button, "scale", Vector2.ONE * (1.015 if active else 1.0), 0.14)
+static func _reset_button_transform(button: Button) -> void:
+	# Selection is communicated by the keyline and label colour only. Scaling a
+	# Container child makes its text and hit area appear to jump between rows.
+	button.scale = Vector2.ONE
+	button.pivot_offset = Vector2.ZERO
 
 
 static func _button_box(fill: Color, edge: Color, border_width: int = 1,

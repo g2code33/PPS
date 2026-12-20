@@ -503,24 +503,19 @@ func open_current() -> bool:
 	return false
 
 
-## The card arrives rather than appearing: a 0.18 s fade and a hair of scale from
-## the edge it is anchored to. Reduced motion turns it into a cut, because a moving
-## panel is exactly what that setting exists to remove.
+## The card arrives with a short opacity fade. Its geometry never scales or
+## moves, so opening a consultation cannot shake the surrounding gameplay UI.
 func _pop_in() -> void:
 	if _panel == null or _panel.size.x <= 0.0:
 		return
-	_panel.pivot_offset = Vector2(_panel.size.x, _panel.size.y * 0.5)
+	_panel.pivot_offset = Vector2.ZERO
+	_panel.scale = Vector2.ONE
 	if UiSettings.reduced_motion():
 		_panel.modulate.a = 1.0
-		_panel.scale = Vector2.ONE
 		return
 	_panel.modulate.a = 0.0
-	_panel.scale = Vector2(0.985, 0.985)
 	var tween := create_tween()
-	tween.set_parallel(true)
 	tween.tween_property(_panel, "modulate:a", 1.0, 0.16)
-	tween.tween_property(_panel, "scale", Vector2.ONE, 0.18) \
-		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func dismiss() -> void:
