@@ -43,6 +43,7 @@ func _ready() -> void:
 	_input.zoom_requested.connect(_rig.apply_zoom)
 	_input.perspective_toggled.connect(_toggle_perspective)
 	_input.shoulder_swapped.connect(_rig.toggle_shoulder_side)
+	_input.camera_reset_requested.connect(_rig.reset_view)
 	_rig.perspective_changed.connect(_on_perspective_changed)
 	_rig.boom_collapsed.connect(_on_boom_collapsed)
 

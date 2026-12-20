@@ -86,6 +86,7 @@ var _queue_index: int = -1
 var _current: Node = null
 var _cooldown: float = 0.0
 var _slots: Dictionary = {}
+var _markers: Dictionary = {}
 var _counter_point: Vector3 = Vector3.ZERO
 var _entrance_point: Vector3 = Vector3.ZERO
 var _has_entrance: bool = false
@@ -97,6 +98,14 @@ var encounter_context: RefCounted = null
 
 func _ready() -> void:
 	_scan_slots()
+	var missing_markers: Array[String] = []
+	for required_marker in [String(waiting_slot), String(counter_slot)]:
+		if not _markers.has(required_marker):
+			missing_markers.append(required_marker)
+	if not missing_markers.is_empty():
+		push_error("PatientSpawner: required marker(s) missing: %s; patient staging skipped"
+			% ", ".join(missing_markers))
+		return
 	_speaker = get_node_or_null(counter_speaker_path) as Node3D
 	if _speaker == null:
 		push_warning("PatientSpawner: no counter speaker; patients will not turn to face anyone")
@@ -158,14 +167,17 @@ func _process(delta: float) -> void:
 
 func _scan_slots() -> void:
 	_slots.clear()
+	_markers.clear()
 	var root := get_node_or_null(slots_root)
 	if root == null:
 		push_warning("PatientSpawner: slots root '%s' not found; no patients staged"
 			% str(slots_root))
 		return
 	for child in root.get_children():
-		if child is Node3D and String(child.name).begins_with("CharSlot_"):
-			_slots[String(child.name)] = child
+		if child is Node3D:
+			_markers[String(child.name)] = child
+			if String(child.name).begins_with("CharSlot_"):
+				_slots[String(child.name)] = child
 
 
 ## Where a called patient first appears. The doorway by default; the waiting

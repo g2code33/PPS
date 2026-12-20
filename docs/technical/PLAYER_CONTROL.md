@@ -6,8 +6,10 @@
 **Constraint observed:** mobile touch controls are *architected for* but **not implemented and not claimed to work**.
 
 > **Verification honesty.** Godot 4.7.2 headless import and player/UI suites pass;
-> the player test drives mapped movement and sprint actions. No human has yet
-> reviewed the look and feel in the desktop game window.
+> the player test drives mapped movement and sprint actions. Its headless look
+> assertion verifies queued look-intent delivery to the camera, not OS mouse
+> capture or real pointer motion. No human has reviewed the desktop game's look
+> and feel or pointer-capture behavior.
 
 ---
 
@@ -43,11 +45,11 @@ decision to move is the script's.
 
 | Quantity | Value | Why |
 |---|---|---|
-| Walk speed | 2.4 m/s | responsive pace across the compact shop |
-| Run speed | 4.0 m/s | brisk sprint, available while holding Shift |
-| Acceleration | 18.0 m/s² | fast response without instant velocity snapping |
-| Deceleration | 22.0 m/s² | stops promptly when movement is released |
-| Turn rate | 14.0 | responsive turning while preserving a visible third-person turn |
+| Walk speed | 1.45 m/s | measured indoor pace |
+| Run speed | 2.8 m/s | sprint while holding Shift |
+| Acceleration | 8.0 m/s² | smooth response without instant velocity snapping |
+| Deceleration | 10.0 m/s² | stops promptly when movement is released |
+| Turn rate | 8.0 rad/s | responsive turning while preserving a visible third-person turn |
 | Gravity | 9.8 m/s² | |
 | Step height | 0.30 m | tallest walkable lip; applied by `_apply_step_up`, since Godot's CharacterBody3D has no built-in step |
 | Floor max angle | 45° | nothing in the pharmacy is a ramp; this rejects the odd bevelled edge |
@@ -58,10 +60,11 @@ extra render-frame of stale movement input at low or uneven frame rates. Body
 acceleration is bounded in m/s²; camera rotation and boom smoothing use
 `1 - exp(-rate * delta)` so they settle consistently across frame rates.
 
-**Bounds.** `bounds_x`/`bounds_z` clamp the capsule to the walkable envelope
-(x ±4.69, z ±3.49 in Godot space). These are a safety net for a physics glitch,
-not a gameplay wall: the room's own collision stops the player more than a metre
-before any of them.
+**Bounds.** The final safety clamp enforces x −4.69…4.69, z −3.49…3.49 and y
+−0.60…2.40 in Godot space. It runs after `move_and_slide()` and custom step-up,
+so the final position is clamped even after an extreme physics displacement.
+Ordinary navigation still relies on collision geometry; the clamp is not a
+substitute for collision-resolved movement.
 
 ## 3. Camera
 
@@ -100,6 +103,11 @@ is a very visible bug for a two-line fix.
 | Probe margin | 0.20 m |
 | Minimum boom | 0.35 m (never collapses to zero) |
 | Body hidden below | 0.60 m of boom (camera would be inside the model) |
+
+**Reset.** Press **R** to restore parent-facing yaw, neutral pitch, the default
+shoulder side and the initial boom length. Reset preserves the current first- or
+third-person mode and the configured FOV. **C** is reserved for shoulder swap;
+the two actions are separate and both route through `InputRouter`.
 
 The pivot sits *below* eye level and the camera looks slightly down over the
 shoulder. That is what makes a 1.7 m body readable in a 3.2 m room without
@@ -148,15 +156,26 @@ consumes *intents*:
 | `look_delta` (Vector2, radians) | mouse motion, or right stick × Δt | touch drag, gyro |
 | `zoom` (float) | mouse wheel, triggers | pinch |
 | `toggle_perspective` | key | on-screen button |
+| `camera_reset_requested` | **R** / gamepad | on-screen button |
+| `shoulder_swapped` | **C** | on-screen button |
+| `interact_pressed` / `carry_pressed` | **E** / **Q** | on-screen buttons |
 | `sprint` | key | on-screen toggle |
 
 Sensitivity and invert-Y are applied **here and only here**. One owner means the
 camera never has to know whether it is being driven by a mouse, a stick or a
 finger.
 
-Existing project input mappings were extended, not replaced: `jump`, `zoom_in`,
-`zoom_out`, `camera_reset` and `camera_shoulder` were added; every pre-existing
-action is untouched.
+Existing project input mappings were extended, not replaced. **V** changes
+perspective, **C** swaps shoulder, **R** resets the camera, **E** interacts, **Q**
+carries/puts down, **Shift** sprints, and the mouse wheel zooms in third person.
+
+**Modal suppression.** `gameplay_actions_enabled` is the discrete gameplay-action
+lock: it suppresses interaction, carry, perspective, shoulder, camera reset, zoom,
+sprint, and gameplay mouse capture/look. Movement and look also have independent
+flags for narrower use cases. Pause, settings, patient-console and medicine-shelf
+modals save and restore the relevant movement, look, action and mouse-capture state;
+UI controls remain available through normal GUI input handling. Locking actions
+does not replace the UI's own input path.
 
 Bindings, as shipped: **W A S D** walk, **mouse** look, **Shift** run, **wheel**
 zoom, **E** use (and sit at / stand from a seat), **Q** carry, **P** patient
@@ -217,7 +236,7 @@ state:
 Three complementary layers: geometric and reference checks run without the
 engine, while the behavioral and UI suites run in Godot headless.
 
-**Geometric (`tools/player/validate_player_rig.py`, 24 check groups).** Asserts
+**Geometric (`tools/player/validate_player_rig.py`, 27 groups).** Asserts
 the scene's exported values, node hierarchy, collision shape, the eight walkable
 routes and the third-person boom's maximum reach against the room's own
 dimensions. Collision boxes are cross-checked against the plan.
@@ -225,18 +244,23 @@ dimensions. Collision boxes are cross-checked against the plan.
 **Behavioural (`tests/player_walk_test.gd`).** A Godot test scene that checks the
 real capsule against the eight passages, counter clearance, camera collision,
 perspective switching, shoulder swap and zoom, spawn resolution, walk/run
-acceleration, stopping, avatar animation and modal scrim visibility. Executed
-with Godot 4.7.2: **37 checks, 0 failures**. The UI suite passed **32 checks**.
+acceleration, stopping, avatar animation, modal action suppression/restoration,
+camera reset and extreme-displacement bounds. Executed with Godot 4.7.2:
+**64 checks, 0 failures** in the final run (`GODOT_SILENCE_ROOT_WARNING=1 godot
+--headless --path . --quit-after 600 res://scenes/tests/player_test_room.tscn`,
+exit 0). The shoulder/perspective checks are serialized to avoid overlapping
+their frame-yielding camera updates.
 
-**Static.** `tools/player/check_gdscript_refs.py` (52 scripts, 0 errors) catches
+**Static.** `tools/player/check_gdscript_refs.py` (66 scripts, 0 errors) catches
 `call()`/`has()` targets and settings keys that do not exist on the node they are
 sent to. It was itself mutation-tested: renaming `toggle_perspective`,
 `apply_settings` and `invert_y` each produced a failure, including one case where
 the checker originally passed and had to be tightened.
 
-**What is *not* covered, and must be before this phase can be called done:**
-manual input feel, animation blend quality, frame-rate stability, and device
-coverage. The headless checks are not a substitute for hands-on playtesting.
+**What is *not* covered, and remains a manual-playtest item:** OS-level mouse
+capture and pointer motion, input feel, animation blend quality, frame-rate
+stability, and device coverage. The headless checks are not a substitute for
+hands-on playtesting.
 
 ## 8. Known limitations
 

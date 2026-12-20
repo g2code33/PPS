@@ -38,7 +38,10 @@ signal carrying_changed(object: Node3D)
 ## The interaction range multiplier applied to every object. Kept here rather
 ## than in the objects so a "reach" accessibility option can widen everything at
 ## once without editing 24 scenes.
-@export var reach_scale: float = 1.0
+@export var reach_scale: float = 1.0:
+	set(value):
+		reach_scale = clampf(value, 0.25, 4.0)
+		_apply_reach_scale()
 ## When true, every addressed object's actions are prefixed with its display name
 ## in the prompt ("Open the refrigerator door" rather than "Open"). Clearer for
 ## students, wordier for a HUD; on by default because clarity is the point.
@@ -68,12 +71,20 @@ var _prompted_actions: Array = []
 
 
 func _ready() -> void:
+	_apply_reach_scale()
 	call_deferred("_validate_dependencies")
+
+
+func _apply_reach_scale() -> void:
+	if sensor != null:
+		sensor.set("reach_scale", reach_scale)
 
 
 func _validate_dependencies() -> void:
 	if sensor == null:
 		push_error("InteractionSystem: sensor not injected")
+	else:
+		_apply_reach_scale()
 
 
 func _process(delta: float) -> void:
@@ -110,14 +121,16 @@ func activate(action_id: String = "") -> Dictionary:
 		return {"ok": false, "reason": "busy", "action": action_id}
 	if target == null:
 		return {"ok": false, "reason": "nothing in reach", "action": action_id}
+	if not _target_is_addressable():
+		_set_target(null)
+		return {"ok": false, "reason": "nothing in reach", "action": action_id}
 
 	var entry := _resolve_entry(target, action_id)
 	if entry.is_empty():
 		return {"ok": false, "reason": "no available action", "action": action_id}
 	var resolved: String = str(entry["id"])
 
-	# Detection uses the un-scaled range so the sensor's tuning stays honest
-	# while an accessibility multiplier is applied on top at the call site.
+	# Revalidation above uses the same scaled sensor rules as target selection.
 	_cooldown = debounce_seconds
 	var result: Dictionary = target.call("activate", player, resolved)
 	var record := {
@@ -141,6 +154,9 @@ func activate(action_id: String = "") -> Dictionary:
 func pick_up() -> Dictionary:
 	if target == null:
 		return {"ok": false, "reason": "nothing in reach"}
+	if not _target_is_addressable():
+		_set_target(null)
+		return {"ok": false, "reason": "nothing in reach"}
 	if carried != null:
 		return {"ok": false, "reason": "hands are full"}
 	if not bool(target.call("is_carryable")):
@@ -151,6 +167,11 @@ func pick_up() -> Dictionary:
 		_attach(carried)
 		carrying_changed.emit(carried)
 	return result
+
+
+func _target_is_addressable() -> bool:
+	return sensor != null and sensor.has_method("can_address") \
+		and bool(sensor.call("can_address", target as Node3D))
 
 
 func pick_up_specific(obj: Node3D) -> Dictionary:

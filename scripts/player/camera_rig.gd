@@ -68,6 +68,7 @@ var _current_fov: float = 75.0
 var _is_seated: bool = false
 var _boom_collapsed: bool = false
 var _seated_eye_height: float = 1.20
+var _default_boom_distance: float = 2.80
 
 @onready var _pitch_pivot: Node3D = $PitchPivot
 @onready var _camera: Camera3D = $PitchPivot/Camera3D
@@ -78,7 +79,8 @@ func _ready() -> void:
 	_boom_current = 0.0 if is_first_person else boom_distance
 	_camera.near = near_plane
 	_camera.far = far_plane
-	yaw = rotation.y
+	yaw = global_rotation.y
+	_default_boom_distance = boom_distance
 	_apply_perspective(true)
 
 
@@ -107,6 +109,16 @@ func toggle_perspective() -> void:
 
 func toggle_shoulder_side() -> void:
 	shoulder_side = -shoulder_side
+
+
+## Restore the current player's forward direction and the rig's default view
+## offsets without changing first/third-person preference or FOV settings.
+func reset_view() -> void:
+	yaw = get_parent().global_rotation.y if get_parent() is Node3D else 0.0
+	pitch = 0.0
+	shoulder_side = 1.0
+	boom_distance = _default_boom_distance
+	snap_to_target()
 
 
 ## Apply player-facing view options from the settings overlay.
@@ -147,7 +159,8 @@ func _process(delta: float) -> void:
 	# in the same wall-clock time at 30 fps and at 144 fps. A raw lerp does not,
 	# which is how smoothing ends up feeling different on different machines.
 	var t: float = 1.0 - exp(-smoothing * delta)
-	rotation.y = lerp_angle(rotation.y, yaw, t)
+	var parent_yaw: float = get_parent().global_rotation.y if get_parent() is Node3D else 0.0
+	rotation.y = lerp_angle(rotation.y, yaw - parent_yaw, t)
 	_pitch_pivot.rotation.x = lerpf(_pitch_pivot.rotation.x, pitch, t)
 	var target_height: float = _seated_eye_height if _is_seated else (
 		first_person_height if is_first_person else third_person_pivot_height)
@@ -214,7 +227,8 @@ func _resolve_boom(desired: float) -> float:
 
 ## Snap rig to the player after a teleport, so the first frame is not a swoop.
 func snap_to_target() -> void:
-	rotation.y = yaw
+	var parent_yaw: float = get_parent().global_rotation.y if get_parent() is Node3D else 0.0
+	rotation.y = yaw - parent_yaw
 	_pitch_pivot.rotation.x = pitch
 	_pitch_pivot.position.y = _seated_eye_height if _is_seated else (
 		first_person_height if is_first_person else third_person_pivot_height)

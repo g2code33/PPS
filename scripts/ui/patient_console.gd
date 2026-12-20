@@ -77,6 +77,11 @@ var _session: Node = null
 ## Created only when the autoload is missing; see `_speech()`.
 var _speech_fallback: Node
 var _input_router: Node = null
+var _modal_input_locked := false
+var _restore_move_enabled := true
+var _restore_look_enabled := true
+var _restore_gameplay_actions_enabled := true
+var _restore_mouse_captured := true
 
 var _root: Control
 var _panel: PanelContainer
@@ -446,6 +451,7 @@ func bind_input_router(router: Node) -> void:
 
 
 func open_reception() -> void:
+	_set_modal_input_locked(true)
 	if _session != null:
 		visible = true
 		_pop_in()
@@ -480,8 +486,7 @@ func _pop_in() -> void:
 func dismiss() -> void:
 	visible = false
 	_silence()
-	if _input_router != null and _input_router.has_method("capture_mouse"):
-		_input_router.call("capture_mouse")
+	_set_modal_input_locked(false)
 
 
 func _on_patient_blocked(_slot: String, character_id: String, reason: String) -> void:
@@ -551,6 +556,7 @@ func open(session: Node) -> void:
 	_close_button.visible = true
 	_footer_hint.text = "P to close  ·  the consultation keeps running"
 	visible = true
+	_set_modal_input_locked(true)
 	_pop_in()
 	_reception.visible = false
 	_release_mouse()
@@ -564,6 +570,7 @@ func close() -> void:
 	# meant to answer, so the voice stops with the panel.
 	_silence()
 	_clear_transcript()
+	_set_modal_input_locked(false)
 	_show_reception()
 
 
@@ -884,6 +891,33 @@ func _ask_free(text: String) -> void:
 
 
 # --- input ------------------------------------------------------------------
+
+func _set_modal_input_locked(locked: bool) -> void:
+	if _input_router == null or not _input_router.has_method("set_gameplay_actions_enabled"):
+		return
+	if locked == _modal_input_locked:
+		return
+	_modal_input_locked = locked
+	if locked:
+		_restore_move_enabled = bool(_input_router.get("move_enabled"))
+		_restore_look_enabled = bool(_input_router.get("look_enabled"))
+		_restore_gameplay_actions_enabled = bool(
+			_input_router.get("gameplay_actions_enabled"))
+		_restore_mouse_captured = bool(_input_router.get("mouse_captured"))
+		_input_router.set("move_enabled", false)
+		_input_router.set("look_enabled", false)
+		_input_router.call("set_gameplay_actions_enabled", false)
+		_release_mouse()
+	else:
+		_input_router.set("move_enabled", _restore_move_enabled)
+		_input_router.set("look_enabled", _restore_look_enabled)
+		_input_router.call("set_gameplay_actions_enabled",
+			_restore_gameplay_actions_enabled)
+		if _restore_mouse_captured:
+			_input_router.call("capture_mouse")
+		else:
+			_input_router.call("release_mouse")
+
 
 func _release_mouse() -> void:
 	if _input_router != null and _input_router.has_method("release_mouse"):

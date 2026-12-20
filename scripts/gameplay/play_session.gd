@@ -106,13 +106,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			_patients.call("open_reception")
 		get_viewport().set_input_as_handled()
 		return
-	# A single owner for "reset the camera" keeps the rig free of global input.
-	if event.is_action_pressed("camera_reset"):
-		var rig: Node = _player.get_node_or_null("Body/CameraRig")
-		if rig != null:
-			rig.set("pitch", 0.0)
-			rig.rotation.y = _player.get_node("Body").rotation.y
-		get_viewport().set_input_as_handled()
 
 
 func _on_pause_settings_requested() -> void:

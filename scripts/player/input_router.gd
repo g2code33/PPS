@@ -22,6 +22,8 @@ signal zoom_requested(delta: float)
 signal perspective_toggled
 ## Emitted when the player swaps the over-shoulder camera side.
 signal shoulder_swapped
+## Emitted when the player asks to restore the camera's default pose.
+signal camera_reset_requested
 ## Emitted on any sprint state change, so the controller can react.
 signal sprint_changed(active: bool)
 ## Emitted when the player asks to activate the addressed object. Carries no
@@ -47,6 +49,9 @@ var deadzone: float = 0.20
 var look_enabled: bool = true
 ## When false, movement is ignored but look keeps working (e.g. focused inspect).
 var move_enabled: bool = true
+## When false, discrete gameplay actions and gameplay look are suppressed.
+## Modal owners use this alongside the narrower movement and look flags.
+var gameplay_actions_enabled: bool = true
 var mouse_captured: bool = false
 
 var move_intent: Vector2 = Vector2.ZERO
@@ -67,7 +72,10 @@ func _ready() -> void:
 ## not. Reading the engine's mode every frame makes the two impossible to drift.
 func _process(delta: float) -> void:
 	mouse_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
-	_step_look(delta)
+	if gameplay_actions_enabled:
+		_step_look(delta)
+	else:
+		_look_accum = Vector2.ZERO
 
 
 ## Reclaim the cursor when the window comes back. Alt-tabbing drops the OS
@@ -81,6 +89,8 @@ func _notification(what: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT:
+		if not gameplay_actions_enabled:
+			return
 		# Ask the engine, not the flag: if anything released the cursor the first
 		# click takes it back instead of firing an interaction into a game the
 		# player cannot look around in.
@@ -90,7 +100,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			interact_pressed.emit()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		if not look_enabled:
+		if not look_enabled or not gameplay_actions_enabled:
 			return
 		var sens := mouse_sensitivity * sensitivity_scale
 		# Relative motion, in pixels. Godot's -x/y is already "look right/down".
@@ -99,11 +109,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		# camera would apply them at event rate, not frame rate.
 		_look_accum += event.screen_relative * sens
 		get_viewport().set_input_as_handled()
+	elif not gameplay_actions_enabled:
+		return
 	elif event.is_action_pressed("toggle_perspective"):
 		perspective_toggled.emit()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("camera_shoulder"):
 		shoulder_swapped.emit()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("camera_reset"):
+		camera_reset_requested.emit()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("zoom_in"):
 		zoom_requested.emit(-zoom_step)
@@ -156,8 +171,17 @@ func sample_movement_intent() -> void:
 	_update_sprint()
 
 
+## Modal UI calls this to suppress discrete actions without owning the input map.
+func set_gameplay_actions_enabled(value: bool) -> void:
+	gameplay_actions_enabled = value
+	if not value:
+		_look_accum = Vector2.ZERO
+	_update_sprint()
+
+
 func _update_sprint() -> void:
-	var down := Input.is_action_pressed("sprint")
+	var down := gameplay_actions_enabled and move_enabled \
+		and Input.is_action_pressed("sprint")
 	if down != _sprint_was_down:
 		_sprint_was_down = down
 		is_sprinting = down

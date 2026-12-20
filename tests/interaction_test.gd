@@ -49,8 +49,14 @@ func _ready() -> void:
 
 
 func _run() -> void:
+	var world_occlusion_mask := int(_sensor.get("world_occlusion_mask"))
+	# Most behavior tests teleport through furniture to isolate reach/actions from
+	# navigation; the dedicated LOS checks below run with world occlusion enabled.
+	_sensor.set("world_occlusion_mask", 0)
 	_test_reception_overlay_toggle()
+	await _test_equipment_power_cycle()
 	await _test_detection_range()
+	await _test_scaled_reach()
 	await _test_aim_decides_conflicts()
 	await _test_state_changes()
 	await _test_perspectives()
@@ -59,7 +65,9 @@ func _run() -> void:
 	await _test_shelf_browse_and_pickup()
 	await _test_carry_round_trip()
 	await _test_disabled_action()
+	await _test_locked_openable_close()
 	await _test_debounce()
+	_sensor.set("world_occlusion_mask", world_occlusion_mask)
 	await _test_wall_blocks_detection()
 
 
@@ -76,6 +84,74 @@ func _test_reception_overlay_toggle() -> void:
 	_world.call("_unhandled_input", event)
 	_check("reception: P closes the patient console", not console.visible,
 		"console remained open")
+
+
+func _test_equipment_power_cycle() -> void:
+	var equipment := Node3D.new()
+	equipment.set_script(load("res://scripts/interaction/equipment.gd"))
+	equipment.set("interaction_id", "TEST_EQUIPMENT_CYCLE")
+	equipment.set("cycle_seconds", 30.0)
+	equipment.set("idle_reading", "--")
+	equipment.set("active_reading", "test placeholder reading")
+	add_child(equipment)
+	await get_tree().process_frame
+
+	var started: Dictionary = equipment.call("activate", _body, "power")
+	_check("equipment: power-on begins a pending cycle",
+		bool(started.get("on", false)) and not bool(equipment.get("has_reading")),
+		str(started))
+	var pending_before_use := float(equipment.get("_cycle_remaining"))
+	var use_while_measuring: Dictionary = equipment.call("activate", _body, "use")
+	_check("equipment: Take a reading cannot power off an active measurement",
+		bool(equipment.get("is_on")) and float(equipment.get("_cycle_remaining")) > 0.0
+			and float(equipment.get("_cycle_remaining")) <= pending_before_use
+			and not bool(use_while_measuring.get("ok", true)),
+		str(use_while_measuring))
+	var stopped: Dictionary = equipment.call("activate", _body, "power")
+	_check("equipment: power-off invalidates the pending cycle",
+		not bool(stopped.get("on", true)) and float(equipment.get("_cycle_remaining")) == 0.0,
+		str(stopped))
+	equipment.call("_process", 31.0)
+	_check("equipment: cancelled cycle cannot publish after power-off",
+		not bool(equipment.get("has_reading")) and str(equipment.get("reading")) == "--",
+		"on=%s, has_reading=%s, reading=%s" % [equipment.get("is_on"),
+			equipment.get("has_reading"), equipment.get("reading")])
+
+	var restarted: Dictionary = equipment.call("activate", _body, "power")
+	_check("equipment: power-on starts a fresh cycle",
+		bool(restarted.get("on", false)) and float(equipment.get("_cycle_remaining")) >= 29.0,
+		str(restarted))
+	equipment.call("_process", 31.0)
+	_check("equipment: fresh cycle publishes its configured placeholder",
+		bool(equipment.get("has_reading"))
+			and str(equipment.get("reading")) == "test placeholder reading",
+		"has_reading=%s, reading=%s" % [equipment.get("has_reading"),
+			equipment.get("reading")])
+	var repeated: Dictionary = equipment.call("activate", _body, "use")
+	_check("equipment: Take a reading starts a new cycle after completion",
+		bool(repeated.get("ok", false)) and not bool(equipment.get("has_reading"))
+			and float(equipment.get("_cycle_remaining")) >= 29.0,
+		str(repeated))
+	equipment.call("activate", _body, "power")
+	equipment.call("_process", 31.0)
+	_check("equipment: power-off mid-repeat cycle prevents publication",
+		not bool(equipment.get("is_on")) and not bool(equipment.get("has_reading")),
+		"on=%s, has_reading=%s" % [equipment.get("is_on"), equipment.get("has_reading")])
+	equipment.call("activate", _body, "power")
+	equipment.call("_process", 31.0)
+	_check("equipment: a later powered-on cycle can complete",
+		bool(equipment.get("has_reading"))
+			and str(equipment.get("reading")) == "test placeholder reading",
+		"has_reading=%s, reading=%s" % [equipment.get("has_reading"),
+			equipment.get("reading")])
+	equipment.call("activate", _body, "power")
+	_check("equipment: power-off clears a completed reading",
+		not bool(equipment.get("is_on"))
+			and not bool(equipment.get("has_reading"))
+			and str(equipment.get("reading")) == "--",
+		"on=%s, has_reading=%s, reading=%s" % [equipment.get("is_on"),
+			equipment.get("has_reading"), equipment.get("reading")])
+	equipment.queue_free()
 
 
 # --- §8 detection range ----------------------------------------------------
@@ -96,6 +172,62 @@ func _test_detection_range() -> void:
 	await _settle()
 	_check("out of range: fridge is not addressed", _sensor.get("current") != fridge,
 		"still addressing it at %.2f m beyond its reach" % (reach + 0.6))
+	_system.set("reach_scale", 1.0)
+
+
+func _test_scaled_reach() -> void:
+	var fridge := _object("IX_FRIDGE")
+	if fridge == null:
+		return
+	var nominal: float = float(fridge.get("interact_range"))
+	await _stand_facing("behind counter", fridge)
+	var to := fridge.global_position - _body.global_position
+	to.y = 0.0
+	var test_distance := minf(nominal - 0.1, maxf(0.5, nominal * 0.75))
+	_body.global_position = fridge.global_position - to.normalized() * test_distance
+	var scale := 0.5
+	_system.set("reach_scale", scale)
+	await _settle()
+	_check("reach scale: nominally-in-range target excluded by multiplier",
+		test_distance < nominal and test_distance > nominal * scale
+			and _sensor.get("current") != fridge,
+		"distance %.2f, nominal %.2f, scale %.2f, current %s" % [
+			test_distance, nominal, scale, _name_of(_sensor.get("current"))])
+	_system.set("reach_scale", 1.0)
+	await _settle()
+	_check("reach scale: restoring 1.0 restores nominal reach",
+		_sensor.get("current") == fridge, "current %s" % _name_of(_sensor.get("current")))
+
+	var direction := fridge.global_position - _body.global_position
+	direction.y = 0.0
+	var extended_distance := maxf(2.8, nominal + 0.2)
+	var original_layer := _body.collision_layer
+	var original_mask := _body.collision_mask
+	_body.collision_layer = 0
+	_body.collision_mask = 0
+	_body.velocity = Vector3.ZERO
+	_body.global_position = fridge.global_position - direction.normalized() * extended_distance
+	_system.set("reach_scale", 2.0)
+	await _settle()
+	var actual_extended_distance := _body.global_position.distance_to(fridge.global_position)
+	_check("reach scale: larger multiplier expands target detection",
+		actual_extended_distance > float(_sensor.get("detect_radius"))
+			and actual_extended_distance <= nominal * 2.0
+			and _sensor.get("current") == fridge,
+		"distance %.2f, base detector %.2f, nominal %.2f, current %s" % [
+			actual_extended_distance, _sensor.get("detect_radius"), nominal,
+			_name_of(_sensor.get("current"))])
+
+	_system.set("reach_scale", 0.5)
+	_system.set("target", fridge)
+	var prior_open := bool(fridge.get("is_open"))
+	var denied: Dictionary = _system.call("activate", "open")
+	_check("reach scale: stale target cannot activate outside effective reach",
+		not bool(denied.get("ok", true)) and bool(fridge.get("is_open")) == prior_open,
+		str(denied))
+	_body.collision_layer = original_layer
+	_body.collision_mask = original_mask
+	_system.set("reach_scale", 1.0)
 
 
 # --- §8 conflicts ----------------------------------------------------------
@@ -293,7 +425,35 @@ func _test_disabled_action() -> void:
 		not bool(r.get("ok", true)), str(r))
 	var why: Variant = _system.call("prompt_lines")
 	_check("disabled: the reason is shown to the player",
-		str(why).to_lower().contains("reading"), str(why))
+			str(why).to_lower().contains("reading"), str(why))
+
+
+func _test_locked_openable_close() -> void:
+	var door := _object("IX_DOOR_CLINICAL")
+	if door == null:
+		return
+	var was_locked: bool = bool(door.get("locked"))
+	var was_open: bool = bool(door.get("is_open"))
+	door.set("locked", false)
+	if not was_open:
+		var opened: Dictionary = door.call("activate", _body, "open")
+		_check("locked-open: setup opens door", bool(opened.get("ok", false)), str(opened))
+	door.set("locked", true)
+	var available: Array = door.call("actions")
+	var close_entry: Dictionary = {}
+	for entry in available:
+		if str(entry.get("id", "")) == "close":
+			close_entry = entry
+	_check("locked-open: enabled Close remains available",
+		bool(close_entry.get("enabled", false)), str(available))
+	var closed: Dictionary = door.call("activate", _body, "close")
+	_check("locked-open: already-open locked object closes",
+		bool(closed.get("ok", false)) and not bool(door.get("is_open")), str(closed))
+	door.set("locked", was_locked)
+	if was_open:
+		door.set("locked", false)
+		door.call("activate", _body, "open")
+		door.set("locked", was_locked)
 
 
 # --- debounce ------------------------------------------------------------
@@ -314,11 +474,10 @@ func _test_debounce() -> void:
 
 
 # --- collision: a wall really does block --------------------------------
-
 func _test_wall_blocks_detection() -> void:
-	# The shelf is on the other side of the room from the clinical-room spawn.
-	# Keep the player at the marker: moving directly to the target would bypass
-	# the collision layout and invalidate the reach check.
+	# Put the player within nominal reach on the clinical side of the room's real
+	# partition, aiming through it at the gondola. The sensor must reject it because
+	# the camera-to-focus segment hits the existing world collision.
 	var gondola := _object("IX_SHELF_GONDOLA")
 	if gondola == null:
 		return
@@ -327,13 +486,21 @@ func _test_wall_blocks_detection() -> void:
 	await get_tree().process_frame
 	var to := gondola.global_position - _body.global_position
 	to.y = 0.0
+	var range: float = float(gondola.get("interact_range"))
+	var distance := minf(range - 0.15, to.length())
+	_body.global_position = gondola.global_position - to.normalized() * distance
 	_rig.set("yaw", atan2(-to.x, -to.z))
 	_rig.call("snap_to_target")
 	await _settle()
-	var distance := _body.global_position.distance_to(gondola.global_position)
-	_check("collision: shelf is out of reach from the clinical room",
-		_sensor.get("current") != gondola,
-		"addressed from %.2f m away" % distance)
+	var actual_distance := _body.global_position.distance_to(gondola.global_position)
+	var occluded: bool = bool(_sensor.call("_is_occluded", gondola,
+		gondola.call("focus_point")))
+	_check("collision: target is within nominal reach", actual_distance <= range,
+		"distance %.2f m, range %.2f m" % [actual_distance, range])
+	_check("collision: existing partition blocks an in-range target",
+		_sensor.get("current") != gondola and occluded,
+		"distance %.2f m, current %s, ray %s" % [actual_distance,
+			_name_of(_sensor.get("current")), str(occluded)])
 
 
 # --- helpers -------------------------------------------------------------

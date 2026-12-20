@@ -23,6 +23,7 @@ signal settings_requested()
 var _input: Node = null
 var _restore_look_enabled: bool = true
 var _restore_move_enabled: bool = true
+var _restore_gameplay_actions_enabled: bool = true
 ## True while camera control is parked. Opening a second layer (settings) must
 ## not re-snapshot the "enabled" state, or closing would restore the disabled one
 ## and leave the player unable to look around.
@@ -86,9 +87,12 @@ func open() -> void:
 		if not _parked:
 			_restore_look_enabled = bool(_input.get("look_enabled"))
 			_restore_move_enabled = bool(_input.get("move_enabled"))
+			_restore_gameplay_actions_enabled = bool(
+				_input.get("gameplay_actions_enabled"))
 			_parked = true
 		_input.set("look_enabled", false)
 		_input.set("move_enabled", false)
+		_input.call("set_gameplay_actions_enabled", false)
 		_input.call("release_mouse")
 	$Panel/Margin/VBox/Resume.grab_focus()
 	if _kit != null:
@@ -102,6 +106,8 @@ func close() -> void:
 		_parked = false
 		_input.set("look_enabled", _restore_look_enabled)
 		_input.set("move_enabled", _restore_move_enabled)
+		_input.call("set_gameplay_actions_enabled",
+			_restore_gameplay_actions_enabled)
 		if _restore_look_enabled:
 			_input.call("capture_mouse")
 		else:

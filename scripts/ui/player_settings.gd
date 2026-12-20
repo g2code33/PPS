@@ -30,6 +30,7 @@ var _default_first_person: bool = false
 var _camera_fov: float = 72.0
 var _restore_look_enabled: bool = true
 var _restore_move_enabled: bool = true
+var _restore_gameplay_actions_enabled: bool = true
 var _restore_mouse_mode: int = Input.MOUSE_MODE_CAPTURED
 
 @onready var _panel: Control = $Panel
@@ -98,9 +99,11 @@ func open() -> void:
 	if _input != null:
 		_restore_look_enabled = bool(_input.get("look_enabled"))
 		_restore_move_enabled = bool(_input.get("move_enabled"))
+		_restore_gameplay_actions_enabled = bool(_input.get("gameplay_actions_enabled"))
 		_restore_mouse_mode = Input.mouse_mode
 		_input.set("look_enabled", false)
 		_input.set("move_enabled", false)
+		_input.call("set_gameplay_actions_enabled", false)
 		_input.call("release_mouse")
 	_close.grab_focus()
 
@@ -111,6 +114,7 @@ func close() -> void:
 	if _input != null:
 		_input.set("look_enabled", _restore_look_enabled)
 		_input.set("move_enabled", _restore_move_enabled)
+		_input.call("set_gameplay_actions_enabled", _restore_gameplay_actions_enabled)
 		if _restore_mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			_input.call("capture_mouse")
 		else:
