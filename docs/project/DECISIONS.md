@@ -376,36 +376,50 @@ tied to an event: a UI action, a property being used, a person speaking.
 - The settings screen has Master, SFX and Mute only. `ambience_percent` stays in
   `user://pps_ui_settings.cfg` so an existing saved mix is not rewritten.
 
-## ADR-017 — The play HUD names the session in one bar
+## ADR-017 — The clinical drawer: one card, three tabs, a score that is counted
 
-**Context.** The play scene showed an objective line, a legend and a Menu button.
-Nothing on screen said which mode the student was in, which academic level the case
-was written for, or which scenario they were about to be graded on. In a simulator
-whose whole point is that a level-100 tension headache and a level-400 antibiotic
-request are different lessons, that is not decoration: a student who has to open a
-menu to find out which case they are in has already lost the thread of it.
+**Context.** The consultation card answered one question — what has this patient
+said, what may I ask next — and stopped there. Dispensing lived somewhere else, so
+a student's path through a case was: read the card, close it, remember what they
+read, find the shelf, hope they remembered the patient's own words. A browser mock
+of a richer overlay was built first, and the owner's verdict on its 3D half was
+blunt and correct: the game already has GLB characters, shelves and lighting, and a
+blocky HTML approximation of them is worse than the thing it claims to preview. The
+overlay half was worth keeping.
 
-**Decision.** One bar across the top of the play scene carries four things: mode,
-level, scenario title, and the camera state. The first three are read from the
-resolved `EncounterContext` in `PlaySession` — the only node that holds it — and
-pushed into the HUD through `set_session()`. An unresolved field renders as an em
-dash rather than collapsing, because a two-chip bar reads as a broken one and "no
-level selected" is information. The camera control lives in the same bar because it
-reports a state ("● 3rd person") and merely happens to be pressable; it is not an
-action competing with the objective.
+**Decision.** The patient card becomes a **drawer** with three tabs — COMPLAINT,
+HISTORY, DISPENSE — built in `scripts/ui/patient_console.gd`, in the Select
+Pharmacist palette: `#0D1117` glass at 85 %, a thin warm keyline, `#F5B841` for
+labels and `#2DD4BF` for the state that is live. Tab pills are 44 px tall so the
+touch floor still holds. The DISPENSE tab carries the prescription block, a medicine
+picker built from `MedicineDatabase`, four counselling points, and a "Dispense &
+Counsel" button that refuses to fire without a medicine.
 
-**Why not put it in the pause menu.** Because the answer has to be available
-*while* the consultation is happening, and because a menu is where you go when you
-have stopped playing. The objective line stays below the bar: it rewrites itself
-every few seconds, and text that changes inside a strip of static labels reads as a
-glitch.
+The button reports a **counselling score** — how many of the four points the student
+actually ticked — and it is named as such, because "dispensed" and "counselled" are
+different claims and only the second one is the skill being taught. The drawer reads
+stock (`total_for`) and never writes it: the inventory owns its ledger, and a panel
+that deducts its own stock is how a ledger and a shelf stop agreeing. Dispensing is
+announced with `dispense_requested(medicine_id)` and the gameplay layer decides.
+
+**Why the mock stays, without the 3D.** `preview_pps.html` renders the HUD bar and
+the drawer over a plain dark backdrop and nothing else. Typography, spacing, corner
+radius, the disabled state of a button and the colour of a score are the things a
+screenshot of a lit room cannot show you; the room itself is better judged in Godot.
+It is a review instrument — no scene references it and it ships in no export.
+
+**Why not a separate drawer scene.** The card already binds the input router, owns
+the voice fallback and knows when a consultation is open. A second panel competing
+for the same `E` press and the same corner of the screen is two owners for one
+gesture, which is the class of bug that produced "Escape does nothing" twice.
 
 **Consequences.**
-- `scenes/ui/hud.tscn` is restructured; the Menu and camera buttons move inside the
-  bar, so their node paths change (`Root/TopBar/Bar/...`). `scripts/ui/hud.gd` is the
-  only file that had to follow, and `tests/ui_test.gd` covers the new contract.
-- The bar is filled once per session, not per frame; a scene that mounts the HUD
-  without a `PlaySession` (a test room) keeps its dashes rather than lying.
-- `preview_pps.html` at the repository root is the browser mirror used to review
-  this layout before it became a `.tscn`. It is a review instrument: no scene
-  references it, Godot never imports it, and it ships in no export.
+- The card's node paths grow: `Column/Tabs`, `Column/PageComplaint`,
+  `Column/PageHistory`, `Column/PageDispense`. `Header/Titles/Eyebrow` and
+  `Reception/Call` are unchanged, so the existing tests still address them.
+- Tabs and pages are hidden during reception: a Dispense button with no patient
+  behind it is an invitation to dispense to nobody.
+- `PlaySession` hands the drawer the catalogue and the stock via `bind_services`;
+  both may be null, and the page says so rather than pretending.
+- No `.tscn` and no `.import` is touched: the panel is built in code, so a pull
+  cannot conflict.

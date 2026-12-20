@@ -1,16 +1,8 @@
 [gd_scene load_steps=6 format=3]
 
-; HUD drop-in: a session bar across the top, an objective line under it, and the
-; full key legend at the bottom.
-;
-; The bar answers "where am I?" without a click — mode, academic level and the
-; scenario the student is about to be graded on — because a pharmacy student who
-; has to open a menu to find out which case they are in is a student who has lost
-; the thread of the session. The camera control sits in the same bar: it is a
-; state ("1st person" / "3rd person"), not an action, so it reads as a chip that
-; happens to be pressable rather than a button that happens to be a state.
-;
+; HUD drop-in: thin objective line top-centre + menu button top-right.
 ; One panel at a time; never covers the counter; no icons without words.
+; The bottom strip is the full key legend for the play scene.
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
@@ -26,120 +18,14 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="TopBar" type="PanelContainer" parent="Root"]
-anchors_preset = 10
-anchor_right = 1.0
-anchor_bottom = 0.0
-offset_left = 16.0
-offset_top = 12.0
-offset_right = -16.0
-offset_bottom = 78.0
-grow_horizontal = 2
-theme = ExtResource("2_theme")
-mouse_filter = 2
-
-[node name="Bar" type="HBoxContainer" parent="Root/TopBar"]
-layout_mode = 2
-theme_override_constants/separation = 22
-mouse_filter = 2
-
-[node name="Brand" type="Label" parent="Root/TopBar/Bar"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.94, 0.76, 0.3, 1)
-theme_override_font_sizes/font_size = 17
-text = "PPS"
-vertical_alignment = 1
-
-[node name="BrandSub" type="Label" parent="Root/TopBar/Bar"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.77, 0.72, 1)
-theme_override_font_sizes/font_size = 11
-text = "THE PRACTICE"
-vertical_alignment = 1
-
-; Mode and level are short by construction, so they get fixed chips; the
-; scenario title is the one string that can run long, so it takes the slack and
-; clips rather than pushing the camera control off the bar.
-[node name="ModeChip" type="VBoxContainer" parent="Root/TopBar/Bar"]
-layout_mode = 2
-theme_override_constants/separation = 0
-mouse_filter = 2
-
-[node name="ModeKey" type="Label" parent="Root/TopBar/Bar/ModeChip"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.77, 0.72, 1)
-theme_override_font_sizes/font_size = 10
-text = "MODE"
-
-[node name="ModeValue" type="Label" parent="Root/TopBar/Bar/ModeChip"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.94, 0.76, 0.3, 1)
-theme_override_font_sizes/font_size = 14
-text = "—"
-
-[node name="LevelChip" type="VBoxContainer" parent="Root/TopBar/Bar"]
-layout_mode = 2
-theme_override_constants/separation = 0
-mouse_filter = 2
-
-[node name="LevelKey" type="Label" parent="Root/TopBar/Bar/LevelChip"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.77, 0.72, 1)
-theme_override_font_sizes/font_size = 10
-text = "LEVEL"
-
-[node name="LevelValue" type="Label" parent="Root/TopBar/Bar/LevelChip"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
-theme_override_font_sizes/font_size = 14
-text = "—"
-
-[node name="ScenarioChip" type="VBoxContainer" parent="Root/TopBar/Bar"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 0
-mouse_filter = 2
-
-[node name="ScenarioKey" type="Label" parent="Root/TopBar/Bar/ScenarioChip"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.77, 0.72, 1)
-theme_override_font_sizes/font_size = 10
-text = "SCENARIO"
-
-[node name="ScenarioValue" type="Label" parent="Root/TopBar/Bar/ScenarioChip"]
-layout_mode = 2
-text_overrun_behavior = 3
-theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
-theme_override_font_sizes/font_size = 14
-text = "—"
-
-[node name="PerspectiveButton" type="Button" parent="Root/TopBar/Bar"]
-custom_minimum_size = Vector2(150, 44)
-layout_mode = 2
-size_flags_vertical = 4
-theme = ExtResource("2_theme")
-text = "● 3rd person"
-tooltip_text = "Switch camera perspective (V)"
-
-[node name="MenuButton" type="Button" parent="Root/TopBar/Bar"]
-custom_minimum_size = Vector2(112, 44)
-layout_mode = 2
-size_flags_vertical = 4
-theme = ExtResource("2_theme")
-text = "Menu"
-tooltip_text = "Open the pause menu (Esc)"
-
-; The objective sits below the bar rather than inside it: it changes every few
-; seconds during a consultation, and a line that rewrites itself inside a bar of
-; static labels reads as a glitch.
 [node name="ObjectivePanel" type="PanelContainer" parent="Root"]
 anchors_preset = 10
 anchor_right = 1.0
 anchor_bottom = 0.0
 offset_left = 420.0
-offset_top = 92.0
+offset_top = 16.0
 offset_right = -420.0
-offset_bottom = 128.0
+offset_bottom = 52.0
 grow_horizontal = 2
 theme = ExtResource("2_theme")
 visible = false
@@ -161,6 +47,32 @@ theme_override_font_sizes/font_size = 15
 theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
 text = ""
 vertical_alignment = 1
+
+[node name="MenuButton" type="Button" parent="Root"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -112.0
+offset_top = 16.0
+offset_right = -24.0
+offset_bottom = 60.0
+text = "Menu"
+custom_minimum_size = Vector2(44, 44)
+theme = ExtResource("2_theme")
+tooltip_text = "Open the pause menu"
+
+[node name="PerspectiveButton" type="Button" parent="Root"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -244.0
+offset_top = 16.0
+offset_right = -124.0
+offset_bottom = 60.0
+text = "3rd person"
+custom_minimum_size = Vector2(100, 44)
+theme = ExtResource("2_theme")
+tooltip_text = "Switch camera perspective"
 
 [node name="ControlsPanel" type="PanelContainer" parent="Root"]
 anchors_preset = 12
@@ -194,5 +106,5 @@ vertical_alignment = 1
 
 [node name="FeedbackBanner" parent="Root" instance=ExtResource("3_banner")]
 
-[connection signal="pressed" from="Root/TopBar/Bar/MenuButton" to="." method="_on_menu_button_pressed"]
-[connection signal="pressed" from="Root/TopBar/Bar/PerspectiveButton" to="." method="_on_perspective_button_pressed"]
+[connection signal="pressed" from="Root/MenuButton" to="." method="_on_menu_button_pressed"]
+[connection signal="pressed" from="Root/PerspectiveButton" to="." method="_on_perspective_button_pressed"]

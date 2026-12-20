@@ -3,906 +3,459 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>PPS — The Practice · Live Visual Preview</title>
+<title>PPS — clinical drawer · UI overlay preview</title>
 <style>
 /* ---------------------------------------------------------------------------
-   Colours are lifted from res://theme/tokens.tres so the browser and Godot
-   agree: primary #0F6B4F, accent #F2C94C, surface #FFFFFF, ink #1F2629.
+   UI OVERLAY ONLY. No 3D, no scene, no game: a dark backdrop and the panels that
+   sit on top of the real room. The point is typography, spacing, borders and
+   button states — the things a screenshot of a game cannot show you cleanly.
+
+   Colours are the Select Pharmacist palette the drawer is built from:
+     glass #0D1117 at 85 %, gold #F5B841, teal #2DD4BF.
    --------------------------------------------------------------------------- */
 :root{
-  --primary:#0F6B4F;
-  --primary-hover:#137A59;
-  --accent:#F2C94C;
-  --gold-key:#C79E3E;
-  --ink:#1F2629;
-  --text:#F0F2ED;
-  --muted:#A8B3AC;
-  --surface:#FFFFFF;
-  --surface-alt:#F8F9FA;
-  --danger:#B53333;
-  --warning:#C9780E;
-  --success:#0F6B4F;
-  --panel:#04231C;
-  --panel-2:#06291F;
-  --scrim:rgba(6,17,14,.72);
-  --stroke:rgba(199,158,62,.55);
-  --radius:12px;
-  --unit:8px;
-  --font:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --glass:rgba(13,17,23,.85);
+  --glass-solid:#0D1117;
+  --gold:#F5B841;
+  --teal:#2DD4BF;
+  --paper:#EFF3F2;
+  --muted:#A3B3BA;
+  --dim:rgba(163,179,186,.72);
+  --warn:#F79E56;
+  --keyline:rgba(245,184,65,.22);
+  --radius:18px;
+  --font:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{height:100%}
 body{
-  margin:0;background:#06120F;color:var(--text);font-family:var(--font);
-  -webkit-font-smoothing:antialiased;overflow:hidden;
+  margin:0;font-family:var(--font);color:var(--paper);overflow:hidden;
+  background:
+    radial-gradient(120% 90% at 50% 0%,#121A22 0%,#0A0E12 55%,#06090C 100%);
 }
-#stage{position:fixed;inset:0;display:block;width:100%;height:100%}
-#vignette{
-  position:fixed;inset:0;pointer-events:none;
-  background:radial-gradient(120% 95% at 50% 42%,transparent 52%,rgba(2,12,9,.55) 100%);
-}
-/* ---------- top bar ---------- */
-.topbar{
-  position:fixed;top:0;left:0;right:0;height:66px;z-index:30;
-  display:flex;align-items:center;gap:18px;padding:0 18px;
-  background:linear-gradient(180deg,rgba(4,24,19,.97),rgba(4,20,16,.88));
-  border-bottom:1px solid var(--stroke);
-  backdrop-filter:blur(8px);
-}
-.brand{display:flex;align-items:baseline;gap:10px;padding-right:16px;border-right:1px solid rgba(255,255,255,.12)}
-.brand b{font-size:17px;letter-spacing:.16em;color:var(--accent);font-weight:800}
-.brand span{font-size:10px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
-.chips{display:flex;align-items:center;gap:14px;min-width:0;flex:1}
-.chip{display:flex;flex-direction:column;gap:2px;min-width:0}
-.chip .k{font-size:9px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
-.chip .v{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chip.title{flex:1;min-width:120px}
-.chip.title .v{font-size:14px;color:var(--text);font-weight:600}
-.chip .v.gold{color:var(--accent)}
-.tb-actions{display:flex;align-items:center;gap:10px}
+/* the room is a suggested darkness, never drawn */
+.backdrop{position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(80% 60% at 30% 60%,rgba(45,212,191,.05),transparent 70%)}
 button{font-family:inherit}
-.btn{
-  min-height:44px;padding:0 16px;border-radius:var(--radius);cursor:pointer;
-  background:rgba(6,32,25,.9);color:var(--text);font-size:13px;font-weight:600;
-  border:1.5px solid rgba(199,158,62,.7);letter-spacing:.02em;
-  transition:background .15s,border-color .15s,color .15s,box-shadow .15s;
+/* ---------------------------------------------------------------- HUD bar */
+.hud{
+  position:fixed;top:14px;left:16px;right:16px;height:52px;z-index:10;
+  display:flex;align-items:center;gap:12px;padding:0 8px 0 16px;
+  background:var(--glass);border:1px solid var(--keyline);border-radius:14px;
+  backdrop-filter:blur(10px);box-shadow:0 10px 30px rgba(0,0,0,.45);
 }
-.btn:hover{background:rgba(13,58,45,.95);border-color:var(--accent);color:var(--accent)}
-.btn:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(242,201,76,.28);color:var(--accent)}
-.btn.primary{background:var(--primary);border-color:var(--primary)}
-.btn.primary:hover{background:var(--primary-hover);border-color:var(--accent);color:#fff}
-.btn.ghost{background:transparent;border-color:rgba(255,255,255,.18);color:var(--muted)}
-.btn.ghost:hover{color:var(--text);border-color:rgba(255,255,255,.4)}
-.btn[disabled]{opacity:.42;cursor:not-allowed;border-color:rgba(255,255,255,.14);color:var(--muted);background:rgba(255,255,255,.04)}
-.cam-chip{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 14px;border-radius:999px;
-  background:rgba(6,32,25,.92);border:1.5px solid rgba(199,158,62,.55);cursor:pointer;color:var(--text);font-size:12.5px}
-.cam-chip:hover{border-color:var(--accent);color:var(--accent)}
-.cam-chip .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px rgba(242,201,76,.9)}
-.cam-chip .hint{font-size:10px;letter-spacing:.14em;color:var(--muted)}
-/* ---------- feedback ---------- */
-.banner{
-  position:fixed;top:82px;left:50%;transform:translate(-50%,-8px);z-index:35;
-  min-width:320px;max-width:min(640px,calc(100% - 40px));
-  padding:13px 18px;border-radius:var(--radius);font-size:13.5px;line-height:1.45;
-  background:rgba(8,32,26,.97);border:1px solid var(--stroke);color:var(--text);
-  opacity:0;pointer-events:none;transition:opacity .22s,transform .22s;
-  box-shadow:0 14px 30px rgba(0,0,0,.45);
+.brand{display:flex;align-items:baseline;gap:9px}
+.brand b{color:var(--gold);font-size:16px;letter-spacing:.16em}
+.brand span{color:var(--muted);font-size:10px;letter-spacing:.2em}
+.spacer{flex:1}
+.pill{
+  display:flex;align-items:center;gap:8px;height:38px;padding:0 14px;border-radius:999px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);
+  color:var(--paper);font-size:12.5px;cursor:pointer;
 }
-.banner.show{opacity:1;transform:translate(-50%,0)}
-.banner .tag{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
-.banner.good{border-color:rgba(15,107,79,.9)}
-.banner.good .tag{color:#6FD3A8}
-.banner.warn{border-color:rgba(201,120,14,.85)}
-.banner.warn .tag{color:#F0A64B}
-.banner.bad{border-color:rgba(181,51,51,.9)}
-.banner.bad .tag{color:#EF7C7C}
-/* ---------- legend ---------- */
-.legend{
-  position:fixed;left:18px;bottom:18px;z-index:25;padding:12px 16px;border-radius:var(--radius);
-  background:rgba(4,26,21,.86);border:1px solid var(--stroke);backdrop-filter:blur(6px);
-  font-size:11.5px;line-height:1.9;color:#DCE4DF;letter-spacing:.02em;max-width:min(560px,calc(100% - 36px));
+.pill:hover{border-color:var(--gold);color:var(--gold)}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px rgba(45,212,191,.9)}
+.pill .hint{font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.menu{
+  height:44px;padding:0 18px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;
+  background:rgba(255,255,255,.045);color:var(--paper);border:1px solid rgba(245,184,65,.5);
 }
-.legend b{color:var(--accent);font-weight:700}
-/* ---------- prompt ---------- */
-.prompt{
-  position:fixed;left:50%;bottom:96px;transform:translate(-50%,10px);z-index:28;
-  display:flex;align-items:center;gap:12px;padding:10px 18px;border-radius:999px;
-  background:rgba(4,26,21,.95);border:1.5px solid var(--accent);color:var(--text);
-  font-size:13.5px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;
-  box-shadow:0 10px 26px rgba(0,0,0,.45);
+.menu:hover{border-color:var(--gold);color:var(--gold);background:rgba(245,184,65,.08)}
+/* keybind pill, bottom */
+.keys{
+  position:fixed;left:16px;bottom:16px;z-index:10;display:flex;gap:10px;align-items:center;
+  padding:11px 16px;border-radius:999px;background:var(--glass);
+  border:1px solid var(--keyline);backdrop-filter:blur(10px);
+  font-size:11.5px;color:var(--dim);box-shadow:0 10px 26px rgba(0,0,0,.45);
 }
-.prompt.show{opacity:1;transform:translate(-50%,0)}
-.prompt kbd{
-  background:var(--accent);color:#141A15;font-family:inherit;font-weight:800;font-size:12px;
-  padding:4px 9px;border-radius:6px;letter-spacing:.04em;
+.keys b{color:var(--gold);font-weight:700}
+/* dev state switch */
+.devbar{position:fixed;top:78px;left:16px;z-index:12;display:flex;gap:8px}
+.dev{
+  height:32px;padding:0 12px;border-radius:8px;font-size:11px;letter-spacing:.06em;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);
+  color:var(--muted);cursor:pointer;
 }
-/* ---------- consultation panel ---------- */
-.panel{
-  position:fixed;top:82px;right:18px;bottom:18px;width:min(420px,calc(100% - 36px));z-index:26;
-  display:flex;flex-direction:column;border-radius:16px;overflow:hidden;
-  background:linear-gradient(180deg,rgba(5,29,24,.985),rgba(4,22,18,.985));
-  border:1px solid var(--stroke);box-shadow:0 24px 60px rgba(0,0,0,.55);
-  transform:translateX(24px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+.dev.on{border-color:var(--teal);color:var(--teal);background:rgba(45,212,191,.1)}
+/* ---------------------------------------------------------------- drawer */
+.drawer{
+  position:fixed;top:82px;right:16px;bottom:16px;width:404px;max-width:calc(100vw - 32px);
+  z-index:11;display:flex;flex-direction:column;border-radius:var(--radius);overflow:hidden;
+  background:var(--glass);backdrop-filter:blur(14px);
+  border:1px solid var(--keyline);border-left:3px solid rgba(245,184,65,.55);
+  box-shadow:-6px 8px 26px rgba(0,0,0,.44);
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .22s;
 }
-.panel.show{transform:none;opacity:1;pointer-events:auto}
-.panel-head{padding:16px 18px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
-.ph-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.ph-name{font-size:16.5px;font-weight:700;letter-spacing:.01em}
-.ph-meta{font-size:11.5px;color:var(--muted);margin-top:3px}
-.ph-close{background:transparent;border:none;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;padding:6px 8px;border-radius:8px}
-.ph-close:hover{color:var(--accent);background:rgba(255,255,255,.06)}
-.steps{display:flex;gap:6px;margin-top:14px}
-.step{flex:1;padding:7px 8px;border-radius:8px;background:rgba(255,255,255,.045);
-  border:1px solid rgba(255,255,255,.06);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
-.step.active{background:rgba(242,201,76,.14);border-color:var(--accent);color:var(--accent);font-weight:700}
-.step.done{color:#7FD8B0;border-color:rgba(15,107,79,.7)}
-.panel-body{flex:1;overflow-y:auto;padding:14px 18px;display:flex;flex-direction:column;gap:12px}
-.panel-body::-webkit-scrollbar{width:8px}
-.panel-body::-webkit-scrollbar-thumb{background:rgba(242,201,76,.28);border-radius:99px}
-.section-label{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-.line{display:flex;flex-direction:column;gap:3px;font-size:13.5px;line-height:1.5}
-.line .who{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.bubble{padding:11px 14px;border-radius:12px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.07)}
-.bubble.patient{border-left:3px solid var(--accent)}
-.bubble.player{border-left:3px solid var(--primary);background:rgba(15,107,79,.14)}
+.drawer.hidden{transform:translateX(24px);opacity:0;pointer-events:none}
+.head{padding:16px 20px 12px;display:flex;align-items:flex-start;gap:10px}
+.titles{flex:1;min-width:0}
+.eyebrow{font-size:10px;letter-spacing:.26em;color:var(--gold)}
+.pname{font-size:22px;line-height:1.25;margin-top:2px;word-break:break-word}
+.close{
+  width:44px;height:44px;flex:0 0 auto;border-radius:12px;cursor:pointer;font-size:18px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(245,184,65,.18);color:var(--dim);
+}
+.close:hover{border-color:var(--gold);color:var(--gold);background:rgba(255,255,255,.1)}
+.hairline{height:1px;background:rgba(245,184,65,.22);margin:0 20px}
+.tabs{display:flex;gap:6px;padding:12px 20px 0}
+.tab{
+  flex:1;height:44px;border-radius:10px;cursor:pointer;font-size:11px;font-weight:600;
+  letter-spacing:.08em;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.12);color:var(--dim);
+  transition:border-color .15s,color .15s,background .15s;
+}
+.tab:hover{border-color:rgba(45,212,191,.55);color:var(--teal)}
+.tab.active{background:rgba(45,212,191,.14);border-color:rgba(45,212,191,.92);color:var(--teal)}
+.body{flex:1;overflow-y:auto;padding:14px 20px 16px;display:flex;flex-direction:column;gap:10px}
+.body::-webkit-scrollbar{width:8px}
+.body::-webkit-scrollbar-thumb{background:rgba(245,184,65,.25);border-radius:99px}
+.section{font-size:10px;letter-spacing:.26em;color:rgba(245,184,65,.85);margin-top:2px}
+.meta{font-size:11px;color:var(--teal)}
+.quote{font-size:13px;line-height:1.55;color:rgba(237,224,189,.92);background:rgba(245,184,65,.05);
+  border-left:2px solid rgba(245,184,65,.45);border-radius:8px;padding:10px 12px}
+.line{font-size:12.5px;line-height:1.5;word-break:break-word}
+.line.you{color:rgba(179,205,224,.86)}
+.line.patient{color:var(--paper)}
+.status{font-size:11px;color:var(--dim);line-height:1.5}
+.hint{font-size:10px;color:rgba(163,179,186,.55);line-height:1.5}
 .qbtn{
-  display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:44px;
-  padding:11px 14px;border-radius:10px;cursor:pointer;font-size:13px;
-  background:rgba(255,255,255,.04);border:1px solid rgba(199,158,62,.35);color:var(--text);
+  width:100%;min-height:44px;text-align:left;padding:10px 14px;border-radius:10px;cursor:pointer;
+  font-size:13px;background:rgba(255,255,255,.035);border:1px solid rgba(245,184,65,.28);
+  color:var(--paper);
 }
-.qbtn:hover{border-color:var(--accent);background:rgba(242,201,76,.08);color:var(--accent)}
-.qbtn[disabled]{opacity:.45;cursor:default;border-color:rgba(255,255,255,.08);color:var(--muted)}
-.qbtn .tick{color:#7FD8B0;font-size:12px}
+.qbtn:hover{border-color:var(--gold);color:var(--gold);background:rgba(245,184,65,.07)}
+.qbtn.asked{opacity:.6}
 .rx{
-  border:1px dashed rgba(242,201,76,.55);border-radius:10px;padding:12px 14px;
-  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;line-height:1.7;color:#EDE6CF;
-  background:rgba(242,201,76,.05);
+  font-size:12px;line-height:1.6;color:rgba(237,224,189,.88);padding:10px 12px;border-radius:10px;
+  border:1px dashed rgba(245,184,65,.42);background:rgba(245,184,65,.04);word-break:break-word;
 }
-.rx b{color:var(--accent);font-weight:700}
-.option{
-  display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px 14px;
-  border-radius:10px;cursor:pointer;background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.1);color:var(--text);min-height:44px;font-size:13px;
+.check{
+  display:flex;align-items:center;gap:11px;min-height:44px;padding:6px 12px;border-radius:10px;
+  cursor:pointer;font-size:13px;color:var(--paper);border:1px solid transparent;
 }
-.option:hover{border-color:var(--accent)}
-.option.sel{border-color:var(--accent);background:rgba(242,201,76,.1)}
-.option .box{width:16px;height:16px;border-radius:4px;border:1.5px solid rgba(255,255,255,.35);flex:0 0 auto;margin-top:2px}
-.option.sel .box{background:var(--accent);border-color:var(--accent)}
-.shelf-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.drug{padding:12px 12px;border-radius:10px;cursor:pointer;text-align:left;font-size:12.5px;line-height:1.4;
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);color:var(--text);min-height:58px}
-.drug small{display:block;color:var(--muted);font-size:10.5px;margin-top:3px}
-.drug:hover{border-color:var(--accent)}
-.drug.sel{border-color:var(--accent);background:rgba(242,201,76,.12)}
-.panel-foot{padding:12px 18px 16px;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:10px}
-.panel-foot .btn{flex:1}
-.hintline{font-size:11.5px;color:var(--muted);line-height:1.5}
-/* ---------- pause ---------- */
-.scrim{
-  position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;align-items:center;justify-content:center;
-  opacity:0;pointer-events:none;transition:opacity .18s;backdrop-filter:blur(3px);
+.check:hover{background:rgba(255,255,255,.04);border-color:rgba(45,212,191,.35)}
+.check .box{
+  width:17px;height:17px;flex:0 0 auto;border-radius:5px;border:1.5px solid rgba(255,255,255,.34);
+  display:grid;place-items:center;font-size:11px;color:#06120F;transition:background .12s,border-color .12s;
 }
-.scrim.show{opacity:1;pointer-events:auto}
-.pause-card{
-  width:min(420px,calc(100% - 40px));padding:26px;border-radius:18px;
-  background:linear-gradient(180deg,rgba(5,31,25,.99),rgba(3,18,15,.99));
-  border:1px solid var(--stroke);box-shadow:0 30px 70px rgba(0,0,0,.6);
+.check.on .box{background:var(--teal);border-color:var(--teal)}
+.check.on .box::after{content:"✓"}
+.score{font-size:11px;line-height:1.5;color:var(--muted);min-height:16px}
+.score.good{color:var(--teal)}
+.score.warn{color:var(--warn)}
+.score.mid{color:var(--gold)}
+.primary{
+  width:100%;height:48px;border-radius:11px;cursor:pointer;font-size:15px;font-weight:600;
+  background:rgba(45,212,191,.12);border:1.5px solid rgba(45,212,191,.75);color:var(--teal);
+  transition:background .15s,border-color .15s;
 }
-.pause-card h2{margin:0 0 4px;font-size:20px;letter-spacing:.02em}
-.pause-card p{margin:0 0 18px;font-size:12.5px;color:var(--muted);line-height:1.6}
-.pause-card .btn{width:100%;margin-bottom:10px}
+.primary:hover:not(:disabled){background:rgba(45,212,191,.2);border-color:var(--teal)}
+.primary:disabled{opacity:.4;cursor:not-allowed;border-color:rgba(255,255,255,.14);color:var(--muted);
+  background:rgba(255,255,255,.04)}
+/* reception state */
+.reception{display:none;flex-direction:column;gap:8px;padding:16px 20px}
+.reception.show{display:flex}
+.count{font-size:40px;color:var(--gold);line-height:1}
+.caption{font-size:13px;color:var(--muted)}
+.detail{font-size:11px;color:var(--dim);line-height:1.5}
+.call{height:44px;border-radius:10px;cursor:pointer;font-size:14px;font-weight:600;
+  background:rgba(255,255,255,.045);border:1px solid rgba(245,184,65,.5);color:var(--paper)}
+.call:hover{border-color:var(--gold);color:var(--gold);background:rgba(245,184,65,.08)}
+.call:disabled{opacity:.5;cursor:not-allowed}
+/* pause */
+.scrim{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;
+  background:rgba(6,9,12,.72);backdrop-filter:blur(3px)}
+.scrim.show{display:flex}
+.card{width:360px;padding:24px;border-radius:18px;background:var(--glass);
+  border:1px solid var(--keyline);box-shadow:0 30px 70px rgba(0,0,0,.6)}
+.card h2{margin:0 0 4px;font-size:19px}
+.card p{margin:0 0 16px;font-size:12px;color:var(--muted)}
+.card button{width:100%;height:44px;margin-bottom:9px;border-radius:10px;cursor:pointer;font-size:13px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(245,184,65,.45);color:var(--paper)}
+.card button:hover{border-color:var(--gold);color:var(--gold)}
 </style>
 </head>
 <body>
-<canvas id="stage"></canvas>
-<div id="vignette"></div>
+<div class="backdrop"></div>
 
-<header class="topbar">
-  <div class="brand"><b>PPS</b><span>The Practice</span></div>
-  <div class="chips">
-    <div class="chip"><span class="k">Mode</span><span class="v gold" id="chipMode">Guided Practice</span></div>
-    <div class="chip"><span class="k">Level</span><span class="v" id="chipLevel">Level 100</span></div>
-    <div class="chip title"><span class="k">Scenario</span><span class="v" id="chipScenario">An adult with a persistent headache</span></div>
-  </div>
-  <div class="tb-actions">
-    <button class="cam-chip" id="camChip" title="Toggle first/third person (V)">
-      <span class="dot"></span><span id="camLabel">3rd Person</span><span class="hint">V</span>
-    </button>
-    <button class="btn" id="menuBtn">Menu · Esc</button>
-  </div>
+<header class="hud">
+  <div class="brand"><b>PPS</b><span>THE PRACTICE</span></div>
+  <div class="spacer"></div>
+  <button class="pill" id="camPill" title="Toggle first/third person (V)">
+    <span class="dot"></span><span id="camLabel">3rd person</span><span class="hint">V</span>
+  </button>
+  <button class="menu" id="menuBtn">Menu</button>
 </header>
 
-<div class="banner" id="banner"><div class="tag" id="bannerTag">INFO</div><div id="bannerText"></div></div>
+<div class="devbar">
+  <button class="dev on" id="devConsult">CONSULTATION</button>
+  <button class="dev" id="devReception">RECEPTION</button>
+</div>
 
-<aside class="panel" id="panel">
-  <div class="panel-head">
-    <div class="ph-top">
-      <div>
-        <div class="ph-name" id="phName">Kwame · 34 y</div>
-        <div class="ph-meta" id="phMeta">Walk-in · OTC consultation</div>
-      </div>
-      <button class="ph-close" id="phClose" aria-label="Close panel">×</button>
+<aside class="drawer" id="drawer">
+  <div class="head">
+    <div class="titles">
+      <div class="eyebrow" id="eyebrow">C O N S U L T A T I O N</div>
+      <div class="pname" id="pname">Kwame</div>
     </div>
-    <div class="steps" id="steps">
-      <div class="step" data-s="0">1 History</div>
-      <div class="step" data-s="1">2 Assess</div>
-      <div class="step" data-s="2">3 Dispense</div>
-    </div>
+    <button class="close" id="closeBtn" aria-label="Close the drawer">×</button>
   </div>
-  <div class="panel-body" id="panelBody"></div>
-  <div class="panel-foot" id="panelFoot"></div>
+  <div class="hairline" id="hairline"></div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="0">COMPLAINT</button>
+    <button class="tab" data-tab="1">HISTORY</button>
+    <button class="tab" data-tab="2">DISPENSE</button>
+  </div>
+
+  <div class="body" id="pageComplaint">
+    <div class="meta" id="pmeta">34 years · male</div>
+    <div class="quote">“Good morning. Sorry, my head is really pounding.”</div>
+    <div class="section">PRESENTING COMPLAINT</div>
+    <div class="status">My head has been pounding since Tuesday and the tablets I have at home are not touching it.</div>
+    <div class="section">WHAT THE CASE IS TEACHING</div>
+    <div class="hint">History-taking completeness: a level-100 tension headache with no red flags. The graded skill here is asking, not diagnosing.</div>
+  </div>
+
+  <div class="body" id="pageHistory" style="display:none">
+    <div id="transcript"></div>
+    <div class="status" id="status">Phase: CONSULTING · Disclosed 2 of 7 facts · Still to cover: 5 questions</div>
+    <div class="section">ASK</div>
+    <div id="questions" style="display:flex;flex-direction:column;gap:4px"></div>
+    <div class="hint">Every question below finishes the case. Typing is optional and only matches the listed questions.</div>
+  </div>
+
+  <div class="body" id="pageDispense" style="display:none">
+    <div class="section">PRESCRIPTION</div>
+    <div class="rx" id="rx">Over-the-counter consultation — no prescription on file. Select what you would dispense from the shelf.</div>
+    <div class="section">MEDICINE</div>
+    <div id="medicines" style="display:flex;flex-direction:column;gap:2px"></div>
+    <div class="section">COUNSELLING</div>
+    <div id="counselling" style="display:flex;flex-direction:column;gap:2px"></div>
+    <div class="score" id="score"></div>
+    <button class="primary" id="dispenseBtn" disabled>Dispense &amp; Counsel</button>
+  </div>
+
+  <div class="reception" id="reception">
+    <div class="count" id="recCount">2</div>
+    <div class="caption" id="recCaption">patients waiting</div>
+    <div class="detail" id="recDetail">Waiting to be seen: 2 patient(s).</div>
+    <button class="call" id="callBtn">Call the next patient</button>
+  </div>
 </aside>
 
-<div class="prompt" id="prompt"><kbd>E</kbd><span id="promptText">Talk to Kwame</span></div>
-
-<div class="legend">
-  <div><b>W A S D</b> Walk · <b>Mouse drag</b> Look · <b>E</b> Use / Talk · <b>V</b> 1st / 3rd person</div>
-  <div><b>C</b> Shoulder · <b>R</b> Reset view · <b>Q</b> Carry · <b>Esc</b> Menu · <b>Click</b> patient or shelf</div>
+<div class="keys">
+  <span><b>E</b> Use / Talk</span><span>·</span><span><b>V</b> 1st / 3rd</span>
+  <span>·</span><span><b>P</b> Patients</span><span>·</span><span><b>Esc</b> Menu</span>
 </div>
 
 <div class="scrim" id="scrim">
-  <div class="pause-card">
+  <div class="card">
     <h2>Paused</h2>
-    <p>DADMUM PHARMACY · <span id="pauseScenario">An adult with a persistent headache</span></p>
-    <button class="btn primary" id="resumeBtn">Resume</button>
-    <button class="btn" id="restartBtn">Restart consultation</button>
-    <button class="btn ghost" id="quitBtn">Back to counter</button>
+    <p>DADMUM PHARMACY · An adult with a persistent headache</p>
+    <button id="resumeBtn">Resume</button>
+    <button id="restartBtn">Restart consultation</button>
   </div>
 </div>
 
 <script>
-/* ===========================================================================
-   PPS live preview — a browser mirror of the Godot play scene.
+/* ---------------------------------------------------------------------------
+   The overlay's own logic, at the same grain as the GDScript: one drawer, three
+   tabs, a medicine picker that refuses to fire without a choice, and a
+   counselling score that is counted, not asserted.
+   --------------------------------------------------------------------------- */
 
-   Two halves, deliberately kept apart:
-     1. a small painter's-algorithm 3D renderer (boxes, flat shading, near-plane
-        clipping) so the room reads as a room without shipping a game engine; and
-     2. the HUD and consultation flow, which is the part being reviewed.
-
-   The clinical wording beside each answer comes from
-   data/scenarios/records/scn_headache_adult.json — same patient, same opening
-   line, same danger signs — so what you approve here is what the Godot build
-   will say.
-   =========================================================================== */
-
-/* ------------------------------ theme / data ----------------------------- */
-const C = {
-  floor:'#B9AF98', floorDark:'#9E9481', wall:'#E8E2D4', wallShade:'#D6CFBE',
-  ceiling:'#F1ECE2', counter:'#7A4E2D', counterTop:'#9A6A3E', counterFace:'#5E3A20',
-  shelf:'#C9BFA6', shelfEdge:'#8C7F63', gold:'#F2C94C', primary:'#0F6B4F',
-  glass:'#9FC6C9', white:'#F4F1E8', door:'#8FA6A0', daylight:'#FFF4D6',
-  patientShirt:'#2E7D6B', patientTrouser:'#2A3440', skin:'#6B4A32', hair:'#241A14',
-  coat:'#F3F0E6', coatTrim:'#0F6B4F', trouser:'#31404C'
-};
-
-const SCENARIO = {
-  title:'An adult with a persistent headache',
-  mode:'Guided Practice', level:'Level 100',
-  patient:{ name:'Kwame', age:34, sex:'male' },
-  opening:'Good morning. Sorry, my head is really pounding.',
-  complaint:'My head has been pounding since Tuesday and the tablets I have at home are not touching it.',
-  danger:['Worst headache of his life, starting suddenly','Fever with a stiff neck','Weakness, numbness or confusion']
-};
-
-/* Question ladder: the four history steps the level-100 case scores, then the
-   danger-sign screen that decides treat-or-refer. */
 const QUESTIONS = [
-  {id:'q_greet',   label:'Greet the patient',            reply:'Morning. Sorry, my head is really pounding.'},
-  {id:'q_open',    label:'Ask what brought them in',     reply:'My head has been pounding since Tuesday and the tablets I have at home are not touching it.'},
-  {id:'q_duration',label:'Ask how long it has lasted',   reply:'Since Tuesday. That is four days now.'},
-  {id:'q_severity',label:'Ask how bad it is',            reply:'A seven out of ten. Worse when I bend down.'},
-  {id:'q_medication',label:'Ask what they have taken',   reply:'Paracetamol. Two this morning, and two last night.'},
-  {id:'q_danger',  label:'Screen for danger signs',      reply:'No fever, no stiff neck, no weakness. It is just there, all day.'}
+  { id:'q_greet',    label:'Greet the patient',          reply:'Morning. Sorry, my head is really pounding.' },
+  { id:'q_open',     label:'Ask what brought them in',   reply:'My head has been pounding since Tuesday and the tablets I have at home are not touching it.' },
+  { id:'q_duration', label:'Ask how long it has lasted', reply:'Since Tuesday. That is four days now.' },
+  { id:'q_severity', label:'Ask how bad it is',          reply:'A seven out of ten. Worse when I bend down.' },
+  { id:'q_medication', label:'Ask what they have taken', reply:'Paracetamol. Two this morning, and two last night.' },
 ];
 
-/* Shelf matrix. Paracetamol is the medicine the data files ship; the rest are
-   illustrative so the shelf looks like a pharmacy. */
-const SHELF = [
-  {id:'para', name:'Paracetamol', dose:'500 mg tablet', note:'Analgesic · max 4 g/day in adults', correct:true,
-   why:'Right choice: simple analgesia he has not exceeded, with a stated maximum daily dose.'},
-  {id:'ors',  name:'Oral rehydration salts', dose:'20.5 g sachet', note:'Rehydration · not indicated here',
-   why:'Not indicated: no diarrhoea or dehydration in this history.'},
-  {id:'ibu',  name:'Ibuprofen', dose:'200 mg tablet', note:'NSAID · caution in gastritis',
-   why:'Reasonable alternative, but nothing in the history rules out gastric upset — paracetamol is the safer first line.'},
-  {id:'amox', name:'Amoxicillin', dose:'500 mg capsule', note:'Antibiotic · prescription only', unsafe:true,
-   why:'Unsafe: an antibiotic for a tension-type headache, with no prescription and no bacterial indication.'}
+/* Mirrors data/medicines/records: what the catalogue can actually supply. */
+const CATALOGUE = [
+  { id:'paracetamol_500_tablet', name:'Paracetamol · 500 mg tablet', stock:24 },
+  { id:'oral_rehydration_salts_sachet', name:'Oral rehydration salts · 20.5 g sachet', stock:6 },
+  { id:'demo_placeholder_tablet', name:'Demonstration tablet · 100 mg', stock:0 },
 ];
 
-/* ------------------------------- 3D engine ------------------------------- */
-const canvas = document.getElementById('stage');
-const ctx = canvas.getContext('2d');
-let W = 0, H = 0, DPR = 1;
-
-function resize(){
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
-  W = canvas.clientWidth; H = canvas.clientHeight;
-  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
-  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-}
-window.addEventListener('resize', resize);
-
-const v3 = {
-  sub:(a,b)=>({x:a.x-b.x,y:a.y-b.y,z:a.z-b.z}),
-  dot:(a,b)=>a.x*b.x+a.y*b.y+a.z*b.z,
-  cross:(a,b)=>({x:a.y*b.z-a.z*b.y, y:a.z*b.x-a.x*b.z, z:a.x*b.y-a.y*b.x}),
-  nrm:a=>{const l=Math.hypot(a.x,a.y,a.z)||1;return{x:a.x/l,y:a.y/l,z:a.z/l};}
-};
-
-const cam = {x:0,y:1.72,z:3.5,yaw:0,pitch:-0.06,fov:68,third:true,shoulder:0};
-let basis = {r:{x:1,y:0,z:0},u:{x:0,y:1,z:0},f:{x:0,y:0,z:-1}};
-const NEAR = 0.12;
-
-function buildBasis(){
-  const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
-  const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
-  basis.f = {x: sy * cp, y: sp, z: -cy * cp};
-  basis.r = {x: cy, y: 0, z: sy};
-  basis.u = v3.cross(basis.r, basis.f);
-}
-/* world → camera space. depth = distance along the view axis, +ve in front. */
-function toCam(p){
-  const v = {x:p.x-cam.x, y:p.y-cam.y, z:p.z-cam.z};
-  return {x:v3.dot(v,basis.r), y:v3.dot(v,basis.u), z:v3.dot(v,basis.f)};
-}
-function focal(){ return (H * 0.5) / Math.tan((cam.fov * Math.PI/180) / 2); }
-function project(c){
-  const f = focal();
-  return {x: W*0.5 + c.x * (f / c.z), y: H*0.5 - c.y * (f / c.z)};
-}
-
-/* Boxes. `y` is the bottom, so a box sits on the floor at y = 0. */
-const world = [];
-function box(x,y,z,sx,sy,sz,color,tag){
-  world.push({c:{x:x,y:y+sy/2,z:z}, s:{x:sx,y:sy,z:sz}, color, tag:tag||''});
-}
-const FACE_DEFS = [
-  {n:{x:0,y:0,z:1},  i:[4,5,6,7]},   // +Z (front)
-  {n:{x:0,y:0,z:-1}, i:[1,0,3,2]},   // -Z (back)
-  {n:{x:1,y:0,z:0},  i:[5,1,2,6]},   // +X (right)
-  {n:{x:-1,y:0,z:0}, i:[0,4,7,3]},   // -X (left)
-  {n:{x:0,y:1,z:0},  i:[7,6,2,3]},   // +Y (top)
-  {n:{x:0,y:-1,z:0}, i:[0,1,5,4]}    // -Y (bottom)
+const COUNSELLING = [
+  'Dose and frequency stated',
+  'Maximum daily dose stated',
+  'A side effect or warning mentioned',
+  'When to come back stated',
 ];
-const LIGHT = v3.nrm({x:-0.45,y:0.86,z:0.27});
 
-function shade(hex, k){
-  const n = parseInt(hex.slice(1),16);
-  const r = Math.min(255, ((n>>16)&255) * k) | 0;
-  const g = Math.min(255, ((n>>8)&255) * k) | 0;
-  const b = Math.min(255, (n&255) * k) | 0;
-  return `rgb(${r},${g},${b})`;
-}
-
-/* Sutherland–Hodgman against the near plane, in camera space. */
-function clipNear(poly){
-  const out = [];
-  for (let i=0;i<poly.length;i++){
-    const a = poly[i], b = poly[(i+1)%poly.length];
-    const ain = a.z >= NEAR, bin = b.z >= NEAR;
-    if (ain) out.push(a);
-    if (ain !== bin){
-      const t = (NEAR - a.z) / (b.z - a.z);
-      out.push({x:a.x+(b.x-a.x)*t, y:a.y+(b.y-a.y)*t, z:NEAR});
-    }
-  }
-  return out;
-}
-
-function renderWorld(){
-  const faces = [];
-  for (const b of world){
-    const hx=b.s.x/2, hy=b.s.y/2, hz=b.s.z/2;
-    const v = [
-      {x:b.c.x-hx, y:b.c.y-hy, z:b.c.z-hz}, {x:b.c.x+hx, y:b.c.y-hy, z:b.c.z-hz},
-      {x:b.c.x+hx, y:b.c.y+hy, z:b.c.z-hz}, {x:b.c.x-hx, y:b.c.y+hy, z:b.c.z-hz},
-      {x:b.c.x-hx, y:b.c.y-hy, z:b.c.z+hz}, {x:b.c.x+hx, y:b.c.y-hy, z:b.c.z+hz},
-      {x:b.c.x+hx, y:b.c.y+hy, z:b.c.z+hz}, {x:b.c.x-hx, y:b.c.y+hy, z:b.c.z+hz}
-    ].map(toCam);
-    for (const fd of FACE_DEFS){
-      const wc = {x:b.c.x + fd.n.x*hx, y:b.c.y + fd.n.y*hy, z:b.c.z + fd.n.z*hz};
-      const toEye = v3.sub(cam, wc);
-      if (v3.dot(fd.n, toEye) <= 0) continue;               // backface
-      const poly = clipNear(fd.i.map(i=>v[i]));
-      if (poly.length < 3) continue;
-      let depth = 0;
-      for (const p of poly) depth += p.z;
-      depth /= poly.length;
-      const k = 0.58 + 0.42 * Math.max(0, v3.dot(fd.n, LIGHT));
-      faces.push({poly, depth, color: shade(b.color, k), tag:b.tag});
-    }
-  }
-  faces.sort((a,b)=>b.depth-a.depth);
-  for (const f of faces){
-    ctx.beginPath();
-    for (let i=0;i<f.poly.length;i++){
-      const p = project(f.poly[i]);
-      i ? ctx.lineTo(p.x,p.y) : ctx.moveTo(p.x,p.y);
-    }
-    ctx.closePath();
-    ctx.fillStyle = f.color;
-    ctx.fill();
-    ctx.strokeStyle = f.color;            // hairline: hides seam gaps between boxes
-    ctx.lineWidth = 1;
-    ctx.stroke();
-  }
-  return faces;
-}
-
-/* ------------------------------- the room -------------------------------- */
-function buildRoom(){
-  world.length = 0;
-  // shell
-  box(0,-0.1,-0.9, 10.4,0.1,9.6, C.floor);            // floor
-  box(0,3.05,-0.9, 10.4,0.12,9.6, C.ceiling);         // ceiling
-  box(0,0,-5.62, 10.4,3.05,0.12, C.wall);             // back wall
-  box(-5.12,0,-0.9, 0.12,3.05,9.6, C.wallShade);      // left wall
-  box(5.12,0,-0.9, 0.12,3.05,9.6, C.wallShade);       // right wall
-  box(0,0,3.86, 10.4,3.05,0.12, C.wall);              // front wall (behind camera)
-
-  // doorway, back-right: a bright recess so the entr'acte reads as outside
-  box(3.1,0,-5.5, 1.5,2.55,0.14, C.door);
-  box(3.1,0.02,-5.47, 1.32,2.45,0.05, C.daylight, 'door');
-  box(2.32,0,-5.44, 0.1,2.62,0.22, C.counterFace);
-  box(3.88,0,-5.44, 0.1,2.62,0.22, C.counterFace);
-
-  // ceiling light strips
-  for (const z of [-3.6,-0.9,1.8]) box(0,2.98,z, 3.2,0.08,0.5, '#FFFDF2');
-
-  // the counter: work top, front face, and a raised dispensing section
-  box(0,0,-1.28, 5.0,1.02,1.05, C.counterFace);
-  box(0,1.02,-1.28, 5.16,0.09,1.16, C.counterTop);
-  box(0,0,-1.86, 4.4,0.9,0.28, C.counterFace);        // back shelving under counter
-  // till + till roll
-  box(-1.95,1.11,-1.3, 0.9,0.5,0.62, '#2B333A');
-  box(-1.95,1.61,-1.3, 0.86,0.06,0.2, '#3A464F');
-  // dispensing tray + mortar on the work top
-  box(0.55,1.11,-1.22, 1.1,0.16,0.72, C.white);
-  box(1.55,1.11,-1.35, 0.34,0.3,0.34, C.gold);
-  box(-0.5,1.11,-1.5, 0.5,0.26,0.3, '#D8D2C2');
-
-  // left wall: medicine shelving, four rows of stock
-  for (let i=0;i<4;i++){
-    const y = 0.55 + i*0.62;
-    box(-4.62,y-0.42,-1.0, 0.72,0.06,5.2, C.shelf);
-    box(-4.28,y-0.42,-1.0, 0.06,0.06,5.2, C.shelfEdge);
-    for (let k=0;k<11;k++){
-      const z = -3.3 + k*0.46;
-      const palette = ['#2E7D6B','#C9780E','#E4DFD0','#B53333','#3E6E9E','#7B5EA7'];
-      box(-4.5, y-0.36 + (k%2)*0.05, z, 0.34, 0.3 + (k%3)*0.05, 0.3,
-          palette[(k+i)%palette.length]);
-    }
-  }
-
-  // right wall: tall glass cabinet + fridge, so the room is not symmetric
-  box(4.6,0,-2.9, 0.8,2.2,1.5, C.glass, 'glass');
-  for (let i=0;i<3;i++) box(4.6,0.5+i*0.6,-2.9, 0.86,0.06,1.5, C.white);
-  box(4.55,0,0.55, 0.8,1.75,0.95, C.white);           // fridge
-  box(4.55,0.9,1.03, 0.7,0.5,0.04, '#CFE3E6');
-  // waiting bench
-  box(3.7,0,2.5, 1.9,0.44,0.6, '#6B5540');
-  box(3.7,0.44,2.5, 1.9,0.1,0.62, '#8A6E52');
-
-  // signage on the back wall: a gold band and two notice cards
-  box(0,2.28,-5.54, 3.4,0.34,0.04, C.primary);
-  box(-3.6,1.35,-5.54, 1.5,0.9,0.04, C.white);
-  box(-3.6,1.5,-5.53, 1.1,0.08,0.03, C.gold);
-  box(-3.6,1.72,-5.53, 1.1,0.08,0.03, C.wallShade);
-
-  // the shelves you can click: a low display unit at the counter's left end
-  box(-3.55,0,-1.28, 1.1,1.32,1.02, C.shelf);
-  for (let i=0;i<3;i++){
-    box(-3.55,0.34+i*0.34,-1.12, 0.92,0.06,0.7, C.shelfEdge);
-    for (let j=0;j<3;j++){
-      const cols = ['#2E7D6B','#C9780E','#B53333','#3E6E9E','#E4DFD0'];
-      box(-3.8 + j*0.25, 0.4+i*0.34, -1.12, 0.16, 0.24, 0.5, cols[(i+j)%cols.length]);
-    }
-  }
-}
-
-/* the pharmacist: a body, built from boxes so it matches the room's language */
-function character(p, palette, threeD){
-  const {shirt, trouser, skin, hair} = palette;
-  box(p.x, 0, p.z, 0.42, 0.86, 0.3, trouser);          // legs
-  box(p.x, 0.86, p.z, 0.5, 0.66, 0.32, shirt);         // torso
-  box(p.x, 1.52, p.z, 0.26, 0.3, 0.26, skin);          // neck + head
-  box(p.x, 1.79, p.z, 0.28, 0.1, 0.28, hair);
-  if (threeD){                                         // arms, only when seen from outside
-    box(p.x-0.33, 0.9, p.z, 0.12, 0.6, 0.16, shirt);
-    box(p.x+0.33, 0.9, p.z, 0.12, 0.6, 0.16, shirt);
-  }
-}
-
-/* -------------------------------- state ---------------------------------- */
 const state = {
-  phase:'idle',                 // idle | history | assess | dispense | done
-  asked:new Set(),
-  drug:null,
-  paused:false,
-  panelOpen:false,
-  carrying:'',
-  patient:{x:3.35, z:-4.6, tx:0.55, tz:-2.35, walking:true, facing:0},
-  player:{x:0, z:0.15}
+  tab: 0,
+  medicine: '',
+  counsel: new Set(),
+  asked: new Set(),
+  third: true,
+  paused: false,
+  open: true,
+  reception: false,
 };
-const keys = new Set();
 
-/* -------------------------------- HUD ------------------------------------ */
 const $ = id => document.getElementById(id);
-const el = {
-  mode:$('chipMode'), level:$('chipLevel'), scenario:$('chipScenario'),
-  camLabel:$('camLabel'), camChip:$('camChip'),
-  banner:$('banner'), bannerTag:$('bannerTag'), bannerText:$('bannerText'),
-  panel:$('panel'), phName:$('phName'), phMeta:$('phMeta'),
-  steps:$('steps'), body:$('panelBody'), foot:$('panelFoot'),
-  prompt:$('prompt'), promptText:$('promptText'),
-  scrim:$('scrim')
+const els = {
+  drawer: $('drawer'), tabs: $('tabs'), eyebrow: $('eyebrow'), pname: $('pname'),
+  pageComplaint: $('pageComplaint'), pageHistory: $('pageHistory'), pageDispense: $('pageDispense'),
+  reception: $('reception'), score: $('score'), dispense: $('dispenseBtn'),
+  camLabel: $('camLabel'), scrim: $('scrim'), transcript: $('transcript'),
+  questions: $('questions'), medicines: $('medicines'), counselling: $('counselling'),
 };
 
-let bannerTimer = 0;
-function feedback(text, kind='info'){
-  const map = {info:'', good:'good', warn:'warn', bad:'bad'};
-  el.banner.className = 'banner show ' + (map[kind] || '');
-  el.bannerTag.textContent = ({info:'COUNTER NOTE', good:'GOOD PRACTICE', warn:'CHECK THIS', bad:'UNSAFE'})[kind] || 'NOTE';
-  el.bannerText.textContent = text;
-  clearTimeout(bannerTimer);
-  bannerTimer = setTimeout(()=> el.banner.classList.remove('show'), 5200);
+function selectTab(index){
+  state.tab = index;
+  [...els.tabs.querySelectorAll('.tab')].forEach((t, i) => t.classList.toggle('active', i === index));
+  els.pageComplaint.style.display = index === 0 ? 'flex' : 'none';
+  els.pageHistory.style.display = index === 1 ? 'flex' : 'none';
+  els.pageDispense.style.display = index === 2 ? 'flex' : 'none';
 }
 
-function setCameraLabel(){
-  el.camLabel.textContent = cam.third ? '3rd Person' : '1st Person';
+function openDrawer(){
+  state.open = true;
+  state.reception = false;
+  els.drawer.classList.remove('hidden');
+  els.reception.classList.remove('show');
+  [els.tabs, els.pageComplaint].forEach(el => el.style.display = '');
+  selectTab(state.tab);
 }
 
-/* ------------------------------ panel build ------------------------------- */
-function setPhase(p){
-  state.phase = p;
-  [...el.steps.children].forEach((s,i)=>{
-    const idx = {history:0, assess:1, dispense:2, done:2}[p] ?? -1;
-    s.classList.toggle('active', i === idx);
-    s.classList.toggle('done', i < idx);
+function showReception(){
+  state.open = true;
+  state.reception = true;
+  els.drawer.classList.remove('hidden');
+  els.tabs.style.display = 'none';
+  els.pageComplaint.style.display = 'none';
+  els.pageHistory.style.display = 'none';
+  els.pageDispense.style.display = 'none';
+  els.reception.classList.add('show');
+  els.eyebrow.textContent = 'R E C E P T I O N';
+  els.pname.textContent = 'Waiting room';
+}
+
+function buildQuestions(){
+  els.questions.innerHTML = '';
+  QUESTIONS.forEach(q => {
+    const b = document.createElement('button');
+    b.className = 'qbtn' + (state.asked.has(q.id) ? ' asked' : '');
+    b.textContent = (state.asked.has(q.id) ? '✓  ' : '') + q.label;
+    b.onclick = () => ask(q);
+    els.questions.appendChild(b);
   });
-  renderPanel();
-}
-
-function openPanel(){ state.panelOpen = true; el.panel.classList.add('show'); renderPanel(); }
-function closePanel(){ state.panelOpen = false; el.panel.classList.remove('show'); }
-
-function bubble(who, text, cls){
-  return `<div class="line"><span class="who">${who}</span><div class="bubble ${cls}">${text}</div></div>`;
-}
-
-function renderPanel(){
-  el.phName.textContent = `${SCENARIO.patient.name} · ${SCENARIO.patient.age} y · ${SCENARIO.patient.sex}`;
-  const body = el.body, foot = el.foot;
-  body.innerHTML = ''; foot.innerHTML = '';
-
-  if (state.phase === 'idle' || state.phase === 'history'){
-    body.innerHTML = `<div class="section-label">Transcript</div>` +
-      bubble('Patient', SCENARIO.opening, 'patient') +
-      (state.asked.size ? '' : `<div class="hintline">Start with a greeting. Ask the questions a pharmacist would ask before recommending anything.</div>`) +
-      `<div id="transcript"></div>` +
-      `<div class="section-label" style="margin-top:4px">Ask</div>`;
-
-    QUESTIONS.forEach(q=>{
-      const b = document.createElement('button');
-      b.className = 'qbtn';
-      const done = state.asked.has(q.id);
-      b.disabled = done;
-      b.innerHTML = `<span class="tick">${done ? '✓' : '›'}</span><span>${q.label}</span>`;
-      b.onclick = ()=> ask(q);
-      body.appendChild(b);
-    });
-
-    const asked = state.asked.size;
-    foot.innerHTML = `<button class="btn primary" id="toAssess">Assess the patient</button>`;
-    const assess = foot.querySelector('#toAssess');
-    assess.disabled = asked < 3;
-    assess.title = asked < 3 ? 'Ask at least three questions first' : 'Move on to the assessment';
-    assess.onclick = ()=>{
-      if (asked < 3) return;
-      setPhase('assess');
-      feedback('History taken. Decide whether this belongs at the counter or needs referral.', 'info');
-    };
-    if (asked < 3) foot.insertAdjacentHTML('beforeend',
-      `<div class="hintline" style="align-self:center">${3-asked} more question${3-asked===1?'':'s'}</div>`);
-    renderTranscript();
-    return;
-  }
-
-  if (state.phase === 'assess'){
-    body.innerHTML = `<div class="section-label">What the history says</div>` +
-      `<div class="rx">Complaint: <b>headache, 4 days</b><br>Severity: <b>7/10</b>, worse on bending<br>Already taken: <b>paracetamol 4 × 500 mg today</b><br>Danger signs: <b>none reported</b></div>` +
-      `<div class="section-label">Your decision</div>`;
-    const opts = [
-      {id:'treat', text:'Treat at the counter — simple analgesia and self-care advice'},
-      {id:'refer', text:'Refer to a prescriber — this needs a clinician today'}
-    ];
-    opts.forEach(o=>{
-      const b = document.createElement('button');
-      b.className = 'option' + (state.decision === o.id ? ' sel' : '');
-      b.innerHTML = `<span class="box"></span><span>${o.text}</span>`;
-      b.onclick = ()=>{
-        state.decision = o.id;
-        if (o.id === 'treat'){
-          setPhase('dispense');
-          feedback('Correct: no red flags in this history, so this is a counter case. Pick the medicine.', 'good');
-        } else {
-          renderPanel();
-          feedback('Referral is defensible but not required here — there are no danger signs, and referring every headache teaches the wrong reflex.', 'warn');
-        }
-      };
-      body.appendChild(b);
-    });
-    foot.innerHTML = `<button class="btn ghost" id="backToHistory">Back to history</button>`;
-    foot.querySelector('#backToHistory').onclick = ()=> setPhase('history');
-    return;
-  }
-
-  if (state.phase === 'dispense'){
-    body.innerHTML = `<div class="section-label">Shelf · pick one</div><div class="shelf-grid" id="grid"></div>` +
-      `<div class="section-label" style="margin-top:4px">Counselling</div>` +
-      `<div class="hintline" id="counsel">Select a medicine to see what you would tell the patient.</div>`;
-    const grid = body.querySelector('#grid');
-    SHELF.forEach(d=>{
-      const b = document.createElement('button');
-      b.className = 'drug' + (state.drug === d.id ? ' sel' : '');
-      b.innerHTML = `${d.name}<small>${d.dose}<br>${d.note}</small>`;
-      b.onclick = ()=>{
-        state.drug = d.id;
-        renderPanel();
-        const counsel = document.getElementById('counsel');
-        if (counsel) counsel.innerHTML = `<b style="color:#F2C94C">${d.name}</b> — ${d.why}`;
-      };
-      grid.appendChild(b);
-    });
-    foot.innerHTML = `<button class="btn primary" id="dispense">Dispense</button>`;
-    const disp = foot.querySelector('#dispense');
-    disp.disabled = !state.drug;
-    disp.onclick = ()=>{
-      const d = SHELF.find(x=>x.id === state.drug);
-      if (!d) return;
-      state.phase = 'done';
-      state.carrying = d.name;
-      setPhase('done');
-      if (d.unsafe) feedback(d.why, 'bad');
-      else if (d.correct) feedback(d.why + ' Say the maximum daily dose out loud.', 'good');
-      else feedback(d.why, 'warn');
-    };
-    if (state.drug){
-      const d = SHELF.find(x=>x.id === state.drug);
-      const counsel = document.getElementById('counsel');
-      if (counsel) counsel.innerHTML = `<b style="color:#F2C94C">${d.name}</b> — ${d.why}`;
-    }
-    return;
-  }
-
-  if (state.phase === 'done'){
-    const d = SHELF.find(x=>x.id === state.drug) || SHELF[0];
-    const kind = d.unsafe ? 'bad' : (d.correct ? 'good' : 'warn');
-    body.innerHTML = `<div class="section-label">Outcome</div>` +
-      bubble('Pharmacist', `Here is ${d.name.toLowerCase()}, ${d.dose}. Take it as I have written on the pack, and come back if it is not settling.`, 'player') +
-      `<div class="rx">${d.why}</div>` +
-      `<div class="section-label">What good practice adds</div>` +
-      `<div class="hintline">Advise simple analgesia with a clear maximum daily dose · self-care advice on sleep and hydration · review if it worsens or new symptoms appear.</div>`;
-    foot.innerHTML = `<button class="btn" id="restart">Run it again</button><button class="btn ghost" id="closeDone">Back to the counter</button>`;
-    foot.querySelector('#restart').onclick = resetScenario;
-    foot.querySelector('#closeDone').onclick = ()=>{ closePanel(); feedback(`Carrying: ${state.carrying}`, 'info'); };
-    return;
-  }
-}
-
-function renderTranscript(){
-  const asked = [...state.asked];
-  const holder = el.body.querySelector('#transcript');
-  if (!holder) return;
-  holder.innerHTML = asked.map(id=>{
-    const q = QUESTIONS.find(x=>x.id === id);
-    return bubble('You', q.label, 'player') + bubble('Patient', q.reply, 'patient');
-  }).join('');
 }
 
 function ask(q){
   if (state.asked.has(q.id)) return;
   state.asked.add(q.id);
-  state.phase = 'history';
-  renderPanel();
-  const holder = el.body.querySelector('#transcript');
-  if (holder) holder.scrollIntoView({block:'nearest'});
+  const you = document.createElement('div');
+  you.className = 'line you';
+  you.textContent = 'You: ' + q.label;
+  const them = document.createElement('div');
+  them.className = 'line patient';
+  them.textContent = 'Kwame: ' + q.reply;
+  els.transcript.appendChild(you);
+  els.transcript.appendChild(them);
+  $('status').textContent =
+    `Phase: CONSULTING · Disclosed ${Math.min(2 + state.asked.size, 7)} of 7 facts · ` +
+    `${state.asked.size >= 3 ? 'All required information has been covered.' : 'Still to cover: ' + (3 - state.asked.size) + ' question(s)'}`;
+  buildQuestions();
 }
 
-/* ------------------------------ interaction ------------------------------- */
-function distToPatient(){
-  return Math.hypot(state.player.x - state.patient.x, state.player.z - state.patient.z);
+function buildMedicines(){
+  els.medicines.innerHTML = '';
+  CATALOGUE.forEach(item => {
+    const row = document.createElement('label');
+    row.className = 'check' + (state.medicine === item.id ? ' on' : '');
+    row.innerHTML = `<span class="box"></span><span>${item.name}</span>`;
+    row.onclick = (e) => {
+      e.preventDefault();
+      state.medicine = state.medicine === item.id ? '' : item.id;
+      buildMedicines();
+      els.dispense.disabled = state.medicine === '';
+      if (state.medicine){
+        els.score.className = 'score';
+        els.score.textContent = item.stock > 0
+          ? `${item.stock} in stock.`
+          : 'Out of stock — the shelf cannot supply this.';
+      } else {
+        els.score.textContent = '';
+      }
+    };
+    els.medicines.appendChild(row);
+  });
 }
-function canTalk(){ return !state.patient.walking && distToPatient() < 3.0; }
 
-function interact(){
-  if (state.paused) return;
-  if (state.panelOpen && state.phase !== 'idle'){ closePanel(); return; }
-  if (!state.patient.walking && canTalk()){
-    openPanel();
-    if (state.phase === 'idle') setPhase('history');
-  } else if (state.patient.walking){
-    feedback('Kwame is still walking in — give him a second.', 'info');
-  } else {
-    feedback('Walk up to the counter, then press E.', 'info');
+function buildCounselling(){
+  els.counselling.innerHTML = '';
+  COUNSELLING.forEach((point, i) => {
+    const row = document.createElement('label');
+    row.className = 'check' + (state.counsel.has(i) ? ' on' : '');
+    row.innerHTML = `<span class="box"></span><span>${point}</span>`;
+    row.onclick = (e) => {
+      e.preventDefault();
+      state.counsel.has(i) ? state.counsel.delete(i) : state.counsel.add(i);
+      buildCounselling();
+    };
+    els.counselling.appendChild(row);
+  });
+}
+
+function dispense(){
+  if (!state.medicine) return;
+  const item = CATALOGUE.find(m => m.id === state.medicine);
+  if (!item || item.stock <= 0){
+    els.score.className = 'score warn';
+    els.score.textContent = 'Out of stock — nothing to dispense. Check the shelf.';
+    return;
   }
+  const ticked = state.counsel.size;
+  const total = COUNSELLING.length;
+  const percent = Math.round(100 * ticked / total);
+  els.score.className = 'score ' + (ticked === 0 ? 'warn' : percent >= 75 ? 'good' : 'mid');
+  els.score.textContent = `Dispensed ${item.name}  ·  counselling ${ticked} of ${total} (${percent}%)  ·  ` +
+    (ticked === 0 ? 'Nothing was said about how to take it.'
+      : percent >= 75 ? 'Ready to hand over.' : 'Say the rest before it leaves the counter.');
 }
 
-function toggleCamera(){
-  cam.third = !cam.third;
-  setCameraLabel();
-  feedback(cam.third ? 'Third person: you see the pharmacist and the room.' : 'First person: you are the pharmacist.', 'info');
-}
-
-function resetScenario(){
-  state.phase = 'idle'; state.asked.clear(); state.drug = null; state.decision = null;
-  state.carrying = '';
-  state.patient.x = 3.35; state.patient.z = -4.6; state.patient.walking = true;
-  state.player.x = 0; state.player.z = 0.15;
-  closePanel(); setPhase('history'); closePanel();
-  feedback('Scenario restarted.', 'info');
-}
-
-/* clicks: patient, door, shelf unit */
-function screenOf(p){
-  buildBasis();
-  const c = toCam(p);
-  if (c.z < NEAR) return null;
-  return project(c);
-}
-canvas.addEventListener('pointerdown', e=>{
-  if (e.button !== 0) return;
-  const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
-  const pt = screenOf({x:state.patient.x, y:1.0, z:state.patient.z});
-  if (pt && Math.hypot(pt.x-mx, pt.y-my) < 110){ interact(); return; }
-  const shelf = screenOf({x:-3.55, y:0.9, z:-1.28});
-  if (shelf && Math.hypot(shelf.x-mx, shelf.y-my) < 150){
-    if (!state.panelOpen) openPanel();
-    if (state.phase === 'idle') setPhase('dispense');
-    else if (state.phase === 'history' || state.phase === 'assess') setPhase('dispense');
-    feedback('Shelf opened. Paracetamol is where the data says it is.', 'info');
-  }
+/* ---- wiring ---- */
+[...els.tabs.querySelectorAll('.tab')].forEach(tab => {
+  tab.onclick = () => selectTab(Number(tab.dataset.tab));
 });
+$('dispenseBtn').onclick = dispense;
+$('closeBtn').onclick = () => { if (state.reception){ showReception(); return; } els.drawer.classList.add('hidden'); state.open = false; };
+$('camPill').onclick = () => {
+  state.third = !state.third;
+  els.camLabel.textContent = state.third ? '3rd person' : '1st person';
+};
+$('menuBtn').onclick = () => { state.paused = !state.paused; els.scrim.classList.toggle('show', state.paused); };
+$('resumeBtn').onclick = () => { state.paused = false; els.scrim.classList.remove('show'); };
+$('restartBtn').onclick = () => {
+  state.paused = false; els.scrim.classList.remove('show');
+  state.asked.clear(); state.counsel.clear(); state.medicine = '';
+  els.transcript.innerHTML = ''; els.score.textContent = '';
+  els.dispense.disabled = true;
+  buildQuestions(); buildMedicines(); buildCounselling();
+  openDrawer(); selectTab(0);
+};
+$('devConsult').onclick = () => { openDrawer(); $('devConsult').classList.add('on'); $('devReception').classList.remove('on'); };
+$('devReception').onclick = () => { showReception(); $('devReception').classList.add('on'); $('devConsult').classList.remove('on'); };
+$('callBtn').onclick = () => { openDrawer(); $('devConsult').classList.add('on'); $('devReception').classList.remove('on'); };
 
-/* mouse look */
-let dragging = false, lastX = 0, lastY = 0;
-canvas.addEventListener('pointerdown', e=>{ dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointerup', e=>{ dragging = false; try{canvas.releasePointerCapture(e.pointerId);}catch(_){} });
-canvas.addEventListener('pointermove', e=>{
-  if (!dragging) return;
-  cam.yaw   -= (e.clientX - lastX) * 0.0032;
-  cam.pitch -= (e.clientY - lastY) * 0.0026;
-  cam.pitch = Math.max(-0.55, Math.min(0.38, cam.pitch));
-  lastX = e.clientX; lastY = e.clientY;
-});
-
-window.addEventListener('keydown', e=>{
+window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if (['w','a','s','d','e','v','c','r','q','escape'].includes(k)) e.preventDefault();
-  if (e.repeat) { keys.add(k); return; }
-  keys.add(k);
-  if (k === 'escape'){ togglePause(); return; }
-  if (k === 'e'){ interact(); return; }
-  if (k === 'v'){ toggleCamera(); return; }
-  if (k === 'c'){ cam.shoulder = cam.shoulder ? 0 : 0.9; feedback(cam.shoulder ? 'Shoulder camera on the right.' : 'Centred camera.', 'info'); return; }
-  if (k === 'r'){ cam.yaw = 0; cam.pitch = -0.06; cam.shoulder = 0; feedback('View reset.', 'info'); return; }
-  if (k === 'q'){ state.carrying = state.carrying ? '' : 'Dispensing tray'; feedback(state.carrying ? 'Picked up the dispensing tray.' : 'Tray put down.', 'info'); return; }
+  if (k === 'escape'){ state.paused = !state.paused; els.scrim.classList.toggle('show', state.paused); }
+  if (k === 'v') $('camPill').click();
+  if (k === 'e'){ state.open ? els.drawer.classList.add('hidden') : openDrawer(); state.open = !state.open; }
 });
-window.addEventListener('keyup', e=> keys.delete(e.key.toLowerCase()));
 
-function togglePause(){
-  state.paused = !state.paused;
-  el.scrim.classList.toggle('show', state.paused);
-  $('pauseScenario').textContent = SCENARIO.title;
-}
-$('menuBtn').onclick = togglePause;
-$('resumeBtn').onclick = togglePause;
-$('restartBtn').onclick = ()=>{ togglePause(); resetScenario(); };
-$('quitBtn').onclick = ()=>{ togglePause(); closePanel(); feedback('Back at the counter. Press E to talk to the patient.', 'info'); };
-$('camChip').onclick = toggleCamera;
-$('phClose').onclick = closePanel;
-
-/* -------------------------------- update --------------------------------- */
-let last = performance.now();
-function update(dt){
-  // patient walks in from the door, then turns to face the pharmacist
-  const p = state.patient;
-  if (p.walking){
-    const dx = p.tx - p.x, dz = p.tz - p.z;
-    const d = Math.hypot(dx, dz);
-    if (d < 0.08){ p.walking = false; feedback('Kwame is at the counter. Press E to start the consultation.', 'info'); }
-    else {
-      const step = Math.min(d, 1.15 * dt);
-      p.x += dx / d * step; p.z += dz / d * step;
-    }
-  }
-
-  // movement (camera-relative, flattened)
-  const speed = (keys.has('shift') ? 3.0 : 1.7);
-  let mx = 0, mz = 0;
-  if (keys.has('w')) mz += 1;
-  if (keys.has('s')) mz -= 1;
-  if (keys.has('a')) mx -= 1;
-  if (keys.has('d')) mx += 1;
-  if (mx || mz){
-    const l = Math.hypot(mx, mz); mx/=l; mz/=l;
-    const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw);
-    const fwd = {x: sy, z: -cy};
-    const right = {x: cy, z: sy};
-    let nx = state.player.x + (fwd.x*mz + right.x*mx) * speed * dt;
-    let nz = state.player.z + (fwd.z*mz + right.z*mx) * speed * dt;
-    // room bounds, then keep out of the counter and the display unit
-    nx = Math.max(-4.4, Math.min(4.4, nx));
-    nz = Math.max(-4.9, Math.min(3.2, nz));
-    if (!insideCounter(nx, nz)) { state.player.x = nx; state.player.z = nz; }
-    else if (!insideCounter(nx, state.player.z)) state.player.x = nx;
-    else if (!insideCounter(state.player.x, nz)) state.player.z = nz;
-  }
-
-  // camera follows the player
-  buildBasis();
-  const eyeY = cam.third ? 1.95 : 1.62;
-  const back = cam.third ? 3.15 : 0;
-  cam.x = state.player.x - basis.f.x * back + basis.r.x * cam.shoulder;
-  cam.z = state.player.z - basis.f.z * back + basis.r.z * cam.shoulder;
-  cam.y = eyeY + cam.pitch * 1.2;
-  if (!cam.third){ cam.x = state.player.x + basis.r.x * 0.0; cam.z = state.player.z; cam.y = 1.62; }
-
-  // prompt
-  const showPrompt = !state.paused && !state.panelOpen && !p.walking && canTalk();
-  el.prompt.classList.toggle('show', showPrompt);
-  if (showPrompt) el.promptText.textContent = `Talk to ${SCENARIO.patient.name}`;
-}
-
-function insideCounter(x, z){
-  const inCounter = (x > -2.6 && x < 2.6 && z > -1.85 && z < -0.72);
-  const inUnit = (x > -4.15 && x < -2.95 && z > -1.82 && z < -0.74);
-  return inCounter || inUnit;
-}
-
-/* --------------------------------- frame --------------------------------- */
-function frame(now){
-  const dt = Math.min(0.05, (now - last) / 1000);
-  last = now;
-  update(dt);
-
-  // the visible cast is rebuilt each frame: cheap, and it keeps the walk animation honest
-  buildRoom();
-  if (cam.third){
-    box(state.player.x, 0, state.player.z, 0.46, 0.9, 0.32, C.trouser);
-    box(state.player.x, 0.9, state.player.z, 0.54, 0.7, 0.34, C.coat);
-    box(state.player.x, 1.2, state.player.z + 0.19, 0.36, 0.5, 0.04, C.coatTrim, 'trim');
-    box(state.player.x - 0.34, 0.94, state.player.z, 0.12, 0.62, 0.16, C.coat);
-    box(state.player.x + 0.34, 0.94, state.player.z, 0.12, 0.62, 0.16, C.coat);
-    box(state.player.x, 1.6, state.player.z, 0.26, 0.3, 0.26, C.skin);
-    box(state.player.x, 1.86, state.player.z, 0.28, 0.09, 0.28, C.hair);
-  }
-  // patient, facing the counter (+Z)
-  const p = state.patient;
-  box(p.x, 0, p.z, 0.44, 0.86, 0.3, C.patientTrouser);
-  box(p.x, 0.86, p.z, 0.52, 0.68, 0.32, C.patientShirt);
-  box(p.x, 1.54, p.z, 0.26, 0.3, 0.26, C.skin);
-  box(p.x, 1.81, p.z, 0.28, 0.1, 0.28, C.hair);
-  box(p.x - 0.34, 0.92, p.z, 0.12, 0.58, 0.16, C.patientShirt);
-  box(p.x + 0.34, 0.92, p.z, 0.12, 0.58, 0.16, C.patientShirt);
-
-  // wall + ceiling fills behind everything
-  ctx.fillStyle = '#0A1A16';
-  ctx.fillRect(0,0,W,H);
-  renderWorld();
-
-  requestAnimationFrame(frame);
-}
-
-/* -------------------------------- boot ----------------------------------- */
-resize();
-el.mode.textContent = SCENARIO.mode;
-el.level.textContent = SCENARIO.level;
-el.scenario.textContent = SCENARIO.title;
-setCameraLabel();
-buildRoom();
-setTimeout(()=> feedback('Welcome. This is the DADMUM counter — the three tracks play on the menus, not here.', 'info'), 900);
-requestAnimationFrame(frame);
+buildQuestions();
+buildMedicines();
+buildCounselling();
+selectTab(0);
 </script>
 </body>
 </html>
