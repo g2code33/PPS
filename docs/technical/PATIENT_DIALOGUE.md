@@ -123,8 +123,16 @@ success or a reason on failure.
 
 ### The gap that remains, stated plainly
 
-**Only `PPS_CHAR_PATIENT_ADULT_M` is exported.** The cast has eight members; the
-other seven exist only as specifications in `tools/characters/character_spec.py`.
+The staging catalog contains the existing `PPS_CHAR_PATIENT_ADULT_M` and the explicitly
+approved `PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14` customer. V14 has the same
+adult-male (18–64) profile gate as the original patient;
+it does not fill female, elderly, or child roles. Other cast IDs remain specifications
+in `tools/characters/character_spec.py` until matching models are accepted.
+
+The V14 production GLB is a **9,999-triangle LOD** derived from the preserved
+high-detail V14 authoring blend. The print patch, 23-joint skin, UVs, embedded
+texture, and all 14 patient clips are retained; the high-detail source is not a
+second staging candidate.
 
 Consequences, all enforced rather than hoped for:
 
@@ -138,8 +146,10 @@ Consequences, all enforced rather than hoped for:
    reception panel shows them, so the missing artwork is visible in the product and
    not only in a log.
 
-Both shipped scenarios currently use the one exported character, so both
-**render**. A child or elderly case cannot be staged until those GLBs exist.
+The headache scenario now renders through the explicit V14 customer binding. The
+other five scenarios retain their demographic/model mismatch warnings until matching
+models exist; no provisional Ivan or pharmacist duplicate is substituted. The
+pharmacist is not accepted as a substitute patient model.
 
 ### Why the actor does not reuse `character_visual.gd`
 

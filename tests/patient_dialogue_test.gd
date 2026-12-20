@@ -29,6 +29,7 @@ func _run_tests() -> void:
 	_test_dialogue_rules()
 	_test_session_lifecycle()
 	_test_patient_identity_guard()
+	_test_customer_v14_identity_guard()
 	_test_spawner_identity_staging()
 	await _test_patient_interaction_adapter()
 	await _test_patient_speech_animation()
@@ -54,6 +55,35 @@ func _test_patient_identity_guard() -> void:
 		and player.has_animation("PPS_CHAR_ANIM_TALKING")
 		and player.has_animation("PPS_CHAR_ANIM_LISTENING"),
 		"imported patient model exposes idle, walk, talk and listen clips")
+	view.free()
+
+
+func _test_customer_v14_identity_guard() -> void:
+	var view := Node3D.new()
+	view.set_script(load(VIEW))
+	root.add_child(view)
+	var customer_id := "PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14"
+	var err: String = view.call("bind", customer_id, {
+		"sex": "female", "age": 34, "age_unit": "years"})
+	_check(err != "" and not bool(view.call("has_model")),
+		"V14 customer refuses an incompatible female profile")
+	err = view.call("bind", customer_id, {
+		"sex": "male", "age": 65, "age_unit": "years"})
+	_check(err != "", "V14 customer refuses an age outside the adult-male gate")
+	err = view.call("bind", customer_id, {
+		"sex": "male", "age": 34, "age_unit": "years"})
+	_check(err == "" and bool(view.call("has_model")),
+		"V14 customer binds for the matching male-34 headache profile")
+	var player := view.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	_check(player != null and player.has_animation("PPS_CHAR_ANIM_IDLE")
+		and player.has_animation("PPS_CHAR_ANIM_WALK")
+		and player.has_animation("PPS_CHAR_ANIM_TALKING")
+		and player.has_animation("PPS_CHAR_ANIM_LISTENING"),
+		"V14 customer exposes the patient idle, walk, talk and listen clips")
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(
+		SCN_DIR + "/scn_headache_adult.json"))
+	_check(doc is Dictionary and str(doc.get("hero_character", "")) == customer_id,
+		"headache scenario is bound to the explicit V14 customer")
 	view.free()
 
 

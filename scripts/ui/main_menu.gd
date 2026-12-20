@@ -7,6 +7,7 @@ const PLAY := "res://scenes/ui/play_menu.tscn"
 const TUTORIAL := "res://scenes/ui/help.tscn"
 const PROGRESS := "res://scenes/ui/progress_screen.tscn"
 const SETTINGS := "res://scenes/ui/settings_menu.tscn"
+const CREDITS := "res://scenes/ui/credits_screen.tscn"
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
@@ -191,9 +192,7 @@ func _on_settings_pressed() -> void:
 
 
 func _on_credits_pressed() -> void:
-	# Credits screen is the next front-end slice; keep this action explicit until
-	# that dedicated scene is added rather than silently routing to another page.
-	push_warning("PPS: Credits screen is not implemented yet.")
+	_go(CREDITS)
 
 
 func _on_exit_game_pressed() -> void:

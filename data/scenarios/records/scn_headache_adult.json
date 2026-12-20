@@ -2,7 +2,7 @@
   "scenario_id": "scn_headache_adult",
   "title": "An adult with a persistent headache",
   "academic_level": 100,
-  "hero_character": "PPS_CHAR_PATIENT_ADULT_M",
+  "hero_character": "PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14",
   "patient": {
     "patient_id": "pat_kwame_adult",
     "display_name": "Kwame",

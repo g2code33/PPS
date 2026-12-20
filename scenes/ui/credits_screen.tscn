@@ -1,0 +1,131 @@
+[gd_scene load_steps=6 format=3]
+
+; Credits: third-party sources, supplied recordings, and attribution links.
+
+[ext_resource type="Script" path="res://scripts/ui/credits_screen.gd" id="1_credits"]
+[ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="4_back"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="5_backdrop"]
+
+[node name="Credits" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("2_theme")
+script = ExtResource("1_credits")
+
+[node name="Background" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.012, 0.025, 0.023, 1)
+mouse_filter = 2
+
+[node name="CinematicBackdrop" parent="." instance=ExtResource("5_backdrop")]
+
+[node name="AudioKit" type="Node" parent="."]
+script = ExtResource("3_kit")
+
+[node name="SafeArea" type="MarginContainer" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_bottom = 28
+
+[node name="Column" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Header" type="HBoxContainer" parent="SafeArea/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Back" type="Button" parent="SafeArea/Column/Header"]
+custom_minimum_size = Vector2(48, 48)
+layout_mode = 2
+icon = ExtResource("4_back")
+tooltip_text = "Back to main menu"
+
+[node name="TitleBlock" type="VBoxContainer" parent="SafeArea/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.76, 0.3, 1)
+theme_override_font_sizes/font_size = 26
+text = "Credits & licences"
+
+[node name="Sub" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.77, 0.72, 1)
+theme_override_font_sizes/font_size = 13
+text = "Third-party sources and supplied recordings"
+
+[node name="Rule" type="ColorRect" parent="SafeArea/Column"]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+color = Color(0.94, 0.76, 0.3, 1)
+
+[node name="Scroll" type="ScrollContainer" parent="SafeArea/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 4
+
+[node name="Body" type="VBoxContainer" parent="SafeArea/Column/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="Intro" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 2
+text = "PPS — The Practice is an educational pharmacy simulation. Original interface, interface artwork, synthesised effects and project code are credited to the PPS contributors. Third-party sources are listed below; inclusion does not imply endorsement."
+
+[node name="CustomerHeading" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.76, 0.3, 1)
+theme_override_font_sizes/font_size = 18
+text = "Customer/NPC v14"
+
+[node name="Customer" type="RichTextLabel" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/default_color = Color(0.94, 0.95, 0.91, 1)
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "[b]Mannequin:[/b] minusdegree-cho, CGTrader item 7804935, Royalty Free License (no AI). [url=https://www.cgtrader.com/free-3d-models/character/man/male-mannequin-47bd7b36-d645-4a0c-9813-0f9f42c8d0f6]Source: CGTrader model 7804935[/url]\n[b]Shirt artwork:[/b] Raven67. [url=https://raven67.my.id]raven67.my.id[/url]\nThe project owner confirmed commercial use, modification and redistribution permission for the supplied CORE BOYS shirt artwork. PPS performed the rigging, animation conversion and production LOD. See THIRD_PARTY_NOTICES.md for the full provenance record."
+
+[node name="MusicHeading" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.76, 0.3, 1)
+theme_override_font_sizes/font_size = 18
+text = "Supplied menu music"
+
+[node name="Music" type="RichTextLabel" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/default_color = Color(0.94, 0.95, 0.91, 1)
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+text = "These commercial recordings were supplied by the project owner; they are not original PPS audio.\n• GEN Z III — Fameye featuring ManamePee and AlorG; ℗ 2026 Fameye Worldwide, under exclusive licence to ONErpm.\n• Mandy — Westlife; ℗ 2003 BMG UK & Ireland Ltd., distributed by Sony Music Entertainment / RCA Records.\n• Soledad — Westlife; ℗ 2000 BMG Entertainment International UK & Ireland Limited, distributed by Sony Music Entertainment / RCA Records.\nNo licence to redistribute these recordings is recorded here. Publishing, selling or streaming the game requires clearance from the rights holders."
+
+[node name="Original" type="Label" parent="SafeArea/Column/Scroll/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.77, 0.72, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 2
+text = "Original UI icons and synthesised audio are original to this project. Full asset and licence details: docs/production/ASSET_REGISTER.md and THIRD_PARTY_NOTICES.md."
+
+[connection signal="pressed" from="SafeArea/Column/Header/Back" to="." method="_on_back_pressed"]
+[connection signal="meta_clicked" from="SafeArea/Column/Scroll/Body/Customer" to="." method="_on_meta_clicked"]

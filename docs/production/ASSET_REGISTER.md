@@ -16,7 +16,7 @@ Single source of truth for asset provenance and licensing.
 | --- | --- |
 | `asset_id` | Canonical ID per `ASSET_STANDARD.md` §3 |
 | `name` | Human-readable name |
-| `category` | `ARCH` `FLOOR` `DOOR` `FURN` `SHELF` `PACK` `EQUIP` `ELEC` `CHAR` `PROP` `LIGHT` `SIGN` `SW` `AUD` `UI` |
+| `category` | `ARCH` `FLOOR` `DOOR` `FURN` `SHELF` `PACK` `EQUIP` `ELEC` `CHAR` `CUSTOMER` `PROP` `LIGHT` `SIGN` `SW` `AUD` `UI` |
 | `source` | URL or library the asset came from |
 | `creator` | Generator, artist or provider |
 | `location` | File path in this repository |
@@ -28,7 +28,8 @@ Single source of truth for asset provenance and licensing.
 | `status` | `pending` → `approved` → `integrated`; or `rejected` |
 
 **Status meaning:** `pending` = identified, not yet built · `approved` = clear to build and
-licence known · `integrated` = in `assets/` and passed all three validation stages.
+licence known · `integrated` = in its declared shipped location and passed all three
+validation stages.
 
 > **2026-12-06 — architectural shell built.** The 23 `PPS_ENV_*` shell assets are now
 > `approved`: geometry has been produced into `assets/`, and it passes scale, normal,
@@ -69,9 +70,11 @@ licence known · `integrated` = in `assets/` and passed all three validation sta
 | CC0 (verify at download) | 1 | Verify per asset |
 | Godot built-in (MIT) | 7 | Engine notice only |
 
-No asset in this inventory requires in-game attribution. **That is deliberate** — the
-policy is to prefer CC0 and self-authored while the Credits screen does not exist
-(Phase 9), so no attribution debt accumulates unrecorded.
+Most assets in this inventory require no in-game attribution. The policy is to prefer
+CC0 and self-authored works. The approved V14 customer is an explicit exception:
+Raven67’s shirt readme requests credit and a link when sharing or reuploading the
+artwork, so that obligation is recorded in the V14 row and `THIRD_PARTY_NOTICES.md`
+and displayed by the in-game Credits screen.
 
 
 ---
@@ -255,12 +258,15 @@ stage-3 in-engine import, which is the other condition for `integrated`.
 > Blender source exists, but the model's original creator, export date and licence are
 > not recorded. Its status remains conditional pending provenance confirmation. The
 > owner-authorized Drive folder contained no patient model files. No raw animation FBX
-> files are committed.
+> files are committed. The separate, explicitly approved V14 customer/NPC is integrated
+> only for matching adult-male profiles; it does not change the original patient's
+> conditional provenance status or fill any female, elderly, or child role.
 
 | asset_id | Name | Category | Source | Creator | Location | Licence | Attribution | Commercial | Modifications | Acquired | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `PPS_CHAR_PHARMACIST` | Pharmacist | CHAR | Tripo Starter (paid), exported 2026-12-12; owner Drive `PPS/MANUS/GAME PPS` | PPS owner via Tripo; Adobe Mixamo clips | `production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb` | Tripo Terms §5.2.2 (paid content); Adobe Mixamo FAQ | No attribution required per cited terms | Yes | 65-joint skinned mesh; 18,891 triangles; 3 embedded 1024 px textures; idle/walk/run; measured 1.649 m after scene transform. Direct Godot GLTFDocument parse passed; no rendered validation claimed. | 2026-12-12 | integrated — owner confirmed Starter tier, export date, and repository/game use |
 | `PPS_CHAR_PATIENT_ADULT_M` | Adult male patient | CHAR | pre-existing repository asset; original source not recorded | unknown | `production_assets/exports/characters/PPS_CHAR_PATIENT_ADULT_M.glb`; authoring source `production_assets/source_files/blender/characters/PPS_CHAR_PATIENT_ADULT_M.blend` | unrecorded | unknown | unknown | 23 joints; 3,476 triangles; 14 animation clips; no embedded images; runtime accepts adult male profiles only | unknown | conditional — source rights and creator need confirmation |
+| `PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14` | Adult-male customer/NPC (CORE BOYS D v14) | CUSTOMER | CGTrader item 7804935 (mannequin) and owner Drive CORE BOYS RAR (shirt artwork) | minusdegree-cho; Raven67; PPS rigging/animation conversion | `production_assets/exports/characters/PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14.glb`; source `production_assets/source_files/blender/customers/PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14.blend` | CGTrader Royalty Free License (no AI) for the mannequin; owner-confirmed commercial/modification/redistribution permission for the Raven67 shirt artwork (no standalone shirt licence text) | Yes — Raven67 shirt: credit and link to the original page when sharing/reuploading | Yes — per CGTrader listing and project-owner confirmation | High-detail V14 authoring blend; production GLB is a 9,999-triangle LOD with the approved 23-bone patient rig, 14 clips, fitted shirt, full-detail front print decal, UVs and embedded texture | 2026-12-20 | integrated — owner visual approval, rights confirmation, Godot import and patient/UI/dialogue validation |
 | `PPS_CHAR_PATIENT_ADULT_F` | Adult female patient | CHAR | no model on disk | n/a | planned only | n/a | n/a | n/a | not produced; no substitution with the adult-male model | n/a | blocked |
 | `PPS_CHAR_PATIENT_ELDERLY` | Elderly patient | CHAR | no model on disk | n/a | planned only | n/a | n/a | n/a | not produced | n/a | blocked |
 | `PPS_CHAR_PATIENT_CHILD` | Child patient (accompanied) | CHAR | no model on disk | n/a | planned only | n/a | n/a | n/a | not produced | n/a | blocked |
@@ -270,6 +276,11 @@ stage-3 in-engine import, which is the other condition for `integrated`.
 | `PPS_CHAR_ANIM_TALK` | Animation: conversational gesture | CHAR | mixamo.com (Adobe) | PPS | `assets/char/PPS_CHAR_ANIM_TALK.glb` | Mixamo | No (in-build use only) | Yes | none yet | 2026-12-06 | pending |
 | `PPS_CHAR_ANIM_WALK` | Animation: walk | CHAR | mixamo.com (Adobe) | PPS | `assets/char/PPS_CHAR_ANIM_WALK.glb` | Mixamo | No (in-build use only) | Yes | none yet | 2026-12-06 | pending |
 | `PPS_CHAR_ANIM_SIT` | Animation: sit / stand | CHAR | mixamo.com (Adobe) | PPS | `assets/char/PPS_CHAR_ANIM_SIT.glb` | Mixamo | No (in-build use only) | Yes | none yet | 2026-12-06 | pending |
+
+> **V14 LOD note:** the production export keeps the approved V14 ID and is the
+> 9,999-triangle staging LOD. The high-detail `.blend` remains the authoring source;
+> the original high-detail GLB is retained only as cache comparison evidence, not as
+> another accepted character or scenario binding.
 
 ---
 
@@ -378,10 +389,13 @@ shipped UI scenes) and `approved` for audio until the in-engine audition stage c
 
 Full analysis with sources and dates: `TOOL_LICENSING_REGISTER.md`.
 
-## Attribution obligations outstanding
+## Attribution obligations
 
-_None._ No third-party creative asset is planned that requires in-game credit. If that
-changes, the obligation is recorded here immediately and honoured on the Credits screen.
+- `PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14`: Raven67 shirt artwork — credit Raven67 and
+  link to the original page when sharing or reuploading. The credit and link are recorded
+  in `THIRD_PARTY_NOTICES.md` and displayed by the Credits screen; the mannequin source is
+  also credited as minusdegree-cho / CGTrader item 7804935 for transparency. No other new
+  attribution obligation is introduced by this integration.
 
 ## Open licensing questions
 
