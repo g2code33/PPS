@@ -37,36 +37,16 @@ extends CanvasLayer
 
 signal question_asked(intent_id: String, free_text: String)
 signal close_requested()
-## Raised when the student presses "Dispense & Counsel" with a medicine selected
-## and at least one counselling point ticked. The drawer does not move stock: the
-## inventory owns its own ledger, and a UI panel that edits stock directly is how a
-## ledger and a shelf stop agreeing.
-signal dispense_requested(medicine_id: String)
 
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const SpeechScript := preload("res://scripts/audio/speech.gd")
-## Palette, matched to the Select Pharmacist screen: #0D1117 glass at 85 %, a thin
-## warm keyline, #F5B841 for headings and #2DD4BF for the state that is live. Two
-## accents, one job each — gold says "this is a label", teal says "this is what you
-## are looking at" — so a student can tell a heading from a selection at a glance.
-const INK := Color(0.051, 0.067, 0.090, 0.85)
-const GOLD := Color(0.961, 0.722, 0.255, 1.0)
-const TEAL := Color(0.176, 0.831, 0.749, 1.0)
-const PAPER := Color(0.937, 0.953, 0.949, 1.0)
-const MUTED := Color(0.639, 0.702, 0.729, 1.0)
-const WARN := Color(0.965, 0.620, 0.337, 1.0)
-const HAIRLINE := Color(0.961, 0.722, 0.255, 0.22)
-
-## The counselling points the dispense step checks itself against. Four claims a
-## pharmacist has to make out loud before a packet leaves the counter; the score on
-## the button is how many of them the student actually ticked.
-const COUNSELLING_POINTS := [
-	"Dose and frequency stated",
-	"Maximum daily dose stated",
-	"A side effect or warning mentioned",
-	"When to come back stated",
-]
+## One ink, one gold, one paper — the same three the menus are built from, so the
+## panel reads as part of the game rather than as a debug overlay.
+const INK := Color(0.020, 0.048, 0.043, 0.94)
+const GOLD := Color(0.94, 0.76, 0.30, 1.0)
+const PAPER := Color(0.94, 0.95, 0.91, 1.0)
+const MUTED := Color(0.70, 0.77, 0.72, 1.0)
 
 ## Human headings for the engine's category ids. A table rather than a match, so
 ## adding a category is one line of data.
@@ -109,7 +89,6 @@ var _eyebrow: Label
 var _patient_name: Label
 var _close_icon: Button
 var _complaint: Label
-var _meta: Label
 var _transcript: VBoxContainer
 var _scroll: ScrollContainer
 var _questions: VBoxContainer
@@ -126,23 +105,6 @@ var _reception_count: Label
 var _reception_caption: Label
 var _reception_label: Label
 var _call_button: Button
-
-var _tabs: HBoxContainer
-var _tab_buttons: Array[Button] = []
-var _page_complaint: VBoxContainer
-var _page_history: VBoxContainer
-var _page_dispense: ScrollContainer
-var _rx_body: Label
-var _medicine_list: VBoxContainer
-var _medicine_rows: Array[CheckBox] = []
-var _counsel_checks: Array[CheckBox] = []
-var _dispense_button: Button
-var _score: Label
-var _selected_medicine := ""
-## Bound by PlaySession; either may be null in a scene that has no stock.
-var _inventory: Node
-var _database: Node
-var _tab_index := 0
 
 var _buttons: Array[Button] = []
 var _blocked: Array[String] = []
@@ -221,10 +183,6 @@ func _build() -> void:
 
 	col.add_child(_build_header())
 	col.add_child(_hairline())
-	_build_tabs(col)
-	_page_complaint = _make_page(col, "PageComplaint")
-	_page_history = _make_page(col, "PageHistory")
-	_page_dispense = _make_dispense_page(col)
 
 	# --- the consultation ---------------------------------------------------
 	_complaint = Label.new()
@@ -232,19 +190,13 @@ func _build() -> void:
 	_complaint.add_theme_font_size_override("font_size", 13)
 	_complaint.add_theme_color_override("font_color", Color(0.93, 0.88, 0.72, 0.92))
 	_complaint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_meta = Label.new()
-	_meta.name = "Meta"
-	_meta.add_theme_font_size_override("font_size", 11)
-	_meta.add_theme_color_override("font_color", TEAL)
-	_meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_page_complaint.add_child(_meta)
-	_page_complaint.add_child(_complaint)
+	col.add_child(_complaint)
 
 	_scroll = ScrollContainer.new()
 	_scroll.name = "Transcript"
 	_scroll.custom_minimum_size = Vector2(0.0, 132.0)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_page_history.add_child(_scroll)
+	col.add_child(_scroll)
 
 	_transcript = VBoxContainer.new()
 	_transcript.name = "Lines"
@@ -257,13 +209,13 @@ func _build() -> void:
 	_status.add_theme_font_size_override("font_size", 11)
 	_status.add_theme_color_override("font_color", Color(0.70, 0.77, 0.72, 0.78))
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_page_history.add_child(_status)
+	col.add_child(_status)
 
 	_questions_scroll = ScrollContainer.new()
 	_questions_scroll.name = "Questions"
 	_questions_scroll.custom_minimum_size = Vector2(0.0, 168.0)
 	_questions_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_page_history.add_child(_questions_scroll)
+	col.add_child(_questions_scroll)
 
 	_questions = VBoxContainer.new()
 	_questions.name = "Intents"
@@ -274,7 +226,7 @@ func _build() -> void:
 	_free_row = HBoxContainer.new()
 	_free_row.name = "FreeText"
 	_free_row.add_theme_constant_override("separation", 6)
-	_page_history.add_child(_free_row)
+	col.add_child(_free_row)
 
 	_free_edit = LineEdit.new()
 	_free_edit.placeholder_text = "Type a question (optional)"
@@ -297,7 +249,7 @@ func _build() -> void:
 	_hint.add_theme_font_size_override("font_size", 10)
 	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_hint.add_theme_color_override("font_color", Color(0.70, 0.77, 0.72, 0.55))
-	_page_history.add_child(_hint)
+	col.add_child(_hint)
 
 	# --- the reception ------------------------------------------------------
 	_reception = VBoxContainer.new()
@@ -386,319 +338,6 @@ func _build_header() -> Control:
 	row.add_child(_close_icon)
 	return row
 
-
-
-
-## "34 years · male", skipping whatever the record does not carry. An line that
-## says "0 years · " is worse than no line at all.
-func _patient_meta(patient: Dictionary) -> String:
-	var parts := PackedStringArray()
-	var age := int(patient.get("age", 0))
-	if age > 0:
-		parts.append("%d %s" % [age, str(patient.get("age_unit", "years"))])
-	var sex := str(patient.get("sex", ""))
-	if sex != "" and sex != "unspecified":
-		parts.append(sex)
-	var weight := patient.get("weight_kg", null)
-	if weight != null and float(weight) > 0.0:
-		parts.append("%.0f kg" % float(weight))
-	return "  ·  ".join(parts)
-
-
-## What the prescription panel says. A case with a dispensing request prints its
-## lines; an over-the-counter case says so in words rather than showing an empty
-## box, because an empty box reads as a missing record.
-func _prescription_text(doc: Dictionary) -> String:
-	for key in ["prescription_lines", "prescription", "dispensing_lines"]:
-		if not doc.has(key):
-			continue
-		var value = doc.get(key)
-		if value is Array or value is PackedStringArray:
-			var lines := PackedStringArray()
-			for item in value:
-				lines.append("• " + str(item))
-			if not lines.is_empty():
-				return "\n".join(lines)
-		elif str(value).strip_edges() != "":
-			return str(value)
-	return "Over-the-counter consultation — no prescription on file. Select what you would dispense from the shelf."
-
-# --- tabs --------------------------------------------------------------------
-
-## Three pills, not three pages of buttons: the consultation is one drawer with
-## three things in it, and the strip says which one you are reading. The active
-## pill is teal and the rest are dim, so "where am I" is answered by colour before
-## it is read.
-func _build_tabs(parent: VBoxContainer) -> void:
-	_tabs = HBoxContainer.new()
-	_tabs.name = "Tabs"
-	_tabs.add_theme_constant_override("separation", 6)
-	parent.add_child(_tabs)
-	var specs := [["Complaint", "COMPLAINT"], ["History", "HISTORY"],
-		["Dispense", "DISPENSE"]]
-	for spec in specs:
-		var tab := Button.new()
-		tab.name = "Tab%s" % spec[0]
-		tab.text = str(spec[1])
-		tab.toggle_mode = true
-		# 44 px, compact horizontally: the floor is a target size, not a width.
-		tab.custom_minimum_size = Vector2(0.0, 44.0)
-		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		tab.pressed.connect(_select_tab.bind(_tab_buttons.size()))
-		_style_tab(tab, false)
-		_tabs.add_child(tab)
-		_tab_buttons.append(tab)
-
-
-func _make_page(parent: VBoxContainer, page_name: String) -> VBoxContainer:
-	var page := VBoxContainer.new()
-	page.name = page_name
-	page.add_theme_constant_override("separation", 10)
-	parent.add_child(page)
-	return page
-
-
-## The dispensing page scrolls: a catalogue of medicines plus four counselling
-## rows can be taller than the card, and a card that grows past the window is a
-## card whose button cannot be reached.
-func _make_dispense_page(parent: VBoxContainer) -> ScrollContainer:
-	var scroll := ScrollContainer.new()
-	scroll.name = "PageDispense"
-	scroll.custom_minimum_size = Vector2(0.0, 300.0)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	parent.add_child(scroll)
-
-	var stack := VBoxContainer.new()
-	stack.name = "Stack"
-	stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stack.add_theme_constant_override("separation", 10)
-	scroll.add_child(stack)
-
-	stack.add_child(_section("PRESCRIPTION"))
-	_rx_body = Label.new()
-	_rx_body.name = "Prescription"
-	_rx_body.add_theme_font_size_override("font_size", 12)
-	_rx_body.add_theme_color_override("font_color", Color(0.93, 0.88, 0.72, 0.92))
-	_rx_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	stack.add_child(_rx_body)
-
-	stack.add_child(_section("MEDICINE"))
-	var medicine_scroll := ScrollContainer.new()
-	medicine_scroll.name = "MedicineScroll"
-	medicine_scroll.custom_minimum_size = Vector2(0.0, 132.0)
-	medicine_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	stack.add_child(medicine_scroll)
-
-	_medicine_list = VBoxContainer.new()
-	_medicine_list.name = "Medicines"
-	_medicine_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_medicine_list.add_theme_constant_override("separation", 2)
-	medicine_scroll.add_child(_medicine_list)
-
-	stack.add_child(_section("COUNSELLING"))
-	for point in COUNSELLING_POINTS:
-		var check := CheckBox.new()
-		check.text = str(point)
-		check.custom_minimum_size = Vector2(0.0, 40.0)
-		check.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		check.add_theme_font_size_override("font_size", 12)
-		check.add_theme_color_override("font_color", PAPER)
-		check.add_theme_color_override("font_pressed_color", TEAL)
-		check.add_theme_color_override("font_hover_color", TEAL)
-		check.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		stack.add_child(check)
-		_counsel_checks.append(check)
-
-	_score = Label.new()
-	_score.name = "Score"
-	_score.add_theme_font_size_override("font_size", 11)
-	_score.add_theme_color_override("font_color", MUTED)
-	_score.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	stack.add_child(_score)
-
-	_dispense_button = Button.new()
-	_dispense_button.name = "DispenseAndCounsel"
-	_dispense_button.text = "Dispense & Counsel"
-	_dispense_button.custom_minimum_size = Vector2(0.0, 48.0)
-	_dispense_button.pressed.connect(_on_dispense_pressed)
-	MenuStyle.style_button(_dispense_button)
-	_dispense_button.add_theme_font_size_override("font_size", 15)
-	_dispense_button.disabled = true
-	stack.add_child(_dispense_button)
-	return scroll
-
-
-## A gold, letter-spaced section marker. The same three words appear on the card
-## once each, so they are worth a helper.
-func _section(text: String) -> Label:
-	var label := Label.new()
-	label.text = _spaced(text)
-	label.add_theme_font_size_override("font_size", 10)
-	label.add_theme_color_override("font_color", Color(GOLD.r, GOLD.g, GOLD.b, 0.85))
-	return label
-
-
-func _select_tab(index: int) -> void:
-	_tab_index = clampi(index, 0, _tab_buttons.size() - 1)
-	for i in _tab_buttons.size():
-		var tab := _tab_buttons[i]
-		tab.button_pressed = i == _tab_index
-		_style_tab(tab, i == _tab_index)
-	if _page_complaint != null:
-		_page_complaint.visible = _tab_index == 0
-	if _page_history != null:
-		_page_history.visible = _tab_index == 1
-	if _page_dispense != null:
-		_page_dispense.visible = _tab_index == 2
-
-
-func _style_tab(button: Button, active: bool) -> void:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(TEAL.r, TEAL.g, TEAL.b, 0.14) if active \
-		else Color(1.0, 1.0, 1.0, 0.04)
-	style.border_color = Color(TEAL.r, TEAL.g, TEAL.b, 0.92) if active \
-		else Color(1.0, 1.0, 1.0, 0.12)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(10)
-	style.anti_aliasing = true
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	button.add_theme_stylebox_override("normal", style)
-	button.add_theme_stylebox_override("hover", style)
-	button.add_theme_stylebox_override("focus", style)
-	button.add_theme_stylebox_override("pressed", style)
-	button.add_theme_color_override("font_color",
-		TEAL if active else Color(MUTED.r, MUTED.g, MUTED.b, 0.92))
-	button.add_theme_color_override("font_hover_color", TEAL)
-	button.add_theme_color_override("font_focus_color", TEAL)
-	button.add_theme_color_override("font_pressed_color", TEAL)
-	button.add_theme_font_size_override("font_size", 11)
-
-
-# --- dispensing ---------------------------------------------------------------
-
-## Called by PlaySession once the room's services exist. Either argument may be
-## null: the drawer is also instanced in scenes that have no stock.
-func bind_services(inventory: Node, database: Node) -> void:
-	_inventory = inventory
-	_database = database
-	_rebuild_medicine_list()
-
-
-## The picker is built from the medicine catalogue, not from a list typed into the
-## UI: a name that is not in `data/medicines/records` cannot be dispensed, so it
-## must not be offered.
-func _rebuild_medicine_list() -> void:
-	if _medicine_list == null:
-		return
-	for child in _medicine_list.get_children():
-		child.queue_free()
-	_medicine_rows.clear()
-	if _dispense_button != null:
-		_dispense_button.disabled = true
-	_selected_medicine = ""
-	var entries: Array[Dictionary] = []
-	if _database != null and _database.has_method("teachable"):
-		for item in _database.call("teachable"):
-			var record := item as Resource
-			if record == null:
-				continue
-			var id := str(record.get("medicine_id"))
-			var name := str(record.get("generic_name"))
-			if name == "":
-				name = id
-			var strength := str(record.get("strength_text"))
-			if strength != "":
-				name = "%s · %s" % [name, strength]
-			entries.append({"id": id, "label": name})
-	elif _inventory != null and _inventory.has_method("stocked_medicine_ids"):
-		for id in _inventory.call("stocked_medicine_ids"):
-			entries.append({"id": str(id), "label": str(id)})
-	if entries.is_empty():
-		var empty := Label.new()
-		empty.text = "No medicine catalogue in this scene."
-		empty.add_theme_font_size_override("font_size", 11)
-		empty.add_theme_color_override("font_color", Color(MUTED.r, MUTED.g, MUTED.b, 0.8))
-		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_medicine_list.add_child(empty)
-		return
-	for entry in entries:
-		var check := CheckBox.new()
-		check.text = str(entry.get("label", ""))
-		check.custom_minimum_size = Vector2(0.0, 44.0)
-		check.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		check.add_theme_font_size_override("font_size", 13)
-		check.add_theme_color_override("font_color", PAPER)
-		check.add_theme_color_override("font_pressed_color", TEAL)
-		check.add_theme_color_override("font_hover_color", TEAL)
-		check.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		check.toggled.connect(_on_medicine_toggled.bind(str(entry.get("id", "")), check))
-		_medicine_list.add_child(check)
-		_medicine_rows.append(check)
-
-
-## One medicine at a time. Two ticked boxes would mean "dispense both", which is
-## a different clinical act and not what this button says.
-func _on_medicine_toggled(toggled_on: bool, medicine_id: String, source: CheckBox) -> void:
-	if toggled_on:
-		_selected_medicine = medicine_id
-		for row in _medicine_rows:
-			if row != source and row.button_pressed:
-				row.set_pressed_no_signal(false)
-	else:
-		if _selected_medicine == medicine_id:
-			_selected_medicine = ""
-	if _dispense_button != null:
-		_dispense_button.disabled = _selected_medicine == ""
-	if _score != null and _selected_medicine != "":
-		_score.text = _stock_line(medicine_id)
-		_score.add_theme_color_override("font_color", MUTED)
-
-
-## What the shelf says about this medicine, in one line. Stock is read, never
-## written: dispensing is the inventory's job.
-func _stock_line(medicine_id: String) -> String:
-	if _inventory == null or not _inventory.has_method("total_for"):
-		return "Stock is not tracked in this scene."
-	var total := int(_inventory.call("total_for", medicine_id))
-	if total <= 0:
-		return "Out of stock — the shelf cannot supply this."
-	return "%d in stock." % total
-
-
-func _on_dispense_pressed() -> void:
-	if _selected_medicine == "":
-		return
-	var name := _selected_medicine
-	for row in _medicine_rows:
-		if row.button_pressed:
-			name = row.text
-			break
-	if _inventory != null and _inventory.has_method("total_for"):
-		if int(_inventory.call("total_for", _selected_medicine)) <= 0:
-			_score.text = "Out of stock — nothing to dispense. Check the shelf."
-			_score.add_theme_color_override("font_color", WARN)
-			return
-	var ticked := 0
-	for check in _counsel_checks:
-		if check.button_pressed:
-			ticked += 1
-	var total := maxi(_counsel_checks.size(), 1)
-	var percent := int(round(100.0 * float(ticked) / float(total)))
-	# The score is the counselling checklist, and it says so: it is not the case
-	# assessment, which lives in the results screen and is scored from the record.
-	_score.text = "Dispensed %s  ·  counselling %d of %d (%d%%)" % [name, ticked, total, percent]
-	if ticked == 0:
-		_score.text += "  ·  Nothing was said about how to take it."
-		_score.add_theme_color_override("font_color", WARN)
-	elif percent >= 75:
-		_score.text += "  ·  Ready to hand over."
-		_score.add_theme_color_override("font_color", TEAL)
-	else:
-		_score.text += "  ·  Say the rest before it leaves the counter."
-		_score.add_theme_color_override("font_color", GOLD)
-	dispense_requested.emit(_selected_medicine)
 
 # --- styling ----------------------------------------------------------------
 
@@ -901,7 +540,6 @@ func open(session: Node) -> void:
 	_patient_name.text = str(patient.get("display_name", "Patient"))
 	var opening := str(doc.get("opening_line", doc.get("presenting_complaint", "")))
 	_complaint.text = "“%s”" % opening
-	_meta.text = _patient_meta(patient)
 	# The patient is heard before they are read: the first line of every case is
 	# spoken as the card arrives.
 	var speech := _speech()
@@ -919,15 +557,6 @@ func open(session: Node) -> void:
 	_hint.visible = true
 	_close_button.visible = true
 	_footer_hint.text = "P to close  ·  the consultation keeps running"
-	# The drawer opens on the complaint, because that is what the patient said
-	# first. History is one tap away, dispensing two.
-	_tabs.visible = true
-	_select_tab(0)
-	_rx_body.text = _prescription_text(doc)
-	_score.text = ""
-	for check in _counsel_checks:
-		check.set_pressed_no_signal(false)
-	_rebuild_medicine_list()
 	visible = true
 	_set_modal_input_locked(true)
 	_pop_in()
@@ -960,13 +589,6 @@ func _show_reception() -> void:
 	_session = null
 	_eyebrow.text = _spaced("RECEPTION")
 	_patient_name.text = "Waiting room"
-	# Tabs and pages belong to a consultation. Leaving them up over the reception
-	# would offer a Dispense button with no patient behind it.
-	if _tabs != null:
-		_tabs.visible = false
-	for page in [_page_complaint, _page_history, _page_dispense]:
-		if page != null:
-			page.visible = false
 	_reception.visible = true
 	_complaint.visible = false
 	_complaint.text = ""

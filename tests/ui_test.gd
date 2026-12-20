@@ -59,8 +59,6 @@ func _run_tests() -> void:
 	test_hud_contract()
 	test_hud_legend_lists_every_binding()
 	await test_patient_console_is_a_compact_card()
-	await test_clinical_drawer_has_three_tabs()
-	await test_the_dispense_step_needs_a_medicine_and_a_counselling_score()
 	test_the_third_person_camera_is_reachable_and_never_inside_the_body()
 	test_no_scene_plays_room_tone()
 	test_the_generated_theme_plays_until_a_supplied_one_lands()
@@ -607,70 +605,6 @@ func test_patient_console_is_a_compact_card() -> void:
 	_check(call_button != null and call_button.get_combined_minimum_size().y >= 44.0,
 		"the call button keeps the 44 px target")
 	console.free()
-
-
-func test_clinical_drawer_has_three_tabs() -> void:
-	# One drawer with three things in it, not three panels fighting for the same
-	# corner: complaint, history, dispense.
-	var console := CanvasLayer.new()
-	console.set_script(load("res://scripts/ui/patient_console.gd"))
-	root.add_child(console)
-	await process_frame
-	await process_frame
-	var tabs := console.get_node_or_null("Root/Panel/Margin/Column/Tabs") as HBoxContainer
-	_check(tabs != null, "the drawer has a tab strip")
-	if tabs == null:
-		console.free()
-		return
-	var pills := tabs.find_children("*", "Button", true, false)
-	_check(pills.size() == 3, "the strip has three tabs (%d)" % pills.size())
-	var labels := ""
-	for pill in pills:
-		labels += (pill as Button).text + " "
-		_check((pill as Button).custom_minimum_size.y >= 44.0,
-			"%s keeps the 44 px target" % (pill as Button).text)
-	_check("COMPLAINT" in labels and "HISTORY" in labels and "DISPENSE" in labels,
-		"the tabs are the consultation, the history and the dispensing")
-	for page in ["PageComplaint", "PageHistory", "PageDispense"]:
-		_check(console.get_node_or_null("Root/Panel/Margin/Column/%s" % page) != null,
-			"the drawer has a %s page" % page)
-	# Reception is not a consultation: the pages and the dispense button belong to
-	# a patient, so they are not on screen until there is one.
-	_check(not (console.get_node("Root/Panel/Margin/Column/PageDispense") as Control).visible,
-		"the dispense page is hidden until somebody is at the counter")
-	_check(not (console.get_node("Root/Panel/Margin/Column/Tabs") as Control).visible,
-		"the tab strip is hidden during reception")
-	var dispense := console.get_node_or_null(
-		"Root/Panel/Margin/Column/PageDispense/Stack/DispenseAndCounsel") as Button
-	_check(dispense != null and dispense.get_combined_minimum_size().y >= 44.0,
-		"the dispense action keeps the 44 px target")
-	_check(dispense != null and dispense.disabled,
-		"the dispense action is dead until a medicine is chosen")
-	console.free()
-
-
-func test_the_dispense_step_needs_a_medicine_and_a_counselling_score() -> void:
-	# The button is not a decoration: it refuses to fire without a medicine, reads
-	# stock instead of writing it, and reports the counselling checklist as a score
-	# because "dispensed" and "counselled" are different claims.
-	var source := FileAccess.get_file_as_string("res://scripts/ui/patient_console.gd")
-	_check(source.contains("signal dispense_requested"), "the drawer announces a dispense")
-	_check(source.contains("COUNSELLING_POINTS"), "the counselling points are data, not prose")
-	_check("percent" in source, "the drawer reports a counselling score")
-	_check(source.contains("total_for"), "the drawer reads stock before dispensing")
-	_check(not source.contains("deduct_from_medicine"),
-		"the drawer never moves the ledger itself")
-	var session := FileAccess.get_file_as_string("res://scripts/gameplay/play_session.gd")
-	_check(session.contains("bind_services"),
-		"PlaySession hands the drawer the catalogue and the stock")
-	# No truncation anywhere in the drawer: a clipped "Guided Prac…" is the defect
-	# this panel was asked to avoid.
-	var lines := source.split("\n")
-	var clipped := 0
-	for line in lines:
-		if "text_overrun_behavior" in line or "clip_text = true" in line:
-			clipped += 1
-	_check(clipped == 0, "the drawer clips no text (%d clipped labels)" % clipped)
 
 
 func test_the_third_person_camera_is_reachable_and_never_inside_the_body() -> void:

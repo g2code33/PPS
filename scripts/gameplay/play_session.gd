@@ -55,11 +55,6 @@ func _ready() -> void:
 		_patients.call("bind_input_router", router)
 	else:
 		push_warning("PlaySession: player has no InputRouter; settings cannot bind")
-	# The drawer's dispense page reads the catalogue and the stock. It is handed
-	# both rather than looking them up by node path, so the panel works the same in
-	# a test room where those services do not exist.
-	if _patients.has_method("bind_services"):
-		_patients.call("bind_services", _inventory, _medicine_database)
 
 	var interaction: Node = _player.get_node_or_null("Body/InteractionSystem")
 	if interaction != null and router != null:

@@ -181,7 +181,6 @@ rotation = Vector3(0, 3.1416, 0)
 scale = Vector3(0.2, 0.2, 0.2)
 
 [node name="Confirm" type="Button" parent="."]
-custom_minimum_size = Vector2(274, 60)
 offset_left = 930.0
 offset_top = 670.0
 offset_right = 1204.0
@@ -200,7 +199,6 @@ theme_override_font_sizes/font_size = 12
 text = ""
 
 [node name="Back" type="Button" parent="."]
-custom_minimum_size = Vector2(104, 54)
 offset_left = 76.0
 offset_top = 670.0
 offset_right = 180.0

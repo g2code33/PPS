@@ -469,31 +469,6 @@ assets redirect to an unallowlisted host; TLS reset at the redirect).
 ~44 % of the 150 k budget; 24 materials; 83–109 draw calls; 4.3 MB environment GLBs).
 **Next.** Await owner approval; first gated step is the engine-run gate on real hardware.
 
-## 2026-12-19 — The clinical drawer
-
-**Goal.** One overlay for the whole consultation — complaint, history, dispensing —
-in the Select Pharmacist palette, with no clipped text anywhere.
-**Done.** `scripts/ui/patient_console.gd` rebuilt as a tabbed drawer: `#0D1117` glass
-at 85 %, `#F5B841` labels, `#2DD4BF` for the live tab, 44 px pills, three pages
-(COMPLAINT / HISTORY / DISPENSE). The dispense page carries the prescription block, a
-medicine picker from `MedicineDatabase`, four counselling points and a "Dispense &
-Counsel" button that reports a counted counselling score and reads stock without
-writing it. `scripts/gameplay/play_session.gd` calls `bind_services()` with the
-catalogue and the inventory. `preview_pps.html` replaced with a **UI-only** overlay
-mock — no 3D, no canvas — and `tools/preview/check_preview_logic.js` checks it.
-The HUD session bar from the previous commit was reverted to `main` at the owner's
-instruction, along with the 3D preview and its logic harness. ADR-017 records the
-decision.
-**Verified.** `gdparse` 0 failures; 9/9 validators PASS; `validate_assets.py` PASS;
-`validate_ui` 23 scenes, 0 errors; `check_gdscript_refs` PASS;
-`node tools/preview/check_preview_logic.js` 24 checks PASS.
-**Not verified.** `godot --headless --path . --script res://tests/ui_test.gd` could
-not be run: there is no Godot binary in this environment, so the new tests and the
-drawer itself have never executed. The preview has not been screenshotted (no
-browser here). No audio was heard.
-**Measured.** Nothing frame-dependent.
-**Next.** Owner runs the play scene: press E, walk the three tabs, dispense.
-
 ## Template for future entries
 
 ```markdown
