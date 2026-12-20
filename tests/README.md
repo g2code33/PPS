@@ -19,6 +19,8 @@ python3 tools/clinical/test_clinical.py
 python3 tools/learning/validate_learning.py
 python3 tools/learning/test_learning.py
 python3 tools/validate_assets.py
+python3 tools/validate_assets.py --assets production_assets/exports/characters
+python3 tools/test_validate_assets.py
 ```
 
 Run Godot 4.7.2 or newer for the behavioral checks:
@@ -26,6 +28,7 @@ Run Godot 4.7.2 or newer for the behavioral checks:
 ```sh
 godot --headless --path . --script res://tests/patient_dialogue_test.gd
 godot --headless --path . --script res://tests/ui_test.gd
+godot --headless --path . --script res://tests/credits_test.gd
 godot --headless --path . --script res://tests/dispensing_test.gd
 godot --headless --path . --quit-after 180 res://scenes/tests/medicine_test_room.tscn
 godot --headless --path . --quit-after 5000 res://scenes/tests/interaction_test_room.tscn

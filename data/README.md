@@ -57,9 +57,10 @@ intent ids that unlock it. Nothing is volunteered. `willingness < 1` models a
 patient who deflects once, which is how `scn_cough_adult` makes persistence
 necessary rather than optional.
 
-**3. `hero_character` must be an exported GLB.** The cast lists eight characters
-and **one is exported**. The validator rejects a scenario naming any of the other
-seven, rather than staging the wrong body in the slot.
+**3. `hero_character` must be an exported, accepted GLB.** The staging catalog
+contains the existing adult-male patient and the explicitly approved V14 customer.
+Other cast IDs remain blocked rather than substituting the wrong body in the slot.
+Preserved provisional customer files are not accepted staging assets.
 
 Patients are fictional by contract: `verification.fictional_patient` is `const true`
 in the schema. Both records here are `draft` with `needs_review: true`; there are

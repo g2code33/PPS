@@ -29,7 +29,7 @@ REGISTER = ROOT / "docs" / "production" / "ASSET_REGISTER.md"
 
 # --- Rules mirroring ASSET_STANDARD.md --------------------------------------
 
-CATEGORY_CODES = {"ENV", "FURN", "EQUIP", "PROD", "CHAR", "PROP", "TEX", "MAT"}
+CATEGORY_CODES = {"ENV", "FURN", "EQUIP", "PROD", "CHAR", "CUSTOMER", "PROP", "TEX", "MAT"}
 ASSET_ID_RE = re.compile(r"^PPS_(%s)_[A-Z0-9_]+$" % "|".join(sorted(CATEGORY_CODES)))
 MATERIAL_NAME_RE = re.compile(r"^PPS_MAT_[A-Z0-9_]+$")
 BLENDER_DEFAULTS = re.compile(r"^(Cube|Plane|Sphere|Cylinder|Object|Material|Mesh)(\.\d+)?$")
@@ -41,11 +41,23 @@ TRI_CEILING = {              # category -> hard ceiling (ASSET_STANDARD 4.1)
     "EQUIP": 12000,
     "PROD": 800,
     "CHAR": 25000,
+    # Customer/NPC staging uses the crowd/background character ceiling. A
+    # close-up hero use needs a separately reviewed exception, not a silent
+    # reclassification of the same asset.
+    "CUSTOMER": 10000,
     "PROP": 3000,
     "TEX": 0,                # textures have no geometry
     "MAT": 0,
 }
 REQUIRED_EXTRAS = ("asset_id", "licence", "source_url", "creator")
+PROVENANCE_REQUIRED_CATEGORIES = {"CUSTOMER"}
+
+# These files remain on disk for comparison only. They are not accepted staging
+# assets and must not make the production-export validation pass by implication.
+UNACCEPTED_PROVISIONAL_CHARACTERS = {
+    "PPS_CUSTOMER_IVAN_1304",
+    "PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D",
+}
 
 # Assemblies merge many already-validated assets, so the per-mesh modular ceiling does
 # not apply to them: 'SM_F15' is a whole dispensing desk, not a shell module. Their real
@@ -235,7 +247,19 @@ def validate_file(path: Path, registered: set[str], rep: Report) -> str | None:
     extras_found.update(doc.get("asset", {}).get("extras", {}).keys())
     missing = [k for k in REQUIRED_EXTRAS if k not in extras_found]
     if missing:
-        rep.warn(rel, f"missing provenance custom properties: {', '.join(missing)}")
+        message = f"missing provenance custom properties: {', '.join(missing)}"
+        if category in PROVENANCE_REQUIRED_CATEGORIES:
+            rep.error(rel, message)
+        else:
+            # Legacy inventories predate mandatory provenance metadata. Keep
+            # their existing warning behaviour; new customer assets are strict.
+            rep.warn(rel, message)
+    if category in PROVENANCE_REQUIRED_CATEGORIES:
+        for node in doc.get("nodes", []):
+            asset_id = node.get("extras", {}).get("asset_id")
+            if asset_id is not None and str(asset_id) != stem:
+                rep.error(rel, f"node '{node.get('name', '?')}' declares asset_id "
+                               f"'{asset_id}' instead of '{stem}'")
 
     # 5. Materials: one per mesh, named per standard
     mats = doc.get("materials", [])
@@ -285,10 +309,19 @@ def main() -> int:
 
     registered = register_ids()
     by_category: dict[str, int] = {}
+    skipped: list[Path] = []
     for path in files:
+        if path.stem in UNACCEPTED_PROVISIONAL_CHARACTERS:
+            skipped.append(path)
+            rep.warn(relative_label(path),
+                     "preserved provisional export excluded from accepted staging validation")
+            continue
         cat = validate_file(path, registered, rep)
         if cat:
             by_category[cat] = by_category.get(cat, 0) + 1
+    if skipped:
+        print(f"  Excluded {len(skipped)} preserved provisional export(s): "
+              + ", ".join(path.name for path in skipped))
     for path in sorted(asset_root.rglob("*.mtl")):
         validate_mtl(path, rep)
 
