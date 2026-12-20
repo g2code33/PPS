@@ -9,9 +9,10 @@ const SCENES := [
 	SPLASH_SCENE,
 	"res://scenes/ui/main_menu.tscn",
 	"res://scenes/ui/play_menu.tscn",
-	"res://scenes/ui/new_game_mode.tscn",
-	"res://scenes/ui/save_slot_create.tscn",
-	"res://scenes/ui/learning_mode.tscn",
+		"res://scenes/ui/new_game_mode.tscn",
+		"res://scenes/ui/save_slot_create.tscn",
+		"res://scenes/ui/character_select.tscn",
+		"res://scenes/ui/learning_mode.tscn",
 	LEVEL_SELECT_SCENE,
 	"res://scenes/ui/scenario_select.tscn",
 	"res://scenes/ui/settings_menu.tscn",
@@ -50,6 +51,7 @@ func _run_tests() -> void:
 	await test_unavailable_rows_leave_the_selection_order()
 	await test_career_name_field_accepts_enter()
 	test_play_menu_contract()
+	test_character_selection_contract()
 	test_level_hints_and_case_card_focus()
 	test_settings_categories_toggle()
 	await test_fullscreen_is_the_first_launch_default()
@@ -295,6 +297,26 @@ func test_career_name_field_accepts_enter() -> void:
 		and not field.get_signal_connection_list("text_submitted").is_empty(),
 		"ENTER in the career name field accepts the typed name")
 	scene.free()
+
+
+func test_character_selection_contract() -> void:
+	var screen := (load("res://scenes/ui/character_select.tscn") as PackedScene).instantiate()
+	root.add_child(screen)
+	var character_asset := "res://production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb"
+	_check(FileAccess.file_exists(character_asset),
+		"character selection references an available pharmacist character asset")
+	_check(screen.get_node("Column/Character/Body/Asset").text == "PPS_CHAR_PHARMACIST",
+		"character selection exposes the truthful supported character identity")
+	_check(screen.get_node("Column/Confirm").text == "CONFIRM CHARACTER",
+		"character selection provides a clear confirmation action")
+	_check(screen.get_node("Column/Back").text == "BACK",
+		"character selection provides a reversible back action")
+	_check("character_select.tscn" in FileAccess.get_file_as_string(
+			"res://scripts/ui/save_slot_create.gd")
+		and "character_id" in FileAccess.get_file_as_string(
+			"res://scripts/ui/character_select.gd"),
+			"Career slot flow persists the selected character before setup")
+	screen.free()
 
 
 func test_interactive_controls_have_actions_and_game_scale_targets() -> void:

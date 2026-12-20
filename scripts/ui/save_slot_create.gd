@@ -2,7 +2,7 @@ extends Control
 ## NEW GAME — step 02: create a named Career Mode slot.
 
 const BACK := "res://scenes/ui/new_game_mode.tscn"
-const NEXT := "res://scenes/ui/learning_mode.tscn"
+const NEXT := "res://scenes/ui/character_select.tscn"
 const SLOTS_PATH := "user://pps_career_slots.json"
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
