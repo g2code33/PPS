@@ -13,7 +13,7 @@ const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
-	MenuStyle.style_button(_confirm, true, $AudioKit)
+	MenuStyle.style_button(_confirm, $AudioKit)
 	_confirm.grab_focus()
 	MenuStyle.fade_in(self)
 
