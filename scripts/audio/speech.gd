@@ -1,48 +1,30 @@
 extends Node
 ## Speech — the spoken half of a consultation.
 ##
-## Why the operating system's synthesiser instead of recorded lines: the patient's
-## answers are generated from data (`data/scenarios/records/*.json`), so there is
-## no fixed script that could be recorded once; every platform Godot targets ships
-## a synthesiser; and a voice corpus is not something this repository can carry
-## (size, licence, and a delivery that would go stale the first time a scenario
-## word changes). ADR-015 records the trade-off.
+## The pharmacist and the patient must be heard as two different people, in that
+## order, and both stop when the card is closed. Reviewed scenario lines have
+## deterministic local PCM clips so a browser without speechSynthesis voices (or
+## a machine without an OS synthesiser) does not turn dialogue into silence.
+## Free-text questions still use DisplayServer's platform synthesiser.
 ##
-## The requirement that shapes this file is not "make a noise". It is that the
-## **pharmacist and the patient must be heard as two different people**, in that
-## order, and that both stop when the card is closed.
+## The queue is deliberately shared by both backends. A question is finished
+## before its answer begins; a new question interrupts the old exchange; the
+## patient's answer never interrupts its own question. Playback tokens make a
+## late `finished`/`canceled` callback from an interrupted line harmless.
 ##
-## What it does
-##   * two installed voices when the machine has two, and one voice with a
-##     pitch/rate difference when it has one — so the two speakers never sound
-##     alike, even on a bare Linux install with a single espeak voice;
-##   * one line at a time. A question is finished before the answer begins, because
-##     a student hearing both at once learns nothing;
-##   * follows the game's own mixer: Master at 0 % or Mute means the game is
-##     silent, and speech is part of the game, not beside it. OS speech bypasses
-##     Godot's buses entirely, so this has to be read from the bus, not assumed;
-##   * fails to *silence*, not to a crash, on a machine with no synthesiser
-##     (headless CI, a Linux box without speech-dispatcher): one warning, then every
-##     call returns.
-##
-## What it deliberately does not do: no lipsync (the patient models have no mouth
-## rig), no ducking of Music/Ambience (that bus volume is tweened by
-## music_director.gd; a second writer is how a bus ends up stuck loud or stuck
-## silent), no recording of speech into the project.
+## Speech follows the game's Master bus. Local AudioStreamPlayers use that bus
+## directly, while OS speech bypasses Godot's buses and is therefore gated by the
+## same bus reading. Music and Ambience are not ducked or otherwise modified.
 
-## The two speakers in a consultation. Named rather than indexed: the console asks
-## for "pharmacist" or "patient" and this file decides who sounds like what.
 const SPEAKER_PHARMACIST := "pharmacist"
 const SPEAKER_PATIENT := "patient"
-
-## Voice languages preferred when the machine offers a choice. The scenario text is
-## English, so an English voice reading English is the only combination that does
-## not mangle the words; any voice still beats silence when no English one exists.
 const VOICE_LANGUAGE := "en"
 
+const DialogueClipManifest := preload("res://scripts/audio/dialogue_clip_manifest.gd")
+
 ## The pharmacist is the calm one: lower and a touch slower. The patient is higher
-## and marginally quicker. These carry the difference when only one voice is
-## installed, and are applied *as well as* the voice choice when two are.
+## and marginally quicker. The generated clips already use distinct voices; these
+## values remain for platform-synthesized free text and for one-voice systems.
 const PITCH := {
 	SPEAKER_PHARMACIST: 0.88,
 	SPEAKER_PATIENT: 1.18,
@@ -53,8 +35,6 @@ const RATE := {
 }
 
 ## Seconds of speech allowed per character when timing out a line, plus a floor.
-## A backend that stops reporting completion must not wedge the queue: the queue
-## is how the patient is heard at all.
 const SECONDS_PER_CHARACTER := 0.11
 const WATCHDOG_FLOOR_SECONDS := 3.0
 const WATCHDOG_MAX_REARMS := 3
@@ -67,22 +47,32 @@ var _current_id := 0
 var _next_id := 1
 var _warned := false
 var _watchdog_rearms := 0
+var _active_backend := ""
+var _active_speaker := ""
+var _active_text := ""
+var _clip_player: AudioStreamPlayer = null
 
 
 func _ready() -> void:
 	# Speech must survive a pause: the consultation card is opened while the world
 	# is paused, and a paused node would never pump its own queue.
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	# Headless has no audio device and no synthesiser; registering callbacks there
-	# only produces engine errors in CI logs that nobody can act on.
+	# Headless has no audio device and no synthesiser. Keeping it silent also
+	# avoids engine errors in CI; native and Web builds use the paths below.
 	if DisplayServer.get_name() == "headless":
 		return
-	if not DisplayServer.has_method("tts_set_utterance_callback"):
-		return
-	DisplayServer.tts_set_utterance_callback(
-		DisplayServer.TTS_UTTERANCE_ENDED, _on_utterance_ended)
-	DisplayServer.tts_set_utterance_callback(
-		DisplayServer.TTS_UTTERANCE_CANCELED, _on_utterance_ended)
+	if DisplayServer.has_method("tts_set_utterance_callback"):
+		DisplayServer.tts_set_utterance_callback(
+			DisplayServer.TTS_UTTERANCE_ENDED, _on_utterance_ended)
+		DisplayServer.tts_set_utterance_callback(
+			DisplayServer.TTS_UTTERANCE_CANCELED, _on_utterance_ended)
+
+
+func _process(_delta: float) -> void:
+	# A player on Master follows volume changes automatically. Stop the queue as
+	# well when Master is muted/zero so unmuting cannot resume an old answer.
+	if _busy and _volume() <= 0:
+		stop()
 
 
 # --- public API -------------------------------------------------------------
@@ -95,17 +85,18 @@ func _ready() -> void:
 ## patient's reply passes `false` (it must follow the question it belongs to).
 func speak(speaker: String, text: String, interrupt: bool = false) -> void:
 	var line := _clean(text)
-	if line == "" or not _available():
+	if line == "":
 		return
 	if _volume() <= 0:
-		# Muted or Master at zero: speech is part of the game's sound, so it is
-		# silent with it rather than talking over a silenced game.
+		# Muted or Master at zero: speech is part of the game's sound.
 		stop()
 		return
 	if interrupt:
 		_queue.clear()
-		_busy = false
-		DisplayServer.tts_stop()
+		_cancel_playback()
+	if not _available():
+		_warn_unavailable()
+		return
 	_queue.append({"speaker": speaker, "text": line})
 	_pump()
 
@@ -124,13 +115,8 @@ func patient_says(text: String, interrupt: bool = false) -> void:
 ## changes, and when the student leaves the consultation.
 func stop() -> void:
 	_queue.clear()
-	_busy = false
 	_watchdog_rearms = 0
-	# Any in-flight callback is now stale: ignoring it by id keeps a cancelled
-	# utterance from advancing a queue that has already been cleared.
-	_current_id = 0
-	if _available():
-		DisplayServer.tts_stop()
+	_cancel_playback()
 
 
 ## True while a line is being said or waiting to be said.
@@ -144,18 +130,32 @@ func queued_lines() -> int:
 	return _queue.size()
 
 
-## False on a machine with no synthesiser. Public so a screen *can* say why nothing
-## is heard, and so the UI test can exercise the silent path deliberately.
+## True when either local dialogue audio or the platform synthesiser is available.
 func has_voices() -> bool:
 	return _available()
 
 
-## Which installed voice id each speaker uses. Empty when there is none.
+## Which installed voice id each speaker uses for synthesized text. Empty means
+## the platform default, or a local clip (which has its own recorded voice).
 func voice_for(speaker: String) -> String:
-	if not _available():
+	if not _tts_available() or _voices.is_empty():
 		return ""
 	var index := 0 if speaker == SPEAKER_PHARMACIST else 1
 	return str(_voices[clampi(index, 0, _voices.size() - 1)].get("id", ""))
+
+
+## Diagnostics for the console and browser smoke tests. These describe the line
+## currently being played, not a queued line that has not started yet.
+func active_speaker() -> String:
+	return _active_speaker if _busy else ""
+
+
+func active_backend() -> String:
+	return _active_backend if _busy else ""
+
+
+func active_text() -> String:
+	return _active_text if _busy else ""
 
 
 # --- queue ------------------------------------------------------------------
@@ -173,60 +173,170 @@ func _pump() -> void:
 	_watchdog_rearms = 0
 	_current_id = _next_id
 	_next_id += 1
-	# `interrupt` is true on every utterance we start: the queue above is the only
-	# schedule, so the engine must not also keep one we cannot see.
-	# One line in the Output panel per spoken line. "No voice" and "no synthesiser"
-	# produce the same silence for a player, and this is the only place the game can
-	# tell them apart without a debugger.
-	print("Speech: %s says \"%s\" (voice %s, volume %d)" % [speaker, line,
-		voice_for(speaker), _volume()])
-	DisplayServer.tts_speak(line, voice_for(speaker), _volume(),
-		float(PITCH.get(speaker, 1.0)), float(RATE.get(speaker, 1.0)),
-		_current_id, true)
-	_arm_watchdog(line)
+	_active_speaker = speaker
+	_active_text = line
+	_active_backend = ""
+
+	# Exact scenario lines are the reliable Web path. If an imported clip is
+	# missing, try the platform synthesiser before declaring this line silent.
+	var clip_path := _clip_for(speaker, line)
+	if clip_path != "" and _play_clip(clip_path):
+		_arm_watchdog(line, true)
+		return
+	if _tts_available():
+		_active_backend = "tts"
+		print("Speech: %s says \"%s\" (voice %s, volume %d)" % [speaker, line,
+			voice_for(speaker), _volume()])
+		DisplayServer.tts_speak(line, voice_for(speaker), _volume(),
+			float(PITCH.get(speaker, 1.0)), float(RATE.get(speaker, 1.0)),
+			_current_id, true)
+		_arm_watchdog(line, false)
+		return
+
+	# Never let an unplayable question release its answer out of order. Keep the
+	# transcript intact, drop this exchange, and make the failure visible once.
+	_busy = false
+	_current_id = 0
+	_active_backend = ""
+	_active_speaker = ""
+	_active_text = ""
+	_queue.clear()
+	_warn_unavailable()
 
 
-## A backend that never reports completion would leave `_busy` true for the rest
-## of the session and the second speaker would never be heard. The watchdog is the
-## difference between "a queued line ran late" and "the patient is mute again".
-func _arm_watchdog(line: String) -> void:
+func _play_clip(path: String) -> bool:
+	var stream := load(path) as AudioStream
+	if stream == null:
+		return false
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	# Master is the single mixer source of truth. Do not add another SFX/Music
+	# volume multiplier to speech.
+	player.bus = "Master"
+	player.volume_db = 0.0
+	add_child(player)
+	_clip_player = player
+	_active_backend = "clip"
+	var token := _current_id
+	player.finished.connect(_on_clip_finished.bind(token))
+	print("Speech: %s says \"%s\" (local clip, Master volume %d)" % [
+		_active_speaker, _active_text, _volume()])
+	player.play()
+	return true
+
+
+func _on_clip_finished(token: int) -> void:
+	# A stopped player can emit after its replacement has started. The token, not
+	# merely `_busy`, decides whether this callback belongs to the current line.
+	if token != _current_id or not _busy or _active_backend != "clip":
+		return
+	if _clip_player != null and is_instance_valid(_clip_player):
+		_clip_player.queue_free()
+	_clip_player = null
+	_busy = false
+	_current_id = 0
+	_active_backend = ""
+	_active_speaker = ""
+	_active_text = ""
+	_pump()
+
+
+## A backend that never reports completion must not wedge the queue: the queue is
+## how the patient is heard at all. Local clips additionally use their stream
+## length so a long sentence gets enough time to finish.
+func _arm_watchdog(line: String, clip: bool) -> void:
 	var token := _current_id
 	var seconds := maxf(WATCHDOG_FLOOR_SECONDS,
 		WATCHDOG_FLOOR_SECONDS + float(line.length()) * SECONDS_PER_CHARACTER)
+	if clip and _clip_player != null and _clip_player.stream != null:
+		seconds = maxf(seconds, _clip_player.stream.get_length() + 2.0)
 	var timer := get_tree().create_timer(seconds, true)
 	timer.timeout.connect(func() -> void:
 		if token != _current_id or not _busy:
 			return
-		if DisplayServer.tts_is_speaking() and _watchdog_rearms < WATCHDOG_MAX_REARMS:
+		if _active_backend == "clip":
+			if _clip_player != null and _clip_player.is_playing() \
+					and _watchdog_rearms < WATCHDOG_MAX_REARMS:
+				_watchdog_rearms += 1
+				_arm_watchdog(line, true)
+				return
+		elif DisplayServer.tts_is_speaking() and _watchdog_rearms < WATCHDOG_MAX_REARMS:
 			_watchdog_rearms += 1
-			_arm_watchdog(line)
+			_arm_watchdog(line, false)
 			return
+		# The backend stalled or was cancelled without a useful callback. Stop it
+		# before advancing so two speakers cannot overlap.
+		_cancel_playback()
 		_busy = false
+		_current_id = 0
+		_active_backend = ""
+		_active_speaker = ""
+		_active_text = ""
 		_pump())
 
 
 func _on_utterance_ended(utterance_id: int) -> void:
-	# An id we no longer own is an utterance we stopped on purpose.
-	if utterance_id != _current_id:
+	# An id we no longer own is an utterance we stopped on purpose. A local clip
+	# has its own finished callback and must not be advanced by a stale TTS event.
+	if utterance_id != _current_id or not _busy or _active_backend != "tts":
 		return
 	_busy = false
+	_current_id = 0
+	_active_backend = ""
+	_active_speaker = ""
+	_active_text = ""
 	_pump()
 
 
-# --- voices and volume ------------------------------------------------------
+func _cancel_playback() -> void:
+	_busy = false
+	_current_id = 0
+	_active_backend = ""
+	_active_speaker = ""
+	_active_text = ""
+	var player := _clip_player
+	_clip_player = null
+	if player != null and is_instance_valid(player):
+		player.stop()
+		player.queue_free()
+	if DisplayServer.get_name() != "headless" \
+			and DisplayServer.has_method("tts_stop"):
+		DisplayServer.tts_stop()
+
+
+# --- backends and voices ----------------------------------------------------
 
 func _available() -> bool:
-	if _checked:
-		return not _voices.is_empty()
+	if DisplayServer.get_name() == "headless":
+		return false
+	# The manifest is compiled into the script, so its presence does not depend on
+	# a loose JSON file surviving an export. Clips are tried per exact line.
+	if not DialogueClipManifest.CLIPS.is_empty():
+		return true
+	return _tts_available()
+
+
+func _tts_available() -> bool:
+	if DisplayServer.get_name() == "headless":
+		return false
+	if not DisplayServer.has_method("tts_speak") \
+			or not DisplayServer.has_method("tts_get_voices"):
+		return false
+	# A negative native result is stable. Web voices arrive asynchronously, so an
+	# initially empty list is not a permanent negative result.
+	if _checked and not _voices.is_empty():
+		return true
+	if _checked and not _web_tts_available():
+		return false
 	_checked = true
-	_voices = _collect_voices()
-	# Headless is silent by definition, so the warning there would be noise on
-	# every CI run rather than information anyone can act on.
-	if _voices.is_empty() and not _warned and DisplayServer.get_name() != "headless":
-		_warned = true
-		push_warning("Speech: no speech synthesiser available; the consultation is "
-			+ "silent. On Linux install speech-dispatcher (or espeak-ng).")
-	return not _voices.is_empty()
+	var collected := _collect_voices()
+	if not collected.is_empty():
+		_voices = collected
+	return not _voices.is_empty() or _web_tts_available()
+
+
+func _web_tts_available() -> bool:
+	return OS.has_feature("web") and DisplayServer.has_method("tts_speak")
 
 
 ## Installed voices, English first. `tts_get_voices` reports `id`, `name` and
@@ -243,6 +353,18 @@ func _collect_voices() -> Array:
 		if str(voice.get("language", "")).begins_with(VOICE_LANGUAGE):
 			english.append(voice)
 	return english if not english.is_empty() else all_voices
+
+
+func _clip_for(speaker: String, line: String) -> String:
+	return str(DialogueClipManifest.CLIPS.get(speaker + "\n" + line, ""))
+
+
+func _warn_unavailable() -> void:
+	if _warned:
+		return
+	_warned = true
+	push_warning("Speech: no audio backend for this line; the transcript remains available. "
+		+ "Install an OS speech synthesiser or use a reviewed local dialogue clip.")
 
 
 ## The Master bus is the one mixer the player actually controls. Reading it here

@@ -25,6 +25,10 @@ Music="*res://scripts/audio/music_director.gd"
 Speech="*res://scripts/audio/speech.gd"
 GraphicsQuality="*res://scripts/graphics/graphics_quality.gd"
 
+[audio]
+
+buses/default_bus_layout="res://resources/default_bus_layout.tres"
+
 [display]
 
 window/size/viewport_width=1280

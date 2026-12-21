@@ -62,11 +62,15 @@ func _build() -> void:
 	# shelf fronts, which is most of what the player looks at.
 	var h := ColorRect.new()
 	h.color = outline_color
+	# Decorative crosshair arms must not consume the center click that captures
+	# the Web pointer or interacts with the world.
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.size = Vector2(crosshair_size * 3.0, 1.0)
 	h.position = Vector2(-crosshair_size * 1.5, 0.0)
 	_crosshair.add_child(h)
 	var v := ColorRect.new()
 	v.color = outline_color
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.size = Vector2(1.0, crosshair_size * 3.0)
 	v.position = Vector2(0.0, -crosshair_size * 1.5)
 	_crosshair.add_child(v)

@@ -36,8 +36,7 @@
       "fact_id": "f_complaint",
       "content": "It's my head. It's been pounding since Tuesday, mostly across the front.",
       "triggers": [
-        "q_open",
-        "q_greet"
+        "q_open"
       ],
       "is_danger_sign": false,
       "is_required": true,

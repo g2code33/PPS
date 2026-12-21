@@ -24,14 +24,15 @@ Output
 material; 22.05 kHz mono keeps the source under 1.4 MB and is what the rest of the
 project's audio uses).
 
-The committed asset is `assets/audio/music/fallback/menu_theme.ogg`, produced from
-that WAV with:
+The committed native asset is `assets/audio/music/fallback/menu_theme.ogg`, produced
+from that WAV with:
 
     ffmpeg -y -i build/audio/menu_theme.wav -c:a libvorbis -q:a 5 \
         assets/audio/music/fallback/menu_theme.ogg
 
-`build/` is git-ignored, so only the OGG is in the repository. Re-running this
-script reproduces the same WAV bytes.
+The Web build uses `assets/audio/music/fallback/menu_theme.wav` because its imported
+OGG loader is unavailable. That PCM fallback is committed too; `build/` remains
+ignored. Re-running this script reproduces the same WAV bytes.
 
 Run from the repo root: python3 tools/audio/generate_music.py
 """
@@ -48,6 +49,7 @@ from pathlib import Path
 RATE = 22050
 ROOT = Path(__file__).resolve().parent.parent.parent
 OUT_WAV = ROOT / "build" / "audio" / "menu_theme.wav"
+OUT_WEB_WAV = ROOT / "assets" / "audio" / "music" / "fallback" / "menu_theme.wav"
 OUT_OGG = ROOT / "assets" / "audio" / "music" / "fallback" / "menu_theme.ogg"
 
 BPM = 64.0
@@ -192,7 +194,8 @@ def to_ogg(wav_path: Path, ogg_path: Path) -> bool:
 def main() -> int:
     clip = build()
     write_wav(OUT_WAV, clip)
-    print(f"wrote {OUT_WAV.relative_to(ROOT)} "
+    write_wav(OUT_WEB_WAV, clip)
+    print(f"wrote {OUT_WAV.relative_to(ROOT)} and {OUT_WEB_WAV.relative_to(ROOT)} "
           f"({OUT_WAV.stat().st_size / 1024:.0f} KiB, {DURATION:.1f} s)")
     if to_ogg(OUT_WAV, OUT_OGG):
         print(f"wrote {OUT_OGG.relative_to(ROOT)} "

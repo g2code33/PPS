@@ -1,11 +1,11 @@
 extends Control
 ## Shared cinematic pharmacy artwork for the opening screens.
 ##
-## A small canvas shader provides a bounded camera drift and lighting cycle. The
-## clock is driven here instead of relying on implicit renderer time, which keeps
-## the effect consistent in native and Web builds. The image is overscanned in
-## the shader, so motion never exposes an edge or moves the menu layout.
-## Reduced motion samples the original image and stops the clock.
+## A small canvas shader provides a restrained lighting cycle while the artwork
+## keeps fixed UVs. Animated camera sampling can tear into vertical strips on
+## WebGPU, so the image never moves between frames. The clock is driven here
+## instead of relying on implicit renderer time, keeping native and Web consistent.
+## Reduced motion samples the original lighting and stops the clock.
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 
@@ -16,8 +16,9 @@ var _motion_time := 0.0
 
 
 func _ready() -> void:
-	# Keep the Control transform stable. Only the shader samples move.
+	# Keep the Control transform stable. Only the shader lighting changes.
 	_pharmacy.scale = Vector2.ONE
+	_pharmacy.pivot_offset = Vector2.ZERO
 	visibility_changed.connect(_on_visibility_changed)
 	set_motion_enabled(not UiSettings.reduced_motion())
 
@@ -30,7 +31,7 @@ func _process(delta: float) -> void:
 	_set_shader_time(_motion_time)
 
 
-## Enable or disable the ambient motion without rebuilding the scene/material.
+## Enable or disable the ambient lighting without rebuilding the scene/material.
 func set_motion_enabled(enabled: bool) -> void:
 	_motion_enabled = enabled
 	if not enabled:

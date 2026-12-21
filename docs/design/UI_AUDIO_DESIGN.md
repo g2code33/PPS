@@ -64,9 +64,12 @@ selected today, deliberately.
 
 ### Motion budget
 
-The launch path uses a short fade-only entrance and a fade-through-black scene change.
-Nothing loops, blinks or pulses. Reduced motion skips both entrance and scene
-transitions; the preference is persisted in `pps_ui_settings.cfg`.
+The launch path uses a short fade-only entrance and a branded fade-through transition.
+The splash brand plate stays opaque while its content fades independently. Backdrop
+motion is limited to a restrained lighting cycle; image UVs and Control transforms
+stay fixed, so the pharmacy never drifts, repeats or tears.
+Reduced motion skips the entrance, backdrop lighting and scene transitions; the
+preference is persisted in `pps_ui_settings.cfg`.
 
 ## 2. Screen inventory and flow
 
