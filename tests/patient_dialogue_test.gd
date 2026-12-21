@@ -27,6 +27,7 @@ func _run_tests() -> void:
 		return
 	_test_every_scenario(paths)
 	_test_dialogue_rules()
+	_test_headache_dialogue_regressions()
 	_test_session_lifecycle()
 	_test_patient_identity_guard()
 	_test_customer_v14_identity_guard()
@@ -329,6 +330,31 @@ func _test_dialogue_rules() -> void:
 	# word-boundary: a short keyword must not match inside a longer word
 	var got: String = eng.call("match_free_text", "are you allergic to anything")
 	_check(got == "q_allergy", "short keyword matched inside another word (got '%s')" % got)
+	eng.queue_free()
+
+
+func _test_headache_dialogue_regressions() -> void:
+	var eng := _load_engine(SCN_DIR + "/scn_headache_adult.json")
+	if eng == null:
+		return
+	var greeting: Dictionary = eng.call("ask", "q_greet")
+	_check(String(greeting.get("text", "")) == "Good morning. Yes — it's my head.",
+		"headache greeting must not join the overlapping complaint text")
+	_check(not (eng.call("disclosed_facts") as Array).has("f_complaint"),
+		"the detailed complaint is left for the open-question route")
+	var opening: Dictionary = eng.call("ask", "q_open")
+	_check(bool(opening.get("disclosed_new", false))
+		and String(opening.get("text", "")).contains("It's been pounding since Tuesday"),
+		"the open question still discloses the complete headache complaint")
+	var follow_up: Dictionary = eng.call("ask", "q_open")
+	_check(String(follow_up.get("text", "")) == "Like a band around the front of my head.",
+		"the first repeated open question uses the complaint follow-up")
+	var repeated: Dictionary = eng.call("ask", "q_open")
+	_check(String(repeated.get("text", "")) in [
+		"That's all I can tell you about it.", "I've told you what I know."],
+		"after the follow-up, repeats use a neutral line instead of looping")
+	_check(String(repeated.get("text", "")) != String(follow_up.get("text", "")),
+		"a follow-up is not returned indefinitely")
 	eng.queue_free()
 
 

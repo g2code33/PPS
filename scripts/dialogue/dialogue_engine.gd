@@ -73,6 +73,8 @@ var _facts: Dictionary = {}
 var _intents: Dictionary = {}
 ## intent id -> times asked
 var _asked: Dictionary = {}
+## intent id -> follow-up lines already spoken for that intent
+var _follow_up_lines_used: Dictionary = {}
 
 var _rng := RandomNumberGenerator.new()
 var _line_cursor: int = 0
@@ -93,6 +95,7 @@ func load_scenario(doc: Dictionary) -> String:
 	_intents.clear()
 	_disclosed.clear()
 	_asked.clear()
+	_follow_up_lines_used.clear()
 	transcript.clear()
 	is_complete = false
 	rapport = 0.5
@@ -182,7 +185,7 @@ func ask(intent_id: String, free_text: String = "") -> Dictionary:
 	# *first* ask of a new topic is confusing.
 	var previously := _facts_for_intent(resolved, true)
 	if not previously.is_empty():
-		var follow := _follow_up_for(previously)
+		var follow := _follow_up_for(resolved, previously)
 		if follow != "":
 			return _turn(resolved, follow, follow, false)
 		return _turn(resolved, "", _pick(repeat_lines), false)
@@ -385,11 +388,19 @@ func _has_undisclosed(intent_id: String) -> bool:
 	return false
 
 
-func _follow_up_for(fids: Array[String]) -> String:
+func _follow_up_for(intent_id: String, fids: Array[String]) -> String:
+	# A follow-up is a second answer, not a permanent loop. Track the actual
+	# lines per intent so two facts sharing a trigger cannot make the same reply
+	# repeat forever, while a different question can still use its own follow-up.
+	var used: Array = _follow_up_lines_used.get(intent_id, [])
 	for fid in fids:
 		var f: Dictionary = _facts[fid]
-		if f.has("follow_up") and str(f["follow_up"]) != "":
-			return str(f["follow_up"])
+		var follow := str(f.get("follow_up", ""))
+		if follow == "" or used.has(follow):
+			continue
+		used.append(follow)
+		_follow_up_lines_used[intent_id] = used
+		return follow
 	return ""
 
 

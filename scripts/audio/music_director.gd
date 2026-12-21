@@ -54,6 +54,10 @@ const PREFERRED_NAMES := ["menu_theme.ogg", "menu_theme.mp3", "menu_theme.wav"]
 ## Formats Godot can import. `.m4a`, `.aac` and `.flac` are not among them; the
 ## README in `assets/audio/music/` carries the ffmpeg line that converts them.
 const TRACK_EXTENSIONS := ["ogg", "mp3", "wav"]
+## The Web runtime used by this project has no imported OGG Vorbis loader. Keep
+## Web on PCM (or MP3) so a missing loader cannot produce a wall of boot errors;
+## native builds retain the supplied OGG playlist and its original ordering.
+const WEB_TRACK_EXTENSIONS := ["mp3", "wav"]
 ## Music belongs to menus, not to rooms. The rule is stated as "which scenes may
 ## have music" rather than "which scenes may not", because the second form silently
 ## grants music to every scene added later — a candidate greybox, a test room, a
@@ -150,7 +154,8 @@ func _add_track(into: Array[AudioStream], seen: Dictionary, folder: String,
 	if file_name == "" or seen.has(file_name):
 		return
 	seen[file_name] = true
-	if not (file_name.get_extension().to_lower() in TRACK_EXTENSIONS):
+	var allowed_extensions := WEB_TRACK_EXTENSIONS if OS.has_feature("web") else TRACK_EXTENSIONS
+	if not (file_name.get_extension().to_lower() in allowed_extensions):
 		return
 	var path := "%s/%s" % [folder, file_name]
 	if not ResourceLoader.exists(path):

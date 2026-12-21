@@ -15,6 +15,9 @@ var _transitioning: bool = false
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
+	var hint := get_node_or_null("Column/Hint") as Label
+	if hint != null:
+		hint.add_theme_color_override("font_color", MenuStyle.MUTED)
 	_continue_button.grab_focus()
 	if UiSettings.reduced_motion():
 		return
@@ -22,7 +25,8 @@ func _ready() -> void:
 	$Column.scale = Vector2.ONE
 	$Column.pivot_offset = Vector2.ZERO
 	var tween := create_tween()
-	# Fade only: scaling a container moves every label and button with it.
+	# Fade only the content. The opaque panel stays fixed so it never becomes a
+	# translucent layer over the WebGPU backdrop during the entrance.
 	tween.tween_property($Column, "modulate:a", 1.0, 1.0).set_ease(Tween.EASE_OUT)
 
 

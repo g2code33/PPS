@@ -40,7 +40,7 @@ func _run_tests() -> void:
 	test_every_ui_scene_instantiates()
 	await test_interactive_controls_have_actions_and_game_scale_targets()
 	test_opening_flow_has_cinematic_backdrop()
-	await test_stable_live_backdrop_and_reference_rows()
+	await test_stable_backdrop_and_reference_rows()
 	await test_splash_transition_guard_and_reduced_motion()
 	test_game_first_menu_copy_and_backdrop_asset()
 	await test_menu_lists_clear_the_controls_hint()
@@ -56,7 +56,7 @@ func _run_tests() -> void:
 	test_hud_contract()
 	await test_hud_reference_state()
 	test_hud_legend_lists_every_binding()
-	await test_patient_console_is_a_compact_card()
+	await test_patient_console_is_a_bottom_panel()
 	await test_patient_console_current_patient()
 	test_the_third_person_camera_is_reachable_and_never_inside_the_body()
 	test_no_scene_plays_room_tone()
@@ -115,7 +115,7 @@ func test_opening_flow_has_cinematic_backdrop() -> void:
 		scene.free()
 
 
-func test_stable_live_backdrop_and_reference_rows() -> void:
+func test_stable_backdrop_and_reference_rows() -> void:
 	var previous_motion := UiSettings.reduced_motion()
 	UiSettings.set_reduced_motion(false)
 	var backdrop := (load("res://scenes/ui/cinematic_backdrop.tscn") as PackedScene).instantiate()
@@ -126,20 +126,21 @@ func test_stable_live_backdrop_and_reference_rows() -> void:
 	_check(pharmacy.scale.is_equal_approx(Vector2.ONE)
 		and pharmacy.pivot_offset.is_equal_approx(Vector2.ZERO),
 		"cinematic backdrop never moves its Control transform")
-	_check(material != null and material.shader.code.contains("motion_time")
+	_check(material != null and material.shader.code.contains("texture(TEXTURE, UV)")
+		and not material.shader.code.contains("live_uv")
+		and not material.shader.code.contains("sample_uv")
 		and float(material.get_shader_parameter("motion_enabled")) == 1.0,
-		"cinematic backdrop has a live time-based shader")
+		"cinematic backdrop samples fixed UVs with live lighting")
 	var first_clock := float(material.get_shader_parameter("motion_time"))
-	await process_frame
-	await process_frame
+	await create_timer(0.05).timeout
 	var advanced_clock := float(material.get_shader_parameter("motion_time"))
 	_check(advanced_clock > first_clock,
-		"cinematic backdrop advances its clock instead of freezing on one frame")
+		"cinematic backdrop advances its lighting clock")
 	backdrop.call("set_motion_enabled", false)
 	_check(is_equal_approx(float(material.get_shader_parameter("motion_enabled")), 0.0)
 		and is_equal_approx(float(material.get_shader_parameter("motion_time")), 0.0)
 		and not backdrop.is_processing(),
-		"reduced motion disables and resets the live backdrop shader")
+		"reduced motion disables and resets the backdrop lighting")
 	backdrop.free()
 
 	for path in ["res://scenes/ui/new_game_mode.tscn", "res://scenes/ui/save_slot_create.tscn"]:
@@ -190,6 +191,17 @@ func test_splash_transition_guard_and_reduced_motion() -> void:
 		"splash shows the official PPS game logo")
 	_check(not ("res://icon.svg" in splash_source),
 		"splash no longer references the retired placeholder icon")
+	var brand_panel := splash.get_node_or_null("BrandPanel") as Panel
+	var panel_style: StyleBoxFlat = null
+	if brand_panel != null:
+		panel_style = brand_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	var rule := splash.get_node("Column/Rule") as ColorRect
+	var hint := splash.get_node_or_null("Column/Hint") as Label
+	_check(panel_style != null and is_equal_approx(panel_style.bg_color.a, 1.0)
+		and panel_style.shadow_size == 0,
+		"splash uses an opaque shadow-free brand panel without WebGPU banding")
+	_check(rule != null and rule.custom_minimum_size.x <= 180.0 and hint != null,
+		"splash uses a short gold rule and explicit entry guidance")
 	var project_source := FileAccess.get_file_as_string("res://project.godot")
 	_check("res://assets/ui/PPS_OFFICIAL_LOGO_SECONDARY.png" in project_source,
 		"project icon is the official PPS game logo")
@@ -390,12 +402,15 @@ func test_character_selection_contract() -> void:
 		"SetupGrid/EncounterCard/Body/EncounterOption") as OptionButton
 	_check(encounters != null and encounters.item_count == 6,
 		"encounter selector is populated from all six scenario files")
+	var backdrop_script := FileAccess.get_file_as_string(
+		"res://scripts/ui/cinematic_backdrop.gd")
+	var backdrop_scene := FileAccess.get_file_as_string(
+		"res://scenes/ui/cinematic_backdrop.tscn")
 	_check(FileAccess.file_exists("res://scripts/ui/cinematic_backdrop.gd")
-		and "motion_time" in FileAccess.get_file_as_string(
-			"res://scenes/ui/cinematic_backdrop.tscn")
-		and "motion_enabled" in FileAccess.get_file_as_string(
-			"res://scenes/ui/cinematic_backdrop.tscn"),
-		"shared menu backdrops use a live reduced-motion-aware shader")
+		and "set_motion_enabled" in backdrop_script
+		and "UiSettings.reduced_motion()" in backdrop_script
+		and "live_uv" not in backdrop_scene and "sample_uv" not in backdrop_scene,
+		"shared menu backdrops use fixed UVs with reduced-motion-aware lighting")
 	var setup_script := FileAccess.get_file_as_string("res://scripts/ui/character_select.gd")
 	_check("character_select.tscn" in FileAccess.get_file_as_string(
 			"res://scripts/ui/save_slot_create.gd")
@@ -664,43 +679,51 @@ func test_hud_legend_lists_every_binding() -> void:
 	hud.free()
 
 
-func test_patient_console_is_a_compact_card() -> void:
-	# The panel used to be anchored from 44% of the width to the right edge and from
-	# the top edge to the bottom edge, on the default theme: a white wall with two
-	# lines of invisible text in it. It is a card now, and a card has a width.
+func test_patient_console_is_a_bottom_panel() -> void:
+	# The consultation reference uses a wide, bottom-anchored dialogue surface,
+	# not the old narrow right-hand card. Use a real game viewport so the test
+	# checks the delivered geometry rather than Godot's headless 64 px default.
+	var previous_size := root.size
+	root.size = Vector2i(1280, 720)
 	var console := CanvasLayer.new()
 	console.set_script(load("res://scripts/ui/patient_console.gd"))
 	root.add_child(console)
 	await process_frame
 	await process_frame
-	var panel := console.get_node_or_null("Root/Panel") as PanelContainer
-	_check(panel != null, "the patient console builds a single card")
+	var panel := console.get_node_or_null("Root/Panel") as Control
+	_check(panel != null, "the patient console builds a bottom panel")
 	if panel == null:
 		console.free()
+		root.size = previous_size
 		return
 	_check(not console.visible, "the console does not cover the room until it is opened")
-	_check(panel.size.x <= 420.0 and panel.size.x >= 320.0,
-		"the card is card-width (%.0f px), not a wall" % panel.size.x)
-	# Anchored to the vertical centre, so its height is its content's height.
-	_check(is_equal_approx(panel.anchor_top, panel.anchor_bottom),
-		"the card is content-sized and centred, not full height")
-	_check(panel.size.y < 520.0,
-		"the reception card is small (%.0f px tall)" % panel.size.y)
+	_check(is_equal_approx(panel.anchor_left, 0.5) and is_equal_approx(panel.anchor_right, 0.5)
+		and is_equal_approx(panel.anchor_top, 1.0) and is_equal_approx(panel.anchor_bottom, 1.0),
+		"the panel is centred on the bottom edge")
+	_check(panel.size.x >= 1000.0 and panel.size.x <= 1120.0,
+		"the bottom panel uses the wide reference layout (%.0f px)" % panel.size.x)
+	_check(is_equal_approx(panel.size.y, 370.0),
+		"the panel keeps its bounded height (%.0f px)" % panel.size.y)
+	_check(panel.position.y >= 0.0 and panel.position.y + panel.size.y <= root.size.y,
+		"the panel stays inside the viewport")
 	var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
 	_check(style != null and style.corner_radius_top_left >= 12
 		and style.border_color.a > 0.2,
-		"the card is rounded with a visible keyline")
-	_check(style != null and style.border_width_left >= 3,
-		"the card carries a gold spine on its leading edge")
+		"the panel is rounded with a visible keyline")
+	_check(style != null and style.border_width_top >= 3 and style.border_width_left >= 3,
+		"the panel carries a gold edge")
 	_check(console.get_node_or_null("Root/Scrim") != null,
-		"a vignette sits behind the card so pale shelving cannot wash out the text")
+		"a bottom vignette sits behind the panel for text contrast")
 	_check(console.get_node_or_null("Root/Panel/Margin/Column/Header/Titles/Eyebrow") != null,
-		"the card labels its own mode")
+		"the panel labels its own mode")
+	_check(console.get_node_or_null("Root/Panel/Margin/Column/Body/Choices") != null,
+		"questions have a dedicated column beside the transcript")
 	var call_button := console.get_node_or_null(
-		"Root/Panel/Margin/Column/Reception/Call") as Button
+		"Root/Panel/Margin/Column/Body/Dialogue/Reception/Call") as Button
 	_check(call_button != null and call_button.get_combined_minimum_size().y >= 44.0,
 		"the call button keeps the 44 px target")
 	console.free()
+	root.size = previous_size
 
 
 func test_patient_console_current_patient() -> void:

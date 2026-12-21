@@ -12,6 +12,7 @@ const BORDER := Color(0.65, 0.75, 0.82, 0.32)
 const PAPER := Color(0.96, 0.97, 0.98, 1.0)
 const MUTED := Color(0.72, 0.78, 0.82, 1.0)
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const TRANSITION_LOGO := preload("res://assets/ui/PPS_OFFICIAL_LOGO_PRIMARY.png")
 
 
 static func apply(root: Node) -> void:
@@ -44,33 +45,136 @@ static func fade_in(root: Control) -> void:
 		Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
+static func _set_outgoing_backdrop_motion(scene: Node, enabled: bool) -> void:
+	if scene == null or not is_instance_valid(scene):
+		return
+	for backdrop in scene.find_children("CinematicBackdrop", "", true, false):
+		if backdrop.has_method("set_motion_enabled"):
+			backdrop.call("set_motion_enabled", enabled)
+
+
 static func transition_to(tree: SceneTree, scene_path: String) -> bool:
-	var overlay := ColorRect.new()
-	overlay.color = Color(0.008, 0.018, 0.016, 0.0)
-	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	tree.root.add_child(overlay)
+	# Load first. A synchronous scene load must never leave the old screen under a
+	# featureless dark rectangle while the target is still being prepared.
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		push_error("CinematicMenuStyle: could not load scene %s" % scene_path)
+		return false
 	if UiSettings.reduced_motion():
-		overlay.color.a = 1.0
-	else:
-		var fade_out := tree.root.create_tween()
-		fade_out.tween_property(overlay, "color:a", 1.0, 0.16)
-		await fade_out.finished
-	var result := tree.change_scene_to_file(scene_path)
+		var reduced_result := tree.change_scene_to_packed(packed)
+		if reduced_result != OK:
+			push_error("CinematicMenuStyle: could not open scene %s (%s)" % [
+				scene_path, error_string(reduced_result)])
+			return false
+		return true
+
+	# A CanvasLayer keeps the branded overlay above the incoming scene. The old
+	# transition was only a ColorRect: once it reached full opacity it looked like
+	# a blank dark screen, even though the new scene was ready underneath.
+	var layer := CanvasLayer.new()
+	layer.name = "PPS Scene Transition"
+	layer.layer = 100
+	tree.root.add_child(layer)
+	var overlay := Control.new()
+	overlay.name = "Transition"
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var shade := ColorRect.new()
+	shade.name = "Shade"
+	shade.color = Color(INK.r, INK.g, INK.b, 0.0)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var brand := Control.new()
+	brand.name = "Brand"
+	brand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brand.anchor_left = 0.5
+	brand.anchor_right = 0.5
+	brand.anchor_top = 0.5
+	brand.anchor_bottom = 0.5
+	brand.offset_left = -220.0
+	brand.offset_right = 220.0
+	brand.offset_top = -170.0
+	brand.offset_bottom = 170.0
+	brand.pivot_offset = Vector2(220.0, 170.0)
+	brand.modulate.a = 0.0
+	var viewport_size := tree.root.size
+	var brand_scale := clampf(minf(viewport_size.x / 900.0, viewport_size.y / 500.0),
+		0.65, 1.0)
+	if is_zero_approx(brand_scale):
+		brand_scale = 1.0
+	brand.scale = Vector2.ONE * brand_scale * 0.88
+	overlay.add_child(brand)
+
+	var logo := TextureRect.new()
+	logo.name = "Logo"
+	logo.texture = TRANSITION_LOGO
+	# Set the expand mode before the rectangle. Changing it afterwards makes a
+	# TextureRect snap back to the source image's native pixel size.
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.position = Vector2(20.0, 0.0)
+	logo.size = Vector2(400.0, 260.0)
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brand.add_child(logo)
+	logo.size = Vector2(400.0, 260.0)
+
+	var caption := Label.new()
+	caption.name = "Caption"
+	caption.text = "ENTERING THE PRACTICE"
+	caption.position = Vector2(0.0, 270.0)
+	caption.size = Vector2(440.0, 28.0)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.add_theme_font_size_override("font_size", 14)
+	caption.add_theme_color_override("font_color", GOLD)
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brand.add_child(caption)
+
+	var rule := ColorRect.new()
+	rule.name = "Rule"
+	rule.color = GOLD
+	rule.position = Vector2(170.0, 310.0)
+	rule.size = Vector2(100.0, 3.0)
+	rule.pivot_offset = Vector2(50.0, 1.5)
+	rule.scale = Vector2(0.0, 1.0)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brand.add_child(rule)
+
+	# The logo, caption and rule move together; there is no arbitrary hold on a
+	# black frame. The scene change happens while this branded motion is visible.
+	var enter := overlay.create_tween()
+	enter.set_parallel(true)
+	enter.tween_property(shade, "color:a", 1.0, 0.12)
+	enter.tween_property(brand, "modulate:a", 1.0, 0.18)
+	enter.tween_property(brand, "scale", Vector2.ONE * brand_scale, 0.28) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	enter.tween_property(rule, "scale:x", 1.0, 0.22).set_delay(0.12) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await enter.finished
+
+	# The old scene can remain alive for the deferred scene swap. Stop its
+	# backdrop clock before the new scene arrives so two animated images can
+	# never be presented together during the handoff.
+	var outgoing_scene := tree.current_scene
+	_set_outgoing_backdrop_motion(outgoing_scene, false)
+	var result := tree.change_scene_to_packed(packed)
 	if result != OK:
-		overlay.queue_free()
+		_set_outgoing_backdrop_motion(outgoing_scene, not UiSettings.reduced_motion())
+		layer.queue_free()
 		push_error("CinematicMenuStyle: could not open scene %s (%s)" % [
 			scene_path, error_string(result)])
 		return false
+	# Let the deferred outgoing scene leave the tree before revealing the new one.
 	await tree.process_frame
-	if UiSettings.reduced_motion():
-		overlay.queue_free()
-		return true
-	var fade_in_tween := tree.root.create_tween()
-	fade_in_tween.tween_property(overlay, "color:a", 0.0, 0.18).set_trans(
-		Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	await fade_in_tween.finished
-	overlay.queue_free()
+	await tree.process_frame
+	var leave := overlay.create_tween()
+	leave.tween_property(overlay, "modulate:a", 0.0, 0.20) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await leave.finished
+	layer.queue_free()
 	return true
 
 
