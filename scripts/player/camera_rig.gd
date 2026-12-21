@@ -55,6 +55,11 @@ signal boom_collapsed(collapsed: bool)
 ## would otherwise be standing in.
 @export var body_clear_distance: float = 0.60
 
+@export_group("Temporary presentation focus")
+@export var presentation_blend_rate: float = 2.8
+@export_range(0.0, 35.0, 0.5) var presentation_max_yaw_degrees: float = 18.0
+@export_range(0.0, 20.0, 0.5) var presentation_max_pitch_degrees: float = 8.0
+
 ## World-space yaw of the rig. The player root stays at yaw 0.
 var yaw: float = 0.0
 var pitch: float = 0.0
@@ -69,6 +74,9 @@ var _is_seated: bool = false
 var _boom_collapsed: bool = false
 var _seated_eye_height: float = 1.20
 var _default_boom_distance: float = 2.80
+var _presentation_target: Node3D = null
+var _presentation_strength: float = 0.0
+var _presentation_strength_target: float = 0.0
 
 @onready var _pitch_pivot: Node3D = $PitchPivot
 @onready var _camera: Camera3D = $PitchPivot/Camera3D
@@ -92,6 +100,19 @@ func apply_look(delta: Vector2) -> void:
 	yaw = wrapf(yaw - delta.x, -PI, PI)
 	pitch = clampf(pitch - delta.y,
 		deg_to_rad(pitch_min_deg), deg_to_rad(pitch_max_deg))
+
+
+## Temporarily biases the existing view toward a nearby world-space subject.
+## Player yaw/pitch remain authoritative; releasing focus smoothly restores them.
+func focus_presentation_on(subject: Node3D, strength: float = 0.45) -> void:
+	if subject == null or not is_instance_valid(subject):
+		return
+	_presentation_target = subject
+	_presentation_strength_target = clampf(strength, 0.0, 0.75)
+
+
+func release_presentation_focus() -> void:
+	_presentation_strength_target = 0.0
 
 
 func apply_zoom(amount: float) -> void:
@@ -160,8 +181,28 @@ func _process(delta: float) -> void:
 	# which is how smoothing ends up feeling different on different machines.
 	var t: float = 1.0 - exp(-smoothing * delta)
 	var parent_yaw: float = get_parent().global_rotation.y if get_parent() is Node3D else 0.0
-	rotation.y = lerp_angle(rotation.y, yaw - parent_yaw, t)
-	_pitch_pivot.rotation.x = lerpf(_pitch_pivot.rotation.x, pitch, t)
+	_presentation_strength = lerpf(_presentation_strength,
+		_presentation_strength_target, 1.0 - exp(-presentation_blend_rate * delta))
+	var focus_yaw := 0.0
+	var focus_pitch := 0.0
+	if is_instance_valid(_presentation_target):
+		var to_subject := _presentation_target.global_position - _camera.global_position
+		if to_subject.length_squared() > 0.01:
+			var flat := Vector2(to_subject.x, to_subject.z).length()
+			var desired_yaw := atan2(-to_subject.x, -to_subject.z)
+			var yaw_error := wrapf(desired_yaw - yaw, -PI, PI)
+			focus_yaw = clampf(yaw_error,
+				-deg_to_rad(presentation_max_yaw_degrees),
+				deg_to_rad(presentation_max_yaw_degrees)) * _presentation_strength
+			var desired_pitch := atan2(to_subject.y, maxf(flat, 0.01))
+			var pitch_error := desired_pitch - pitch
+			focus_pitch = clampf(pitch_error,
+				-deg_to_rad(presentation_max_pitch_degrees),
+				deg_to_rad(presentation_max_pitch_degrees)) * _presentation_strength
+	rotation.y = lerp_angle(rotation.y, yaw + focus_yaw - parent_yaw, t)
+	_pitch_pivot.rotation.x = lerpf(_pitch_pivot.rotation.x, pitch + focus_pitch, t)
+	if _presentation_strength_target <= 0.0 and _presentation_strength < 0.005:
+		_presentation_target = null
 	var target_height: float = _seated_eye_height if _is_seated else (
 		first_person_height if is_first_person else third_person_pivot_height)
 	_pitch_pivot.position.y = lerpf(_pitch_pivot.position.y, target_height, t)
@@ -227,6 +268,9 @@ func _resolve_boom(desired: float) -> float:
 
 ## Snap rig to the player after a teleport, so the first frame is not a swoop.
 func snap_to_target() -> void:
+	_presentation_target = null
+	_presentation_strength = 0.0
+	_presentation_strength_target = 0.0
 	var parent_yaw: float = get_parent().global_rotation.y if get_parent() is Node3D else 0.0
 	rotation.y = yaw - parent_yaw
 	_pitch_pivot.rotation.x = pitch
