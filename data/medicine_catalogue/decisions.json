@@ -1,0 +1,13 @@
+{
+  "decisions": {
+    "ndc:0536-1172": {
+      "date": "2026-12-22",
+      "decision": "link",
+      "medicine_fields": null,
+      "medicine_id": "paracetamol_500_tablet",
+      "note": "Acetaminophen (paracetamol) 500 mg oral tablet, generic labeler. Same product scope as paracetamol_500_tablet. Other labelers are the same medicine; labeler belongs in inventory, not the medicine definition.",
+      "reviewer": "Blessing Jojo Ewusi"
+    }
+  },
+  "schema_version": 1
+}

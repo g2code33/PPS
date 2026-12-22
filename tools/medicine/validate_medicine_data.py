@@ -532,6 +532,111 @@ def is_expired(expiry: str, today: str | None) -> bool:
 # main
 # ---------------------------------------------------------------------------
 
+DECISIONS_FILE = ROOT / "data" / "medicine_catalogue" / "decisions.json"
+ID_RE = r"^[a-z][a-z0-9_]{2,48}$"
+PLACEHOLDER_WORDS = ("full name", "your name", "your real name", "placeholder", "xxx", "tbd", "todo")
+DECISION_KINDS = {"approve", "reject", "skip", "link"}
+
+
+def is_placeholder(text):
+    t = (text or "").strip().lower()
+    return len(t) < 3 or t in ("name", "reviewer", "none", "n/a") or any(w in t for w in PLACEHOLDER_WORDS)
+
+
+def check_decisions(records, med_schema):
+    """Validate human review decisions in data/medicine_catalogue/decisions.json.
+
+    Checks: known decision type; real reviewer name (no placeholders); link targets
+    exist as runtime records; approve has a valid new medicine_id and complete
+    medicine_fields; brand_names_verified holds only plain, non-placeholder strings.
+    """
+    where_file = relpath(DECISIONS_FILE)
+    if not DECISIONS_FILE.exists():
+        checks["decisions"] = 0
+        return
+    try:
+        data = json.loads(DECISIONS_FILE.read_text())
+    except json.JSONDecodeError as e:
+        error(where_file, f"not valid JSON: {e}")
+        return
+    decs = data.get("decisions") if isinstance(data, dict) else None
+    if not isinstance(decs, dict):
+        error(where_file, "missing 'decisions' object")
+        return
+
+    props = med_schema["properties"]
+    cats = set(props["category"]["enum"])
+    rxs = set(props["prescription_classification"]["enum"])
+    units = set(props["pack_size"]["properties"]["unit"]["enum"])
+    runtime = set(records)
+    approved_by = {}
+    links = 0
+
+    for cid, d in decs.items():
+        where = f"{where_file}:{cid}"
+        if not isinstance(d, dict):
+            error(where, "decision must be an object")
+            continue
+        if not re.match(r"^(ndc|ob):", cid):
+            error(where, "catalogue_id must start with 'ndc:' or 'ob:'")
+        kind = d.get("decision")
+        if kind not in DECISION_KINDS:
+            error(where, f"unknown decision '{kind}'")
+            continue
+        if is_placeholder(d.get("reviewer")):
+            error(where, "reviewer is missing or a placeholder; record the real reviewer's name")
+        if not d.get("date"):
+            warn(where, "no date recorded")
+
+        verified = d.get("brand_names_verified", [])
+        if not isinstance(verified, list):
+            error(where, "brand_names_verified must be a list")
+        else:
+            for b in verified:
+                if not isinstance(b, str) or not b.strip() or len(b) > 60:
+                    error(where, f"brand_names_verified entry invalid: {b!r}")
+                elif is_placeholder(b) or "verifiedtrademark" in b.lower():
+                    error(where, f"brand_names_verified entry looks like a placeholder: {b!r}")
+
+        mid = d.get("medicine_id")
+        if kind == "link":
+            links += 1
+            if mid not in runtime:
+                error(where, f"link target '{mid}' is not an existing runtime record")
+        elif kind == "approve":
+            if not isinstance(mid, str) or not re.match(ID_RE, mid):
+                error(where, "approve needs a medicine_id matching ^[a-z][a-z0-9_]{2,48}$")
+            else:
+                if mid in approved_by:
+                    error(where, f"medicine_id '{mid}' is also approved for {approved_by[mid]}")
+                approved_by.setdefault(mid, cid)
+                if mid in runtime:
+                    warn(where, f"'{mid}' already exists as a runtime record; re-record as link")
+            fields = d.get("medicine_fields")
+            if not isinstance(fields, dict):
+                error(where, "approve needs medicine_fields")
+                continue
+            if fields.get("category") not in cats:
+                error(where, f"category must be a schema value, got {fields.get('category')!r}")
+            if fields.get("prescription_classification") not in rxs:
+                error(where, "prescription_classification must be otc, pharmacy_only or prescription")
+            storage = fields.get("storage") if isinstance(fields.get("storage"), dict) else {}
+            desc = storage.get("description")
+            if not isinstance(desc, str) or len(desc) < 3:
+                error(where, "storage.description is required (at least 3 characters)")
+            if not isinstance(storage.get("cold_chain"), bool):
+                error(where, "storage.cold_chain must be true or false")
+            pack = fields.get("pack_size") if isinstance(fields.get("pack_size"), dict) else {}
+            count = pack.get("count")
+            if not isinstance(count, int) or isinstance(count, bool) or count < 1:
+                error(where, "pack_size.count must be a whole number of at least 1")
+            if pack.get("unit") not in units:
+                error(where, f"pack_size.unit must be a schema value, got {pack.get('unit')!r}")
+
+    checks["decisions"] = len(decs)
+    checks["decisions_linked"] = links
+
+
 def main(argv: list[str]) -> int:
     quiet = "--quiet" in argv
 
@@ -545,13 +650,11 @@ def main(argv: list[str]) -> int:
 
     for mid, doc in records.items():
         payload = {k: v for k, v in doc.items() if k != "__file__"}
-        before = len(errors)
         validate(payload, med_schema, med_schema, doc["__file__"])
-        schema_ok = len(errors) == before
         check_medicine_semantics(doc)
-        del schema_ok
 
     checks["medicines"] = len(records)
+    check_decisions(records, med_schema)
     checks["educational"] = sum(1 for d in records.values()
                                 if d.get("record_type") == "educational")
     checks["demonstration"] = sum(1 for d in records.values()
