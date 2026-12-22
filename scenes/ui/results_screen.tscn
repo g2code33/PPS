@@ -111,6 +111,29 @@ theme_override_colors/font_color = Color(0.71, 0.2, 0.2, 1)
 text = "Safety issue: a critical criterion failed. The encounter score is capped at 50 regardless of other performance. Safe practice is not a trade-off."
 autowrap_mode = 3
 
+[node name="CareerSummary" type="VBoxContainer" parent="Panel/Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="CareerLine" type="Label" parent="Panel/Margin/Column/CareerSummary"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
+theme_override_font_sizes/font_size = 13
+text = "Career progress will appear after an assessed encounter."
+
+[node name="RankProgress" type="ProgressBar" parent="Panel/Margin/Column/CareerSummary"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+max_value = 100.0
+show_percentage = false
+
+[node name="CareerEvents" type="Label" parent="Panel/Margin/Column/CareerSummary"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_font_sizes/font_size = 12
+text = ""
+autowrap_mode = 2
+
 [node name="Rule" type="ColorRect" parent="Panel/Margin/Column"]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2

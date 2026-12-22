@@ -74,6 +74,11 @@ theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 theme_override_font_sizes/font_size = 13
 text = ""
 
+[node name="SandboxOverride" type="CheckButton" parent="SafeArea/Column"]
+layout_mode = 2
+text = "Practice / Sandbox Override — inspect locked cases without career credit"
+tooltip_text = "Sandbox runs do not award Clinical XP, change competencies, promote ranks, or trigger unlocks."
+
 [node name="Rule" type="ColorRect" parent="SafeArea/Column"]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "gates": [
+    {"gate_id":"intermediate_cases","minimum_rank":"clinical_clerkship_student","competencies":["triage","otc_counseling"]},
+    {"gate_id":"advanced_cases","minimum_rank":"pre_registration_intern","competencies":["prescription_audit","interactions","inventory_control"]},
+    {"gate_id":"advanced_references","minimum_rank":"pre_registration_intern","competencies":["prescription_audit"]}
+  ]
+}

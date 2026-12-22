@@ -52,6 +52,7 @@ func _run_tests() -> void:
 	test_hud_contract()
 	test_pause_menu_opens_without_router()
 	test_results_screen_renders_schema1_assessment()
+	await test_progression_scenario_gating_and_results_delta()
 	test_disclaimers_present()
 	print("UI TESTS — %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
@@ -437,6 +438,44 @@ func test_results_screen_renders_schema1_assessment() -> void:
 		"results render missed criteria")
 	screen.free()
 
+
+func test_progression_scenario_gating_and_results_delta() -> void:
+	var selector := (load("res://scenes/ui/scenario_select.tscn") as PackedScene).instantiate()
+	root.add_child(selector)
+	await process_frame
+	selector.set("_mode", "")
+	selector.set("_level", "")
+	selector.call("_build_rows")
+	await process_frame
+	var rows: GridContainer = selector.get_node("SafeArea/Column/Scroll/CardCenter/Rows")
+	var intermediate_locked := false
+	for card in rows.get_children():
+		var button := card.find_child("BeginCase", true, false) as Button
+		var label := card.find_child("LockRequirement", true, false) as Label
+		if button != null and button.disabled and label != null and "LOCKED" in label.text:
+			intermediate_locked = true
+	_check(intermediate_locked, "scenario selection renders locked cases with unmet requirements")
+	selector.call("_on_sandbox_toggled", true)
+	await process_frame
+	var sandbox_enabled := false
+	for card in rows.get_children():
+		var button := card.find_child("BeginCase", true, false) as Button
+		if button != null and button.text.contains("NO CAREER CREDIT") and not button.disabled:
+			sandbox_enabled = true
+	_check(sandbox_enabled, "sandbox override allows locked case inspection without credit")
+	selector.free()
+
+	var screen := (load("res://scenes/ui/results_screen.tscn") as PackedScene).instantiate()
+	root.add_child(screen)
+	screen.call("set_progression_result", {"ok":true,"xp_gained":18,"rank_promoted":"clinical_clerkship_student","new_unlocks":["intermediate_cases"],"competency_levels_gained":["Triage · level 2"]}, {"rank_id":"clinical_clerkship_student","clinical_xp":268,"safety_rating":91.0,"zero_harm_streak":5})
+	_check("+18 Clinical XP" in screen.get_node("Panel/Margin/Column/CareerSummary/CareerLine").text,
+		"results render clinical XP and safety summary")
+	_check("Promoted" in screen.get_node("Panel/Margin/Column/CareerSummary/CareerEvents").text,
+		"results render promotion and unlock deltas")
+	screen.call("set_progression_result", {"ok":true,"sandbox":true}, {"rank_id":"pharmacy_student"})
+	_check("SANDBOX" in screen.get_node("Panel/Margin/Column/CareerSummary/CareerLine").text,
+		"results safely render sandbox outcome")
+	screen.free()
 
 func test_disclaimers_present() -> void:
 	var help_text := FileAccess.get_file_as_string("res://scenes/ui/help.tscn").to_lower()

@@ -11,6 +11,8 @@ extends Node3D
 ## the rig exists inside a room.
 
 const MedicineShelfPanelScript := preload("res://scripts/ui/medicine_shelf_panel.gd")
+const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
+const ENCOUNTER_CFG := "user://pps_encounter.cfg"
 
 @export var default_spawn_id: String = "entrance"
 ## Set false to boot straight into a running scene with no spawn resolution, e.g.
@@ -18,6 +20,9 @@ const MedicineShelfPanelScript := preload("res://scripts/ui/medicine_shelf_panel
 @export var resolve_spawn_on_ready: bool = true
 
 var _shelf_panel: CanvasLayer
+var _career_progression = null
+var _encounter_context: Dictionary = {}
+var _career_submission_done := false
 
 @onready var _player: Node3D = $Player
 @onready var _settings: CanvasLayer = $PlayerSettings
@@ -31,6 +36,10 @@ var _shelf_panel: CanvasLayer
 
 
 func _ready() -> void:
+	# A fresh, lightweight domain instance loads the same versioned user:// record;
+	# no autoload or global mutable service is introduced.
+	_career_progression = CareerProgressionScript.new()
+	_load_encounter_context()
 	# The overlay lives outside the player, so it is given the router explicitly
 	# rather than reaching into another scene's internals by node path.
 	var router: Node = _player.get_node_or_null("Body/InputRouter")
@@ -72,6 +81,53 @@ func _ready() -> void:
 			push_error("PlaySession: spawn point '%s' not found; player left in place"
 				% default_spawn_id)
 
+
+func _load_encounter_context() -> void:
+	var config := ConfigFile.new()
+	if config.load(ENCOUNTER_CFG) == OK:
+		_encounter_context = {
+			"scenario_id": str(config.get_value("encounter", "scenario_id", "")),
+			"mode": str(config.get_value("encounter", "mode", "guided")),
+			"difficulty": str(config.get_value("encounter", "level", "foundation")),
+			"sandbox_override": bool(config.get_value("encounter", "sandbox_override", false)),
+		}
+
+## Assessment integration seam. Call only after the authoritative evaluator has completed.
+## Current patient/dialogue gameplay does not yet produce an assessed result, so this is not
+## invoked speculatively or from the Results UI.
+func submit_authoritative_assessment(assessment: Dictionary) -> Dictionary:
+	if _career_submission_done or _career_progression == null or _encounter_context.is_empty():
+		return {"ok": false, "reason": "no_assessment_context_or_already_submitted"}
+	if str(assessment.get("rubric_id", "")) == "" and not assessment.has("score"):
+		return {"ok": false, "reason": "assessment_not_authoritative"}
+	var score_data: Variant = assessment.get("score", {})
+	var normalized_score := float(score_data.get("score", -1.0)) if typeof(score_data) == TYPE_DICTIONARY else float(score_data)
+	var competencies: Dictionary = assessment.get("competency", assessment.get("competencies", {}))
+	var critical: Array = assessment.get("critical_failures", [])
+	var capped := bool(score_data.get("safety_capped", false)) if typeof(score_data) == TYPE_DICTIONARY else bool(assessment.get("critical_failure", false))
+	var normalized := {
+		"score": normalized_score,
+		"safe": critical.is_empty() and not capped and bool(assessment.get("safe", true)),
+		"critical_failure": not critical.is_empty() or capped,
+		"competencies": competencies,
+		"patient_safety": float(competencies.get("patient_safety", normalized_score)) if competencies.get("patient_safety", null) != null else normalized_score,
+		"attempt_id": "%d_%d" % [int(Time.get_unix_time_from_system()), randi()],
+	}
+	for key in ["dispensing_accuracy", "red_flag_present", "red_flag_caught"]:
+		if assessment.has(key): normalized[key] = assessment[key]
+	if competencies.get("dispensing_accuracy", null) != null and not normalized.has("dispensing_accuracy"):
+		normalized["dispensing_accuracy"] = competencies.dispensing_accuracy
+	var result: Dictionary = _career_progression.call("record_encounter", normalized,
+		str(_encounter_context.mode), str(_encounter_context.difficulty),
+		str(_encounter_context.scenario_id), bool(_encounter_context.sandbox_override))
+	if not bool(result.get("ok", false)): return result
+	_career_submission_done = true
+	var results_screen := get_node_or_null("ResultsScreen")
+	if results_screen != null:
+		results_screen.call("set_assessment", assessment)
+		results_screen.call("set_progression_result", result, result.get("snapshot", {}))
+		results_screen.call("open")
+	return result
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("patient_console"):

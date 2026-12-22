@@ -11,7 +11,10 @@ const ENC_CFG := "user://pps_encounter.cfg"
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
 
+var _career = null
+var _sandbox_override := false
 var _mode := ""
 var _level := ""
 
@@ -22,6 +25,7 @@ var _level := ""
 
 
 func _ready() -> void:
+	_career = CareerProgressionScript.new()
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
 	var cfg := ConfigFile.new()
@@ -29,6 +33,9 @@ func _ready() -> void:
 		_mode = str(cfg.get_value("encounter", "mode", ""))
 		_level = str(cfg.get_value("encounter", "level", ""))
 	_summary.text = _summary_text()
+	var sandbox: CheckButton = get_node_or_null("SafeArea/Column/SandboxOverride")
+	if sandbox != null:
+		sandbox.toggled.connect(_on_sandbox_toggled)
 	_build_rows()
 	MenuStyle.fade_in(self)
 
@@ -40,6 +47,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_kit.call("play", "ui_back")
 		_on_back_pressed()
 
+
+func _on_sandbox_toggled(enabled: bool) -> void:
+	_sandbox_override = enabled
+	_build_rows()
 
 func _summary_text() -> String:
 	if _mode == "" or _level == "":
@@ -128,12 +139,24 @@ func _add_row(scenario: Dictionary) -> void:
 	brief_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	vbox.add_child(brief_label)
 
+	var scenario_id := str(scenario.get("scenario_id", ""))
+	var unlocked := bool(_career.call("can_access", scenario_id, false))
+	if not unlocked:
+		var locked := Label.new()
+		locked.name = "LockRequirement"
+		locked.text = "SANDBOX ONLY" if _sandbox_override else str(_career.call("access_requirement", scenario_id))
+		locked.add_theme_font_size_override("font_size", 11)
+		locked.add_theme_color_override("font_color", MenuStyle.GOLD if _sandbox_override else MenuStyle.MUTED)
+		locked.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		vbox.add_child(locked)
+
 	var begin := Button.new()
 	begin.name = "BeginCase"
 	begin.custom_minimum_size = Vector2(0, 46)
-	begin.text = "BEGIN CASE"
+	begin.text = "BEGIN CASE" if unlocked else "PRACTISE · NO CAREER CREDIT"
+	begin.disabled = not unlocked and not _sandbox_override
 	MenuStyle.style_button(begin, true, _kit)
-	begin.pressed.connect(_begin.bind(str(scenario.get("scenario_id", ""))))
+	begin.pressed.connect(_begin.bind(scenario_id))
 	vbox.add_child(begin)
 	_rows.add_child(card)
 	if first_case:
@@ -141,13 +164,21 @@ func _add_row(scenario: Dictionary) -> void:
 
 
 func _begin(scenario_id: String) -> void:
+	if not bool(_career.call("can_access", scenario_id, _sandbox_override)):
+		_status_locked(scenario_id)
+		return
 	var cfg := ConfigFile.new()
 	cfg.load(ENC_CFG)
 	cfg.set_value("encounter", "scenario_id", scenario_id)
+	cfg.set_value("encounter", "sandbox_override", _sandbox_override)
 	if cfg.save(ENC_CFG) != OK:
 		push_warning("scenario_select: could not persist selection to %s" % ENC_CFG)
 	await MenuStyle.transition_to(get_tree(), PLAY)
 
+
+func _status_locked(scenario_id: String) -> void:
+	push_warning("scenario_select: access denied: %s" % str(_career.call("access_requirement", scenario_id)))
+	_build_rows()
 
 func _on_back_pressed() -> void:
 	await MenuStyle.transition_to(get_tree(), BACK)
