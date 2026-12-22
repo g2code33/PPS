@@ -41,6 +41,7 @@ update it in the same change that alters the thing it describes.
 | [`technical/INTERACTION_SYSTEM.md`](technical/INTERACTION_SYSTEM.md) | **Interaction framework: detection, verbs, prompts, carrying, input separation, verification status** |
 | [`technical/MEDICINE_DATABASE.md`](technical/MEDICINE_DATABASE.md) | **Medicine records, stock ledger, verification gate, what is and is not validated** |
 | [`technical/PERFORMANCE_STRATEGY.md`](technical/PERFORMANCE_STRATEGY.md) | HD 520 budgets: geometry, draw calls, lighting, textures, measurement method |
+| [`technical/NETWORKING_AND_ONLINE.md`](technical/NETWORKING_AND_ONLINE.md) | **Offline-first sync queue, ENet LAN co-op RPC contract, backend config, platform matrix — and what is verified vs never executed** |
 
 ## `production/` — how content is made
 

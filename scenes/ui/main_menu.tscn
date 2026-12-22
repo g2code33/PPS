@@ -1,10 +1,11 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/PPS_OFFICIAL_LOGO_PRIMARY.png" id="4_logo"]
 [ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="5_backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/network_status_badge.tscn" id="6_badge"]
 
 [node name="MainMenu" type="Control"]
 anchors_preset = 15
@@ -97,6 +98,19 @@ offset_bottom = -22.0
 theme_override_colors/font_color = Color(0.78, 0.84, 0.80, 1)
 theme_override_font_sizes/font_size = 12
 text = "SELECT    ENTER    BACK    ESC"
+
+[node name="NetworkBadge" parent="." instance=ExtResource("6_badge")]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -260.0
+offset_top = 24.0
+offset_right = -32.0
+offset_bottom = 48.0
+grow_horizontal = 0
+grow_vertical = 1
 
 [connection signal="pressed" from="MenuColumn/Play" to="." method="_on_play_pressed"]
 [connection signal="pressed" from="MenuColumn/Tutorial" to="." method="_on_tutorial_pressed"]

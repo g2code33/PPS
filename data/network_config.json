@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "description": "PPS network & online configuration. No secrets belong in this file or anywhere in the repository — authentication material, when a real backend needs any, is injected at runtime by the deployer, never committed. The backend ships disabled: with enabled=false the game performs zero network requests, which is the offline-first guarantee.",
+  "backend": {
+    "enabled": false,
+    "base_url": "http://127.0.0.1:8090",
+    "timeout_seconds": 5.0,
+    "endpoints": {
+      "sync_results": "/api/v1/results",
+      "daily_challenge": "/api/v1/challenge/daily",
+      "leaderboard": "/api/v1/leaderboard"
+    }
+  },
+  "lan": {
+    "port": 7777,
+    "max_players": 2
+  },
+  "auth": {
+    "mode": "none"
+  }
+}

@@ -46,12 +46,24 @@ The systems below are the *planned* boundaries. **Only the bolded item exists to
                               ↓ M4
 ┌──────────────────────────────────────────────────────────────────┐
 │  EDUCATION                                                        │
-│  AssessmentEngine ─ ProgressionService ─ SessionRecorder           │
+│  AssessmentEngine ─ ProgressionService ─ SessionRecorder          │
+└──────────────────────────────────────────────────────────────────┘
+                              ↓ M5 (scaffold exists)
+┌──────────────────────────────────────────────────────────────────┐
+│  ONLINE & LAN                                                     │
+│  OnlineManager ─ ClinicalOnlineService ─ CoopSessionManager       │
+│  (offline-first; contract: technical/NETWORKING_AND_ONLINE.md)    │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
 Each layer may depend on the layers above it, never downward. `AssessmentEngine`
 observes the encounter; the encounter does not know it is being assessed.
+
+The ONLINE & LAN block ships as a scaffold: connectivity state, an offline
+sync queue, deterministic challenge seeds and a 2-player ENet session. It
+adds no GPU work, no mandatory sockets, and no single-player dependency —
+the contract and verification status live in
+[`NETWORKING_AND_ONLINE.md`](NETWORKING_AND_ONLINE.md).
 
 ## 3. Planned directory layout
 
@@ -70,12 +82,15 @@ res://
     simulation/    dialogue, patient, measurement
     pharmacy/      dispensing, medicine database
     education/     assessment, progression
+    network/       OnlineManager, clinical online services, LAN co-op session
     ui/            panel controllers
   data/
     medicines/     MedicineDef .tres records
     scenarios/     ClinicalScenario .tres records
-    dialogue/       dialogue graphs
+    dialogue/      dialogue graphs
     rubrics/       assessment rubrics
+    network_config.json  backend endpoints + LAN port (no secrets; backend
+                         disabled by default — see technical/NETWORKING_AND_ONLINE.md)
   resources/
     schemas/       typed Resource class definitions (class_name)
   assets/
@@ -138,15 +153,21 @@ JSON via `FileAccess`, versioned with a `schema_version` field, written to
 
 ## 5. Autoloads
 
-**Current: two.** `Music` (ADR-014) and `GraphicsQuality`.
+**Current: four.** `Music` (ADR-014), `Speech` (ADR-015), `GraphicsQuality`,
+and `OnlineManager` (ADR-017).
 
 `Music` is the menu theme: it has to outlive every scene change, and every screen
 reads the same bed, which is the "second independent consumer" ADR-004 asks for.
-It is silent in the pharmacy by rule (GDD §10). `GraphicsQuality` predates this
-section and is documented with the rendering settings.
+It is silent in the pharmacy by rule (GDD §10). `GraphicsQuality` is documented
+with the rendering settings. `Speech` persists across pause by design (ADR-015).
+`OnlineManager` holds connectivity state and the offline sync queue — consumers
+reach it through the guarded `/root/OnlineManager` path lookup (the `Speech`
+pattern), never a bare identifier, so a stale editor session degrades to
+"offline" instead of failing to parse; contract in
+[`NETWORKING_AND_ONLINE.md`](NETWORKING_AND_ONLINE.md).
 
-Everything else stays a scene node. Candidates for a third autoload, in order of
-likelihood: `SessionRecorder` (encounter logging), then `ClinicalData`
+Everything else stays a scene node. Candidates for the next autoload, in order
+of likelihood: `SessionRecorder` (encounter logging), then `ClinicalData`
 (medicine/scenario index). Any addition needs an ADR entry.
 
 ## 6. Input map (as configured in `project.godot`)

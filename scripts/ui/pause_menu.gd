@@ -32,6 +32,8 @@ var _parked: bool = false
 @onready var _panel: PanelContainer = $Panel
 @onready var _scrim: ColorRect = $Scrim
 @onready var _kit: Node = $AudioKit
+## Second-layer overlay (the LAN Co-op test panel), instanced in the scene.
+@onready var _lan: Control = $LanCoopPanel
 
 
 func _ready() -> void:
@@ -100,6 +102,11 @@ func open() -> void:
 
 
 func close() -> void:
+	# A second layer counts as open: dismissing the pause layer dismisses
+	# whatever is stacked on it, or the LAN panel would outlive the input
+	# parking that keeps it safe.
+	if _lan != null and _lan.visible:
+		_lan.call("force_close")
 	_panel.visible = false
 	_scrim.visible = false
 	if _input != null:
@@ -117,16 +124,17 @@ func close() -> void:
 
 
 func toggle() -> void:
-	if _panel.visible:
+	if is_open():
 		close()
 	else:
 		open()
 
 
-## True while the panel is on screen. The CanvasLayer itself stays visible, so
-## `visible` is not an answer to "is the menu open".
+## True while the panel — or the LAN Co-op layer stacked on it — is on
+## screen. The CanvasLayer itself stays visible, so `visible` is not an
+## answer to "is the menu open".
 func is_open() -> bool:
-	return _panel.visible
+	return _panel.visible or (_lan != null and _lan.visible)
 
 
 func _on_settings_pressed() -> void:
@@ -135,6 +143,26 @@ func _on_settings_pressed() -> void:
 	_panel.visible = false
 	_scrim.visible = false
 	settings_requested.emit()
+
+
+## Second-layer handoff, same rule as settings: the pause panel hides, its
+## input parking stays applied, and the LAN panel takes the keyboard.
+func _on_lan_coop_pressed() -> void:
+	if _kit != null:
+		_kit.call("play", "ui_panel_open")
+	_panel.visible = false
+	_scrim.visible = false
+	if _lan != null:
+		_lan.call("open")
+
+
+## The LAN panel's `closed` signal: come back to the pause menu underneath.
+func _on_lan_coop_closed() -> void:
+	_panel.visible = true
+	_scrim.visible = true
+	$Panel/Margin/VBox/Resume.grab_focus()
+	if _kit != null:
+		_kit.call("play", "ui_panel_close")
 
 
 func _on_restart_pressed() -> void:

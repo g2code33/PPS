@@ -27,6 +27,8 @@ const SCENES := [
 	"res://scenes/ui/measurements_card.tscn",
 	"res://scenes/ui/dispensing_panel.tscn",
 	"res://scenes/ui/player_settings.tscn",
+	"res://scenes/ui/network_status_badge.tscn",
+	"res://scenes/ui/lan_coop_panel.tscn",
 ]
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
@@ -69,6 +71,7 @@ func _run_tests() -> void:
 	test_escape_is_owned_by_one_node_in_play()
 	test_mouse_capture_follows_the_engine_state()
 	test_pause_menu_opens_without_router()
+	await test_lan_coop_and_status_badge_contract()
 	test_results_screen_renders_schema1_assessment()
 	test_disclaimers_present()
 	print("UI TESTS — %d checks, %d failed" % [_checks, _failures])
@@ -856,7 +859,63 @@ func test_pause_menu_opens_without_router() -> void:
 	menu.close()
 	_check(not menu.get_node("Panel").visible, "pause menu closes")
 	_check(not menu.get_node("Scrim").visible, "pause scrim closes with its panel")
+
+	# The LAN Co-op row and its second layer: entry point wired, is_open()
+	# honest across the layer stack, and close() dismisses the whole stack.
+	var lan_row := menu.get_node("Panel/Margin/VBox/LanCoop") as Button
+	_check(lan_row != null
+			and not lan_row.get_signal_connection_list("pressed").is_empty(),
+		"pause menu exposes a wired LAN co-op row")
+	menu.open()
+	_check(bool(menu.call("is_open")), "pause menu reports open")
+	menu.call("_on_lan_coop_pressed")
+	_check(menu.get_node("LanCoopPanel").visible and bool(menu.call("is_open")),
+		"the LAN layer replaces the panel and still counts as open")
+	menu.get_node("LanCoopPanel").call("close")
+	_check(menu.get_node("Panel").visible,
+		"closing the LAN layer returns to the pause menu")
+	menu.close()
+	_check(not bool(menu.call("is_open"))
+			and not menu.get_node("LanCoopPanel").visible,
+		"pause close dismisses the LAN layer too")
 	menu.free()
+
+
+func test_lan_coop_and_status_badge_contract() -> void:
+	# Status badge: honest OFFLINE text without a server, no buttons, no
+	# focus theft from the menu it sits in.
+	var badge := (load("res://scenes/ui/network_status_badge.tscn") as PackedScene).instantiate()
+	root.add_child(badge)
+	await process_frame
+	var label := badge.get_node("Label") as Label
+	_check(label != null and label.text == "OFFLINE",
+		"status badge reports OFFLINE with the shipped config")
+	_check(badge.get_node("Dot") is ColorRect, "status badge renders its dot")
+	badge.free()
+
+	# LAN panel: closed by default, every button wired, `closed` announced.
+	var panel := (load("res://scenes/ui/lan_coop_panel.tscn") as PackedScene).instantiate()
+	root.add_child(panel)
+	await process_frame
+	_check(not panel.visible, "LAN panel starts closed")
+	for button_name in ["Host", "Join", "Disconnect", "Back"]:
+		var button := panel.get_node(
+			"Center/Panel/Margin/Column/" + button_name) as Button
+		_check(button != null
+				and not button.get_signal_connection_list("pressed").is_empty(),
+			"LAN panel %s button is wired" % button_name)
+	var closed := {"count": 0}
+	panel.connect("closed",
+		func() -> void: closed["count"] = int(closed["count"]) + 1)
+	panel.call("open")
+	_check(panel.visible, "LAN panel opens")
+	panel.call("close")
+	_check(not panel.visible and int(closed["count"]) == 1,
+		"LAN panel closes and announces closed exactly once")
+	panel.free()
+
+	# The pause-menu layering assertions live in
+	# test_pause_menu_opens_without_router — one load of the scene, one owner.
 
 
 func test_results_screen_renders_schema1_assessment() -> void:

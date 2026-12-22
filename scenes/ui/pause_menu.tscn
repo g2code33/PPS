@@ -1,13 +1,17 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 ; Pause menu — in-game overlay opened from the HUD's Menu button.
 ; Escape remains owned by the existing mouse/camera settings panel; this panel
-; deliberately does not claim that key.
+; deliberately does not claim that key. The LAN Co-op test layer follows the
+; same second-layer pattern as settings: it hides this panel without
+; releasing the input parking this menu applied.
 
 [ext_resource type="Script" path="res://scripts/ui/pause_menu.gd" id="1_pause"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_quit.svg" id="4_i_quit"]
+[ext_resource type="PackedScene" path="res://scenes/ui/network_status_badge.tscn" id="5_badge"]
+[ext_resource type="PackedScene" path="res://scenes/ui/lan_coop_panel.tscn" id="6_lan"]
 
 [node name="PauseMenu" type="CanvasLayer"]
 layer = 11
@@ -31,9 +35,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -240.0
-offset_top = -246.0
+offset_top = -276.0
 offset_right = 240.0
-offset_bottom = 246.0
+offset_bottom = 276.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2_theme")
@@ -56,6 +60,9 @@ theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
 theme_override_font_sizes/font_size = 24
 text = "Paused"
 
+[node name="NetworkBadge" parent="Panel/Margin/VBox" instance=ExtResource("5_badge")]
+layout_mode = 2
+
 [node name="Rule" type="ColorRect" parent="Panel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 2)
 layout_mode = 2
@@ -70,6 +77,11 @@ text = "Resume"
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 text = "Settings"
+
+[node name="LanCoop" type="Button" parent="Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "LAN co-op (test)"
 
 [node name="Restart" type="Button" parent="Panel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 48)
@@ -95,8 +107,12 @@ theme_override_font_sizes/font_size = 12
 text = "Progress is saved when an encounter ends. Unfinished work in this room is discarded."
 autowrap_mode = 2
 
+[node name="LanCoopPanel" parent="." instance=ExtResource("6_lan")]
+
 [connection signal="pressed" from="Panel/Margin/VBox/Resume" to="." method="close"]
 [connection signal="pressed" from="Panel/Margin/VBox/Settings" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="Panel/Margin/VBox/LanCoop" to="." method="_on_lan_coop_pressed"]
 [connection signal="pressed" from="Panel/Margin/VBox/Restart" to="." method="_on_restart_pressed"]
 [connection signal="pressed" from="Panel/Margin/VBox/ReturnToMenu" to="." method="_on_return_pressed"]
 [connection signal="pressed" from="Panel/Margin/VBox/Quit" to="." method="_on_quit_pressed"]
+[connection signal="closed" from="LanCoopPanel" to="." method="_on_lan_coop_closed"]

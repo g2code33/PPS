@@ -96,6 +96,16 @@ WAVs local. **Execution has never occurred, so "works offline" is asserted from 
 reading only — plausible, unproven.** Requires: airplane-mode launch test on the target
 machine.
 
+> **Addendum 2026-12-20 (networking scaffold).** The "no runtime network
+> references" claim above is now **false as written**: `scripts/network/`
+> (`OnlineManager`, `ClinicalOnlineService`, `CoopSessionManager`) and the two
+> menu UI hooks exist. The offline property itself still holds *by
+> construction* — the backend ships `enabled = false`, `_ready()` makes zero
+> requests, and every request path is gated on that flag — but it is now a
+> claim about a gate, not about absence. Verify with an airplane-mode launch
+> as originally required. Contract: `docs/technical/NETWORKING_AND_ONLINE.md`.
+> Nothing under `scripts/network/` has ever executed in the engine.
+
 ## 11. Remaining risks (top)
 
 1. Engine import fails on something no validator sees (import chain, shader/material

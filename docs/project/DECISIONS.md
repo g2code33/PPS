@@ -375,3 +375,40 @@ tied to an event: a UI action, a property being used, a person speaking.
   deleting them is a two-line change if nobody ever opts in.
 - The settings screen has Master, SFX and Mute only. `ambience_percent` stays in
   `user://pps_ui_settings.cfg` so an existing saved mix is not rewritten.
+
+---
+
+## ADR-017 — OnlineManager is the fourth autoload, and it stays offline by default
+**Status:** Accepted · 2026-12-20
+
+**Context.** The networking scaffold (Online & LAN co-op) needs one answer to
+"what network mode am I in?" from four independent consumers: the status badge
+in two menus, the LAN co-op panel, the sync queue, and future gameplay code.
+ADR-004 permits an autoload only for state that outlives every scene and has
+more than one consumer; this is exactly that shape, and the alternative —
+each screen constructing its own connectivity object — would let two screens
+disagree about whether the game is online, which is worse than a singleton.
+
+**Decision.** One autoload, `OnlineManager` (`scripts/network/online_manager.gd`),
+owns: the four-state machine (`OFFLINE`, `ONLINE_READY`, `LAN_HOST`,
+`LAN_CLIENT`), a single `HTTPRequest` with a 5.0 s timeout, the durable offline
+queue (`user://pending_sync_queue.json`), and endpoint resolution from
+`data/network_config.json`. Consumers reach it through the guarded
+`/root/OnlineManager` path lookup — the same pattern `Speech` uses — so a
+project that predates the autoload renders "OFFLINE" instead of failing to
+parse. The shipped config keeps `backend.enabled = false`: booting the game
+makes **zero** network requests, ever.
+
+**Why not just a scene node.** Because the queue must survive scene changes
+(a result queued in the pharmacy must still be there in the menu), and because
+the badge appears in two unrelated scenes. Both are ADR-004's criteria.
+
+**Consequences.**
+- Offline-first is testable: `backend.enabled = false` gates every request and
+  even state promotion, so no code path can quietly start phoning home.
+- `ClinicalOnlineService` and `CoopSessionManager` remain plain scene/test
+  nodes — only the transport/state layer is global.
+- The config file carries no secrets and must never gain any; authentication
+  material, when a backend needs any, is injected by the deployer at runtime.
+- Full contract, platform matrix and verification status:
+  `docs/technical/NETWORKING_AND_ONLINE.md`.

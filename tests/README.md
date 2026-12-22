@@ -27,11 +27,12 @@ Run Godot 4.7.2 or newer for the behavioral checks:
 godot --headless --path . --script res://tests/patient_dialogue_test.gd
 godot --headless --path . --script res://tests/ui_test.gd
 godot --headless --path . --script res://tests/dispensing_test.gd
+godot --headless --path . --script res://tests/network_test.gd
 godot --headless --path . --quit-after 180 res://scenes/tests/medicine_test_room.tscn
 godot --headless --path . --quit-after 600 res://scenes/tests/interaction_test_room.tscn
 godot --headless --path . --quit-after 600 res://scenes/tests/player_test_room.tscn
 ```
 
-The patient test covers dialogue, staging, model compatibility, and timed talk/listen animation. The UI test covers the splash flow, repeat-input guard, reduced motion, focus, settings, and screen instantiation. The dispensing test defers its setup until the SceneTree is ready so medicine and inventory services load before rule evaluation.
+The patient test covers dialogue, staging, model compatibility, and timed talk/listen animation. The UI test covers the splash flow, repeat-input guard, reduced motion, focus, settings, and screen instantiation. The dispensing test defers its setup until the SceneTree is ready so medicine and inventory services load before rule evaluation. The network test covers offline-first boot, the pending sync queue, deterministic challenge seeds and the ENet co-op session lifecycle — loopback only; it does not prove two machines can play together (see `docs/technical/NETWORKING_AND_ONLINE.md` §7).
 
 `clinical_reasoning_test.gd` and `learning_assessment_test.gd` are lint-only mirrors. They have no executable test harness and should not be passed to Godot with `--script`.
