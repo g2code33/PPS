@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://c5eg2pyboltao"
-path="res://.godot/imported/herbaltonic-bottle.obj-ec3b9cdeb04bb9ccf9c3689b39c9896c.mesh"
+path="res://.godot/imported/herbaltonic-bottle.obj-bbea2c736a776ab482cedadd2428886a.mesh"
 
 [deps]
 
-files=["res://.godot/imported/herbaltonic-bottle.obj-ec3b9cdeb04bb9ccf9c3689b39c9896c.mesh"]
+files=["res://.godot/imported/herbaltonic-bottle.obj-bbea2c736a776ab482cedadd2428886a.mesh"]
 
-source_file="res://medsPack/herbaltonic-bottle.obj"
-dest_files=["res://.godot/imported/herbaltonic-bottle.obj-ec3b9cdeb04bb9ccf9c3689b39c9896c.mesh", "res://.godot/imported/herbaltonic-bottle.obj-ec3b9cdeb04bb9ccf9c3689b39c9896c.mesh"]
+source_file="res://assets/medicine/medsPack/herbaltonic-bottle.obj"
+dest_files=["res://.godot/imported/herbaltonic-bottle.obj-bbea2c736a776ab482cedadd2428886a.mesh", "res://.godot/imported/herbaltonic-bottle.obj-bbea2c736a776ab482cedadd2428886a.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

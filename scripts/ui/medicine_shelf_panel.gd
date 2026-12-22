@@ -7,6 +7,11 @@ var _inventory: Node
 var _interaction: Node
 var _router: Node
 var _selected_id := ""
+var _modal_input_locked := false
+var _restore_move_enabled := true
+var _restore_look_enabled := true
+var _restore_gameplay_actions_enabled := true
+var _restore_mouse_captured := true
 var _title: Label
 var _cards: GridContainer
 var _details: Label
@@ -36,15 +41,38 @@ func open(display: Node3D, items: Array) -> void:
 	_status.text = ""
 	_take_button.disabled = true
 	visible = true
-	if _router != null:
-		_router.call("release_mouse")
+	_set_modal_input_locked(true)
 
 
 func close() -> void:
 	visible = false
 	_selected_id = ""
-	if _router != null:
-		_router.call("capture_mouse")
+	_set_modal_input_locked(false)
+
+
+func _set_modal_input_locked(locked: bool) -> void:
+	if _router == null or not _router.has_method("set_gameplay_actions_enabled"):
+		return
+	if locked == _modal_input_locked:
+		return
+	_modal_input_locked = locked
+	if locked:
+		_restore_move_enabled = bool(_router.get("move_enabled"))
+		_restore_look_enabled = bool(_router.get("look_enabled"))
+		_restore_gameplay_actions_enabled = bool(_router.get("gameplay_actions_enabled"))
+		_restore_mouse_captured = bool(_router.get("mouse_captured"))
+		_router.set("move_enabled", false)
+		_router.set("look_enabled", false)
+		_router.call("set_gameplay_actions_enabled", false)
+		_router.call("release_mouse")
+	else:
+		_router.set("move_enabled", _restore_move_enabled)
+		_router.set("look_enabled", _restore_look_enabled)
+		_router.call("set_gameplay_actions_enabled", _restore_gameplay_actions_enabled)
+		if _restore_mouse_captured:
+			_router.call("capture_mouse")
+		else:
+			_router.call("release_mouse")
 
 
 func _build() -> void:
@@ -221,6 +249,9 @@ func _take_selected() -> void:
 		package.queue_free()
 		_status.text = str(result.get("reason", "PICKUP FAILED")).to_upper()
 		return
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_world", "pill_bottle_clink", package.global_position)
 	close()
 
 

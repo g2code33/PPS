@@ -12,8 +12,12 @@ Honest limits (also recorded in AUDIO_REGISTER.json):
   * ambience_distant_street.wav is a synthesised "distant traffic" approximation.
     It is NOT a recording of a Ghanaian market street and must not be described
     as one anywhere in the docs or the UI.
-  * No voice or music is generated. The GDD (§10) makes voice a stretch goal
-    and forbids music during consultations; neither exists here.
+  * The ambience beds loop seamlessly (crossfaded noise, loop-safe tremolo) and
+    carry no mains hum: a 50 Hz drone reads as a fault, not as a room.
+  * No voice is generated here: spoken dialogue uses the operating system's own
+    speech voices at runtime (scripts/audio/speech.gd). Menu music is generated
+    by tools/audio/generate_music.py, a separate tool. The GDD (§10) still
+    forbids music during consultations.
   * UI sounds are quiet, short and non-musical, per GDD §10.
 
 Run from the repo root: python3 tools/audio/generate_audio.py
@@ -120,6 +124,39 @@ def normalize(clip, peak=0.89):
     return [v / m * peak for v in clip]
 
 
+def seamless_noise(dur, *, cutoff, amp, xfade=1.5, seed=1234):
+    """A noise bed that loops without a seam.
+
+    Filtered noise has no period, so its end cannot simply meet its start: render
+    an extra ``xfade`` seconds and fold that tail over the beginning with a linear
+    crossfade. The result is exactly ``dur`` long and continuous across the loop
+    point, which is the difference between room tone and a hole every twelve
+    seconds. The previous beds were faded in and out at both edges and re-armed on
+    `finished`, so they dipped to silence once per loop — audible as pumping.
+    """
+    total = dur + xfade
+    raw = noise_burst(total, cutoff=cutoff, amp=amp, attack=1e-6, decay=1e9, seed=seed)
+    n = int(RATE * dur)
+    x = int(RATE * xfade)
+    out = raw[:n]
+    for i in range(x):
+        g = i / x
+        out[i] = raw[i] * g + raw[n + i] * (1.0 - g)
+    return out
+
+
+def lfo(dur, cycles, low, high):
+    """Loop-safe tremolo: exactly ``cycles`` over the file, so the loop point is
+    at the same phase as the start."""
+    n = int(RATE * dur)
+    return [low + (high - low) * 0.5 * (1.0 + math.sin(2 * math.pi * cycles * i / n))
+            for i in range(n)]
+
+
+def modulate(clip, env):
+    return [a * b for a, b in zip(clip, env)]
+
+
 def fade_edges(clip, seconds=0.06):
     n = int(RATE * seconds)
     n = min(n, len(clip) // 2)
@@ -154,6 +191,51 @@ def write_wav(name, clip):
 # --------------------------------------------------------------------------
 # the assets
 # --------------------------------------------------------------------------
+#: Provenance for the supplied tracks. Keyed by file name; the register is generated
+#: from this table, so a track cannot be described in one place and shipped from
+#: another. Details as given by the project owner on 2026-12-19.
+#:
+#: Both Westlife recordings and the Fameye single are commercial releases: the
+#: copyright line below states who owns them, which is not the same thing as
+#: permission to redistribute them.
+CLEARANCE_NOTE = ("Commercial recording. The rights holder is stated above; no licence "
+                  "to redistribute has been recorded. Fine for a private teaching build; "
+                  "public distribution, sale or streaming needs clearance from the rights "
+                  "holder first. The file can be swapped without touching code.")
+
+SUPPLIED_MUSIC = {
+    "GEN Z III.ogg": {
+        "title": "GEN Z III",
+        "artists": "Fameye featuring ManamePee and AlorG",
+        "release": "single, released 2026-12-10",
+        "copyright": "\u2117 2026 Fameye Worldwide, under exclusive licence to ONErpm",
+        "credits": "Produced by Kux; mixed and mastered by LiquidBeatz",
+        "clearance": CLEARANCE_NOTE,
+    },
+    "MANDY.ogg": {
+        "title": "Mandy",
+        "artists": "Westlife",
+        "release": "single, released 2003-11-17; also on the album Turnaround",
+        "copyright": "\u2117 2003 BMG UK & Ireland Ltd., distributed by Sony Music "
+                     "Entertainment / RCA Records",
+        "credits": "Written by Scott English and Richard Kerr; published by Chappell-Morris "
+                   "Music / EMI Music Publishing; produced by Steve Mac",
+        "clearance": CLEARANCE_NOTE,
+    },
+    "SOLIDAD.ogg": {
+        "title": "Soledad",
+        "artists": "Westlife",
+        "release": "album Coast to Coast, released 2000-11-06",
+        "copyright": "\u2117 2000 BMG Entertainment International UK & Ireland Limited, "
+                     "distributed by Sony Music Entertainment / RCA Records",
+        "credits": "Written by Rami Yacoub, Andreas Carlsson and K.C. Porter; produced by "
+                   "David Kreuger and Per Magnusson",
+        "clearance": CLEARANCE_NOTE,
+        "note": ("The file is named SOLIDAD after the delivery; the song is \"Soledad\". "
+                 "Renaming it is playlist-neutral - it still sorts third."),
+    },
+}
+
 
 def build():
     OUT.mkdir(parents=True, exist_ok=True)
@@ -180,14 +262,17 @@ def build():
                                                silence(0.04),
                                                tone(247, 0.20, attack=0.002, decay=0.10, amp=0.5, harmonics=((2.0, 0.25),))), 0.65)
 
-    # --- ambience: loop-safe-ish (faded edges), very low in the mix
-    sounds["ambience_pharmacy_room.wav"] = fade_edges(
-        mix(noise_burst(20.0, cutoff=380.0, amp=0.20, attack=0.5, decay=60.0, seed=9),
-            tone(50.0, 20.0, attack=0.4, decay=100.0, amp=0.05),
-            tone(100.0, 20.0, attack=0.4, decay=100.0, amp=0.025)), 0.5)
-    sounds["ambience_distant_street.wav"] = fade_edges(
-        mix(noise_burst(20.0, cutoff=220.0, amp=0.15, attack=0.8, decay=200.0, seed=31),
-            sweep(120, 90, 20.0, amp=0.05, attack=4.0, decay=400.0, lowpass=180.0, seed=44)), 0.5)
+    # --- ambience: seamless loops, quiet, no electrical hum
+    # A 50/60 Hz drone reads as a fault rather than as a room, and the previous
+    # beds faded to silence at both edges so every loop had a hole in it. These
+    # are one continuous bed each, modulated by a loop-safe tremolo so the ear
+    # hears air moving instead of a held noise floor.
+    room = modulate(seamless_noise(12.0, cutoff=430.0, amp=0.13, seed=9),
+                    lfo(12.0, 2, 0.62, 1.0))
+    sounds["ambience_pharmacy_room.wav"] = normalize(room, 0.20)
+    street = modulate(seamless_noise(12.0, cutoff=240.0, amp=0.15, seed=31),
+                      lfo(12.0, 3, 0.45, 1.0))
+    sounds["ambience_distant_street.wav"] = normalize(street, 0.16)
 
     # --- objects
     sounds["counter_bell.wav"] = normalize(
@@ -233,23 +318,59 @@ def build():
                         "seconds": round(len(clip) / RATE, 3),
                         "bytes": path.stat().st_size})
 
+    # Supplied music is not generated, but it is still an asset in the project, and
+    # the one thing that must never drift is where it came from. The folder is
+    # scanned rather than the list being typed, so a new delivery is registered by
+    # existing — and a delivery nobody described shows up as "NOT RECORDED" instead
+    # of being quietly trusted.
+    supplied = []
+    music_dir = ROOT / "assets" / "audio" / "music"
+    for path in sorted(music_dir.glob("*")):
+        if path.suffix.lower() not in (".ogg", ".mp3", ".wav"):
+            continue
+        credit = dict(SUPPLIED_MUSIC.get(path.name, {}))
+        entry = {
+            "file": path.relative_to(ROOT).as_posix(),
+            "bytes": path.stat().st_size,
+            "played_in": "menus only (res://scenes/ui/); ADR-014, ADR-016",
+        }
+        entry.update(credit if credit else {
+            "licence": ("NOT RECORDED — title, author and licence must be written here "
+                        "before release; shipping music without that is how a project "
+                        "loses the right to its own soundtrack."),
+        })
+        supplied.append(entry)
+
     register = {
         "schema_version": 1,
         "generated_by": "tools/audio/generate_audio.py",
         "note": ("Every file in this directory is synthesised in-repo by the generator above. "
                  "No third-party audio, no samples, no downloads. Licence: original to this project "
-                 "(effectively CC0 for the audio files themselves)."),
+                 "(effectively CC0 for the audio files themselves). Menu music is not generated by "
+                 "this script: supplied tracks live in assets/audio/music/ and the generated fallback "
+                 "in assets/audio/music/ and generated fallback in assets/audio/music/fallback/, "
+                 "made by tools/audio/generate_music.py (ADR-014, ADR-015). Supplied music is "
+                 "listed under supplied_music, with its licence outstanding."),
         "limitations": [
             "ambience_distant_street.wav is a synthesised distant-traffic approximation, "
             "not a recording of any real place and not verifiably Ghanaian.",
-            "No voice or music is included; the GDD makes voice a stretch goal and forbids "
-            "music during consultations.",
+            "No voice file is included, by design: spoken dialogue is produced at runtime by "
+            "the operating system's own speech voices (scripts/audio/speech.gd, ADR-015). The "
+            "patient's words are always on screen as well, so a machine with no synthesiser "
+            "loses the voice and not the case.",
+            "The two ambience beds are 12 s seamless loops with no mains hum and no edge fade; "
+            "they must be imported with edit/loop_mode=1 and must not be re-armed on finish. No "
+            "scene plays them: room tone was removed after it was reported as a bad background "
+            "sound, so the game has no continuous sound anywhere (ADR-016). They remain for a "
+            "scene that opts in with ambience_key.",
+            "The GDD still forbids music during consultations; the pharmacy keeps room tone only.",
             "UI sounds are quiet, short and non-musical (GDD section 10)."
         ],
         "files": written,
+        "supplied_music": supplied,
     }
     (ROOT / "assets" / "audio" / "AUDIO_REGISTER.json").write_text(
-        json.dumps(register, indent=2) + "\n", encoding="utf-8")
+        json.dumps(register, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     total = sum(f["bytes"] for f in written)
     print(f"wrote {len(written)} files, {total/1024:.0f} KiB total")
     return 0

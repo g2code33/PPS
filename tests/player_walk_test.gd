@@ -33,6 +33,7 @@ var _checks := 0
 var _player: Node3D
 var _body: CharacterBody3D
 var _rig: Node3D
+var _input_signal_count := 0
 
 
 func _ready() -> void:
@@ -47,9 +48,10 @@ func _ready() -> void:
 	_test_passages()
 	_test_counter_clearance()
 	_test_camera_collision()
-	_test_perspective_switch()
+	await _test_perspective_switch()
 	await _test_shoulder_swap()
 	_test_camera_zoom()
+	_test_camera_reset_and_modal_input()
 	_test_bounds()
 	_test_animation_binding()
 	_test_character_faces_forward()
@@ -204,11 +206,14 @@ func _test_camera_collision() -> void:
 
 func _test_perspective_switch() -> void:
 	_body.velocity = Vector3.ZERO
+	_body.global_position = Vector3(0.0, 0.05, 0.0)
 	var input_router := _body.get_node("InputRouter")
 	input_router.set("move_enabled", false)
 	_body.set_physics_process(false)
 	if not bool(_rig.get("is_first_person")):
 		_rig.call("toggle_perspective")
+	_rig.set("yaw", 0.0)
+	_rig.call("snap_to_target")
 	var before: Vector3 = _body.global_position
 	var fp_before: bool = bool(_rig.get("is_first_person"))
 	_rig.call("toggle_perspective")
@@ -216,6 +221,8 @@ func _test_perspective_switch() -> void:
 	var moved: float = before.distance_to(_body.global_position)
 	_check("toggle changes perspective", current != fp_before, "is_first_person=%s" % current)
 	_check("toggle does not move the player", moved < 0.001, "moved %.4f m" % moved)
+	for _i in 12:
+		await get_tree().physics_frame
 
 	var body_visible: bool = _player.get_node("Body/Visual/ModelSlot").visible
 	_check("body hidden in first person, shown in third", body_visible == (not current),
@@ -228,6 +235,12 @@ func _test_perspective_switch() -> void:
 
 
 func _test_shoulder_swap() -> void:
+	var input_router := _body.get_node("InputRouter")
+	var was_move_enabled: bool = bool(input_router.get("move_enabled"))
+	var was_physics_enabled: bool = _body.is_physics_processing()
+	input_router.set("move_enabled", false)
+	_body.velocity = Vector3.ZERO
+	_body.set_physics_process(false)
 	var was_first_person: bool = bool(_rig.get("is_first_person"))
 	if was_first_person:
 		_rig.call("toggle_perspective")
@@ -248,6 +261,8 @@ func _test_shoulder_swap() -> void:
 	_rig.call("toggle_shoulder_side")
 	if was_first_person:
 		_rig.call("toggle_perspective")
+	_body.set_physics_process(was_physics_enabled)
+	input_router.set("move_enabled", was_move_enabled)
 
 
 func _test_camera_zoom() -> void:
@@ -274,6 +289,78 @@ func _test_camera_zoom() -> void:
 		_rig.call("toggle_perspective")
 
 
+func _test_camera_reset_and_modal_input() -> void:
+	var router := _body.get_node("InputRouter")
+	var c_bindings := 0
+	for action in InputMap.get_actions():
+		for event in InputMap.action_get_events(action):
+			if event is InputEventKey and event.physical_keycode == KEY_C:
+				c_bindings += 1
+	_check("C is bound to one camera action only", c_bindings == 1,
+		"found %d C-key mappings" % c_bindings)
+
+	_rig.set("yaw", 0.7)
+	_rig.set("pitch", 0.4)
+	_rig.set("shoulder_side", -1.0)
+	_rig.set("boom_distance", 3.5)
+	var reset := InputEventAction.new()
+	reset.action = "camera_reset"
+	reset.pressed = true
+	router.call("_unhandled_input", reset)
+	_check("camera reset restores parent-facing yaw and neutral pitch",
+		is_zero_approx(float(_rig.get("pitch")))
+			and is_equal_approx(float(_rig.get("yaw")), _body.global_rotation.y),
+		"yaw %.3f, parent %.3f, pitch %.3f" % [float(_rig.get("yaw")),
+			_body.global_rotation.y, float(_rig.get("pitch"))])
+	_check("camera reset restores default shoulder and boom without perspective change",
+		float(_rig.get("shoulder_side")) == 1.0
+			and is_equal_approx(float(_rig.get("boom_distance")), 2.8),
+		"shoulder %.1f, boom %.2f" % [float(_rig.get("shoulder_side")),
+			float(_rig.get("boom_distance"))])
+	var shoulder := InputEventAction.new()
+	shoulder.action = "camera_shoulder"
+	shoulder.pressed = true
+	router.call("_unhandled_input", shoulder)
+	_check("shoulder-swap action changes side through InputRouter",
+		float(_rig.get("shoulder_side")) == -1.0,
+		"side %.1f" % float(_rig.get("shoulder_side")))
+	_rig.call("reset_view")
+
+	_input_signal_count = 0
+	for signal_name in ["interact_pressed", "carry_pressed", "perspective_toggled",
+			"shoulder_swapped", "camera_reset_requested", "zoom_requested"]:
+		router.get(signal_name).connect(_count_input_signal)
+	router.call("set_gameplay_actions_enabled", false)
+	router.call("release_mouse")
+	var locked_state := [float(_rig.get("shoulder_side")),
+		bool(_rig.get("is_first_person")), float(_rig.get("boom_distance"))]
+	for action_name in ["interact", "carry", "toggle_perspective", "camera_shoulder",
+			"camera_reset", "zoom_in"]:
+		var event := InputEventAction.new()
+		event.action = action_name
+		event.pressed = true
+		router.call("_unhandled_input", event)
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	router.call("_unhandled_input", click)
+	_check("modal action lock suppresses all discrete player intents and mouse recapture",
+		_input_signal_count == 0 and not bool(router.get("mouse_captured"))
+			and float(_rig.get("shoulder_side")) == locked_state[0]
+			and bool(_rig.get("is_first_person")) == locked_state[1]
+			and is_equal_approx(float(_rig.get("boom_distance")), locked_state[2]),
+		"signals %d, mouse captured %s" % [_input_signal_count,
+			str(router.get("mouse_captured"))])
+	router.call("set_gameplay_actions_enabled", true)
+	for signal_name in ["interact_pressed", "carry_pressed", "perspective_toggled",
+			"shoulder_swapped", "camera_reset_requested", "zoom_requested"]:
+		router.get(signal_name).disconnect(_count_input_signal)
+
+
+func _count_input_signal(_value: Variant = null) -> void:
+	_input_signal_count += 1
+
+
 # --- 6. bounds -------------------------------------------------------------
 
 func _test_bounds() -> void:
@@ -287,6 +374,21 @@ func _test_bounds() -> void:
 		"z %.3f (barrier at 3.50)" % z)
 	_check("player never leaves the room envelope",
 		absf(z) < 3.60, "z %.3f" % z)
+	var old_bounds_x: Vector2 = _body.get("bounds_x")
+	var old_bounds_y_min: float = float(_body.get("bounds_y_min"))
+	_body.set("bounds_x", Vector2(-1.0, 1.0))
+	_body.set("bounds_y_min", -0.25)
+	_body.global_position = Vector3(0.0, 0.05, 0.0)
+	_body.velocity = Vector3(100000.0, -100000.0, 0.0)
+	_body.move_and_slide()
+	_body.call("_apply_bounds")
+	var bounded: Vector3 = _body.global_position
+	_check("bounds clamp after extreme physics displacement", bounded.x <= 1.0
+		and bounded.y >= -0.25,
+		"position %s, bounds x[-1,1], y>=-0.25" % str(bounded))
+	_body.set("bounds_x", old_bounds_x)
+	_body.set("bounds_y_min", old_bounds_y_min)
+	_body.velocity = Vector3.ZERO
 
 
 # --- 7. animation binding --------------------------------------------------
@@ -385,14 +487,12 @@ func _test_hardware_input_events() -> void:
 
 	_body.global_position = Vector3(0.4, 0.05, 2.15)
 	_body.velocity = Vector3.ZERO
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	input_router.call("capture_mouse")
 	var start_yaw: float = float(_rig.get("yaw"))
-	var motion := InputEventMouseMotion.new()
-	motion.screen_relative = Vector2(45.0, 0.0)
-	input_router.call("_unhandled_input", motion)
+	# Headless Godot has no captured OS pointer. Exercise the intent-to-camera
+	# signal handoff directly; desktop pointer capture is a manual-playtest item.
+	input_router.set("_look_accum", Vector2(0.10, 0.0))
 	input_router.call("_process", 1.0 / 60.0)
-	_check("captured mouse motion rotates the camera",
+	_check("queued look intent rotates the camera",
 		absf(wrapf(float(_rig.get("yaw")) - start_yaw, -PI, PI)) > 0.05,
 		"yaw %.3f -> %.3f" % [start_yaw, float(_rig.get("yaw"))])
 
@@ -464,12 +564,22 @@ func _test_modal_scrims() -> void:
 		if modal.name == "PauseMenu":
 			pause_menu = modal
 	if pause_menu != null:
+		var router := _body.get_node("InputRouter")
+		var was_move_enabled: bool = bool(router.get("move_enabled"))
+		var were_actions_enabled: bool = bool(router.get("gameplay_actions_enabled"))
+		pause_menu.call("bind", router)
 		pause_menu.call("open")
 		_check("pause scrim appears while open",
 			bool(pause_menu.get_node("Scrim").visible), "")
+		_check("pause menu locks movement and gameplay actions",
+			not bool(router.get("move_enabled"))
+				and not bool(router.get("gameplay_actions_enabled")), "")
 		pause_menu.call("close")
 		_check("pause scrim clears on close",
 			not bool(pause_menu.get_node("Scrim").visible), "")
+		_check("pause menu restores movement and gameplay actions",
+			bool(router.get("move_enabled")) == was_move_enabled
+				and bool(router.get("gameplay_actions_enabled")) == were_actions_enabled, "")
 	for modal in get_children():
 		if modal is CanvasLayer:
 			modal.queue_free()

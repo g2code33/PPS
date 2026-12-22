@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://dyy0lbxa57sq0"
-path="res://.godot/imported/Lorenna_Cheekbones.obj-f8da9fbf2816bd94d3d4bee2582d5247.mesh"
+path="res://.godot/imported/Lorenna_Cheekbones.obj-bb6e543794076b77f454274920f59722.mesh"
 
 [deps]
 
-files=["res://.godot/imported/Lorenna_Cheekbones.obj-f8da9fbf2816bd94d3d4bee2582d5247.mesh"]
+files=["res://.godot/imported/Lorenna_Cheekbones.obj-bb6e543794076b77f454274920f59722.mesh"]
 
-source_file="res://medsPack/Lorenna_Cheekbones.obj"
-dest_files=["res://.godot/imported/Lorenna_Cheekbones.obj-f8da9fbf2816bd94d3d4bee2582d5247.mesh", "res://.godot/imported/Lorenna_Cheekbones.obj-f8da9fbf2816bd94d3d4bee2582d5247.mesh"]
+source_file="res://assets/medicine/medsPack/Lorenna_Cheekbones.obj"
+dest_files=["res://.godot/imported/Lorenna_Cheekbones.obj-bb6e543794076b77f454274920f59722.mesh", "res://.godot/imported/Lorenna_Cheekbones.obj-bb6e543794076b77f454274920f59722.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

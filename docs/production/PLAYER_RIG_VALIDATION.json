@@ -11,7 +11,7 @@
       "player",
       "player_controller"
     ],
-    "signals_declared": 9,
+    "signals_declared": 11,
     "generated_numbers_checked": 12,
     "capsule": {
       "radius": 0.3,

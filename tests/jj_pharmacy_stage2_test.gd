@@ -61,6 +61,17 @@ func run_tests() -> void:
 	_check(shell_colliders.size() >= 45, "shell/fixtures/doors produce substantial world collision geometry")
 	_check(not get_tree().get_nodes_in_group("jj_zone_Z04").is_empty(), "counselling zone floor is marked")
 	_check(not get_tree().get_nodes_in_group("jj_zone_Z05").is_empty(), "stockroom zone floor is marked")
+	var rx_stations := get_tree().get_nodes_in_group("jj_prescription_station")
+	_check(rx_stations.size() == 5, "prescription department exposes five workflow stations")
+	var rx_ids := {}
+	for station in rx_stations:
+		rx_ids[str(station.get("station_id"))] = int(station.get("sequence_index"))
+	_check(rx_ids.get("RX_INTAKE", -1) == 0
+		and rx_ids.get("RX_ASSESS", -1) == 1
+		and rx_ids.get("RX_PICK", -1) == 2
+		and rx_ids.get("RX_VERIFY", -1) == 3
+		and rx_ids.get("RX_HANDOVER", -1) == 4,
+		"prescription stations are ordered intake, assess, pick, verify, handover")
 
 	# Physics overlap checks with world-only mask; player collision layer is excluded.
 	await get_tree().physics_frame

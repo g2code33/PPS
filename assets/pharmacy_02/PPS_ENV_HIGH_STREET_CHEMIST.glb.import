@@ -4,12 +4,12 @@ importer="scene"
 importer_version=1
 type="PackedScene"
 uid="uid://b0kupfjphmcqf"
-path="res://.godot/imported/PPS_ENV_HIGH_STREET_CHEMIST.glb-ae0242ed24fbb26e895961c2bf828caf.scn"
+path="res://.godot/imported/PPS_ENV_HIGH_STREET_CHEMIST.glb-c046f1e0901d1f47f0da2de4653e3774.scn"
 
 [deps]
 
 source_file="res://assets/pharmacy_02/PPS_ENV_HIGH_STREET_CHEMIST.glb"
-dest_files=["res://.godot/imported/PPS_ENV_HIGH_STREET_CHEMIST.glb-ae0242ed24fbb26e895961c2bf828caf.scn"]
+dest_files=["res://.godot/imported/PPS_ENV_HIGH_STREET_CHEMIST.glb-c046f1e0901d1f47f0da2de4653e3774.scn"]
 
 [params]
 

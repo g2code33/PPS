@@ -22,6 +22,8 @@ signal zoom_requested(delta: float)
 signal perspective_toggled
 ## Emitted when the player swaps the over-shoulder camera side.
 signal shoulder_swapped
+## Emitted when the player asks to restore the camera's default pose.
+signal camera_reset_requested
 ## Emitted on any sprint state change, so the controller can react.
 signal sprint_changed(active: bool)
 ## Emitted when the player asks to activate the addressed object. Carries no
@@ -47,7 +49,11 @@ var deadzone: float = 0.20
 var look_enabled: bool = true
 ## When false, movement is ignored but look keeps working (e.g. focused inspect).
 var move_enabled: bool = true
+## When false, discrete gameplay actions and gameplay look are suppressed.
+## Modal owners use this alongside the narrower movement and look flags.
+var gameplay_actions_enabled: bool = true
 var mouse_captured: bool = false
+var _web_ignore_next_motion: bool = false
 
 var move_intent: Vector2 = Vector2.ZERO
 var is_sprinting: bool = false
@@ -58,19 +64,71 @@ var _sprint_was_down: bool = false
 
 func _ready() -> void:
 	# Mouse capture is a player-facing decision, so it lives with the input owner.
+	# On Web, wait for a gameplay click: pointer lock requires the browser's user
+	# activation, and requesting it while the scene is loading is rejected.
+	if OS.has_feature("web"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		capture_mouse()
+
+
+## Keep the flag honest. A menu can release the cursor without going through
+## `release_mouse()` (the pause menu and the OS both do), and a flag that still
+## claims "captured" then swallows look input: the mouse moves, the camera does
+## not. Reading the engine's mode every frame makes the two impossible to drift.
+func _process(delta: float) -> void:
+	mouse_captured = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+	if gameplay_actions_enabled:
+		_step_look(delta)
+	else:
+		_look_accum = Vector2.ZERO
+
+
+## Reclaim the cursor when the window comes back. Alt-tabbing drops the OS
+## capture behind our back, so a returning player would otherwise find a live
+## game they cannot steer.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_IN and look_enabled and move_enabled \
+			and not OS.has_feature("web"):
+		capture_mouse()
+
+
+func _input(event: InputEvent) -> void:
+	if _consume_web_pointer_lock_recenter(event):
+		return
+	# `_unhandled_input()` is too late for Web pointer lock: GUI controls can
+	# consume the click, and the browser may already have ended its user
+	# activation by then. Recapture during `_input()` only for a click not over
+	# a GUI control, so HUD buttons still receive their clicks.
+	if not OS.has_feature("web") \
+			or not (event is InputEventMouseButton) or not event.pressed \
+			or event.button_index != MOUSE_BUTTON_LEFT \
+			or not gameplay_actions_enabled or not look_enabled or not move_enabled \
+			or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		return
+	if get_viewport().gui_get_hovered_control() != null:
+		return
 	capture_mouse()
+	get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _consume_web_pointer_lock_recenter(event):
+		return
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT:
-		if not mouse_captured:
+		if not gameplay_actions_enabled:
+			return
+		# Ask the engine, not the flag: if anything released the cursor the first
+		# click takes it back instead of firing an interaction into a game the
+		# player cannot look around in.
+		if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 			capture_mouse()
 		else:
 			interact_pressed.emit()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseMotion and mouse_captured:
-		if not look_enabled:
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if not look_enabled or not gameplay_actions_enabled:
 			return
 		var sens := mouse_sensitivity * sensitivity_scale
 		# Relative motion, in pixels. Godot's -x/y is already "look right/down".
@@ -79,11 +137,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		# camera would apply them at event rate, not frame rate.
 		_look_accum += event.screen_relative * sens
 		get_viewport().set_input_as_handled()
+	elif not gameplay_actions_enabled:
+		return
 	elif event.is_action_pressed("toggle_perspective"):
 		perspective_toggled.emit()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("camera_shoulder"):
 		shoulder_swapped.emit()
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("camera_reset"):
+		camera_reset_requested.emit()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("zoom_in"):
 		zoom_requested.emit(-zoom_step)
@@ -103,7 +166,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _process(delta: float) -> void:
+func _step_look(delta: float) -> void:
 	if look_enabled:
 		var stick := Vector2(
 			Input.get_axis("look_left", "look_right"),
@@ -136,8 +199,17 @@ func sample_movement_intent() -> void:
 	_update_sprint()
 
 
+## Modal UI calls this to suppress discrete actions without owning the input map.
+func set_gameplay_actions_enabled(value: bool) -> void:
+	gameplay_actions_enabled = value
+	if not value:
+		_look_accum = Vector2.ZERO
+	_update_sprint()
+
+
 func _update_sprint() -> void:
-	var down := Input.is_action_pressed("sprint")
+	var down := gameplay_actions_enabled and move_enabled \
+		and Input.is_action_pressed("sprint")
 	if down != _sprint_was_down:
 		_sprint_was_down = down
 		is_sprinting = down
@@ -174,9 +246,25 @@ func current_settings() -> Dictionary:
 
 func release_mouse() -> void:
 	mouse_captured = false
+	_web_ignore_next_motion = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func capture_mouse() -> void:
+	if OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		# Chrome can emit a recentering motion immediately after pointer lock.
+		# It is not player look input; discard the first non-zero captured motion.
+		_web_ignore_next_motion = true
 	mouse_captured = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _consume_web_pointer_lock_recenter(event: InputEvent) -> bool:
+	if not OS.has_feature("web") or not _web_ignore_next_motion \
+			or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED \
+			or not (event is InputEventMouseMotion) \
+			or event.screen_relative == Vector2.ZERO:
+		return false
+	_web_ignore_next_motion = false
+	get_viewport().set_input_as_handled()
+	return true

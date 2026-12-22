@@ -15,13 +15,16 @@ const DISPLAY_CARD := "SafeArea/Column/Scroll/Body/DisplayCard/VBox"
 const DISPLAY_CONFIG := "user://pps_ui_settings.cfg"
 
 var _loading := true
+## Carried through untouched: nothing plays on the Ambience bus in this build.
+var _ambience_percent: float = 45.0
 
 @onready var _kit: Node = $AudioKit
 @onready var _master: HSlider = $SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow/MasterSlider
-@onready var _ambience: HSlider = get_node(AUDIO_CARD + "/AmbienceRow/AmbienceSlider")
 @onready var _sfx: HSlider = $SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow/SfxSlider
+@onready var _music: HSlider = $SafeArea/Column/Scroll/Body/AudioCard/VBox/MusicRow/MusicSlider
+@onready var _ambience: HSlider = $SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow/AmbienceSlider
+@onready var _voice_mode: OptionButton = $SafeArea/Column/Scroll/Body/AudioCard/VBox/VoiceModeRow/VoiceModeOption
 @onready var _master_value: Label = get_node(AUDIO_CARD + "/MasterRow/MasterValue")
-@onready var _ambience_value: Label = get_node(AUDIO_CARD + "/AmbienceRow/AmbienceValue")
 @onready var _sfx_value: Label = $SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow/SfxValue
 @onready var _mute: CheckButton = $SafeArea/Column/Scroll/Body/AudioCard/VBox/MuteRow/Mute
 @onready var _scale: OptionButton = get_node(DISPLAY_CARD + "/ScaleRow/ScaleOption")
@@ -45,13 +48,23 @@ var _loading := true
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
-	MenuStyle.style_button($SafeArea/Column/Header/Back)
 	_show_section(0)
 	var saved: Dictionary = _kit.call("saved_volumes")
 	_master.value = float(saved.get("master_percent", 100.0))
-	_ambience.value = float(saved.get("ambience_percent", 70.0))
+	# No scene plays room tone any more (the beds were reported as a bad background
+	# sound), so there is no slider for it. The value is still carried through so a
+	# saved mix is not silently rewritten.
+	_ambience_percent = float(saved.get("ambience_percent", 45.0))
+	_ambience.value = _ambience_percent
+	_music.value = float(saved.get("music_percent", 70.0))
 	_sfx.value = float(saved.get("sfx_percent", 80.0))
 	_mute.button_pressed = bool(saved.get("muted", false))
+	_voice_mode.add_item("Warm voice cadence")
+	_voice_mode.add_item("System TTS")
+	_voice_mode.add_item("Off (text only)")
+	var speech := get_node_or_null("/root/Speech")
+	var selected_mode := str(speech.call("voice_mode")) if speech != null else "cadence"
+	_voice_mode.select(["cadence", "tts", "off"].find(selected_mode))
 	_refresh_labels()
 	for option in ["100%", "125%", "150%"]:
 		_scale.add_item(option)
@@ -104,22 +117,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _refresh_labels() -> void:
 	_master_value.text = str(int(_master.value))
-	_ambience_value.text = str(int(_ambience.value))
 	_sfx_value.text = str(int(_sfx.value))
+	get_node(AUDIO_CARD + "/MusicRow/MusicValue").text = str(int(_music.value))
+	get_node(AUDIO_CARD + "/AmbienceRow/AmbienceValue").text = str(int(_ambience.value))
 
 
 func _apply_audio() -> void:
 	if _loading:
 		return
 	_refresh_labels()
-	_kit.call("set_volumes", _master.value, _ambience.value, _sfx.value, _mute.button_pressed)
+	_ambience_percent = _ambience.value
+	_kit.call("set_volumes", _master.value, _ambience_percent, _sfx.value,
+		_mute.button_pressed, _music.value)
 
 
 func _on_master_changed(_v: float) -> void:
-	_apply_audio()
-
-
-func _on_ambience_changed(_v: float) -> void:
 	_apply_audio()
 
 
@@ -128,6 +140,19 @@ func _on_sfx_changed(_v: float) -> void:
 	if not _loading:
 		_kit.call("play", "ui_click")
 
+
+func _on_voice_mode_selected(index: int) -> void:
+	if _loading:
+		return
+	var speech := get_node_or_null("/root/Speech")
+	if speech != null:
+		speech.call("set_voice_mode", ["cadence", "tts", "off"][clampi(index, 0, 2)])
+
+func _on_music_changed(_value: float) -> void:
+	_apply_audio()
+
+func _on_ambience_changed(_value: float) -> void:
+	_apply_audio()
 
 func _on_mute_toggled(_pressed: bool) -> void:
 	_apply_audio()
@@ -145,6 +170,9 @@ func _on_reduced_motion_toggled(pressed: bool) -> void:
 	if _loading:
 		return
 	UiSettings.set_reduced_motion(pressed)
+	var backdrop := get_node_or_null("CinematicBackdrop")
+	if backdrop != null and backdrop.has_method("set_motion_enabled"):
+		backdrop.call("set_motion_enabled", not pressed)
 
 
 func _on_quality_selected(index: int) -> void:

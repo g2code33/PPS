@@ -252,3 +252,126 @@ six into production.
 
 **Consequences.** A design change is a data change plus a regeneration. A failing
 validation is a stop condition, not a warning to ignore.
+
+---
+
+## ADR-014 — Menu music is one autoload, and it stops in the pharmacy
+**Status:** Accepted · post-Phase 2
+
+**Context.** A menu theme was supplied for the game. It has to start on the first
+screen and keep playing across every menu. Starting it per scene restarts the loop
+on every transition, which turns a soundtrack into a stutter; a second consumer of
+one piece of audio state is exactly the case ADR-004 describes.
+
+**Decision.** One autoload, `Music` (`scripts/audio/music_director.gd`), owns the
+soundtrack: a playlist of every importable file in `assets/audio/music/`, played in
+a fixed order and looped, with the playlist itself acting as the loop (no stream
+loops on its own, so a finished track always hands over cleanly). No shuffle —
+GDD §6 makes a repeatable run a requirement of the teaching case. It starts with the first screen, loops, and fades out whenever the
+current scene is under `res://scenes/gameplay/`. It watches the *current scene*
+rather than being told by each screen, so a menu added later cannot forget to
+announce itself and the pause menu (a CanvasLayer inside the play scene) counts as
+"still in play".
+
+**Why the fade-out is part of the decision.** GDD §10 forbids music during a
+consultation: a student listening to a tune is a student not listening to the
+patient. Music is a menu property, not a global one, and the pharmacy keeps only
+its room ambience.
+
+**Consequences.**
+- The theme rides the `Music` bus under `Master`, so Mute and the Master slider
+  reach it with no extra wiring. There is deliberately no separate Music slider in
+  Settings yet; adding one is a settings-screen change, not an audio change.
+- No track committed means silence plus one log warning, never a crash or a boot
+  failure (ADR-005 still forbids standing in a placeholder asset).
+- **Amended (2026-12-19).** "No track committed" was true of supplied music only and
+  turned the first screen silent, which is a bug and not a licence. A *generated*
+  theme now lives in `assets/audio/music/fallback/`, written by
+  `tools/audio/generate_music.py`, and the loader reads the top folder first and the
+  fallback folder only when the top folder is empty. A supplied track therefore
+  wins with no code change, and the fallback is not a placeholder in the ADR-005
+  sense: it is a finished 30 s composition that is replaced when better music
+  arrives.
+- `tools/player/check_gdscript_refs.py` treats `_music_player` as an engine object,
+  because its `stop()` is Godot's, not `Openable.stop()`.
+
+---
+
+## ADR-015 — Dialogue is spoken by the operating system, one line at a time
+**Status:** Accepted · post-Phase 2
+
+**Context.** The pharmacist and the patient were on-screen text only, and a
+consultation read in silence is the wrong skill model: the game teaches talking to
+people, and a student who only reads never practises hearing a complaint, a
+qualifier, or a refusal. The requirement is now explicit — both speakers must be
+*heard*, and the voices must be distinguishable.
+
+**Decision.** One autoload, `Speech` (`scripts/audio/speech.gd`), speaks the
+dialogue through `DisplayServer.tts_*`. Two speakers are mapped to different
+installed voices, with pitch/rate differences (0.88/0.98 vs 1.18/1.04) when the
+machine has only one. Lines are queued one at a time; a new question interrupts the
+previous exchange, the patient's answer never interrupts its own question.
+`PatientConsole` speaks the opening line, the pharmacist's question and the
+patient's answer, and calls `Speech.stop()` on close, dismiss and scene teardown.
+
+**Why not recorded voice acting.** The patient's lines are generated from scenario
+data, so no fixed script exists to record; adding a scenario would otherwise mean an
+actor. A corpus of two voices is also a licence negotiation and hundreds of
+megabytes for lines that change with the content.
+
+**Why the mixer is read from the bus.** OS speech bypasses Godot's audio buses
+entirely. If `Speech` did not read the Master bus, Mute would silence the game and
+leave the patient talking. Bus volume is therefore the single source of truth for
+"is the game silent", and no second copy of `pps_ui_settings.cfg` is parsed.
+
+**Consequences.**
+- A machine with no synthesiser (headless CI, Linux without speech-dispatcher) gets
+  one warning and no voice. Every line remains in the transcript, so nothing about
+  the case is lost — voice is additive, never the only channel (WCAG 1.2.1).
+- Speech is not recorded, not lip-synced (the patient models have no mouth rig) and
+  does not duck Music or Ambience: those bus volumes are tweened by
+  `music_director.gd`, and a second writer is how a bus ends up stuck loud or stuck
+  silent.
+- A watchdog advances the queue if a backend never reports completion, so one
+  stalled line cannot make both speakers mute for the rest of the session.
+- The patient card resolves `/root/Speech` by path and can stand up its own voice
+  node when the autoload is missing (an editor session that predates it). An
+  autoload is a convenience, not a dependency: a card whose voice silently vanishes
+  because of a stale editor is indistinguishable from a broken feature.
+- ADR-004 gains a second exception, and it is the same kind as the first: state that
+  outlives every scene and has more than one consumer.
+
+---
+
+## ADR-016 — The pharmacy is quiet: no room tone, and music belongs to menus
+**Status:** Accepted · 2026-12-19
+
+**Context.** A continuous synthesised bed under the pharmacy was reported twice, in
+the plainest terms available: "there is a background sound which is bad" and then,
+after it was rebuilt as a seamless loop with no hum, "there is a background sound
+here — remove it". Both reports were about the same thing: a bed loud enough to be
+heard sounds like a fault, and a bed quiet enough not to sound like a fault is not
+worth the bytes.
+
+**Decision.** Room tone is gone. No scene sets `ambience_key`, so `AudioKit` starts
+nothing; the `Ambience` bus and its API remain for a future scene that asks, and the
+two beds and their register entries stay on disk rather than being deleted and
+regenerated on a whim. The "Room ambience" slider is removed from Settings, because
+a control that adjusts silence is a lie. In the same spirit, the music rule is
+rewritten as an allow-list of menu scenes (`res://scenes/ui/`) instead of a
+deny-list of gameplay: music now stops for **every** scene that is not a menu,
+including candidate greyboxes and test rooms that the old rule silently gave a
+soundtrack.
+
+**Why not just lower the volume.** Because the reports were about the *character* of
+the sound, not its level, and because a room in a teaching game does not need
+atmosphere — it needs the student to hear the patient. Every sound that remains is
+tied to an event: a UI action, a property being used, a person speaking.
+
+**Consequences.**
+- The soundscape is: UI/property effects, spoken dialogue, menu music. Nothing
+  plays continuously anywhere in the game.
+- `tools/audio/generate_audio.py` still generates the beds and still registers them;
+  deleting them is a two-line change if nobody ever opts in.
+- The settings screen has Master, SFX and Mute only. `ambience_percent` stays in
+  `user://pps_ui_settings.cfg` so an existing saved mix is not rewritten.

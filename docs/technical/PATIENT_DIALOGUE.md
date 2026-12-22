@@ -23,6 +23,7 @@ workflow and the final assessment are deliberately absent.**
 | Body binding | `scripts/patient/patient_view.gd` | Instances the exported GLB for a cast id, or refuses loudly |
 | Encounter | `scripts/patient/patient_session.gd` | Phase machine around one patient; owns the "when" |
 | Staging | `scripts/patient/patient_spawner.gd` | Reads `CharSlot_*`, stages who can be staged, runs the queue |
+| World interaction | `scripts/patient/patient_interactable.gd` | Live-patient layer-4 probe and explicit talk action for the existing sensor/arbiter |
 | Conversation UI | `scripts/ui/patient_console.gd` | Transcript, grouped questions, optional free text, reception |
 
 Tests and validators:
@@ -82,9 +83,13 @@ forever, which reads as a bug rather than as a patient.
 IDLE → QUEUED → ARRIVING → CONSULTING → CLOSING → LEAVING → DONE
 ```
 
-- `QUEUED` — standing in the waiting area. `ask()` returns `spoken: false`.
+- `QUEUED` — staged and waiting. `ask()` returns `spoken: false`.
 - `ARRIVING` — walking to the counter waypoint (`walk_to`). Arrival starts the
-  consultation.
+  consultation. A patient is called from the shopfront doorway marker
+  (`PlayerSpawn_SP01`), so the first thing the student sees is a customer
+  walking in from the street and coming to the counter, not a body appearing at
+  it. The first customer is called by the shop (`auto_greet`), not by the
+  student; the student calls the next one once the conversation is over.
 - `CONSULTING` — dialogue is live; the actor plays Listening while the student
   speaks and Talking while the patient does.
 - `CLOSING` — requirements met. The patient does **not** walk out the instant the
@@ -118,8 +123,16 @@ success or a reason on failure.
 
 ### The gap that remains, stated plainly
 
-**Only `PPS_CHAR_PATIENT_ADULT_M` is exported.** The cast has eight members; the
-other seven exist only as specifications in `tools/characters/character_spec.py`.
+The staging catalog contains the existing `PPS_CHAR_PATIENT_ADULT_M` and the explicitly
+approved `PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14` customer. V14 has the same
+adult-male (18–64) profile gate as the original patient;
+it does not fill female, elderly, or child roles. Other cast IDs remain specifications
+in `tools/characters/character_spec.py` until matching models are accepted.
+
+The V14 production GLB is a **9,999-triangle LOD** derived from the preserved
+high-detail V14 authoring blend. The print patch, 23-joint skin, UVs, embedded
+texture, and all 14 patient clips are retained; the high-detail source is not a
+second staging candidate.
 
 Consequences, all enforced rather than hoped for:
 
@@ -133,8 +146,10 @@ Consequences, all enforced rather than hoped for:
    reception panel shows them, so the missing artwork is visible in the product and
    not only in a log.
 
-Both shipped scenarios currently use the one exported character, so both
-**render**. A child or elderly case cannot be staged until those GLBs exist.
+The headache scenario now renders through the explicit V14 customer binding. The
+other five scenarios retain their demographic/model mismatch warnings until matching
+models exist; no provisional Ivan or pharmacist duplicate is substituted. The
+pharmacist is not accepted as a substitute patient model.
 
 ### Why the actor does not reuse `character_visual.gd`
 
@@ -147,8 +162,8 @@ editing the player script to serve a different purpose mid-project.
 
 ### Movement
 
-Straight-line steering toward a waypoint, **no navmesh**. The waiting area and the
-counter are one open zone (`world_spec.TEST_PASSAGES`, route C1), so a pathfinder
+Straight-line steering toward a waypoint, **no navmesh**. The doorway, the
+waiting area and the counter are one open zone (`world_spec.TEST_PASSAGES`, route C1), so a pathfinder
 would add a dependency to solve a problem this room does not have. If a patient
 ever has to cross the gondola, this must be replaced — recorded, not discovered
 later.
@@ -162,6 +177,17 @@ later.
 **Reception** — nobody at the counter: how many are waiting, a *Call the next
 patient* button, and any blocked slots. This is what makes the loop reachable
 without guessing an unlisted key.
+
+Both states are one **card**, 384 px wide, vertically centred on the right edge and
+as tall as its content — ink glass, one gold hairline, a gold spine on the leading
+edge, 18 px corners and a soft shadow, with a faint ink vignette behind it so pale
+shelving cannot wash the text out. It is a card, not a wall: the patient stays
+visible while the history is read. Painting the reception never opens the panel —
+an event from the queue must not throw a card over a student who did not ask for
+one. `P` remains the explicit reception/patient-menu route (or closes the current
+card); patient readiness only arms the action. The world `E`/HUD route opens a
+consultation through the existing `InteractionSystem`, so range, aim and
+arbitration still decide whether the addressed patient can be talked to.
 
 **Consultation** — the patient's name and opening line, the transcript (student
 lines in one tint, patient lines in another, newly disclosed facts tinted briefly,
@@ -178,6 +204,24 @@ authoritative when both are supplied.
 Input handling lives in the console, not on the patient, so the patient object has
 no knowledge of the player and touch input can be added to one place later.
 
+### The lines are spoken as well as printed
+
+`Speech` (autoload, `scripts/audio/speech.gd`, ADR-015) gives each line a voice
+through the operating system's synthesiser. The console speaks on three events and
+nowhere else:
+
+| Event | Voice | Interrupts |
+| --- | --- | --- |
+| `open()` — the card arrives | patient, reading `opening_line` | yes |
+| `ask()` — a question is chosen | pharmacist, reading the question's `utterance` (or the typed text) | yes |
+| the answer that `ask()` returns | patient, reading the turn's `text` | no — it must follow the question |
+| *Call the next patient* | pharmacist, "Next patient, please." | yes |
+
+`close()`, `dismiss()` and `_exit_tree()` call `Speech.stop()`, so the talking ends
+with the card and with the scene. The transcript is painted from the same strings,
+in the same order, in the same frame: what is heard and what is read cannot drift
+apart, and a machine with no synthesiser loses only the audio.
+
 ---
 
 ## 6. What is deliberately not here
@@ -188,6 +232,7 @@ no knowledge of the player and touch input can be added to one place later.
 | Final assessment / scoring | Excluded by the brief for this phase |
 | `summary()` returning a score | `summary()` returns bookkeeping only — facts disclosed, required facts missing, danger signs screened, rapport. No score, no grade. Asserted by test |
 | Generative dialogue | Forbidden: it could invent a medical fact or override reviewed data |
+| Recorded voice acting | No fixed script exists to record — the lines come from scenario data — and a voice corpus is a licence and a large delivery. OS voices instead (ADR-015) |
 | Autonomous patient behaviour | Forbidden: random actions interrupt teaching |
 | Navmesh pathfinding | Not needed for this room; would be a dependency for no gain |
 

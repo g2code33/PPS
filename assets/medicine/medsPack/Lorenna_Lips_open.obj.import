@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://bqlpda02te84r"
-path="res://.godot/imported/Lorenna_Lips_open.obj-4be73c19d5236cd9c2a7cb45a7e15660.mesh"
+path="res://.godot/imported/Lorenna_Lips_open.obj-4c5f258b231a49aa79cec5d9a6f5dff6.mesh"
 
 [deps]
 
-files=["res://.godot/imported/Lorenna_Lips_open.obj-4be73c19d5236cd9c2a7cb45a7e15660.mesh"]
+files=["res://.godot/imported/Lorenna_Lips_open.obj-4c5f258b231a49aa79cec5d9a6f5dff6.mesh"]
 
-source_file="res://medsPack/Lorenna_Lips_open.obj"
-dest_files=["res://.godot/imported/Lorenna_Lips_open.obj-4be73c19d5236cd9c2a7cb45a7e15660.mesh", "res://.godot/imported/Lorenna_Lips_open.obj-4be73c19d5236cd9c2a7cb45a7e15660.mesh"]
+source_file="res://assets/medicine/medsPack/Lorenna_Lips_open.obj"
+dest_files=["res://.godot/imported/Lorenna_Lips_open.obj-4c5f258b231a49aa79cec5d9a6f5dff6.mesh", "res://.godot/imported/Lorenna_Lips_open.obj-4c5f258b231a49aa79cec5d9a6f5dff6.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

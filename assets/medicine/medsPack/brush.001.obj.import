@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://dr4efh1ehwb4x"
-path="res://.godot/imported/brush.001.obj-10a80b7c5d1117eb6c9213a52d5f883a.mesh"
+path="res://.godot/imported/brush.001.obj-fdaf90035c30e620f24bde3296f90068.mesh"
 
 [deps]
 
-files=["res://.godot/imported/brush.001.obj-10a80b7c5d1117eb6c9213a52d5f883a.mesh"]
+files=["res://.godot/imported/brush.001.obj-fdaf90035c30e620f24bde3296f90068.mesh"]
 
-source_file="res://medsPack/brush.001.obj"
-dest_files=["res://.godot/imported/brush.001.obj-10a80b7c5d1117eb6c9213a52d5f883a.mesh", "res://.godot/imported/brush.001.obj-10a80b7c5d1117eb6c9213a52d5f883a.mesh"]
+source_file="res://assets/medicine/medsPack/brush.001.obj"
+dest_files=["res://.godot/imported/brush.001.obj-fdaf90035c30e620f24bde3296f90068.mesh", "res://.godot/imported/brush.001.obj-fdaf90035c30e620f24bde3296f90068.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

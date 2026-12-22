@@ -93,6 +93,9 @@ func _axis() -> Vector3:
 
 func actions() -> Array[Dictionary]:
 	if locked:
+		if is_open:
+			return [toggle_action("open", "close", "Open", "Close", true),
+				make_action("inspect", "Inspect", {"prompt": "Inspect the " + display_name})]
 		return [make_action("inspect", "Inspect", {
 			"prompt": "Inspect the " + display_name,
 			"reason": locked_reason,

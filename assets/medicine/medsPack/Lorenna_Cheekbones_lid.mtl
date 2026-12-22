@@ -7,8 +7,8 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 2
-map_Kd C:/LorennaMakeupCheeckbones.png
-map_Ns C:/LorennaMakeupCheeckbones_ROUGHNESS.png
-map_d C:/LorennaMakeupCheeckbones.png
-map_refl C:/LorennaMakeupCheeckbones_metallic.png
-map_Bump -bm 1.000000 C:/LorennaMakeupCheeckbones_NORMAL.png
+map_Kd Textures/LorennaMakeupCheeckbones.png
+map_Ns Textures/LorennaMakeupCheeckbones_ROUGHNESS.png
+map_d Textures/LorennaMakeupCheeckbones.png
+map_refl Textures/LorennaMakeupCheeckbones_metallic.png
+map_Bump -bm 1.000000 Textures/LorennaMakeupCheeckbones_NORMAL.png
