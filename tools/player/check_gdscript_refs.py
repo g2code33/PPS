@@ -75,6 +75,9 @@ ENGINE_METHODS = {
     "split", "strip_edges", "capitalize", "reparent", "remove_meta", "duplicate",
     "get_overlapping_bodies", "get_overlapping_areas", "lerp_angle", "max",
     "remove_at", "append", "erase", "has",
+    # MeshInstance3D material access used by interactable_medication.gd.
+    "get_surface_override_material", "get_active_material",
+    "set_surface_override_material",
 }
 
 #: Engine-sounding names that the project also defines. A call to one of these
@@ -269,12 +272,12 @@ def check_settings_binding() -> None:
 
 #: Dynamic dispatch: object -> (methods called via call(), properties via set()).
 DYNAMIC_TARGETS = {
-    "_input": "input_router.gd",
-    "_rig": "camera_rig.gd",
-    "_body": "player_controller.gd",
-    "_visual": "character_visual.gd",
-    "_player": "player.gd",
-    "_settings": "player_settings.gd",
+    "_input": "player/input_router.gd",
+    "_rig": "player/camera_rig.gd",
+    "_body": "player/player_controller.gd",
+    "_visual": "player/character_visual.gd",
+    "_player": "player/player.gd",
+    "_settings": "ui/player_settings.gd",
 }
 
 
@@ -309,7 +312,10 @@ def check_dynamic_targets(apis: dict[str, dict]) -> None:
 
 
 def main() -> int:
-    apis = {p.name: defined(p) for p in SCRIPTS.rglob("*.gd")}
+    # Paths are the API keys, not basenames: two different audio services both
+    # legitimately use audio_manager.gd and must not silently overwrite each other.
+    apis = {p.relative_to(SCRIPTS).as_posix(): defined(p)
+            for p in SCRIPTS.rglob("*.gd")}
     check_node_paths(apis)
     check_method_calls(apis)
     check_dynamic_calls(apis)

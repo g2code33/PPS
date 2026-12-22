@@ -64,10 +64,17 @@ func _run() -> void:
 		speech.call("speak", "patient", "This remains text only.", true, "audio_test_patient")
 		_check(speech_events.size() == count_before_off, "off mode emits no speech activity")
 		speech.call("set_voice_mode", original_mode)
-		for index in 1..6:
+		for index in range(1, 7):
 			var voice_path := "res://assets/audio/original/voice_cadence_%02d.wav" % index
 			_check(ResourceLoader.exists(voice_path) and load(voice_path) is AudioStream,
 				"cadence syllable imports: " + voice_path)
+		# Let the playlist fade settle so its own menu-to-gameplay transition does
+		# not compete with the speech-ducking tween in this bus-level contract.
+		var music_director := root.get_node_or_null("Music")
+		if music_director != null:
+			music_director.set("enabled", false)
+			music_director.call("_stop")
+			await create_timer(float(music_director.get("fade_seconds")) + 0.1).timeout
 		var music_bus := AudioServer.get_bus_index("Music")
 		var start_db := AudioServer.get_bus_volume_db(music_bus)
 		speech.emit_signal("speaking_changed", true)

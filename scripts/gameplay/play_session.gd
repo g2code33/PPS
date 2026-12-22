@@ -63,6 +63,7 @@ var _input_router: Node = null
 var _interaction_system: Node = null
 var _patient_session: Node = null
 var _patient_ready := false
+var _station_walkup_enabled := false
 var _reception_state: ReceptionState = ReceptionState.PATIENT_APPROACHING
 var _encounter_title := "Community pharmacy practice"
 var _prescription_presentation: CanvasLayer
@@ -99,6 +100,9 @@ var _inspection_dragging := false
 
 
 func _ready() -> void:
+	var audio_manager := get_node_or_null("/root/PharmacyAudio")
+	if audio_manager != null and audio_manager.has_method("start_pharmacy_ambience"):
+		audio_manager.call("start_pharmacy_ambience")
 	encounter_context = EncounterContextScript.load_selected()
 	_career_progression = CareerProgressionScript.new()
 	var encounter_config := ConfigFile.new()
@@ -113,6 +117,15 @@ func _ready() -> void:
 		encounter_context_loaded.emit(encounter_context)
 	else:
 		push_warning("PlaySession: no valid selected learning scenario; using room defaults")
+	var station := get_node_or_null("PrescriptionStation")
+	_station_walkup_enabled = station != null \
+		and station.has_method("is_patient_walkup_enabled") \
+		and bool(station.call("is_patient_walkup_enabled"))
+	if _station_walkup_enabled:
+		if _spawner != null and _spawner.has_method("suppress_for_station_walkup"):
+			_spawner.call("suppress_for_station_walkup")
+		if _patients != null:
+			_patients.visible = false
 
 	# The overlay lives outside the player, so it is given the router explicitly
 	# rather than reaching into another scene's internals by node path.
@@ -185,6 +198,12 @@ func _ready() -> void:
 				% default_spawn_id)
 
 
+func _exit_tree() -> void:
+	var audio_manager := get_node_or_null("/root/PharmacyAudio")
+	if audio_manager != null and audio_manager.has_method("stop_pharmacy_ambience"):
+		audio_manager.call("stop_pharmacy_ambience")
+
+
 func _objective_from_context(context: RefCounted) -> String:
 	var learning: Dictionary = context.get("learning_scenario") as Dictionary
 	var objectives: Array = learning.get("learning_objectives", [])
@@ -194,7 +213,7 @@ func _objective_from_context(context: RefCounted) -> String:
 
 
 func _wire_patient_ui() -> void:
-	if _spawner != null:
+	if not _station_walkup_enabled and _spawner != null:
 		if _spawner.has_signal("ready_to_serve"):
 			_spawner.connect("ready_to_serve", Callable(self, "_on_patient_ready_to_serve"))
 		if _spawner.has_signal("patient_arrived"):
@@ -204,7 +223,8 @@ func _wire_patient_ui() -> void:
 		if _spawner.has_signal("patient_interaction_requested"):
 			_spawner.connect("patient_interaction_requested",
 				Callable(self, "_on_patient_interaction_requested"))
-	if _patients.has_signal("opened") or _patients.has_signal("closed"):
+	if not _station_walkup_enabled \
+			and (_patients.has_signal("opened") or _patients.has_signal("closed")):
 		if _patients.has_signal("opened"):
 			_patients.connect("opened", Callable(self, "_on_patient_ui_visibility_changed"))
 		if _patients.has_signal("closed"):
@@ -234,7 +254,7 @@ func submit_authoritative_assessment(assessment: Dictionary) -> Dictionary:
 	if typeof(score_data) == TYPE_DICTIONARY:
 		critical_failures = score_data.get("critical_failures", critical_failures)
 	var capped := bool(score_data.get("safety_capped", false)) if typeof(score_data) == TYPE_DICTIONARY else bool(assessment.get("safety_capped", false))
-	var has_safety_evidence := assessment.has("safe") or assessment.has("critical_failures") or (typeof(score_data) == TYPE_DICTIONARY and (score_data.has("critical_failures") or score_data.has("safety_capped")))
+	var has_safety_evidence: bool = assessment.has("safe") or assessment.has("critical_failures") or (typeof(score_data) == TYPE_DICTIONARY and (score_data.has("critical_failures") or score_data.has("safety_capped")))
 	var safe_result := bool(assessment.get("safe", critical_failures.is_empty() and not capped))
 	var normalized := {
 		"score": score,
@@ -286,6 +306,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _toggle_patient_console() -> void:
+	if _station_walkup_enabled:
+		return
 	if _patients.visible:
 		# A consultation closes back to the room. Reception instead tries the
 		# ready patient first; with nobody ready, P closes the reception card.
@@ -359,8 +381,15 @@ func _on_patient_ui_visibility_changed() -> void:
 	_refresh_patient_state()
 
 
-func _on_interaction_target_changed(_target: Node3D) -> void:
+func _on_interaction_target_changed(target: Node3D) -> void:
 	_refresh_patient_state()
+	if not _hud.has_method("set_context_hint"):
+		return
+	var hint := "Ready — Inspect prescription or select medication from shelf"
+	if is_instance_valid(target) and _interaction_system != null \
+			and _interaction_system.has_method("prompt_for_target"):
+		hint = "%s  ·  E interact" % str(_interaction_system.call("prompt_for_target"))
+	_hud.call("set_context_hint", hint)
 
 
 func _on_patient_interaction_requested(session: Node) -> void:
@@ -433,6 +462,17 @@ func _patient_display_name() -> String:
 
 
 func _update_queue_hud() -> void:
+	var station := get_node_or_null("PrescriptionStation")
+	if station != null and station.has_method("is_patient_walkup_enabled") \
+			and bool(station.call("is_patient_walkup_enabled")) \
+			and station.has_method("get_patient_queue_records"):
+		if _hud.has_method("set_shift") and station.has_method("get_shift_number") \
+				and station.has_method("get_shift_progress"):
+			_hud.call("set_shift", int(station.call("get_shift_number")),
+				float(station.call("get_shift_progress")))
+		if _hud.has_method("update_patient_queue"):
+			_hud.call("update_patient_queue", station.call("get_patient_queue_records"))
+		return
 	if _spawner == null or not _spawner.has_method("queue_status"):
 		return
 	var queue: Dictionary = _spawner.call("queue_status")
@@ -443,6 +483,44 @@ func _update_queue_hud() -> void:
 	if registered > 0:
 		progress = clampf(float(index + 1) / float(registered), 0.0, 1.0)
 	_hud.call("set_shift", encounter_index, progress)
+	if _hud.has_method("update_patient_queue"):
+		_hud.call("update_patient_queue", _patient_queue_records(queue))
+
+
+func _patient_queue_records(queue: Dictionary) -> Array[Dictionary]:
+	var records: Array[Dictionary] = []
+	if _spawner == null:
+		return records
+	var sessions_value: Variant = _spawner.get("sessions")
+	if not sessions_value is Array:
+		return records
+	var sessions := sessions_value as Array
+	var current: Node = _spawner.call("current_session") as Node \
+		if _spawner.has_method("current_session") else null
+	var first_index := int(queue.get("index", -1)) if current != null \
+		else int(queue.get("index", -1)) + 1
+	first_index = clampi(first_index, 0, sessions.size())
+	for index in range(first_index, sessions.size()):
+		var session := sessions[index] as Node
+		if not is_instance_valid(session):
+			continue
+		var engine := session.get("engine") as Node
+		if engine == null:
+			continue
+		var scenario: Dictionary = engine.get("scenario") as Dictionary
+		var patient: Dictionary = scenario.get("patient", {}) as Dictionary
+		var display_name := str(patient.get("display_name", "Patient %02d" % (index + 1)))
+		var urgency := str(patient.get("urgency", patient.get("priority", "routine")))
+		records.append({
+			"id": "%02d" % (index + 1),
+			"name": display_name,
+			"urgency": urgency,
+			"patience": 100.0,
+			"active": session == current,
+		})
+		if records.size() >= 4:
+			break
+	return records
 
 
 func _on_menu_requested() -> void:

@@ -93,14 +93,26 @@ func _run_gameplay() -> void:
 		await _dispose(world)
 		return
 
+	var station := world.get_node_or_null("PrescriptionStation")
+	var station_owns_patient_flow := station != null \
+		and station.has_method("is_patient_walkup_enabled") \
+		and bool(station.call("is_patient_walkup_enabled"))
 	await _press_key(KEY_P)
 	await _settle(2)
-	_check(console.visible, "P opens the patient console through input dispatch")
+	if station_owns_patient_flow:
+		_check(not console.visible,
+			"P keeps the legacy patient console closed while the prescription station owns patient flow")
+	else:
+		_check(console.visible, "P opens the patient console through input dispatch")
 	await _capture("04_patient_console")
 
 	await _press_key(KEY_P)
 	await _settle(2)
-	_check(not console.visible, "P closes the patient console through input dispatch")
+	if station_owns_patient_flow:
+		_check(not console.visible,
+			"P remains routed away from the legacy console while station walk-up is enabled")
+	else:
+		_check(not console.visible, "P closes the patient console through input dispatch")
 
 	var pause := world.get_node_or_null("PauseMenu")
 	_check(pause != null and pause.has_method("is_open"),

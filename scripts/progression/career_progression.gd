@@ -154,7 +154,7 @@ func is_unlocked(unlock_id: String) -> bool:
 ## Accepts either a difficulty ID or stable learning scenario ID. Sandbox is access-only.
 func can_access(scenario_or_difficulty: String, sandbox_override: bool = false) -> bool:
 	if sandbox_override: return true
-	var difficulty := _scenario_difficulty.get(scenario_or_difficulty, scenario_or_difficulty)
+	var difficulty: String = str(_scenario_difficulty.get(scenario_or_difficulty, scenario_or_difficulty))
 	if difficulty not in XP_DIFFICULTY: return false
 	var available: Array = _ranks[_rank_index(str(_state.rank_id))].get("difficulty_access", [])
 	return difficulty in available
@@ -205,28 +205,64 @@ func _save_state() -> bool:
 	if FileAccess.file_exists(absolute): DirAccess.remove_absolute(absolute)
 	return DirAccess.rename_absolute(temp, absolute) == OK
 
+func _is_nonnegative_integer(value: Variant) -> bool:
+	if typeof(value) not in [TYPE_INT, TYPE_FLOAT]:
+		return false
+	var number := float(value)
+	return is_finite(number) and number >= 0.0 and is_equal_approx(number, roundf(number))
+
+
 func load_state() -> bool:
 	if not FileAccess.file_exists(_save_path):
 		_state = _defaults()
 		return false
 	var f := FileAccess.open(_save_path, FileAccess.READ)
-	if f == null: _state = _defaults(); return false
-	var parsed = JSON.parse_string(f.get_as_text())
-	if typeof(parsed) != TYPE_DICTIONARY or int(parsed.get("schema_version", -1)) != SCHEMA_VERSION:
+	if f == null:
+		_state = _defaults()
+		return false
+	var parsed: Variant = JSON.parse_string(f.get_as_text())
+	f.close()
+	if not parsed is Dictionary or int(parsed.get("schema_version", -1)) != SCHEMA_VERSION:
 		_state = _defaults()
 		return false
 	var clean := _defaults()
 	for key in clean:
-		if parsed.has(key): clean[key] = parsed[key]
-	if typeof(clean.competencies) != TYPE_DICTIONARY or typeof(clean.encounters) != TYPE_ARRAY or typeof(clean.unlocks) != TYPE_ARRAY:
+		if parsed.has(key):
+			clean[key] = parsed[key]
+	if typeof(clean.get("competencies")) != TYPE_DICTIONARY \
+			or typeof(clean.get("encounters")) != TYPE_ARRAY \
+			or typeof(clean.get("unlocks")) != TYPE_ARRAY:
 		_state = _defaults()
 		return false
-	if typeof(clean.clinical_xp) != TYPE_INT or int(clean.clinical_xp) < 0 or typeof(clean.safety_attempts) != TYPE_INT or int(clean.safety_attempts) < 0 or _ranks.is_empty() or str(_ranks[_rank_index(str(clean.rank_id))].get("rank_id", "")) != str(clean.rank_id):
+	if _ranks.is_empty() or str(clean.get("rank_id", "")) != str(
+			_ranks[_rank_index(str(clean.get("rank_id", "")))].get("rank_id", "")):
 		_state = _defaults()
 		return false
-	for tag in clean.competencies:
-		if tag not in COMPETENCY_TAGS or typeof(clean.competencies[tag]) != TYPE_INT or int(clean.competencies[tag]) < 0 or int(clean.competencies[tag]) > 4:
+
+	# JSON has a single numeric representation; integral values may be parsed as
+	# floats even though the runtime writes counters as integers. Validate the
+	# values, then normalize them before the model uses them as counters.
+	for key in ["clinical_xp", "safety_attempts", "accuracy_attempts",
+			"red_flag_cases", "red_flags_caught", "safe_streak", "zero_harm_streak"]:
+		var counter: Variant = clean.get(key, -1)
+		if not _is_nonnegative_integer(counter):
 			_state = _defaults()
 			return false
+		clean[key] = int(counter)
+	for key in ["safety_rating", "safety_total", "accuracy_total"]:
+		var total: Variant = clean.get(key, -1.0)
+		if typeof(total) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(total)) or float(total) < 0.0:
+			_state = _defaults()
+			return false
+		clean[key] = float(total)
+
+	var competencies: Dictionary = clean["competencies"] as Dictionary
+	for tag in competencies.keys():
+		var level: Variant = competencies[tag]
+		if str(tag) not in COMPETENCY_TAGS or not _is_nonnegative_integer(level) or int(level) > 4:
+			_state = _defaults()
+			return false
+		competencies[tag] = int(level)
+	clean["competencies"] = competencies
 	_state = clean
 	return true

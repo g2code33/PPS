@@ -80,6 +80,14 @@ func bind(router: Node) -> void:
 	_input = router
 
 
+func _play_pause_sound(cue_id: String, legacy_cue: String) -> void:
+	var audio_manager := get_node_or_null("/root/PharmacyAudio")
+	if audio_manager != null and audio_manager.has_method("play_ui"):
+		audio_manager.call("play_ui", cue_id)
+	elif _kit != null and _kit.has_method("play"):
+		_kit.call("play", legacy_cue)
+
+
 func open() -> void:
 	_panel.visible = true
 	_scrim.visible = true
@@ -95,8 +103,7 @@ func open() -> void:
 		_input.call("set_gameplay_actions_enabled", false)
 		_input.call("release_mouse")
 	$Panel/Margin/VBox/Resume.grab_focus()
-	if _kit != null:
-		_kit.call("play", "ui_panel_open")
+	_play_pause_sound("ui_open", "ui_panel_open")
 
 
 func close() -> void:
@@ -112,8 +119,7 @@ func close() -> void:
 			_input.call("capture_mouse")
 		else:
 			_input.call("release_mouse")
-	if _kit != null:
-		_kit.call("play", "ui_panel_close")
+	_play_pause_sound("ui_close", "ui_panel_close")
 
 
 func toggle() -> void:

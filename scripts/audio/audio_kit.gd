@@ -124,19 +124,37 @@ func bus_index(bus_name: String) -> int:
 ## the settings screen saves.
 func apply_config() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(CONFIG_PATH) != OK:
-		return
-	if int(cfg.get_value("meta", "schema_version", 1)) != SCHEMA_VERSION:
-		return
-	_set_bus("Master", float(cfg.get_value("audio", "master_percent", 100.0)))
-	_set_bus(BUS_AMBIENCE, float(cfg.get_value("audio", "ambience_percent", DEFAULT_AMBIENCE_PERCENT)))
-	_set_bus(BUS_SFX, float(cfg.get_value("audio", "sfx_percent", 80.0)))
-	_set_bus(BUS_SFX_UI, float(cfg.get_value("audio", "sfx_percent", 80.0)))
-	_set_bus(BUS_VOICE, float(cfg.get_value("audio", "voice_percent", 80.0)))
+	var has_legacy_config := cfg.load(CONFIG_PATH) == OK \
+		and int(cfg.get_value("meta", "schema_version", 1)) == SCHEMA_VERSION
+	var master_percent := float(cfg.get_value("audio", "master_percent", 100.0)) \
+		if has_legacy_config else 100.0
+	var ambience_percent := float(cfg.get_value("audio", "ambience_percent", DEFAULT_AMBIENCE_PERCENT)) \
+		if has_legacy_config else DEFAULT_AMBIENCE_PERCENT
+	var sfx_percent := float(cfg.get_value("audio", "sfx_percent", 80.0)) \
+		if has_legacy_config else 80.0
+	var voice_percent := float(cfg.get_value("audio", "voice_percent", 80.0)) \
+		if has_legacy_config else 80.0
+	var music_percent := float(cfg.get_value("audio", "music_percent", 70.0)) \
+		if has_legacy_config else 70.0
+	var muted := bool(cfg.get_value("audio", "muted", false)) if has_legacy_config else false
+	_set_bus("Master", master_percent)
+	_set_bus(BUS_AMBIENCE, ambience_percent)
+	_set_bus(BUS_SFX, sfx_percent)
+	_set_bus(BUS_SFX_UI, sfx_percent)
+	_set_bus(BUS_VOICE, voice_percent)
 	var music := get_node_or_null("/root/Music")
 	if music != null:
-		music.call("set_volume", float(cfg.get_value("audio", "music_percent", 70.0)) / 100.0)
-	var muted := bool(cfg.get_value("audio", "muted", false))
+		music.call("set_volume", music_percent / 100.0)
+	# SaveManager is the canonical owner of Master and SFX preferences. Keep the
+	# legacy file as the migration source for Ambience, Voice, Music, and mute.
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager != null and save_manager.has_method("get_settings"):
+		var persisted: Dictionary = save_manager.call("get_settings")
+		master_percent = clampf(float(persisted.get("master_volume", 1.0)) * 100.0, 0.0, 100.0)
+		sfx_percent = clampf(float(persisted.get("sfx_volume", 0.80)) * 100.0, 0.0, 100.0)
+		_set_bus("Master", master_percent)
+		_set_bus(BUS_SFX, sfx_percent)
+		_set_bus(BUS_SFX_UI, sfx_percent)
 	AudioServer.set_bus_mute(bus_index("Master"), muted)
 	# A muted Master silences music, effects and voices at once, which is
 	# indistinguishable from "the game has no sound". Say it instead of leaving the
@@ -147,21 +165,22 @@ func apply_config() -> void:
 			% ["muted" if muted else "near zero", master_db]
 			+ "until it is raised in Settings.")
 
-
 func set_volumes(master_percent: float, ambience_percent: float,
 		sfx_percent: float, muted: bool, music_percent: float = -1.0) -> void:
 	master_percent = clampf(master_percent, 0.0, 100.0)
 	ambience_percent = clampf(ambience_percent, 0.0, 100.0)
 	sfx_percent = clampf(sfx_percent, 0.0, 100.0)
-	music_percent = float(saved_volumes().get("music_percent", 70.0)) if music_percent < 0.0 else clampf(music_percent, 0.0, 100.0)
+	if music_percent < 0.0:
+		music_percent = float(saved_volumes().get("music_percent", 70.0))
+	else:
+		music_percent = clampf(music_percent, 0.0, 100.0)
 	_set_bus("Master", master_percent)
 	_set_bus(BUS_AMBIENCE, ambience_percent)
 	_set_bus(BUS_SFX, sfx_percent)
 	_set_bus(BUS_SFX_UI, sfx_percent)
-	var music_percent := saved_volumes().get("music_percent", 70.0)
 	var music := get_node_or_null("/root/Music")
 	if music != null:
-		music.call("set_volume", float(music_percent) / 100.0)
+		music.call("set_volume", music_percent / 100.0)
 	AudioServer.set_bus_mute(bus_index("Master"), muted)
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "schema_version", SCHEMA_VERSION)
@@ -175,7 +194,6 @@ func set_volumes(master_percent: float, ambience_percent: float,
 	if err != OK:
 		push_warning("AudioKit: could not write %s (err %d)" % [CONFIG_PATH, err])
 
-
 ## Kept in lockstep with ui_settings.gd; both write the same file and each
 ## preserves the other's section.
 func _preserve_display(cfg: ConfigFile) -> void:
@@ -185,8 +203,9 @@ func _preserve_display(cfg: ConfigFile) -> void:
 	var keys := _section_keys(existing, "display")
 	for key in keys:
 		cfg.set_value("display", key, existing.get_value("display", key))
-	if existing.has_section_key("audio", "voice_mode"):
-		cfg.set_value("audio", "voice_mode", existing.get_value("audio", "voice_mode"))
+	for audio_key in ["voice_mode", "voice_percent"]:
+		if existing.has_section_key("audio", audio_key):
+			cfg.set_value("audio", audio_key, existing.get_value("audio", audio_key))
 
 
 func saved_volumes() -> Dictionary:

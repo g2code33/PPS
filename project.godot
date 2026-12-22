@@ -25,6 +25,8 @@ Music="*res://scripts/audio/music_director.gd"
 AudioManager="*res://scripts/autoload/audio_manager.gd"
 Speech="*res://scripts/audio/speech.gd"
 GraphicsQuality="*res://scripts/graphics/graphics_quality.gd"
+SaveManager="*res://scripts/autoload/save_manager.gd"
+PharmacyAudio="*res://scripts/audio/audio_manager.gd"
 
 [audio]
 
