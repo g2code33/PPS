@@ -23,7 +23,10 @@ const CONFIG_PATH := "user://pps_ui_settings.cfg"
 const SCHEMA_VERSION := 1
 
 const BUS_AMBIENCE := "Ambience"
-const BUS_SFX := "SFX"
+const BUS_SFX := "SFX_World"
+const BUS_SFX_UI := "SFX_UI"
+const BUS_MUSIC := "Music"
+const BUS_VOICE := "Voice"
 
 ## Bottom of a fade. Not -80: the bed should not be heard switching off.
 const SILENT_DB := -36.0
@@ -105,7 +108,7 @@ func _exit_tree() -> void:
 
 ## Idempotent: safe to call from several scenes in one session.
 func ensure_buses() -> void:
-	for bus_name in [BUS_AMBIENCE, BUS_SFX]:
+	for bus_name in [BUS_AMBIENCE, BUS_SFX, BUS_SFX_UI, BUS_MUSIC, BUS_VOICE]:
 		if AudioServer.get_bus_index(bus_name) == -1:
 			AudioServer.add_bus(AudioServer.bus_count)
 			var idx := AudioServer.bus_count - 1
@@ -128,6 +131,11 @@ func apply_config() -> void:
 	_set_bus("Master", float(cfg.get_value("audio", "master_percent", 100.0)))
 	_set_bus(BUS_AMBIENCE, float(cfg.get_value("audio", "ambience_percent", DEFAULT_AMBIENCE_PERCENT)))
 	_set_bus(BUS_SFX, float(cfg.get_value("audio", "sfx_percent", 80.0)))
+	_set_bus(BUS_SFX_UI, float(cfg.get_value("audio", "sfx_percent", 80.0)))
+	_set_bus(BUS_VOICE, float(cfg.get_value("audio", "voice_percent", 80.0)))
+	var music := get_node_or_null("/root/Music")
+	if music != null:
+		music.call("set_volume", float(cfg.get_value("audio", "music_percent", 70.0)) / 100.0)
 	var muted := bool(cfg.get_value("audio", "muted", false))
 	AudioServer.set_bus_mute(bus_index("Master"), muted)
 	# A muted Master silences music, effects and voices at once, which is
@@ -141,19 +149,26 @@ func apply_config() -> void:
 
 
 func set_volumes(master_percent: float, ambience_percent: float,
-		sfx_percent: float, muted: bool) -> void:
+		sfx_percent: float, muted: bool, music_percent: float = -1.0) -> void:
 	master_percent = clampf(master_percent, 0.0, 100.0)
 	ambience_percent = clampf(ambience_percent, 0.0, 100.0)
 	sfx_percent = clampf(sfx_percent, 0.0, 100.0)
+	music_percent = float(saved_volumes().get("music_percent", 70.0)) if music_percent < 0.0 else clampf(music_percent, 0.0, 100.0)
 	_set_bus("Master", master_percent)
 	_set_bus(BUS_AMBIENCE, ambience_percent)
 	_set_bus(BUS_SFX, sfx_percent)
+	_set_bus(BUS_SFX_UI, sfx_percent)
+	var music_percent := saved_volumes().get("music_percent", 70.0)
+	var music := get_node_or_null("/root/Music")
+	if music != null:
+		music.call("set_volume", float(music_percent) / 100.0)
 	AudioServer.set_bus_mute(bus_index("Master"), muted)
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "schema_version", SCHEMA_VERSION)
 	cfg.set_value("audio", "master_percent", master_percent)
 	cfg.set_value("audio", "ambience_percent", ambience_percent)
 	cfg.set_value("audio", "sfx_percent", sfx_percent)
+	cfg.set_value("audio", "music_percent", music_percent)
 	cfg.set_value("audio", "muted", muted)
 	_preserve_display(cfg)
 	var err := cfg.save(CONFIG_PATH)
@@ -170,22 +185,31 @@ func _preserve_display(cfg: ConfigFile) -> void:
 	var keys := _section_keys(existing, "display")
 	for key in keys:
 		cfg.set_value("display", key, existing.get_value("display", key))
+	if existing.has_section_key("audio", "voice_mode"):
+		cfg.set_value("audio", "voice_mode", existing.get_value("audio", "voice_mode"))
 
 
 func saved_volumes() -> Dictionary:
 	var cfg := ConfigFile.new()
 	if not _config_current(cfg):
 		return {"master_percent": 100.0, "ambience_percent": DEFAULT_AMBIENCE_PERCENT,
-		"sfx_percent": 80.0, "muted": false}
+		"sfx_percent": 80.0, "music_percent": 70.0, "muted": false}
 	return {
 		"master_percent": float(cfg.get_value("audio", "master_percent", 100.0)),
 		"ambience_percent": float(cfg.get_value("audio", "ambience_percent", DEFAULT_AMBIENCE_PERCENT)),
 		"sfx_percent": float(cfg.get_value("audio", "sfx_percent", 80.0)),
+		"music_percent": float(cfg.get_value("audio", "music_percent", 70.0)),
 		"muted": bool(cfg.get_value("audio", "muted", false)),
 	}
 
 
 func play(key: String) -> void:
+	# One shared pool and routing policy for UI cues; legacy scene-owned effects
+	# continue through this kit until their world positions are supplied.
+	var manager := get_node_or_null("/root/AudioManager")
+	if key.begins_with("ui_") and manager != null:
+		manager.call("play_ui", key)
+		return
 	var path: String = STREAMS.get(key, "")
 	if path == "":
 		push_warning("AudioKit: unknown sound key '%s'" % key)

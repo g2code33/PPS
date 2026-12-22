@@ -161,7 +161,7 @@ func _ready() -> void:
 	# public speed and asks the room's audio kit to play the next step.
 	var body: Node3D = _player.get_node_or_null("Body")
 	if body != null and _footsteps != null and _room_audio != null:
-		_footsteps.call("bind", body, _room_audio)
+		_footsteps.call("bind", body, get_node_or_null("/root/AudioManager"))
 
 	_prescription_presentation = PrescriptionPresentationScript.new()
 	add_child(_prescription_presentation)
@@ -274,8 +274,13 @@ func _on_patient_ready_to_serve(session: Node) -> void:
 	_refresh_patient_state()
 
 
-func _on_patient_arrived(_slot: String, _character_id: String) -> void:
+func _on_patient_arrived(view_name: String, _character_id: String) -> void:
 	_update_queue_hud()
+	var patient := get_node_or_null("Patients/" + view_name) as Node3D
+	var audio := get_node_or_null("/root/AudioManager")
+	# Staged queue members are silent; the visible first arrival gets a chime.
+	if patient != null and patient.visible and audio != null:
+		audio.call("play_world", "door_chime", patient.global_position)
 
 
 func _on_patient_phase_changed(phase: String, session: Node) -> void:
@@ -418,7 +423,13 @@ func _route_escape() -> void:
 
 func _on_interaction_action_completed(target: Node3D, action_id: String,
 		result: Dictionary) -> void:
-	if action_id != "browse" or not bool(result.get("ok", false)):
+	if not bool(result.get("ok", false)):
+		return
+	var audio := get_node_or_null("/root/AudioManager")
+	if str(target.get("interaction_id")) == "IX_DOOR_ENTRANCE" \
+			and action_id in ["open", "close"] and audio != null:
+		audio.call("play_world", "door_chime", target.global_position)
+	if action_id != "browse":
 		return
 	if not target.has_method("batch_for") or _shelf_panel == null:
 		return

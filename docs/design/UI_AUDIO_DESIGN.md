@@ -155,16 +155,19 @@ means silence and one log warning, never a failed boot.
 
 ### Spoken dialogue (`Speech`, ADR-015)
 
-The pharmacist and the patient are **heard**, not only read.
+Dialogue is now configurable as warm cadence (default), system TTS, or text-only.
+The cadence mode plays six original, short formant-like vowel cues paced by words and
+punctuation. It is intentionally non-verbal: clinical words remain visible in the
+subtitle/transcript and are never invented by the audio layer. System TTS remains an
+optional mode for readable word-for-word speech.
 
-* Engine: `DisplayServer.tts_*` — the operating system's synthesiser (SAPI on
-  Windows, `say` on macOS, speech-dispatcher on Linux, the platform engine on
-  Android/iOS). No voice file ships with the project: the words are generated from
-  scenario data, so there is no fixed script to record, and a corpus is a licence and
-  hundreds of megabytes for lines that change whenever a scenario is edited.
-* Two voices, two people: the pharmacist and the patient take different installed
-  voices when the machine has two; with one installed voice, pitch 0.88 / 1.18 and
-  rate 0.98 / 1.04 keep them apart. Never the same voice with no difference.
+* Engine: `Speech` owns turn ordering and offers a cadence voice without an external
+  runtime or voice corpus; optional `DisplayServer.tts_*` supports the operating
+  system's installed voice on desktop and mobile.
+* Stable speaker identity: cadence and TTS pitch offsets are derived from patient ID
+  (or display name) and available gender metadata; the pharmacist has its own calm
+  baseline. TTS uses a restrained rate and pitch, strips markup/annotations, and
+  explicitly stops the previous utterance before a new one starts.
 * Order and turn-taking: one line at a time, queued. The patient's opening line
   speaks as the card opens; a chosen question is spoken in the pharmacist's voice and
   the patient's answer follows it. A new question interrupts the previous exchange
@@ -173,14 +176,13 @@ The pharmacist and the patient are **heard**, not only read.
 * Off-switch: `close()`, `dismiss()`, `_exit_tree()` and the end of the consultation
   all call `Speech.stop()`. A card that keeps talking after it is closed is the
   failure this guards against.
-* Mixer: OS speech bypasses Godot's buses, so `Speech` reads the **Master** bus
-  itself — Mute or Master at 0 % silences the voices with the game instead of talking
-  over a muted game. It deliberately does not duck Music or Ambience; those bus
-  volumes are tweened by `music_director.gd` and a second writer is how a bus gets
-  stuck loud or stuck silent.
-* Degraded mode: no synthesiser (headless CI, a Linux box without
-  speech-dispatcher) means one warning and silence. Every line stays on screen in the
-  transcript, so the case remains playable and is never scored worse for it.
+* Mixer: cadence uses the dedicated `Voice` bus under Master. System TTS bypasses
+  Godot's buses, so `Speech` reads Master volume/mute itself. Both modes emit
+  speaking activity; `AudioManager` smoothly ducks Music and Ambience by 5 dB and
+  restores their previous levels at the end of an utterance.
+* Degraded mode: cadence needs no system synthesiser. In headless CI, activity
+  signals are still exercised without opening an audio device; system-TTS mode falls
+  back to silence if the OS provider is absent. Every line remains visible.
 * Two failure modes look identical to a player — "the autoload was never registered"
   and "the machine has no voice" — so the card resolves `/root/Speech` by path and
   stands up a local voice node if it is absent, and every spoken line prints once to

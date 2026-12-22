@@ -84,6 +84,7 @@ var _index: int = 0
 ## "wanted until it finishes".
 var _wanted: bool = false
 var _fade: Tween
+var _music_volume_db: float = VOLUME_DB
 
 @export var fade_seconds: float = 1.2
 ## Off leaves the soundtrack silent but keeps the system wired, e.g. for a headless
@@ -203,7 +204,16 @@ func _play_from(index: int, fade_in: bool) -> void:
 		AudioServer.set_bus_volume_db(_bus, SILENT_DB)
 	_music_player.play()
 	if fade_in:
-		_fade_to(VOLUME_DB)
+		_fade_to(_music_volume_db)
+
+
+## Set the category level in linear 0..1. The playlist fade always targets this level.
+func set_volume(linear_volume: float) -> void:
+	_music_volume_db = VOLUME_DB + linear_to_db(clampf(linear_volume, 0.0, 1.0)) if linear_volume > 0.0 else -80.0
+	if _bus >= 0 and _wanted and _music_player != null and _music_player.playing:
+		_fade_to(_music_volume_db)
+	elif _bus >= 0 and not _wanted:
+		AudioServer.set_bus_volume_db(_bus, _music_volume_db)
 
 
 # --- scene rule -------------------------------------------------------------
@@ -267,7 +277,7 @@ func _ensure_bus() -> void:
 	_bus = AudioServer.bus_count - 1
 	AudioServer.set_bus_name(_bus, BUS_NAME)
 	AudioServer.set_bus_send(_bus, "Master")
-	AudioServer.set_bus_volume_db(_bus, VOLUME_DB)
+	AudioServer.set_bus_volume_db(_bus, _music_volume_db)
 
 
 ## True while the bed is meant to be audible. Read by the smoke test, and by anyone
