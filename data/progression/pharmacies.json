@@ -1,0 +1,53 @@
+{
+  "schema_version": 2,
+  "pharmacies": [
+    {
+      "id": "dadmum_pharmacy",
+      "display_name": "Dadmum Pharmacy",
+      "scene_path": "res://scenes/gameplay/pharmacy_play.tscn",
+      "unlock_gate": {
+        "always_open": true,
+        "required_shifts": 0,
+        "required_difficulty": "observer",
+        "required_difficulty_label": "OPEN"
+      }
+    },
+    {
+      "id": "kronum_pharmacy",
+      "display_name": "Kronum Community Pharmacy",
+      "scene_path": "res://scenes/pharmacy_03/kronum_community_pharmacy_entry.tscn",
+      "unlock_gate": {
+        "always_open": false,
+        "required_shifts": 3,
+        "required_difficulty": "intern",
+        "required_difficulty_label": "INTERN+",
+        "previous_pharmacy_id": "dadmum_pharmacy"
+      }
+    },
+    {
+      "id": "adom_pharmacy",
+      "display_name": "Adom Pharmacy",
+      "scene_path": "res://scenes/pharmacy_02/pharmacy_02_entry.tscn",
+      "unlock_gate": {
+        "always_open": false,
+        "required_shifts": 3,
+        "required_difficulty": "pharmacist",
+        "required_difficulty_label": "PHARMACIST+",
+        "previous_pharmacy_id": "kronum_pharmacy"
+      }
+    },
+    {
+      "id": "jj_pharmacy",
+      "display_name": "J & J Pharmacy",
+      "scene_path": "res://scenes/candidates/jj_pharmacy_stage2_greybox.tscn",
+      "unlock_gate": {
+        "always_open": false,
+        "required_shifts": 3,
+        "required_difficulty": "specialist",
+        "required_difficulty_label": "SPECIALIST+",
+        "previous_pharmacy_id": "adom_pharmacy"
+      }
+    }
+  ],
+  "scene_path_note": "Progression order: DADMUM → KRONUM → Adom → J&J. All IDs and destinations correspond to repository facilities."
+}

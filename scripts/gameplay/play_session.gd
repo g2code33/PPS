@@ -58,6 +58,11 @@ var _shelf_panel: CanvasLayer
 var encounter_context: RefCounted
 var _career_progression = null
 var _career_sandbox_override := false
+var hint_mode := "light_prompts"
+var patience_multiplier := 1.0
+var xp_multiplier := 1.0
+var zero_tolerance_safety := false
+var encounter_tier_pool: Array[String] = []
 var _career_submission_done := false
 var _input_router: Node = null
 var _interaction_system: Node = null
@@ -104,6 +109,18 @@ func _ready() -> void:
 	var encounter_config := ConfigFile.new()
 	if encounter_config.load("user://pps_encounter.cfg") == OK:
 		_career_sandbox_override = bool(encounter_config.get_value("encounter", "sandbox_override", false))
+	_career_progression.call("set_sandbox_override", _career_sandbox_override)
+	if encounter_context != null and encounter_context.is_valid():
+		_career_progression.call("set_active_difficulty", _progression_tier_for_level(str(encounter_context.level)))
+	var active_pharmacy_id := str(encounter_context.pharmacy_id) if encounter_context != null else "dadmum_pharmacy"
+	var runtime_modifiers: Dictionary = _career_progression.call("get_active_modifiers", active_pharmacy_id)
+	hint_mode = str(runtime_modifiers.get("hint_mode", hint_mode))
+	patience_multiplier = float(runtime_modifiers.get("patience_multiplier", patience_multiplier))
+	xp_multiplier = float(runtime_modifiers.get("xp_multiplier", xp_multiplier))
+	zero_tolerance_safety = bool(runtime_modifiers.get("zero_tolerance_safety", zero_tolerance_safety))
+	encounter_tier_pool.assign(runtime_modifiers.get("encounter_tier_pool", []))
+	set_meta("runtime_modifiers", runtime_modifiers)
+	set_meta("encounter_tier_pool", encounter_tier_pool)
 	if encounter_context != null and encounter_context.is_valid():
 		set_meta("encounter_scenario_id", encounter_context.scenario_id)
 		set_meta("encounter_mode", encounter_context.mode)
@@ -246,9 +263,10 @@ func submit_authoritative_assessment(assessment: Dictionary) -> Dictionary:
 		if assessment.has(key): normalized[key] = assessment[key]
 	if not normalized.has("dispensing_accuracy") and competency.get("dispensing_accuracy", null) != null:
 		normalized["dispensing_accuracy"] = competency.dispensing_accuracy
+	var progression_tier := _progression_tier_for_level(str(encounter_context.level))
 	var result: Dictionary = _career_progression.call("record_encounter", normalized,
-		str(encounter_context.mode), str(encounter_context.level),
-		str(encounter_context.scenario_id), _career_sandbox_override)
+		str(encounter_context.mode), progression_tier,
+		str(encounter_context.scenario_id), str(encounter_context.pharmacy_id), _career_sandbox_override)
 	if not bool(result.get("ok", false)): return result
 	_career_submission_done = true
 	var results := get_node_or_null("ResultsScreen")
@@ -468,6 +486,14 @@ func _route_escape() -> void:
 		_patients.call("dismiss")
 	else:
 		_pause.call("open")
+
+
+func _progression_tier_for_level(level: String) -> String:
+	match level:
+		"foundation": return "student"
+		"intermediate": return "intern"
+		"advanced": return "specialist"
+		_: return level if level in ["observer", "student", "intern", "pharmacist", "specialist", "consultant"] else "student"
 
 
 func _on_interaction_action_completed(target: Node3D, action_id: String,
