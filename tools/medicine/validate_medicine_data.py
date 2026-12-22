@@ -27,6 +27,7 @@ Usage:
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 from datetime import date
@@ -543,6 +544,26 @@ def is_placeholder(text):
     return len(t) < 3 or t in ("name", "reviewer", "none", "n/a") or any(w in t for w in PLACEHOLDER_WORDS)
 
 
+def catalogue_ids():
+    """Return catalogue_ids from ~/pps_inventory/catalogue (or PPS_CATALOGUE), or None if absent.
+
+    Absence is not an error: CI and other machines do not have the generated catalogue,
+    so the check is skipped there and a warning is printed.
+    """
+    folder = Path(os.environ.get("PPS_CATALOGUE", Path.home() / "pps_inventory" / "catalogue"))
+    files = [folder / n for n in ("catalogue_ndc.jsonl", "catalogue_orangebook.jsonl")]
+    files = [f for f in files if f.exists()]
+    if not files:
+        return None
+    ids = set()
+    for f in files:
+        with open(f) as fh:
+            for line in fh:
+                if line.strip():
+                    ids.add(json.loads(line)["catalogue_id"])
+    return ids
+
+
 def check_decisions(records, med_schema):
     """Validate human review decisions in data/medicine_catalogue/decisions.json.
 
@@ -571,9 +592,14 @@ def check_decisions(records, med_schema):
     runtime = set(records)
     approved_by = {}
     links = 0
+    cat_ids = catalogue_ids()
+    if cat_ids is None:
+        warn(where_file, "generated catalogue not present; catalogue_id check skipped")
 
     for cid, d in decs.items():
         where = f"{where_file}:{cid}"
+        if cat_ids is not None and cid not in cat_ids:
+            error(where, "catalogue_id not found in the generated catalogue; check for a typo")
         if not isinstance(d, dict):
             error(where, "decision must be an object")
             continue
