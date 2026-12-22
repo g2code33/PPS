@@ -19,6 +19,10 @@ boot_splash/bg_color=Color(0.09, 0.11, 0.12, 1)
 boot_splash/show_image=false
 config/icon="res://assets/ui/PPS_OFFICIAL_LOGO_SECONDARY.png"
 
+[audio]
+
+buses/default_bus_layout="res://resources/default_bus_layout.tres"
+
 [autoload]
 
 Music="*res://scripts/audio/music_director.gd"
@@ -27,10 +31,6 @@ Speech="*res://scripts/audio/speech.gd"
 GraphicsQuality="*res://scripts/graphics/graphics_quality.gd"
 SaveManager="*res://scripts/autoload/save_manager.gd"
 PharmacyAudio="*res://scripts/audio/audio_manager.gd"
-
-[audio]
-
-buses/default_bus_layout="res://resources/default_bus_layout.tres"
 
 [display]
 
