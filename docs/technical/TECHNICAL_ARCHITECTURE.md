@@ -138,12 +138,15 @@ JSON via `FileAccess`, versioned with a `schema_version` field, written to
 
 ## 5. Autoloads
 
-**Current: two.** `Music` (ADR-014) and `GraphicsQuality`.
+**Current: four.** `Music` (ADR-014), `Speech` (ADR-015), `GraphicsQuality`,
+and `CutsceneManager` (ADR-017).
 
 `Music` is the menu theme: it has to outlive every scene change, and every screen
 reads the same bed, which is the "second independent consumer" ADR-004 asks for.
 It is silent in the pharmacy by rule (GDD §10). `GraphicsQuality` predates this
-section and is documented with the rendering settings.
+section and is documented with the rendering settings. `CutsceneManager` owns
+real-time cutscene playback (camera, input lock snapshot, overlay) across
+scene-lifecycle hooks in PlaySession — see `CINEMATICS_ARCHITECTURE.md`.
 
 Everything else stays a scene node. Candidates for a third autoload, in order of
 likelihood: `SessionRecorder` (encounter logging), then `ClinicalData`

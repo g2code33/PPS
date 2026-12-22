@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="CutsceneSequence" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/cinematics/cutscene_sequence.gd" id="1_seq"]
+[ext_resource type="Script" path="res://scripts/cinematics/cutscene_beat.gd" id="2_beat"]
+
+[sub_resource type="Resource" id="Resource_promo_push"]
+script = ExtResource("2_beat")
+duration = 1.6
+camera_marker_path = "Environment/Markers/PlayerSpawn_SP02"
+position_offset = Vector3(1.6, 1.7, 1.8)
+target_look_at_path = "Environment/Markers/PlayerSpawn_SP03"
+target_offset = Vector3(0, 1.3, 0)
+fov = 62.0
+ease_type = 2
+speaker_name = "PRACTICE PROGRESS"
+subtitle_text = "Your practice has advanced a level. Well done."
+audio_cue_id = "ui_notice"
+
+[sub_resource type="Resource" id="Resource_promo_orbit"]
+script = ExtResource("2_beat")
+duration = 1.7
+camera_marker_path = "Environment/Markers/PlayerSpawn_SP03"
+position_offset = Vector3(1.7, 1.75, 1.5)
+target_look_at_path = "Environment/Markers/PlayerSpawn_SP03"
+target_offset = Vector3(0, 1.3, 0)
+fov = 58.0
+ease_type = 2
+speaker_name = "PRACTICE PROGRESS"
+subtitle_text = "Keep that standard at the counter: counsel, check, and refer when it matters."
+
+[resource]
+script = ExtResource("1_seq")
+sequence_id = "milestone_promotion"
+display_title = "Career / Level Promotion"
+source = "PPS authored; orbit anchored on PlayerSpawn_SP03 (behind counter) in scenes/gameplay/pharmacy_play.tscn. Triggered via PlaySession.play_rank_promotion_cutscene(rank) — there is no runtime rank-progression service yet, levels are chosen difficulty."
+skippable = true
+lock_player_input = true
+hide_gameplay_hud = true
+enter_from_player_camera = true
+return_duration = 0.7
+beats = [SubResource("Resource_promo_push"), SubResource("Resource_promo_orbit")]

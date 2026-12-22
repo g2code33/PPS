@@ -30,6 +30,9 @@ func _ready() -> void:
 	var scene := load("res://scenes/gameplay/pharmacy_play.tscn") as PackedScene
 	var world := scene.instantiate() as Node
 	_world = world as Node3D
+	# Input-locking opening cutscene is not under test here; opt out before
+	# the scene enters the tree so PlaySession does not start it.
+	world.set("play_intro_cutscene_on_ready", false)
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().process_frame

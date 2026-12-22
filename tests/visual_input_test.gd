@@ -82,6 +82,9 @@ func _run_gameplay() -> void:
 	if world == null:
 		_fail("play scene instantiates", PLAY_SCENE)
 		return
+	# Synthetic P/Esc presses below must reach PlaySession unimpeded; the
+	# opening cutscene would claim Esc as skip and lock gameplay input.
+	world.set("play_intro_cutscene_on_ready", false)
 	root.add_child(world)
 	current_scene = world
 	await _settle(6)
