@@ -56,6 +56,10 @@ func _ready() -> void:
 	else:
 		push_warning("PlaySession: player has no InputRouter; settings cannot bind")
 
+	var patients: Node = get_node_or_null("Patients")
+	if patients != null and patients.has_signal("patient_arrived"):
+		patients.connect("patient_arrived", _on_patient_arrived)
+
 	var interaction: Node = _player.get_node_or_null("Body/InteractionSystem")
 	if interaction != null and router != null:
 		_shelf_panel = MedicineShelfPanelScript.new()
@@ -82,7 +86,7 @@ func _ready() -> void:
 	# public speed and asks the room's audio kit to play the next step.
 	var body: Node3D = _player.get_node_or_null("Body")
 	if body != null and _footsteps != null and _room_audio != null:
-		_footsteps.call("bind", body, _room_audio)
+		_footsteps.call("bind", body, get_node_or_null("/root/AudioManager"))
 
 	if resolve_spawn_on_ready:
 		if not _player.call("spawn_at_marker", self, default_spawn_id):
@@ -124,9 +128,24 @@ func _route_escape() -> void:
 		_pause.call("open")
 
 
+func _on_patient_arrived(view_name: String, _character_id: String) -> void:
+	var patient := get_node_or_null("Patients/" + view_name) as Node3D
+	var audio := get_node_or_null("/root/AudioManager")
+	# PatientSpawner emits this while staging its queue; only the visible first
+	# patient represents an audible arrival in the room.
+	if patient != null and patient.visible and audio != null:
+		audio.call("play_world", "door_chime", patient.global_position)
+
+
 func _on_interaction_action_completed(target: Node3D, action_id: String,
 		result: Dictionary) -> void:
-	if action_id != "browse" or not bool(result.get("ok", false)):
+	if not bool(result.get("ok", false)):
+		return
+	var audio := get_node_or_null("/root/AudioManager")
+	if str(target.get("interaction_id")) == "IX_DOOR_ENTRANCE" \
+			and action_id in ["open", "close"] and audio != null:
+		audio.call("play_world", "door_chime", target.global_position)
+	if action_id != "browse":
 		return
 	if not target.has_method("batch_for") or _shelf_panel == null:
 		return
