@@ -19,6 +19,11 @@ extends CanvasLayer
 ## nothing time-critical in the room yet, and pausing would imply simulation that
 ## does not exist. Escape closes it and steps back to the pause menu.
 
+## Emitted when the overlay is closed by any route (its Resume button or
+## the Escape router). The owner uses it to return the player to the pause
+## menu instead of a dark, cursor-trapped nothing.
+signal closed()
+
 const SETTINGS_PATH := "user://player_settings.cfg"
 
 ## Section/key layout of the saved file, versioned so a future change can migrate.
@@ -121,6 +126,7 @@ func close() -> void:
 			_input.call("release_mouse")
 		_input.call("apply_settings", _current())
 	save_settings()
+	closed.emit()
 
 
 func _on_value_changed(_v: float) -> void:
