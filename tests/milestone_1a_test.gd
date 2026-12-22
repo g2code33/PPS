@@ -19,6 +19,9 @@ func _run() -> void:
 	_test_document_action_guards()
 
 	var pharmacy := PharmacyScene.instantiate()
+	# This harness drives the scene with synthetic input; the opening
+	# cutscene would lock that input for its duration (see PlaySession).
+	pharmacy.set("play_intro_cutscene_on_ready", false)
 	root.add_child(pharmacy)
 	await process_frame
 	var spawner := pharmacy.get_node("Patients")

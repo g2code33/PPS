@@ -80,6 +80,8 @@ var _handover_tween: Tween
 var _greeting_started := false
 var _document_created := false
 var _inspection_dragging := false
+## ResultsScreen waiting for the closing cutscene to finish (present_results).
+var _pending_results: Node = null
 
 @onready var _player: Node3D = $Player
 @onready var _settings: CanvasLayer = $PlayerSettings
@@ -174,6 +176,13 @@ func _ready() -> void:
 			push_error("PlaySession: spawn point '%s' not found; player left in place"
 				% default_spawn_id)
 
+	# Opening establishing shot. Deferred so the spawn above has settled and
+	# the player camera is live; the manager then hard-cuts (masked by the
+	# letterbox) to the entrance and glides to the counter. Input fixtures
+	# opt out via the export above.
+	if play_intro_cutscene_on_ready:
+		call_deferred("play_intro_cutscene")
+
 
 func _objective_from_context(context: RefCounted) -> String:
 	var learning: Dictionary = context.get("learning_scenario") as Dictionary
@@ -251,6 +260,8 @@ func _toggle_patient_console() -> void:
 
 
 func _modal_blocks_patient() -> bool:
+	if _cutscene_is_playing():
+		return true
 	if _settings.visible:
 		return true
 	if _pause.has_method("is_open") and bool(_pause.call("is_open")):
@@ -724,3 +735,98 @@ func _on_perspective_requested() -> void:
 
 func teleport_to_spawn(spawn_id: String) -> bool:
 	return bool(_player.call("spawn_at_marker", self, spawn_id))
+
+
+# --- cinematics -----------------------------------------------------------------
+# PlaySession owns *when* a cutscene happens in the pharmacy flow; the
+# CutsceneManager autoload owns *how* (camera, input lock, overlay). The
+# manager is resolved by path, never by autoload name — the Speech precedent
+# in this file: a direct `CutsceneManager.` reference would fail to parse in
+# an editor session that predates the autoload registration.
+
+func _cutscene_manager() -> Node:
+	return get_node_or_null("/root/CutsceneManager")
+
+
+func _cutscene_is_playing() -> bool:
+	var manager := _cutscene_manager()
+	return manager != null and bool(manager.get("is_playing"))
+
+
+## Opening establishing shot: entrance glide to the dispensary counter, then
+## the blend back into the player's third-person camera behind the counter.
+func play_intro_cutscene() -> bool:
+	var manager := _cutscene_manager()
+	if manager == null:
+		push_warning("PlaySession: CutsceneManager autoload missing; intro skipped")
+		return false
+	var sequence = load(intro_cutscene_path)
+	if sequence == null:
+		push_warning("PlaySession: intro sequence not found at %s" % intro_cutscene_path)
+		return false
+	return bool(manager.call("play_cutscene", sequence, {"host": self}))
+
+
+## Celebratory orbit/push-in for a rank or level advance. There is no runtime
+## progression service yet — levels are chosen difficulty (character_select /
+## EncounterContext), not earned ranks — so this is the single hook a future
+## progression service calls when a promotion is actually earned. The rank
+## name is shown without mutating the shared .tres resource.
+func play_rank_promotion_cutscene(rank_name: String = "") -> bool:
+	var manager := _cutscene_manager()
+	if manager == null:
+		push_warning("PlaySession: CutsceneManager autoload missing; promotion skipped")
+		return false
+	var sequence = load(promotion_cutscene_path)
+	if sequence == null:
+		push_warning("PlaySession: promotion sequence not found at %s"
+			% promotion_cutscene_path)
+		return false
+	var context := {"host": self}
+	var rank := rank_name.strip_edges()
+	if rank != "":
+		context["first_beat_subtitle"] = "Akwaaba — you have advanced to %s. Well done." % rank
+	return bool(manager.call("play_cutscene", sequence, context))
+
+
+## End-of-shift flow: fill the results screen, play the closing pan across
+## the counter, and open the results only when the cutscene finishes (or is
+## skipped — `cutscene_finished` fires either way). If no cutscene can play,
+## results open immediately so the debrief is never blocked by dressing.
+func present_results(assessment: Dictionary) -> bool:
+	var results := get_node_or_null("ResultsScreen")
+	if results == null:
+		push_warning("PlaySession: no ResultsScreen in this scene; results not shown")
+		return false
+	if results.has_method("set_context") and encounter_context != null \
+			and encounter_context.is_valid():
+		results.call("set_context", encounter_context.scenario_id,
+			encounter_context.mode, encounter_context.level)
+	if results.has_method("set_assessment"):
+		results.call("set_assessment", assessment)
+	var manager := _cutscene_manager()
+	var sequence = load(closing_cutscene_path) if manager != null else null
+	if manager != null and sequence != null \
+			and bool(manager.call("play_cutscene", sequence, {"host": self})):
+		_pending_results = results
+		var callback := Callable(self, "_on_closing_cutscene_finished")
+		if manager.has_signal("cutscene_finished") \
+				and not manager.is_connected("cutscene_finished", callback):
+			manager.connect("cutscene_finished", callback)
+		return true
+	if results.has_method("open"):
+		results.call("open")
+	return true
+
+
+func _on_closing_cutscene_finished(_sequence_id: String, _was_skipped: bool) -> void:
+	# One-shot: disconnect first so a later, unrelated cutscene cannot
+	# re-open results over live gameplay.
+	var manager := _cutscene_manager()
+	var callback := Callable(self, "_on_closing_cutscene_finished")
+	if manager != null and manager.has_signal("cutscene_finished") \
+			and manager.is_connected("cutscene_finished", callback):
+		manager.disconnect("cutscene_finished", callback)
+	if is_instance_valid(_pending_results) and _pending_results.has_method("open"):
+		_pending_results.call("open")
+	_pending_results = null

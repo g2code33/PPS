@@ -1,0 +1,75 @@
+[gd_scene load_steps=2 format=3]
+
+; Cinematic letterbox + subtitle overlay for CutsceneManager (layer 9: above
+; the HUD at 5 and modal cards at 8, below Settings 10 / Pause 11 / Results
+; 12, so a menu that outranks a cutscene always stays reachable). Every
+; control ignores the mouse; the layer itself is hidden while inactive.
+; Colours and bar animation are styled from script using the theme tokens.
+
+[ext_resource type="Script" path="res://scripts/ui/cinematic_overlay.gd" id="1_overlay"]
+
+[node name="CinematicOverlay" type="CanvasLayer"]
+visible = false
+layer = 9
+script = ExtResource("1_overlay")
+
+[node name="Root" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="TopBar" type="ColorRect" parent="Root"]
+anchor_right = 1.0
+mouse_filter = 2
+color = Color(0.043137, 0.058824, 0.090196, 1)
+
+[node name="BottomBar" type="ColorRect" parent="Root"]
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.043137, 0.058824, 0.090196, 1)
+
+[node name="SubtitlePanel" type="PanelContainer" parent="Root"]
+visible = false
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -390.0
+offset_top = -176.0
+offset_right = 390.0
+offset_bottom = -100.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Root/SubtitlePanel"]
+theme_override_constants/separation = 4
+mouse_filter = 2
+
+[node name="SpeakerLabel" type="Label" parent="Root/SubtitlePanel/Column"]
+mouse_filter = 2
+text = "Speaker"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="Root/SubtitlePanel/Column"]
+mouse_filter = 2
+text = "Subtitle"
+horizontal_alignment = 1
+autowrap_mode = 2
+vertical_alignment = 1
+
+[node name="SkipLabel" type="Label" parent="Root"]
+visible = false
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -40.0
+offset_right = -28.0
+offset_bottom = -16.0
+mouse_filter = 2
+text = "[Space / Esc]  Skip"
+horizontal_alignment = 2
+vertical_alignment = 1
