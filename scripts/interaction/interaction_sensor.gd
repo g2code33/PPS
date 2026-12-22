@@ -104,11 +104,13 @@ func _configure_shape() -> void:
 
 
 func _on_body_entered(body: Node3D) -> void:
-	_add(body)
+	# A probe can be a child of the Interactable rather than the Interactable
+	# itself (the patient adapter uses exactly that arrangement).
+	_add(_owner_of(body))
 
 
 func _on_body_exited(body: Node3D) -> void:
-	_remove(body)
+	_remove(_owner_of(body))
 
 
 func _on_area_entered(area: Area3D) -> void:
@@ -127,7 +129,7 @@ func _on_area_exited(area: Area3D) -> void:
 func _owner_of(hit: Node) -> Node3D:
 	var node: Node = hit
 	for _i in range(8):
-		if node == null:
+		if not is_instance_valid(node):
 			return null
 		if node.has_method("actions"):
 			return node as Node3D
@@ -136,7 +138,7 @@ func _owner_of(hit: Node) -> Node3D:
 
 
 func _add(node: Node3D) -> void:
-	if node == null or not node.has_method("actions"):
+	if not is_instance_valid(node) or not node.has_method("actions"):
 		return
 	if _candidates.has(node):
 		return
@@ -144,10 +146,10 @@ func _add(node: Node3D) -> void:
 
 
 func _remove(node: Node3D) -> void:
-	if node == null:
+	if not is_instance_valid(node):
 		return
 	_candidates.erase(node)
-	if current == node:
+	if is_instance_valid(current) and current == node:
 		_evaluate(true)
 
 
@@ -176,10 +178,13 @@ func _rescan_area() -> void:
 			_add(owner_node)
 	# drop anything that has walked out of reach without the signal firing (an
 	# object freed under us, or a parent that moved)
-	for node in _candidates.duplicate():
+	for index in range(_candidates.size() - 1, -1, -1):
+		var node: Variant = _candidates[index]
 		if not is_instance_valid(node) or not node.is_inside_tree() \
 				or not bool(node.get("enabled")):
-			_candidates.erase(node)
+			# Godot's typed Array operations validate a freed Object. Remove by
+			# index instead of passing the invalid object to erase() or find().
+			_candidates.remove_at(index)
 
 
 ## Rank every candidate and keep the best. Called every frame — the work is a

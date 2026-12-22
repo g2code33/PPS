@@ -15,7 +15,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
-	var layout := load("res://default_bus_layout.tres") as AudioBusLayout
+	var layout := load("res://resources/default_bus_layout.tres") as AudioBusLayout
 	_check(layout != null, "default audio bus layout loads")
 	for bus_name in REQUIRED_BUSES:
 		_check(AudioServer.get_bus_index(bus_name) >= 0, "bus exists: " + bus_name)

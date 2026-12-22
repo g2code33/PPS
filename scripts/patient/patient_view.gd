@@ -10,10 +10,11 @@ extends Node3D
 ## looks up the cast id, and either instances the approved GLB or refuses, loudly.
 ## It also checks the scenario's sex and age against the exported character's identity.
 ##
-## Refusing is the important half. Only `PPS_CHAR_PATIENT_ADULT_M` is exported
-## (see `docs/production/CHARACTER_REEXPORT.json`), while the cast lists eight.
-## A scene that silently instanced *something* for `PPS_CHAR_PATIENT_CHILD` would
-## put a 34-year-old man in the child slot and call it a child. So an unexported id
+## Refusing is the important half. The catalog contains the approved adult-male
+## patient and the explicitly approved V14 customer; the other cast IDs remain
+## unexported or unaccepted. A scene that silently instanced *something* for
+## `PPS_CHAR_PATIENT_CHILD` would put a 34-year-old man in the child slot and call
+## it a child. So an unexported id
 ## produces no model, a `push_error`, and a machine-readable `bind()` return value —
 ## and `validate_scenarios.py` refuses to certify a scenario whose hero is missing.
 ##
@@ -24,12 +25,19 @@ extends Node3D
 ## read from the loaded scene rather than restated here; the only thing this class
 ## decides is *which clip to play*, and it delegates that to `PatientActor`.
 
-## Cast id -> exported GLB. Populated from the cast spec by the scene builder.
-## A missing entry is a missing export, not a wrong path. The exported male model
-## is refused when the scenario's stated sex or age does not match it.
+## Curated cast/customer id -> exported GLB. A missing entry is a missing export,
+## not a wrong path. Each adult-male model is refused when the scenario's stated
+## sex or age does not match its profile gate.
+const ADULT_MALE_CHARACTERS := [
+	"PPS_CHAR_PATIENT_ADULT_M",
+	"PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14",
+]
+
 @export var character_catalog: Dictionary = {
 	"PPS_CHAR_PATIENT_ADULT_M":
 		"res://production_assets/exports/characters/PPS_CHAR_PATIENT_ADULT_M.glb",
+	"PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14":
+		"res://production_assets/exports/characters/PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14.glb",
 }
 ## glTF forward is +Z and the rig's forward is -Z, so the model is turned around.
 ## Taken from `player.tscn`, where the same correction is documented.
@@ -81,15 +89,15 @@ func bind(id: String, profile: Dictionary = {}) -> String:
 
 
 func _profile_error(id: String, profile: Dictionary) -> String:
-	if id != "PPS_CHAR_PATIENT_ADULT_M" or profile.is_empty():
+	if id not in ADULT_MALE_CHARACTERS or profile.is_empty():
 		return ""
 	var sex := str(profile.get("sex", ""))
 	var age := int(profile.get("age", -1))
 	var age_unit := str(profile.get("age_unit", "years"))
 	if sex == "male" and age_unit == "years" and age >= 18 and age <= 64:
 		return ""
-	return ("PPS_CHAR_PATIENT_ADULT_M is only a match for an adult male "
-		+ "patient; received sex='%s', age=%d %s" % [sex, age, age_unit])
+	var message := "%s is only a match for an adult male patient; received sex='%s', age=%d %s"
+	return message % [id, sex, age, age_unit]
 
 
 func has_model() -> bool:

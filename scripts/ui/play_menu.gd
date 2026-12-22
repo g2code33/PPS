@@ -16,10 +16,15 @@ const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 @onready var _new_game: Button = $Column/NewGame
 @onready var _availability: Label = $Availability
 
+var _transitioning := false
+
 
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
+	for child in $Column.get_children():
+		if child is Button:
+			MenuStyle.style_reference_row(child as Button)
 	_refresh_availability()
 	_new_game.grab_focus()
 	MenuStyle.fade_in(self)
@@ -63,7 +68,12 @@ func _set_row_availability(row: Button, available: bool,
 
 
 func _go(path: String) -> void:
-	await MenuStyle.transition_to(get_tree(), path)
+	if _transitioning:
+		return
+	_transitioning = true
+	var opened: bool = await MenuStyle.transition_to(get_tree(), path)
+	if not opened and is_instance_valid(self):
+		_transitioning = false
 
 
 func _on_continue_pressed() -> void:

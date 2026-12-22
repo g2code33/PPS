@@ -17,6 +17,12 @@ var _submitting: bool = false
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
+	# Keep navigation in the New Game/PLAY visual language. The primary form action
+	# keeps a quiet dark plate so it remains discoverable while the name field has
+	# focus; it is not a second gold selection marker.
+	for child in $Column.get_children():
+		if child is Button and child.name != "Create":
+			MenuStyle.style_reference_row(child as Button)
 	_name_field.grab_focus()
 	_name_field.select_all()
 	MenuStyle.fade_in(self)

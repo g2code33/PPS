@@ -37,6 +37,8 @@ extends CanvasLayer
 
 signal question_asked(intent_id: String, free_text: String)
 signal close_requested()
+signal opened()
+signal closed()
 
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
@@ -64,16 +66,20 @@ const CATEGORY_TITLES := {
 	"closing": "CLOSING",
 }
 
-## Card width in pixels. A card, not a wall: the patient has to stay visible while
-## the student reads the history.
-@export var card_width: float = 384.0
-## Distance from the right edge, and the breathing room above and below the card.
+## Maximum width of the bottom consultation panel. The panel stays centred and
+## leaves the patient and the room visible above it.
+@export var card_width: float = 1120.0
+## Distance from the side and bottom edges of the viewport.
 @export var edge_margin: float = 24.0
+## Height of the bottom panel at the normal 1280×720 game resolution.
+@export var panel_height: float = 370.0
 ## Seconds a newly spoken line stays tinted. A tint, not a flash.
 @export var highlight_seconds: float = 0.6
 
 var _spawner: Node = null
 var _session: Node = null
+## Set when a patient is ready but the player has not opened the card yet.
+var _pending_session: Node = null
 ## Created only when the autoload is missing; see `_speech()`.
 var _speech_fallback: Node
 var _input_router: Node = null
@@ -84,7 +90,8 @@ var _restore_gameplay_actions_enabled := true
 var _restore_mouse_captured := true
 
 var _root: Control
-var _panel: PanelContainer
+var _panel: Panel
+var _choices: Control
 var _eyebrow: Label
 var _patient_name: Label
 var _close_icon: Button
@@ -100,7 +107,7 @@ var _hint: Label
 var _status: Label
 var _close_button: Button
 var _footer_hint: Label
-var _reception: VBoxContainer
+var _reception: Control
 var _reception_count: Label
 var _reception_caption: Label
 var _reception_label: Label
@@ -133,15 +140,15 @@ func _build() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
-	# A soft ink vignette down the right edge. The card has to sit *on* something:
-	# against the bare room, pale shelving shows through the margin and the text
-	# loses contrast exactly where the shop is brightest.
+	# The reference layout keeps the room visible above a dark, bottom-anchored
+	# dialogue surface. The gradient is only a contrast aid; it does not capture
+	# mouse input or hide the player character.
 	var scrim := TextureRect.new()
 	scrim.name = "Scrim"
 	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	scrim.anchor_left = 0.52
+	scrim.anchor_left = 0.0
 	scrim.anchor_right = 1.0
-	scrim.anchor_top = 0.0
+	scrim.anchor_top = 0.48
 	scrim.anchor_bottom = 1.0
 	scrim.offset_left = 0.0
 	scrim.offset_right = 0.0
@@ -151,38 +158,81 @@ func _build() -> void:
 	scrim.texture = _edge_gradient()
 	_root.add_child(scrim)
 
-	_panel = PanelContainer.new()
+	_panel = Panel.new()
 	_panel.name = "Panel"
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_panel.custom_minimum_size = Vector2(card_width, 0.0)
+	_panel.custom_minimum_size = Vector2.ZERO
 	_style_card()
-	# Content-sized and centred on the right edge: as tall as it needs to be and
-	# no taller. The old panel was anchored top-to-bottom, so two lines of
-	# reception copy came with 600 px of empty white above and below them.
-	_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
-	_panel.offset_left = -card_width - edge_margin
-	_panel.offset_right = -edge_margin
-	_panel.offset_top = -220.0
-	_panel.offset_bottom = 220.0
-	_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_panel.grow_vertical = Control.GROW_DIRECTION_END
+	_panel.anchor_left = 0.5
+	_panel.anchor_right = 0.5
+	_panel.anchor_top = 1.0
+	_panel.anchor_bottom = 1.0
+	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_layout_panel()
 	_root.add_child(_panel)
 
-	var margin := MarginContainer.new()
+	var margin := Control.new()
 	margin.name = "Margin"
-	margin.add_theme_constant_override("margin_left", 20)
-	margin.add_theme_constant_override("margin_right", 20)
-	margin.add_theme_constant_override("margin_top", 16)
-	margin.add_theme_constant_override("margin_bottom", 14)
+	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_panel.add_child(margin)
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.offset_left = 18.0
+	margin.offset_right = -18.0
+	margin.offset_top = 12.0
+	margin.offset_bottom = -10.0
 
-	var col := VBoxContainer.new()
+	var col := Control.new()
 	col.name = "Column"
-	col.add_theme_constant_override("separation", 10)
 	margin.add_child(col)
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	col.add_child(_build_header())
-	col.add_child(_hairline())
+	var header := _build_header()
+	col.add_child(header)
+	header.anchor_right = 1.0
+	header.anchor_bottom = 0.0
+	header.offset_left = 0.0
+	header.offset_right = 0.0
+	header.offset_top = 0.0
+	header.offset_bottom = 45.0
+	var rule := _hairline()
+	col.add_child(rule)
+	rule.anchor_right = 1.0
+	rule.anchor_bottom = 0.0
+	rule.offset_left = 0.0
+	rule.offset_right = 0.0
+	rule.offset_top = 51.0
+	rule.offset_bottom = 52.0
+
+	# The wide reference panel uses two columns: the conversation on the left and
+	# the available questions on the right. Both remain scrollable, so adding a
+	# long transcript never pushes the free-text controls off the panel.
+	var body := Control.new()
+	body.name = "Body"
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(body)
+	body.anchor_left = 0.0
+	body.anchor_right = 1.0
+	body.anchor_top = 0.0
+	body.anchor_bottom = 1.0
+	body.offset_left = 0.0
+	body.offset_right = 0.0
+	body.offset_top = 58.0
+	body.offset_bottom = -58.0
+
+	var dialogue := Control.new()
+	dialogue.name = "Dialogue"
+	dialogue.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	dialogue.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(dialogue)
+
+	_choices = Control.new()
+	_choices.name = "Choices"
+	_choices.custom_minimum_size = Vector2.ZERO
+	_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_choices.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_child(_choices)
 
 	# --- the consultation ---------------------------------------------------
 	_complaint = Label.new()
@@ -190,13 +240,14 @@ func _build() -> void:
 	_complaint.add_theme_font_size_override("font_size", 13)
 	_complaint.add_theme_color_override("font_color", Color(0.93, 0.88, 0.72, 0.92))
 	_complaint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(_complaint)
+	dialogue.add_child(_complaint)
 
 	_scroll = ScrollContainer.new()
 	_scroll.name = "Transcript"
-	_scroll.custom_minimum_size = Vector2(0.0, 132.0)
+	_scroll.custom_minimum_size = Vector2(0.0, 88.0)
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(_scroll)
+	dialogue.add_child(_scroll)
 
 	_transcript = VBoxContainer.new()
 	_transcript.name = "Lines"
@@ -208,14 +259,16 @@ func _build() -> void:
 	_status.name = "Status"
 	_status.add_theme_font_size_override("font_size", 11)
 	_status.add_theme_color_override("font_color", Color(0.70, 0.77, 0.72, 0.78))
-	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	col.add_child(_status)
+	_status.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_status.clip_text = true
+	dialogue.add_child(_status)
 
 	_questions_scroll = ScrollContainer.new()
 	_questions_scroll.name = "Questions"
-	_questions_scroll.custom_minimum_size = Vector2(0.0, 168.0)
+	_questions_scroll.custom_minimum_size = Vector2(0.0, 104.0)
+	_questions_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_questions_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	col.add_child(_questions_scroll)
+	_choices.add_child(_questions_scroll)
 
 	_questions = VBoxContainer.new()
 	_questions.name = "Intents"
@@ -226,12 +279,12 @@ func _build() -> void:
 	_free_row = HBoxContainer.new()
 	_free_row.name = "FreeText"
 	_free_row.add_theme_constant_override("separation", 6)
-	col.add_child(_free_row)
+	_choices.add_child(_free_row)
 
 	_free_edit = LineEdit.new()
 	_free_edit.placeholder_text = "Type a question (optional)"
 	_free_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_free_edit.custom_minimum_size = Vector2(0.0, 42.0)
+	_free_edit.custom_minimum_size = Vector2(0.0, 38.0)
 	_free_edit.text_submitted.connect(_on_free_submitted)
 	_style_field(_free_edit)
 	_free_row.add_child(_free_edit)
@@ -241,21 +294,21 @@ func _build() -> void:
 	_free_send.text = "Ask"
 	_free_send.pressed.connect(_on_free_pressed)
 	MenuStyle.style_button(_free_send)
-	_free_send.custom_minimum_size = Vector2(68.0, 44.0)
+	_free_send.custom_minimum_size = Vector2(68.0, 40.0)
 	_free_row.add_child(_free_send)
 
 	_hint = Label.new()
-	_hint.text = "Every question below finishes the case. Typing is optional and only matches the listed questions."
+	_hint.text = "Question buttons finish the case. Typing is optional."
 	_hint.add_theme_font_size_override("font_size", 10)
-	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_hint.clip_text = true
 	_hint.add_theme_color_override("font_color", Color(0.70, 0.77, 0.72, 0.55))
-	col.add_child(_hint)
+	_choices.add_child(_hint)
 
 	# --- the reception ------------------------------------------------------
-	_reception = VBoxContainer.new()
+	_reception = Control.new()
 	_reception.name = "Reception"
-	_reception.add_theme_constant_override("separation", 8)
-	col.add_child(_reception)
+	dialogue.add_child(_reception)
 
 	_reception_count = Label.new()
 	_reception_count.name = "Count"
@@ -271,7 +324,7 @@ func _build() -> void:
 
 	_reception_label = Label.new()
 	_reception_label.name = "Detail"
-	_reception_label.custom_minimum_size = Vector2(card_width - 40.0, 0.0)
+	_reception_label.custom_minimum_size = Vector2.ZERO
 	_reception_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_reception_label.add_theme_font_size_override("font_size", 11)
 	_reception_label.add_theme_color_override("font_color", Color(0.70, 0.77, 0.72, 0.62))
@@ -290,16 +343,88 @@ func _build() -> void:
 	_close_button.name = "End"
 	_close_button.text = "End the consultation"
 	_close_button.disabled = true
+	_close_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_close_button.pressed.connect(func() -> void: close_requested.emit())
 	MenuStyle.style_button(_close_button)
 	col.add_child(_close_button)
+	_close_button.anchor_left = 0.0
+	_close_button.anchor_right = 1.0
+	_close_button.anchor_top = 1.0
+	_close_button.anchor_bottom = 1.0
+	_close_button.offset_left = 0.0
+	_close_button.offset_right = 0.0
+	_close_button.offset_top = -48.0
+	_close_button.offset_bottom = -24.0
 
 	_footer_hint = Label.new()
 	_footer_hint.name = "FooterHint"
 	_footer_hint.add_theme_font_size_override("font_size", 10)
 	_footer_hint.add_theme_color_override("font_color", Color(0.70, 0.77, 0.72, 0.5))
 	_footer_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_footer_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_child(_footer_hint)
+	_footer_hint.anchor_left = 0.0
+	_footer_hint.anchor_right = 1.0
+	_footer_hint.anchor_top = 1.0
+	_footer_hint.anchor_bottom = 1.0
+	_footer_hint.offset_left = 0.0
+	_footer_hint.offset_right = 0.0
+	_footer_hint.offset_top = -20.0
+	_footer_hint.offset_bottom = -4.0
+	_layout_content()
+
+
+## Assign the content rectangles explicitly. A plain Control has no child-driven
+## minimum size, so a long transcript or reception message cannot push the whole
+## bottom panel beyond the viewport.
+func _layout_content() -> void:
+	var dialogue := _complaint.get_parent() as Control
+	_region(dialogue, 0.0, 0.62, 0.0, 1.0, 0.0, -9.0, 0.0, 0.0)
+	_region(_choices, 0.62, 1.0, 0.0, 1.0, 9.0, 0.0, 0.0, 0.0)
+	_region(_complaint, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 36.0)
+	_region(_scroll, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 42.0, -38.0)
+	_region(_status, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, -34.0, 0.0)
+	_region(_reception, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0)
+	_region(_reception_count, 0.0, 0.22, 0.0, 0.0, 0.0, 0.0, 0.0, 55.0)
+	_region(_reception_caption, 0.22, 1.0, 0.0, 0.0, 8.0, 0.0, 0.0, 24.0)
+	_region(_reception_label, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 60.0, -52.0)
+	_region(_call_button, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, -48.0, -4.0)
+	_region(_questions_scroll, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, -72.0)
+	_region(_free_row, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, -66.0, -22.0)
+	_region(_hint, 0.0, 1.0, 1.0, 1.0, 0.0, 0.0, -22.0, 0.0)
+	_call_button.custom_minimum_size = Vector2(0.0, 44.0)
+
+
+func _region(control: Control, left: float, right: float, top: float, bottom: float,
+		left_offset: float, right_offset: float, top_offset: float, bottom_offset: float) -> void:
+	control.anchor_left = left
+	control.anchor_right = right
+	control.anchor_top = top
+	control.anchor_bottom = bottom
+	control.offset_left = left_offset
+	control.offset_right = right_offset
+	control.offset_top = top_offset
+	control.offset_bottom = bottom_offset
+
+
+## Keep the panel centred on the bottom edge and capped at its authored width.
+## Anchors, rather than a one-time pixel position, keep it correct after a window
+## resize or a UI-scale change.
+func _layout_panel() -> void:
+	if _root == null or _panel == null:
+		return
+	var viewport_width := maxf(_root.size.x, 1.0)
+	var viewport_height := maxf(_root.size.y, 1.0)
+	var width := minf(card_width, maxf(1.0, viewport_width - 2.0 * edge_margin))
+	var height := minf(panel_height, maxf(1.0, viewport_height - 2.0 * edge_margin))
+	_panel.anchor_left = 0.5
+	_panel.anchor_right = 0.5
+	_panel.anchor_top = 1.0
+	_panel.anchor_bottom = 1.0
+	_panel.offset_left = -width * 0.5
+	_panel.offset_right = width * 0.5
+	_panel.offset_top = -height - edge_margin
+	_panel.offset_bottom = -edge_margin
 
 
 ## The header: mode eyebrow, who is on the other side of the counter, and a close
@@ -307,6 +432,7 @@ func _build() -> void:
 func _build_header() -> Control:
 	var row := HBoxContainer.new()
 	row.name = "Header"
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 10)
 
 	var titles := VBoxContainer.new()
@@ -350,7 +476,8 @@ func _style_card() -> void:
 	style.border_color = Color(0.94, 0.76, 0.30, 0.34)
 	style.set_border_width_all(1)
 	style.border_width_left = 3
-	style.set_corner_radius_all(18)
+	style.border_width_top = 3
+	style.set_corner_radius_all(14)
 	style.anti_aliasing = true
 	style.shadow_size = 26
 	style.shadow_color = Color(0.0, 0.0, 0.0, 0.44)
@@ -416,9 +543,9 @@ func _edge_gradient() -> GradientTexture2D:
 	var texture := GradientTexture2D.new()
 	texture.gradient = gradient
 	texture.fill_from = Vector2(0.0, 0.0)
-	texture.fill_to = Vector2(1.0, 0.0)
-	texture.width = 128
-	texture.height = 4
+	texture.fill_to = Vector2(0.0, 1.0)
+	texture.width = 4
+	texture.height = 128
 	return texture
 
 
@@ -453,42 +580,74 @@ func bind_input_router(router: Node) -> void:
 
 
 func open_reception() -> void:
+	var was_visible := visible
 	_set_modal_input_locked(true)
 	if _session != null:
 		visible = true
 		_pop_in()
 		_release_mouse()
+		if not was_visible:
+			opened.emit()
 		return
 	_show_reception()
 	visible = true
 	_pop_in()
 	_release_mouse()
+	if not was_visible:
+		opened.emit()
 
 
-## The card arrives rather than appearing: a 0.18 s fade and a hair of scale from
-## the edge it is anchored to. Reduced motion turns it into a cut, because a moving
-## panel is exactly what that setting exists to remove.
+## Open the patient currently at the counter, or show reception when nobody is
+## ready. Returns true only when a live consultation was opened. `P` uses this
+## explicit patient-menu entry point; the world E/HUD route in PlaySession uses
+## InteractionSystem instead, so that route cannot bypass range and aim checks.
+func open_current() -> bool:
+	var session: Node = null
+	# The spawner is authoritative when it has a current patient. In particular,
+	# a dismissed consultation must not win over the next patient in the queue.
+	if _spawner != null and _spawner.has_method("current_session"):
+		session = _spawner.call("current_session") as Node
+	if session == null:
+		session = _session if is_instance_valid(_session) else null
+	if session == null:
+		session = _pending_session if is_instance_valid(_pending_session) else null
+	if session != null and is_instance_valid(session) and session.has_method("is_live") \
+			and bool(session.call("is_live")):
+		open(session)
+		return true
+	# A session that has left the live phase is not a consultation to reopen.
+	_disconnect_session()
+	_session = null
+	_pending_session = null
+	if visible:
+		_show_reception()
+	else:
+		open_reception()
+	return false
+
+
+## The card arrives with a short opacity fade. Its geometry never scales or
+## moves, so opening a consultation cannot shake the surrounding gameplay UI.
 func _pop_in() -> void:
 	if _panel == null or _panel.size.x <= 0.0:
 		return
-	_panel.pivot_offset = Vector2(_panel.size.x, _panel.size.y * 0.5)
+	_panel.pivot_offset = Vector2.ZERO
+	_panel.scale = Vector2.ONE
 	if UiSettings.reduced_motion():
 		_panel.modulate.a = 1.0
-		_panel.scale = Vector2.ONE
 		return
 	_panel.modulate.a = 0.0
-	_panel.scale = Vector2(0.985, 0.985)
 	var tween := create_tween()
-	tween.set_parallel(true)
 	tween.tween_property(_panel, "modulate:a", 1.0, 0.16)
-	tween.tween_property(_panel, "scale", Vector2.ONE, 0.18) \
-		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
 func dismiss() -> void:
+	var was_visible := visible
 	visible = false
 	_silence()
 	_set_modal_input_locked(false)
+	if was_visible:
+		closed.emit()
 
 
 func _on_patient_blocked(_slot: String, character_id: String, reason: String) -> void:
@@ -503,11 +662,15 @@ func _on_patient_blocked(_slot: String, character_id: String, reason: String) ->
 
 func _on_queue_finished() -> void:
 	if _session == null:
+		_pending_session = null
 		_refresh_reception()
 
 
 func _on_ready_to_serve(session: Node) -> void:
-	open(session)
+	# Arrival arms the patient action; it does not steal control from the player.
+	_pending_session = session
+	if _session == null:
+		_show_reception()
 
 
 func _request_close() -> void:
@@ -522,7 +685,9 @@ func _request_close() -> void:
 
 func _on_session_phase_changed(phase: String) -> void:
 	if phase == "DONE":
+		_disconnect_session()
 		_session = null
+		_pending_session = null
 		dismiss()
 		return
 	_refresh_status()
@@ -530,7 +695,11 @@ func _on_session_phase_changed(phase: String) -> void:
 
 ## Show the console for one consultation.
 func open(session: Node) -> void:
+	var was_visible := visible
+	if _session != session:
+		_disconnect_session()
 	_session = session
+	_pending_session = null
 	if _session.has_signal("phase_changed") \
 			and not _session.is_connected("phase_changed", _on_session_phase_changed):
 		_session.connect("phase_changed", _on_session_phase_changed)
@@ -554,6 +723,7 @@ func open(session: Node) -> void:
 	_complaint.visible = true
 	_scroll.visible = true
 	_status.visible = true
+	_choices.visible = true
 	_questions_scroll.visible = true
 	_free_row.visible = true
 	_hint.visible = true
@@ -565,17 +735,32 @@ func open(session: Node) -> void:
 	_reception.visible = false
 	_release_mouse()
 	_refresh_status()
+	if not was_visible:
+		opened.emit()
 
 
 ## Close the console without affecting the session.
 func close() -> void:
+	var was_visible := visible
+	_disconnect_session()
 	_session = null
+	_pending_session = null
 	# A closed card that keeps talking is the exact complaint this feature is
 	# meant to answer, so the voice stops with the panel.
 	_silence()
 	_clear_transcript()
 	_set_modal_input_locked(false)
 	_show_reception()
+	if was_visible:
+		closed.emit()
+
+
+func _disconnect_session() -> void:
+	if _session == null or not is_instance_valid(_session):
+		return
+	if _session.has_signal("phase_changed") \
+			and _session.is_connected("phase_changed", _on_session_phase_changed):
+		_session.disconnect("phase_changed", _on_session_phase_changed)
 
 
 ## The reception state: nobody is being served.
@@ -588,10 +773,12 @@ func _show_reception() -> void:
 		return
 	# Paint, do not summon. A queue event must never throw the card open over a
 	# student who did not ask for it; whatever opened the panel owns `visible`.
+	_disconnect_session()
 	_session = null
 	_eyebrow.text = _spaced("RECEPTION")
 	_patient_name.text = "Waiting room"
 	_reception.visible = true
+	_choices.visible = false
 	_complaint.visible = false
 	_complaint.text = ""
 	_scroll.visible = false
@@ -744,6 +931,8 @@ func _append_student_line(intent_id: String, free_text: String) -> void:
 	var label := Label.new()
 	label.text = "You: " + said
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(240.0, 0.0)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_font_size_override("font_size", 12)
 	# The student's own words are dimmer than the patient's: the thing being read
 	# twice is what the patient said.
@@ -758,6 +947,8 @@ func _append_patient_line(text: String, newly_disclosed: bool) -> void:
 	var label := Label.new()
 	label.text = "%s: %s" % [_patient_name.text, text]
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(240.0, 0.0)
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_font_size_override("font_size", 13)
 	# Newly disclosed facts are tinted briefly so the student can see that the
 	# question they just chose produced something. Nothing is hidden or scored.
@@ -872,6 +1063,7 @@ func _refresh_status() -> void:
 				int(summary.get("danger_signs_found", 0)),
 				int(summary.get("danger_signs_total", 0))])
 	_status.text = "  ·  ".join(lines)
+	_status.tooltip_text = _status.text
 	var complete := bool(summary.get("complete", false))
 	var phase := str(status.get("phase", ""))
 	_close_button.disabled = not complete or phase != "CONSULTING"

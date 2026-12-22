@@ -53,6 +53,7 @@ var move_enabled: bool = true
 ## Modal owners use this alongside the narrower movement and look flags.
 var gameplay_actions_enabled: bool = true
 var mouse_captured: bool = false
+var _web_ignore_next_motion: bool = false
 
 var move_intent: Vector2 = Vector2.ZERO
 var is_sprinting: bool = false
@@ -63,7 +64,12 @@ var _sprint_was_down: bool = false
 
 func _ready() -> void:
 	# Mouse capture is a player-facing decision, so it lives with the input owner.
-	capture_mouse()
+	# On Web, wait for a gameplay click: pointer lock requires the browser's user
+	# activation, and requesting it while the scene is loading is rejected.
+	if OS.has_feature("web"):
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		capture_mouse()
 
 
 ## Keep the flag honest. A menu can release the cursor without going through
@@ -82,11 +88,33 @@ func _process(delta: float) -> void:
 ## capture behind our back, so a returning player would otherwise find a live
 ## game they cannot steer.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_WINDOW_FOCUS_IN and look_enabled and move_enabled:
+	if what == NOTIFICATION_WM_WINDOW_FOCUS_IN and look_enabled and move_enabled \
+			and not OS.has_feature("web"):
 		capture_mouse()
 
 
+func _input(event: InputEvent) -> void:
+	if _consume_web_pointer_lock_recenter(event):
+		return
+	# `_unhandled_input()` is too late for Web pointer lock: GUI controls can
+	# consume the click, and the browser may already have ended its user
+	# activation by then. Recapture during `_input()` only for a click not over
+	# a GUI control, so HUD buttons still receive their clicks.
+	if not OS.has_feature("web") \
+			or not (event is InputEventMouseButton) or not event.pressed \
+			or event.button_index != MOUSE_BUTTON_LEFT \
+			or not gameplay_actions_enabled or not look_enabled or not move_enabled \
+			or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		return
+	if get_viewport().gui_get_hovered_control() != null:
+		return
+	capture_mouse()
+	get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if _consume_web_pointer_lock_recenter(event):
+		return
 	if event is InputEventMouseButton and event.pressed \
 			and event.button_index == MOUSE_BUTTON_LEFT:
 		if not gameplay_actions_enabled:
@@ -218,9 +246,25 @@ func current_settings() -> Dictionary:
 
 func release_mouse() -> void:
 	mouse_captured = false
+	_web_ignore_next_motion = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 func capture_mouse() -> void:
+	if OS.has_feature("web") and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		# Chrome can emit a recentering motion immediately after pointer lock.
+		# It is not player look input; discard the first non-zero captured motion.
+		_web_ignore_next_motion = true
 	mouse_captured = true
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+func _consume_web_pointer_lock_recenter(event: InputEvent) -> bool:
+	if not OS.has_feature("web") or not _web_ignore_next_motion \
+			or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED \
+			or not (event is InputEventMouseMotion) \
+			or event.screen_relative == Vector2.ZERO:
+		return false
+	_web_ignore_next_motion = false
+	get_viewport().set_input_as_handled()
+	return true

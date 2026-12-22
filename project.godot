@@ -26,6 +26,10 @@ AudioManager="*res://scripts/autoload/audio_manager.gd"
 Speech="*res://scripts/audio/speech.gd"
 GraphicsQuality="*res://scripts/graphics/graphics_quality.gd"
 
+[audio]
+
+buses/default_bus_layout="res://resources/default_bus_layout.tres"
+
 [display]
 
 window/size/viewport_width=1280
@@ -163,10 +167,6 @@ carry={
 3d_physics/layer_4="Characters"
 3d_physics/layer_5="Trigger"
 3d_physics/layer_6="HeldObject"
-
-[audio]
-
-buses/default_bus_layout="*res://default_bus_layout.tres"
 
 [rendering]
 

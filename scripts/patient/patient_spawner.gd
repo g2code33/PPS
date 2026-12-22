@@ -33,10 +33,13 @@ signal patient_blocked(slot: String, character_id: String, reason: String)
 signal ready_to_serve(session: Node)
 ## Every registered patient has been served and has left.
 signal queue_finished()
+## A patient interaction probe asks the play session to open this consultation.
+signal patient_interaction_requested(session: Node)
 
 const VIEW_SCRIPT := "res://scripts/patient/patient_view.gd"
 const ACTOR_SCRIPT := "res://scripts/patient/patient_actor.gd"
 const SESSION_SCRIPT := "res://scripts/patient/patient_session.gd"
+const INTERACTION_SCRIPT := preload("res://scripts/patient/patient_interactable.gd")
 const ENGINE_SCRIPT := "res://scripts/dialogue/dialogue_engine.gd"
 const SCN_DIR := "res://data/scenarios/records"
 const ENCOUNTER_CONTEXT_SCRIPT := preload("res://scripts/gameplay/encounter_context.gd")
@@ -84,6 +87,7 @@ var sessions: Array[Node] = []
 var _scenarios: Array[Dictionary] = []
 var _queue_index: int = -1
 var _current: Node = null
+var _patient_interaction: Node3D = null
 var _cooldown: float = 0.0
 var _slots: Dictionary = {}
 var _markers: Dictionary = {}
@@ -156,6 +160,7 @@ func _process(delta: float) -> void:
 			call_next()
 	if _current != null and _current.has_method("is_done") and _current.call("is_done"):
 		# The patient has walked out; free the chair for the next one.
+		_remove_patient_interaction()
 		_current = null
 		if _queue_index + 1 >= sessions.size():
 			queue_finished.emit()
@@ -299,6 +304,8 @@ func _make_session(doc: Dictionary, visible_now: bool) -> Node:
 	actor.add_child(shape)
 	actor.set("walk_speed", 0.85)
 	actor.set("scenario_id", str(doc.get("scenario_id", "")))
+	if view.has_method("has_model") and bool(view.call("has_model")):
+		actor.call("bind_visual", view.get("model") as Node3D)
 
 	var engine := Node.new()
 	engine.set_script(load(ENGINE_SCRIPT))
@@ -352,7 +359,10 @@ func call_next() -> bool:
 	var start_point := _arrival_point()
 	# Appear at the door, then walk: the same straight-line steering the actor
 	# already uses for the counter, so no new movement code and no teleport.
-	var view: Node3D = session.get_parent() as Node3D
+	# Sessions are siblings of PatientView under PatientSpawner; moving the
+	# session's parent would move the whole queue and its markers instead.
+	var actor := session.get("actor") as Node3D
+	var view := actor.get_parent() as Node3D if actor != null else null
 	if view != null:
 		view.visible = true
 		view.global_position = start_point
@@ -395,4 +405,44 @@ func queue_status() -> Dictionary:
 
 func _on_phase_changed(phase: String, session: Node) -> void:
 	if phase == "CONSULTING" and session == _current:
+		# Arrival can emit this signal from PatientActor._physics_process(). A
+		# collision probe must be added after the physics flush, not inside it.
+		call_deferred("_ensure_patient_interaction", session)
 		ready_to_serve.emit(session)
+	elif session == _current and phase in ["CLOSING", "LEAVING", "DONE"]:
+		_remove_patient_interaction()
+
+
+func _ensure_patient_interaction(session: Node) -> void:
+	if session != _current or not is_instance_valid(session) or not session.has_method("is_live") \
+			or not bool(session.call("is_live")):
+		return
+	if _patient_interaction != null and is_instance_valid(_patient_interaction):
+		if _patient_interaction.get("session") == session:
+			return
+		_remove_patient_interaction()
+	var actor := session.get("actor") as Node3D
+	if actor == null:
+		return
+	var interaction := Node3D.new()
+	interaction.name = "PatientInteraction"
+	interaction.set_script(INTERACTION_SCRIPT)
+	interaction.set("session", session)
+	actor.add_child(interaction)
+	interaction.connect("talk_requested", Callable(self, "_on_patient_interaction_requested"))
+	_patient_interaction = interaction
+
+
+func _remove_patient_interaction() -> void:
+	if _patient_interaction == null:
+		return
+	var interaction := _patient_interaction
+	_patient_interaction = null
+	if is_instance_valid(interaction):
+		# Disable actions immediately; defer the physics-layer change and free.
+		interaction.set("enabled", false)
+		interaction.call_deferred("deactivate")
+
+
+func _on_patient_interaction_requested(session: Node) -> void:
+	patient_interaction_requested.emit(session)

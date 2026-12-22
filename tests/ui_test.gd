@@ -3,7 +3,6 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/ui_test.gd
 
 const SPLASH_SCENE := "res://scenes/ui/splash.tscn"
-const LEVEL_SELECT_SCENE := "res://scenes/ui/level_select.tscn"
 const GraphicsQualityScript := preload("res://scripts/graphics/graphics_quality.gd")
 const SCENES := [
 	SPLASH_SCENE,
@@ -12,10 +11,7 @@ const SCENES := [
 		"res://scenes/ui/new_game_mode.tscn",
 		"res://scenes/ui/save_slot_create.tscn",
 		"res://scenes/ui/character_select.tscn",
-		"res://scenes/ui/learning_mode.tscn",
-	LEVEL_SELECT_SCENE,
-	"res://scenes/ui/scenario_select.tscn",
-	"res://scenes/ui/settings_menu.tscn",
+		"res://scenes/ui/settings_menu.tscn",
 	"res://scenes/ui/help.tscn",
 	"res://scenes/ui/progress_screen.tscn",
 	"res://scenes/ui/pause_menu.tscn",
@@ -44,6 +40,7 @@ func _run_tests() -> void:
 	test_every_ui_scene_instantiates()
 	await test_interactive_controls_have_actions_and_game_scale_targets()
 	test_opening_flow_has_cinematic_backdrop()
+	await test_stable_backdrop_and_reference_rows()
 	await test_splash_transition_guard_and_reduced_motion()
 	test_game_first_menu_copy_and_backdrop_asset()
 	await test_menu_lists_clear_the_controls_hint()
@@ -52,13 +49,15 @@ func _run_tests() -> void:
 	await test_career_name_field_accepts_enter()
 	test_play_menu_contract()
 	test_character_selection_contract()
-	test_level_hints_and_case_card_focus()
+	test_consolidated_setup_interaction()
 	test_settings_categories_toggle()
 	await test_fullscreen_is_the_first_launch_default()
 	test_graphics_quality_scales_with_display_resolution()
 	test_hud_contract()
+	await test_hud_reference_state()
 	test_hud_legend_lists_every_binding()
-	await test_patient_console_is_a_compact_card()
+	await test_patient_console_is_a_bottom_panel()
+	await test_patient_console_current_patient()
 	test_the_third_person_camera_is_reachable_and_never_inside_the_body()
 	test_no_scene_plays_room_tone()
 	test_the_generated_theme_plays_until_a_supplied_one_lands()
@@ -71,6 +70,7 @@ func _run_tests() -> void:
 	test_pause_menu_opens_without_router()
 	test_results_screen_renders_schema1_assessment()
 	test_disclaimers_present()
+	await test_live_ui_scale_layout()
 	print("UI TESTS — %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
 
@@ -103,9 +103,7 @@ func test_opening_flow_has_cinematic_backdrop() -> void:
 	for path in [
 		SPLASH_SCENE,
 		"res://scenes/ui/main_menu.tscn",
-		"res://scenes/ui/learning_mode.tscn",
-		"res://scenes/ui/level_select.tscn",
-		"res://scenes/ui/scenario_select.tscn",
+		"res://scenes/ui/character_select.tscn",
 		"res://scenes/ui/settings_menu.tscn",
 	]:
 		var scene := (load(path) as PackedScene).instantiate()
@@ -115,6 +113,69 @@ func test_opening_flow_has_cinematic_backdrop() -> void:
 			_check(scene.get_node_or_null("Column/Continue") is Button,
 				"splash exposes a visible continue action")
 		scene.free()
+
+
+func test_stable_backdrop_and_reference_rows() -> void:
+	var previous_motion := UiSettings.reduced_motion()
+	UiSettings.set_reduced_motion(false)
+	var backdrop := (load("res://scenes/ui/cinematic_backdrop.tscn") as PackedScene).instantiate()
+	root.add_child(backdrop)
+	await process_frame
+	var pharmacy := backdrop.get_node("Pharmacy") as TextureRect
+	var material := pharmacy.material as ShaderMaterial
+	_check(pharmacy.scale.is_equal_approx(Vector2.ONE)
+		and pharmacy.pivot_offset.is_equal_approx(Vector2.ZERO),
+		"cinematic backdrop never moves its Control transform")
+	_check(material != null and material.shader.code.contains("texture(TEXTURE, UV)")
+		and not material.shader.code.contains("live_uv")
+		and not material.shader.code.contains("sample_uv")
+		and float(material.get_shader_parameter("motion_enabled")) == 1.0,
+		"cinematic backdrop samples fixed UVs with live lighting")
+	var first_clock := float(material.get_shader_parameter("motion_time"))
+	await create_timer(0.05).timeout
+	var advanced_clock := float(material.get_shader_parameter("motion_time"))
+	_check(advanced_clock > first_clock,
+		"cinematic backdrop advances its lighting clock")
+	backdrop.call("set_motion_enabled", false)
+	_check(is_equal_approx(float(material.get_shader_parameter("motion_enabled")), 0.0)
+		and is_equal_approx(float(material.get_shader_parameter("motion_time")), 0.0)
+		and not backdrop.is_processing(),
+		"reduced motion disables and resets the backdrop lighting")
+	backdrop.free()
+
+	for path in ["res://scenes/ui/new_game_mode.tscn", "res://scenes/ui/save_slot_create.tscn"]:
+		var scene := (load(path) as PackedScene).instantiate()
+		root.add_child(scene)
+		await process_frame
+		var reference_rows := true
+		var primary_plate := true
+		for child in scene.get_node("Column").get_children():
+			if not child is Button:
+				continue
+			var row := child as Button
+			var normal := row.get_theme_stylebox("normal") as StyleBoxFlat
+			var form_primary: bool = path.ends_with("save_slot_create.tscn") and child.name == "Create"
+			if form_primary:
+				if normal == null or normal.bg_color.a <= 0.0:
+					primary_plate = false
+			elif normal == null or normal.bg_color.a != 0.0:
+				reference_rows = false
+			if not row.scale.is_equal_approx(Vector2.ONE):
+				reference_rows = false
+		_check(reference_rows, "%s uses stable consistent row styling" % path)
+		if path.ends_with("save_slot_create.tscn"):
+			_check(primary_plate, "career creation keeps a visible primary-action plate")
+			var field := scene.get_node("Column/CareerName") as LineEdit
+			_check(field.has_theme_stylebox_override("normal")
+				and field.has_theme_color_override("caret_color"),
+				"career name field uses the shared dark and gold text treatment")
+		var primary := scene.get_node("Column/Career" if path.ends_with("new_game_mode.tscn") else "Column/Create") as Button
+		primary.grab_focus()
+		await process_frame
+		_check(primary.scale.is_equal_approx(Vector2.ONE),
+			"%s keeps its focused row at unit scale" % path)
+		scene.free()
+	UiSettings.set_reduced_motion(previous_motion)
 
 
 func test_splash_transition_guard_and_reduced_motion() -> void:
@@ -130,6 +191,17 @@ func test_splash_transition_guard_and_reduced_motion() -> void:
 		"splash shows the official PPS game logo")
 	_check(not ("res://icon.svg" in splash_source),
 		"splash no longer references the retired placeholder icon")
+	var brand_panel := splash.get_node_or_null("BrandPanel") as Panel
+	var panel_style: StyleBoxFlat = null
+	if brand_panel != null:
+		panel_style = brand_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	var rule := splash.get_node("Column/Rule") as ColorRect
+	var hint := splash.get_node_or_null("Column/Hint") as Label
+	_check(panel_style != null and is_equal_approx(panel_style.bg_color.a, 1.0)
+		and panel_style.shadow_size == 0,
+		"splash uses an opaque shadow-free brand panel without WebGPU banding")
+	_check(rule != null and rule.custom_minimum_size.x <= 180.0 and hint != null,
+		"splash uses a short gold rule and explicit entry guidance")
 	var project_source := FileAccess.get_file_as_string("res://project.godot")
 	_check("res://assets/ui/PPS_OFFICIAL_LOGO_SECONDARY.png" in project_source,
 		"project icon is the official PPS game logo")
@@ -166,8 +238,8 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 		"main menu uses the official PPS game logo")
 	var backdrop := menu.get_node("CinematicBackdrop/Pharmacy") as TextureRect
 	var backdrop_scene := FileAccess.get_file_as_string("res://scenes/ui/cinematic_backdrop.tscn")
-	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop.png")
-		and "pps_menu_backdrop.png" in backdrop_scene,
+	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop_cinematic.jpg")
+		and "pps_menu_backdrop_cinematic.jpg" in backdrop_scene,
 		"cinematic backdrop references the checked-in pharmacy artwork")
 	_check(backdrop != null, "main menu contains the cinematic pharmacy image layer")
 	var play_button := menu.get_node("MenuColumn/Play") as Button
@@ -244,6 +316,13 @@ func test_play_menu_contract() -> void:
 		if child is Button:
 			actual.append((child as Button).text)
 	_check(actual == expected, "PLAY menu exposes the required options and BACK control")
+	var reference_rows := true
+	for child in play.get_node("Column").get_children():
+		if child is Button:
+			var row_style := (child as Button).get_theme_stylebox("normal") as StyleBoxFlat
+			if row_style == null or row_style.bg_color.a != 0.0:
+				reference_rows = false
+	_check(reference_rows, "PLAY rows use the reference transparent treatment")
 	_check(play.get_node("Column/NewGame").has_focus(),
 		"PLAY menu focuses NEW GAME when no saved practice is available")
 	var unavailable_focusable := 0
@@ -305,23 +384,77 @@ func test_character_selection_contract() -> void:
 	var character_asset := "res://production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb"
 	_check(FileAccess.file_exists(character_asset),
 		"character selection references an available pharmacist character asset")
-	_check(screen.get_node("SelectionCard/Body/Asset").text == "PPS_CHAR_PHARMACIST",
-		"character selection exposes the truthful supported character identity")
-	_check(screen.get_node("Confirm").text == "CONFIRM",
-		"character selection provides a clear confirmation action")
+	var grid := screen.get_node("SetupGrid") as GridContainer
+	_check(grid.get_child_count() == 4,
+		"one setup screen contains pharmacist, practice, challenge and encounter sections")
+	for card in [["PharmacistCard", "PHARMACIST"], ["PracticeCard", "PRACTICE"],
+			["ChallengeCard", "CHALLENGE"], ["EncounterCard", "ENCOUNTER"]]:
+		var title := screen.get_node("SetupGrid/%s/Body/Header/Title" % card[0]) as Label
+		_check(title != null and title.text == card[1] and title.is_visible_in_tree(),
+			"setup section is visible and labeled: %s" % card[1])
+	_check(screen.get_node("StartShift").text == "START SHIFT",
+		"consolidated setup provides one clear Start Shift action")
 	_check(screen.get_node("Back").text == "BACK",
-		"character selection provides a reversible back action")
+		"consolidated setup provides a reversible back action")
 	_check(screen.get_node_or_null("PreviewFrame/Preview/Viewport/PreviewWorld/Model") != null,
-		"character selection renders the approved pharmacist as a live 3D preview")
+		"consolidated setup renders the approved pharmacist as a live 3D preview")
+	var encounters := screen.get_node(
+		"SetupGrid/EncounterCard/Body/EncounterOption") as OptionButton
+	_check(encounters != null and encounters.item_count == 6,
+		"encounter selector is populated from all six scenario files")
+	var backdrop_script := FileAccess.get_file_as_string(
+		"res://scripts/ui/cinematic_backdrop.gd")
+	var backdrop_scene := FileAccess.get_file_as_string(
+		"res://scenes/ui/cinematic_backdrop.tscn")
 	_check(FileAccess.file_exists("res://scripts/ui/cinematic_backdrop.gd")
-		and "set_loops" in FileAccess.get_file_as_string(
-			"res://scripts/ui/cinematic_backdrop.gd"),
-		"shared menu backdrops have a live motion controller")
+		and "set_motion_enabled" in backdrop_script
+		and "UiSettings.reduced_motion()" in backdrop_script
+		and "live_uv" not in backdrop_scene and "sample_uv" not in backdrop_scene,
+		"shared menu backdrops use fixed UVs with reduced-motion-aware lighting")
+	var setup_script := FileAccess.get_file_as_string("res://scripts/ui/character_select.gd")
 	_check("character_select.tscn" in FileAccess.get_file_as_string(
 			"res://scripts/ui/save_slot_create.gd")
-		and "character_id" in FileAccess.get_file_as_string(
-			"res://scripts/ui/character_select.gd"),
-			"Career slot flow persists the selected character before setup")
+		and "character_id" in setup_script
+		and "res://scenes/gameplay/pharmacy_play.tscn" in setup_script
+		and "learning_mode.tscn" not in setup_script
+		and "level_select.tscn" not in setup_script
+		and "scenario_select.tscn" not in setup_script,
+		"Career slot flow opens gameplay directly from the consolidated setup")
+	_check("Guided Learning" in FileAccess.get_file_as_string("res://scenes/ui/help.tscn")
+		and "Foundation, Intermediate and Advanced" in FileAccess.get_file_as_string(
+			"res://scenes/ui/help.tscn"),
+		"tutorial retains the explanations removed from the setup menu")
+	screen.free()
+
+
+func test_consolidated_setup_interaction() -> void:
+	var screen := (load("res://scenes/ui/character_select.tscn") as PackedScene).instantiate()
+	root.add_child(screen)
+	var encounters := screen.get_node(
+		"SetupGrid/EncounterCard/Body/EncounterOption") as OptionButton
+	encounters.select(0)
+	encounters.emit_signal("item_selected", 0)
+	_check(screen.get("_mode") == "independent" and screen.get("_level") == "advanced"
+		and screen.get("_selected_scenario_id") == "lern_chest_pain_independent_advanced",
+		"choosing an encounter synchronizes its practice and challenge")
+	var guided := screen.get_node(
+		"SetupGrid/PracticeCard/Body/PracticeOptions/Guided") as Button
+	guided.emit_signal("pressed")
+	_check(screen.get("_mode") == "guided" and screen.get("_level") == "advanced"
+		and screen.get("_selected_scenario_id") == "lern_severe_child_guided_advanced",
+		"changing practice chooses the matching encounter")
+	var foundation := screen.get_node(
+		"SetupGrid/ChallengeCard/Body/ChallengeOptions/Foundation") as Button
+	foundation.emit_signal("pressed")
+	_check(screen.get("_mode") == "guided" and screen.get("_level") == "foundation"
+		and screen.get("_selected_scenario_id") == "lern_headache_guided_foundation",
+		"changing challenge chooses the matching encounter")
+	var independent := screen.get_node(
+		"SetupGrid/PracticeCard/Body/PracticeOptions/Independent") as Button
+	independent.emit_signal("pressed")
+	_check(screen.get("_mode") == "independent" and screen.get("_level") == "foundation"
+		and screen.get("_selected_scenario_id") == "lern_diarrhoea_independent_foundation",
+		"all four setup choices remain usable together")
 	screen.free()
 
 
@@ -445,52 +578,6 @@ func test_graphics_quality_scales_with_display_resolution() -> void:
 		"hardware detection selects efficient low-end and native high-end presets")
 
 
-func test_level_hints_and_case_card_focus() -> void:
-	const ENCOUNTER_PATH := "user://pps_encounter.cfg"
-	var had_original := FileAccess.file_exists(ENCOUNTER_PATH)
-	var original_text := FileAccess.get_file_as_string(ENCOUNTER_PATH) if had_original else ""
-	var config := ConfigFile.new()
-	config.set_value("encounter", "mode", "guided")
-	config.set_value("encounter", "level", "foundation")
-	config.save(ENCOUNTER_PATH)
-	var guided := (load(LEVEL_SELECT_SCENE) as PackedScene).instantiate()
-	root.add_child(guided)
-	_check(guided.get_node("SafeArea/Column/Cards/FoundationCard/VBox/Hints").text == "6 HINTS",
-		"guided foundation practice displays its hint allowance")
-	guided.free()
-
-	config.set_value("encounter", "mode", "independent")
-	config.save(ENCOUNTER_PATH)
-	var independent := (load(LEVEL_SELECT_SCENE) as PackedScene).instantiate()
-	root.add_child(independent)
-	_check(independent.get_node("SafeArea/Column/Cards/FoundationCard/VBox/Hints").text
-		== "NO HINTS  ·  INDEPENDENT",
-		"independent practice clearly removes hints")
-	independent.free()
-
-	config.set_value("encounter", "mode", "")
-	config.set_value("encounter", "level", "")
-	config.save(ENCOUNTER_PATH)
-	var cases := (load("res://scenes/ui/scenario_select.tscn") as PackedScene).instantiate()
-	root.add_child(cases)
-	var rows := cases.get_node("SafeArea/Column/Scroll/CardCenter/Rows") as GridContainer
-	_check(rows.get_child_count() > 0, "case selection builds scenario cards from data")
-	if rows.get_child_count() > 0:
-		var begin := rows.get_child(0).find_child("BeginCase", true, false) as Button
-		_check(begin != null and begin.text == "BEGIN CASE",
-			"case cards expose a clear begin action")
-		_check(begin != null and root.gui_get_focus_owner() == begin,
-			"keyboard focus starts on the first case action")
-	cases.free()
-
-	if had_original:
-		var restore := FileAccess.open(ENCOUNTER_PATH, FileAccess.WRITE)
-		if restore != null:
-			restore.store_string(original_text)
-	else:
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(ENCOUNTER_PATH))
-
-
 func test_settings_categories_toggle() -> void:
 	var settings: Control = (load("res://scenes/ui/settings_menu.tscn") as PackedScene).instantiate()
 	root.add_child(settings)
@@ -544,6 +631,30 @@ func test_hud_contract() -> void:
 	hud.free()
 
 
+func test_hud_reference_state() -> void:
+	var hud := (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	root.add_child(hud)
+	await process_frame
+	hud.call("set_encounter", 1, "Community pharmacy practice", "Take the patient's history")
+	hud.call("set_shift", 1, 0.25)
+	hud.call("set_patient_prompt", true, "Ama Serwaa")
+	var objective := hud.get_node("Root/ObjectivePanel") as Control
+	var prompt := hud.get_node("Root/PatientPrompt") as Button
+	var progress := hud.get_node("Root/ShiftPanel/ShiftProgress") as ProgressBar
+	_check(objective.visible and "Take the patient's history" in (
+		hud.get_node("Root/ObjectivePanel/ObjectiveRow/ObjectiveText") as Label).text,
+		"HUD shows the selected patient's history objective")
+	_check(is_equal_approx(progress.value, 25.0),
+		"HUD shift progress uses the queue's 0–1 value")
+	_check(prompt.visible and "AMA SERWAA" in prompt.text,
+		"HUD shows a patient-specific speak action")
+	_check(prompt.get_combined_minimum_size().y >= 44.0,
+		"the patient speak action keeps a 44 px target")
+	hud.call("set_patient_prompt", false)
+	_check(not prompt.visible, "HUD hides the speak action when no patient is ready")
+	hud.free()
+
+
 func test_hud_legend_lists_every_binding() -> void:
 	var packed := load("res://scenes/ui/hud.tscn") as PackedScene
 	var hud := packed.instantiate()
@@ -568,42 +679,90 @@ func test_hud_legend_lists_every_binding() -> void:
 	hud.free()
 
 
-func test_patient_console_is_a_compact_card() -> void:
-	# The panel used to be anchored from 44% of the width to the right edge and from
-	# the top edge to the bottom edge, on the default theme: a white wall with two
-	# lines of invisible text in it. It is a card now, and a card has a width.
+func test_patient_console_is_a_bottom_panel() -> void:
+	# The consultation reference uses a wide, bottom-anchored dialogue surface,
+	# not the old narrow right-hand card. Use a real game viewport so the test
+	# checks the delivered geometry rather than Godot's headless 64 px default.
+	var previous_size := root.size
+	root.size = Vector2i(1280, 720)
 	var console := CanvasLayer.new()
 	console.set_script(load("res://scripts/ui/patient_console.gd"))
 	root.add_child(console)
 	await process_frame
 	await process_frame
-	var panel := console.get_node_or_null("Root/Panel") as PanelContainer
-	_check(panel != null, "the patient console builds a single card")
+	var panel := console.get_node_or_null("Root/Panel") as Control
+	_check(panel != null, "the patient console builds a bottom panel")
 	if panel == null:
 		console.free()
+		root.size = previous_size
 		return
 	_check(not console.visible, "the console does not cover the room until it is opened")
-	_check(panel.size.x <= 420.0 and panel.size.x >= 320.0,
-		"the card is card-width (%.0f px), not a wall" % panel.size.x)
-	# Anchored to the vertical centre, so its height is its content's height.
-	_check(is_equal_approx(panel.anchor_top, panel.anchor_bottom),
-		"the card is content-sized and centred, not full height")
-	_check(panel.size.y < 520.0,
-		"the reception card is small (%.0f px tall)" % panel.size.y)
+	_check(is_equal_approx(panel.anchor_left, 0.5) and is_equal_approx(panel.anchor_right, 0.5)
+		and is_equal_approx(panel.anchor_top, 1.0) and is_equal_approx(panel.anchor_bottom, 1.0),
+		"the panel is centred on the bottom edge")
+	_check(panel.size.x >= 1000.0 and panel.size.x <= 1120.0,
+		"the bottom panel uses the wide reference layout (%.0f px)" % panel.size.x)
+	_check(is_equal_approx(panel.size.y, 370.0),
+		"the panel keeps its bounded height (%.0f px)" % panel.size.y)
+	_check(panel.position.y >= 0.0 and panel.position.y + panel.size.y <= root.size.y,
+		"the panel stays inside the viewport")
 	var style := panel.get_theme_stylebox("panel") as StyleBoxFlat
 	_check(style != null and style.corner_radius_top_left >= 12
 		and style.border_color.a > 0.2,
-		"the card is rounded with a visible keyline")
-	_check(style != null and style.border_width_left >= 3,
-		"the card carries a gold spine on its leading edge")
+		"the panel is rounded with a visible keyline")
+	_check(style != null and style.border_width_top >= 3 and style.border_width_left >= 3,
+		"the panel carries a gold edge")
 	_check(console.get_node_or_null("Root/Scrim") != null,
-		"a vignette sits behind the card so pale shelving cannot wash out the text")
+		"a bottom vignette sits behind the panel for text contrast")
 	_check(console.get_node_or_null("Root/Panel/Margin/Column/Header/Titles/Eyebrow") != null,
-		"the card labels its own mode")
+		"the panel labels its own mode")
+	_check(console.get_node_or_null("Root/Panel/Margin/Column/Body/Choices") != null,
+		"questions have a dedicated column beside the transcript")
 	var call_button := console.get_node_or_null(
-		"Root/Panel/Margin/Column/Reception/Call") as Button
+		"Root/Panel/Margin/Column/Body/Dialogue/Reception/Call") as Button
 	_check(call_button != null and call_button.get_combined_minimum_size().y >= 44.0,
 		"the call button keeps the 44 px target")
+	console.free()
+	root.size = previous_size
+
+
+func test_patient_console_current_patient() -> void:
+	var console := CanvasLayer.new()
+	console.set_script(load("res://scripts/ui/patient_console.gd"))
+	root.add_child(console)
+	await process_frame
+	var engine := Node.new()
+	engine.set_script(load("res://scripts/dialogue/dialogue_engine.gd"))
+	root.add_child(engine)
+	var doc: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://data/scenarios/records/scn_headache_adult.json")) as Dictionary
+	var load_error: String = engine.call("load_scenario", doc)
+	_check(load_error == "", "the console regression uses a valid real scenario")
+	if load_error != "":
+		engine.free()
+		console.free()
+		return
+	var session := Node.new()
+	session.set_script(load("res://scripts/patient/patient_session.gd"))
+	session.set("engine", engine)
+	root.add_child(session)
+	session.call("place_waiting", Vector3.ZERO)
+	session.call("begin_consultation")
+	console.call("_on_ready_to_serve", session)
+	_check(console.get("_pending_session") == session,
+		"patient readiness arms the console without opening it")
+	_check(not console.visible, "patient readiness does not steal the room view")
+	var opened: bool = console.call("open_current")
+	_check(opened and console.visible and console.get("_session") == session,
+		"open_current opens the ready patient's real consultation")
+	console.call("dismiss")
+	_check(not console.visible, "dismissing the card returns to the room")
+	var reopened: bool = console.call("open_current")
+	_check(reopened and console.visible and console.get("_session") == session,
+		"open_current reopens the same live consultation")
+	console.call("dismiss")
+	session.free()
+	engine.free()
 	console.free()
 
 
@@ -896,3 +1055,62 @@ func test_disclaimers_present() -> void:
 	_check("accredit" in help_text, "help screen disclaims accreditation")
 	_check("diagnostic" in help_text, "help screen disclaims diagnostics")
 	_check("accredit" in results_text, "results screen disclaims accreditation")
+
+
+func test_live_ui_scale_layout() -> void:
+	var tokens := load("res://theme/tokens.tres") as Theme
+	_check(tokens.get_color("accent_gold", "Colors").is_equal_approx(MenuStyle.GOLD)
+		and tokens.get_color("accent_teal", "Colors").is_equal_approx(MenuStyle.TEAL)
+		and tokens.get_color("glass", "Colors").is_equal_approx(MenuStyle.GLASS),
+		"PPS theme tokens carry the exact glass, gold and teal palette")
+	var original_scale := UiSettings.ui_scale()
+	var original_factor := root.content_scale_factor
+	var original_size := root.size
+	root.size = Vector2i(1280, 720)
+	for scale in [1.0, 1.25, 1.5]:
+		UiSettings.set_ui_scale(scale)
+		root.content_scale_factor = scale
+		var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
+		root.add_child(menu)
+		await process_frame
+		await process_frame
+		var menu_view := Rect2(Vector2.ZERO, menu.size)
+		var menu_inside := true
+		for path in ["MenuGlass", "BrandLogo", "MenuColumn", "ControlsHint"]:
+			var control := menu.get_node(path) as Control
+			if control.is_visible_in_tree() and not menu_view.encloses(control.get_global_rect()):
+				menu_inside = false
+		_check(menu_inside, "main menu surfaces stay inside the viewport at %s%%" % (scale * 100.0))
+		var rows_inside := true
+		for child in menu.get_node("MenuColumn").get_children():
+			if child is Control and not menu_view.encloses((child as Control).get_global_rect()):
+				rows_inside = false
+		_check(rows_inside, "all six main-menu actions remain visible at %s%%" % (scale * 100.0))
+		menu.free()
+		await process_frame
+
+		var hud := (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+		root.add_child(hud)
+		await process_frame
+		hud.call("set_encounter", 1, "Community pharmacy practice",
+			"Take the patient's history and check the prescription carefully")
+		hud.call("set_patient_prompt", true, "Ama Serwaa")
+		await process_frame
+		await process_frame
+		var hud_root := hud.get_node("Root") as Control
+		var hud_view := Rect2(Vector2.ZERO, hud_root.size)
+		var hud_inside := true
+		for path in ["ObjectivePanel", "LocationPanel", "ShiftPanel", "PatientPrompt",
+				"MenuButton", "PerspectiveButton", "QuickControls"]:
+			var control := hud.get_node("Root/" + path) as Control
+			if control.is_visible_in_tree() and not hud_view.encloses(control.get_global_rect()):
+				hud_inside = false
+		_check(hud_inside, "HUD regions stay inside the viewport at %s%%" % (scale * 100.0))
+		var objective := hud.get_node("Root/ObjectivePanel") as PanelContainer
+		_check(objective.size.y + 1.0 >= objective.get_combined_minimum_size().y,
+			"HUD objective grows to fit its text at %s%%" % (scale * 100.0))
+		hud.free()
+		await process_frame
+	UiSettings.set_ui_scale(original_scale)
+	root.content_scale_factor = original_factor
+	root.size = original_size

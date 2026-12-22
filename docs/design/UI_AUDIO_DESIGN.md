@@ -64,39 +64,39 @@ selected today, deliberately.
 
 ### Motion budget
 
-The launch path uses a short fade/slide entrance and a fade-through-black scene change.
-Nothing loops, blinks or pulses. Reduced motion skips both entrance and scene
-transitions; the preference is persisted in `pps_ui_settings.cfg`.
+The launch path uses a short fade-only entrance and a branded fade-through transition.
+The splash brand plate stays opaque while its content fades independently. Backdrop
+motion is limited to a restrained lighting cycle; image UVs and Control transforms
+stay fixed, so the pharmacy never drifts, repeats or tears.
+Reduced motion skips the entrance, backdrop lighting and scene transitions; the
+preference is persisted in `pps_ui_settings.cfg`.
 
 ## 2. Screen inventory and flow
 
-New practice → `learning_mode.tscn` (Step 1/3) → `level_select.tscn` (2/3) →
-`scenario_select.tscn` (3/3) → `pharmacy_play.tscn`.
+New practice → `character_select.tscn` (one four-part loadout: pharmacist,
+practice, challenge and encounter) → `pharmacy_play.tscn`.
 
 | Screen | File | Purpose | Back behaviour |
 | --- | --- | --- | --- |
 | Splash | `splash.tscn` | Cinematic brand entry with visible start action | Any key, click or start button |
 | Main menu | `main_menu.tscn` | New / Continue / Progress / Settings / Help / Quit | n/a (root) |
-| Learning mode | `learning_mode.tscn` | Guided vs Independent, equally weighted | Escape → menu |
-| Level select | `level_select.tscn` | Foundation / Intermediate / Advanced profiles | Escape → learning mode |
-| Scenario select | `scenario_select.tscn` | Encounters filtered by mode/level from `lern_*.json` | Escape → level |
+| Character setup | `character_select.tscn` | One screen for pharmacist, practice, challenge and encounter | Escape → career slot |
 | Settings | `settings_menu.tscn` | Game-style Sound / Display / Controls tabs; changes apply live | Escape → menu |
 | Progress | `progress_screen.tscn` | Encounters, average score, safety-capped count, milestones | Escape → menu |
 | Help | `help.tscn` | Modes, levels, 13 workflow steps, disclaimers | Escape → menu |
 | Pause | `pause_menu.tscn` | Resume / settings / restart / return to menu / quit | Escape opens and closes it; the Menu button does the same |
-| Results | `results_screen.tscn` | Post-encounter debrief: score, safety banner, did-well / missed / areas | Again → scenario select; Return → menu |
+| Results | `results_screen.tscn` | Post-encounter debrief: score, safety banner, did-well / missed / areas | Again → character setup; Return → menu |
 
 In-game overlays (all in `pharmacy_play.tscn`): HUD (objective line + Menu button),
-InteractionPrompt (existing, unmodified), PatientConsole (existing, unmodified),
+InteractionPrompt (existing, unmodified), PatientConsole (existing gameplay UI with a presentation-only fade),
 DispensingPanel (existing, unmodified — it is the prescription-assessment and
 counselling interface), MedicineInfo, InventoryPanel (read-only), MeasurementsCard
 (renders only recorded readings), FeedbackBanner, ResultsScreen, PauseMenu.
 
 `pps_encounter.cfg` carries `mode` / `level` / `scenario_id` from the selection flow to
-the playable scene. **Nothing in the runtime consumes it yet** — encounter wiring is a
-later phase. It is the agreed handoff point and is documented as such in the scene and
-in the production report; the game opens the pharmacy with the selection persisted, not
-yet applied.
+the playable scene. Start Shift writes those values, and `encounter_context.gd` loads the
+matching learning, dialogue, and dispensing records. Mid-encounter save/resume remains a
+separate later phase.
 
 ## 3. In-game interface rules
 
@@ -275,21 +275,24 @@ complete, and cannot be called complete until tested on actual supported devices
 ## 7. Validation summary
 
 See `docs/production/UI_AUDIO_PRODUCTION_REPORT.md` and `UI_AUDIO_VALIDATION.json`.
-Headline: `tools/ui/validate_ui.py` PASS (18 scenes, 0 errors); `gdlint` clean across
-`scripts/ui`, `scripts/audio`, `scripts/gameplay`, `tests/ui_test.gd`;
-`python3 tools/ui/validate_ui.py` re-runnable any time. Godot runtime: never executed —
-no binary in this workspace.
+Godot 4.7.2 results: UI **214 checks / 0 failed**, four-pharmacy runtime smoke **42 / 0**,
+patient dialogue **99 / 0**, and sized setup bounds pass at 100/125/150 %. The diagnostic
+Web pack renders the wide and compact setup and passes mouse and keyboard-only selector
+checks. A production Web export is not claimed: this checkout has no Web export preset or
+installed export templates. Known Web diagnostic OGG loader errors remain.
 
 ## 8. Known limitations and open items
 
-1. Nothing has been rendered or heard; every scene is unvalidated in-engine.
-2. `pps_encounter.cfg` has no consumer; the mid-encounter save/resume does not exist, so
-   "Continue practice" re-enters the room with the last selection rather than resuming.
+1. Full human visual and audio review remains pending. Native scenes and the diagnostic
+   Web setup have been rendered, but not every gameplay scene has been manually reviewed.
+2. The selected encounter is loaded from `pps_encounter.cfg`; mid-encounter save/resume
+   does not exist, so "Continue practice" re-enters the room with the last selection
+   rather than resuming an in-progress encounter.
 3. `progress_screen.gd` re-implements the milestone rules from `progress_store.py`;
    the two have never been executed against each other. If they disagree, the Python
    store is the reference and the GD script must be corrected.
-4. The theme (`tokens.tres`) has never been loaded by Godot; a name typo there fails
-   silently at runtime.
+4. The theme (`tokens.tres`) is loaded by the Godot UI tests; broader visual review of
+   every theme state remains pending.
 5. `inventory_panel.tscn` is a display surface; stock truth is the ledger. No reorder
    purchase flow exists (out of scope).
 6. Measurements are displayed verbatim; no range checking, scoring, or interpretation

@@ -3,7 +3,8 @@
 **Status:** Phase 2 task · normative
 **Companion:** `3D_ASSET_PIPELINE.md` (workflow) — this document is the **rulebook**;
 that document is the **process**.
-**Applies to:** every mesh, material, texture and collision shape that enters `assets/`.
+**Applies to:** every mesh, material, texture and collision shape that enters `assets/`
+or the accepted `production_assets/exports/` staging inventory.
 
 Anything that violates this standard is rejected at validation, not fixed later.
 
@@ -73,6 +74,7 @@ PPS_<CATEGORY>_<NAME>[_<VARIANT>][_<NN>]
 | `EQUIP` | Clinical equipment | `PPS_EQUIP_BP_MONITOR` |
 | `PROD` | Pharmaceutical products / packaging | `PPS_PROD_CARTON_A` |
 | `CHAR` | Characters | `PPS_CHAR_PATIENT_ADULT_01` |
+| `CUSTOMER` | Customer/NPC variants | `PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14` |
 | `PROP` | Environmental props | `PPS_PROP_MEDICINE_BOTTLE` |
 | `TEX` | Textures | `PPS_TEX_TILE_FLOOR_600` |
 | `MAT` | Materials | `PPS_MAT_LAMINATE_COUNTER` |
@@ -168,6 +170,7 @@ Where a hero object genuinely needs more, it gets more and the exception is reco
 | Environmental prop | 150–1.5k | 3k | |
 | Character (hero, Phase 4) | 15k–20k | 25k | Plus LOD at ~8k |
 | Character (crowd/background) | 5k–8k | 10k | |
+| Customer/NPC (staged background) | 5k–8k | 10k | Production LOD required; a hero close-up needs a reviewed exception |
 
 **Whole-room target:** ≤ 150k visible triangles in the widest view. If a single view
 exceeds it, reduce instance counts and prop detail before touching hero assets.
@@ -251,7 +254,17 @@ the interchange contract; `.blend` stays in `production_assets/` as the editable
 
 ## 8. Validation gate
 
-Before an asset is committed, it must pass:
+Before an asset is committed, it must pass. Validate both the normal `assets/`
+inventory and accepted production exports explicitly:
+
+```sh
+python3 tools/validate_assets.py
+python3 tools/validate_assets.py --assets production_assets/exports/characters
+```
+
+The two preserved provisional customer exports are reported as excluded, not
+accepted as staging assets. Legacy non-customer provenance warnings remain
+warnings; customer provenance and the customer triangle ceiling are enforced.
 
 ### 8.1 Automated (`tools/validate_assets.py`, run on every `assets/` change)
 
@@ -263,7 +276,8 @@ Before an asset is committed, it must pass:
 - [ ] Bounding box dimensions within ±2% of the briefed dimensions
 - [ ] Origin within tolerance of the specified placement (base-centre or pivot)
 - [ ] No node names matching Blender defaults (`Cube`, `Object.001`, `Material`)
-- [ ] Custom properties present: `asset_id`, `licence`, `source_url`, `creator`
+- [ ] Custom properties present: `asset_id`, `licence`, `source_url`, `creator`;
+  `CUSTOMER` assets are strict about missing or mismatched provenance
 
 ### 8.2 Manual (Blender, per the pipeline checklist)
 

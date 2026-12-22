@@ -1,0 +1,20 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/prescription_document.gd" id="1_document"]
+[ext_resource type="PackedScene" path="res://assets/prop/PPS_PROP_PRESCRIPTION_PAD.glb" id="2_pad"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_paper"]
+size = Vector3(0.32, 0.23, 0.025)
+
+[node name="PrescriptionDocument" type="Node3D"]
+script = ExtResource("1_document")
+
+[node name="Pad" parent="." instance=ExtResource("2_pad")]
+
+[node name="InteractableBody" type="StaticBody3D" parent="."]
+collision_layer = 4
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractableBody"]
+position = Vector3(0, 0, 0.005)
+shape = SubResource("BoxShape3D_paper")

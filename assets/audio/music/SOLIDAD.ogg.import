@@ -2,7 +2,7 @@
 
 importer="oggvorbisstr"
 type="AudioStreamOggVorbis"
-uid="uid://bd66e4d0139a2"
+uid="uid://bd66e4d014aa2"
 path="res://.godot/imported/SOLIDAD.ogg-0b844d73efead777aa4e9440a45cde44.oggvorbisstr"
 
 [deps]
@@ -14,6 +14,6 @@ dest_files=["res://.godot/imported/SOLIDAD.ogg-0b844d73efead777aa4e9440a45cde44.
 
 loop=false
 loop_offset=0
-bar_beats=4
-beat_count=0
 bpm=0
+beat_count=0
+bar_beats=4
