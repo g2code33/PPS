@@ -19,6 +19,11 @@ func _run() -> void:
 	_test_document_action_guards()
 
 	var pharmacy := PharmacyScene.instantiate()
+	# This regression targets the original patient-spawner reception path. The
+	# shipped scene now defaults to the prescription-station walk-up flow, so turn
+	# that path off on the instance before _ready() to keep this test explicit.
+	var station := pharmacy.get_node("PrescriptionStation")
+	station.set("patient_walkup_enabled", false)
 	root.add_child(pharmacy)
 	await process_frame
 	var spawner := pharmacy.get_node("Patients")

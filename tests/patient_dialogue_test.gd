@@ -99,6 +99,7 @@ func _test_spawner_identity_staging() -> void:
 	spawner.set("counter_speaker_path", NodePath("Speaker"))
 	spawner.set("scenarios", PackedStringArray([
 		"scn_headache_adult", "scn_cough_adult", "scn_headache_adult"]))
+	spawner.set("use_selected_encounter_context", false)
 	var markers := Node3D.new()
 	markers.name = "Markers"
 	spawner.add_child(markers)

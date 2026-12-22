@@ -345,6 +345,10 @@ func perform(payload: Dictionary) -> String:
 	var message := _dispatch(step, payload)
 	_problem_line.text = message
 	_refresh()
+	# Refusals are taught with the reason text; the audio is a system-response
+	# cue only. Dedicated step cues (stamp/scan/bag) already sound on success.
+	if message != "":
+		_play_ui("ui_error")
 	step_requested.emit(step, payload)
 	return message
 
@@ -401,6 +405,14 @@ func _suggest_label(medicine: Dictionary, ctx: Dictionary) -> Dictionary:
 	}
 
 
+## One-line passthrough to the project's audio router (PR #17). Optional: a
+## missing router is a warning-free no-op, never an error.
+func _play_ui(event_id: String) -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_ui", event_id)
+
+
 func _on_advance() -> void:
 	# Advance only performs steps that need no input. Anything else must come
 	# through `perform`, so a student cannot clear DS-12 with an empty click.
@@ -408,6 +420,7 @@ func _on_advance() -> void:
 	if (req["fields"] as Array).size() > 0:
 		_problem_line.text = ("%s needs %s before it can run: %s" % [
 			str(req["step"]), ", ".join(req["fields"]), str(req["why"])])
+		_play_ui("ui_error")
 		return
 	perform({})
 

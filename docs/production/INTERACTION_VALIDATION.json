@@ -2,7 +2,7 @@
   "generated": "tools/interaction/validate_interaction.py",
   "result": "PASS",
   "checks": {
-    "interactable_subclasses": 6,
+    "interactable_subclasses": 7,
     "row_properties_checked": 130,
     "glb_nodes": 130,
     "instances_resolved": 25,
@@ -23,10 +23,12 @@
     "probe_layer": 4,
     "required_categories": 12,
     "action_ids_defined": [
+      "accept",
       "browse",
       "check_expiry",
       "check_stock",
       "close",
+      "close_inspection",
       "deselect",
       "inspect",
       "open",

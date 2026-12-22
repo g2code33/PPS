@@ -341,6 +341,13 @@ theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
 text = "Softens animated menu and panel transitions."
 
+[node name="ResetSave" type="Button" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+focus_mode = 2
+text = "RESET CAREER SAVE"
+tooltip_text = "Erase career progress and restore Master/SFX and window-mode defaults. Click twice to confirm."
+
 [node name="ControlsCard" type="PanelContainer" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -379,3 +386,4 @@ autowrap_mode = 2
 [connection signal="item_selected" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow/QualityOption" to="." method="_on_quality_selected"]
 [connection signal="item_selected" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow/WindowOption" to="." method="_on_window_mode_selected"]
 [connection signal="item_selected" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow/ResolutionOption" to="." method="_on_resolution_selected"]
+[connection signal="pressed" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResetSave" to="." method="_on_reset_save_pressed"]

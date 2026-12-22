@@ -51,9 +51,16 @@ func _ready() -> void:
 		world.max_distance = 24.0
 		add_child(world)
 		_world_players.append(world)
+	# Autoloads enter the tree in project.godot declaration order. Defer this
+	# lookup so Speech is available even when it is declared after AudioManager.
+	call_deferred("_connect_speech_signal")
+
+func _connect_speech_signal() -> void:
 	var speech := get_node_or_null("/root/Speech")
 	if speech != null and speech.has_signal("speaking_changed"):
-		speech.connect("speaking_changed", _on_speech_changed)
+		var callback := Callable(self, "_on_speech_changed")
+		if not speech.is_connected("speaking_changed", callback):
+			speech.connect("speaking_changed", callback)
 
 func play_ui(event_id: String) -> void:
 	_play_pooled(event_id, false, Vector3.ZERO)
@@ -137,9 +144,7 @@ func set_bus_volume(bus_name: String, linear_volume: float) -> void:
 	AudioServer.set_bus_volume_db(index, linear_to_db(value) if value > 0.0 else -80.0)
 
 func _on_speech_changed(active: bool) -> void:
-	if _speech_tween != null and _speech_tween.is_running():
-		_speech_tween.kill()
-	_speech_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	var targets: Array[Dictionary] = []
 	for bus_name in ["Music", "Ambience"]:
 		var index := AudioServer.get_bus_index(bus_name)
 		if index < 0:
@@ -147,13 +152,20 @@ func _on_speech_changed(active: bool) -> void:
 		if active:
 			if not _ducked_buses.has(bus_name):
 				_ducked_buses[bus_name] = AudioServer.get_bus_volume_db(index)
-			_speech_tween.tween_method(_set_bus_db.bind(index),
-				AudioServer.get_bus_volume_db(index), float(_ducked_buses[bus_name]) - 5.0, 0.22)
-		else:
-			if _ducked_buses.has(bus_name):
-				_speech_tween.tween_method(_set_bus_db.bind(index),
-					AudioServer.get_bus_volume_db(index), float(_ducked_buses[bus_name]), 0.3)
-				_ducked_buses.erase(bus_name)
+			targets.append({"index": index, "volume_db": float(_ducked_buses[bus_name]) - 5.0})
+		elif _ducked_buses.has(bus_name):
+			targets.append({"index": index, "volume_db": float(_ducked_buses[bus_name])})
+			_ducked_buses.erase(bus_name)
+	if targets.is_empty():
+		return
+	if _speech_tween != null and _speech_tween.is_running():
+		_speech_tween.kill()
+	_speech_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	for target in targets:
+		var index := int(target["index"])
+		_speech_tween.tween_method(_set_bus_db.bind(index),
+			AudioServer.get_bus_volume_db(index), float(target["volume_db"]),
+			0.22 if active else 0.3)
 
 func _set_bus_db(value: float, index: int) -> void:
 	if index >= 0:

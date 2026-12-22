@@ -424,6 +424,13 @@ func _save_state() -> bool:
 	if FileAccess.file_exists(absolute): DirAccess.remove_absolute(absolute)
 	return DirAccess.rename_absolute(temporary, absolute) == OK
 
+func _is_nonnegative_integer(value: Variant) -> bool:
+	if typeof(value) not in [TYPE_INT, TYPE_FLOAT]:
+		return false
+	var number := float(value)
+	return is_finite(number) and number >= 0.0 and is_equal_approx(number, roundf(number))
+
+
 func load_state() -> bool:
 	_save_data = _default_save()
 	if FileAccess.file_exists(_save_path):

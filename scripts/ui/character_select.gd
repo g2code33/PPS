@@ -561,7 +561,12 @@ func _style_encounter_popup() -> void:
 	popup.add_theme_font_size_override("font_size", 13)
 
 
-func _on_sandbox_toggled(_enabled: bool) -> void:
+func _on_sandbox_toggled(enabled: bool) -> void:
+	# The signal normally carries the already-updated state. Keeping the argument
+	# authoritative also makes programmatic callers (and accessibility actions)
+	# update the same control state before rebuilding the locked case list.
+	if _sandbox_button != null and _sandbox_button.button_pressed != enabled:
+		_sandbox_button.set_pressed_no_signal(enabled)
 	_select_matching_scenario()
 	_refresh_selection_ui()
 
