@@ -23,6 +23,9 @@ var _ambience_percent: float = 45.0
 @onready var _kit: Node = $AudioKit
 @onready var _master: HSlider = $SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow/MasterSlider
 @onready var _sfx: HSlider = $SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow/SfxSlider
+@onready var _music: HSlider = $SafeArea/Column/Scroll/Body/AudioCard/VBox/MusicRow/MusicSlider
+@onready var _ambience: HSlider = $SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow/AmbienceSlider
+@onready var _voice_mode: OptionButton = $SafeArea/Column/Scroll/Body/AudioCard/VBox/VoiceModeRow/VoiceModeOption
 @onready var _master_value: Label = get_node(AUDIO_CARD + "/MasterRow/MasterValue")
 @onready var _sfx_value: Label = $SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow/SfxValue
 @onready var _mute: CheckButton = $SafeArea/Column/Scroll/Body/AudioCard/VBox/MuteRow/Mute
@@ -67,11 +70,21 @@ func _ready() -> void:
 	# sound), so there is no slider for it. The value is still carried through so a
 	# saved mix is not silently rewritten.
 	_ambience_percent = float(legacy_audio.get("ambience_percent", 45.0))
-	_sfx.value = clampf(float(saved_settings.get("sfx_volume", 0.80)) * 100.0, 0.0, 100.0)
+	_ambience.value = _ambience_percent
+	_music.value = float(legacy_audio.get("music_percent", 70.0))
+	var persisted_sfx := float(saved_settings.get("sfx_volume",
+		float(legacy_audio.get("sfx_percent", 80.0)) / 100.0))
+	_sfx.value = clampf(persisted_sfx * 100.0, 0.0, 100.0)
 	_mute.button_pressed = bool(legacy_audio.get("muted", false))
+	_voice_mode.add_item("Warm voice cadence")
+	_voice_mode.add_item("System TTS")
+	_voice_mode.add_item("Off (text only)")
+	var speech := get_node_or_null("/root/Speech")
+	var selected_mode := str(speech.call("voice_mode")) if speech != null else "cadence"
+	_voice_mode.select(["cadence", "tts", "off"].find(selected_mode))
 	_refresh_labels()
 	_kit.call("set_volumes", _master.value, _ambience_percent, _sfx.value,
-		_mute.button_pressed)
+		_mute.button_pressed, _music.value)
 	for option in ["100%", "125%", "150%"]:
 		_scale.add_item(option)
 	var current := UiSettings.ui_scale()
@@ -124,21 +137,23 @@ func _unhandled_input(event: InputEvent) -> void:
 func _refresh_labels() -> void:
 	_master_value.text = str(int(_master.value))
 	_sfx_value.text = str(int(_sfx.value))
+	get_node(AUDIO_CARD + "/MusicRow/MusicValue").text = str(int(_music.value))
+	get_node(AUDIO_CARD + "/AmbienceRow/AmbienceValue").text = str(int(_ambience.value))
 
 
 func _apply_audio() -> void:
 	if _loading:
 		return
 	_refresh_labels()
+	_ambience_percent = _ambience.value
 	_kit.call("set_volumes", _master.value, _ambience_percent, _sfx.value,
-		_mute.button_pressed)
+		_mute.button_pressed, _music.value)
 	var save_manager := _save_manager()
 	if save_manager != null:
 		save_manager.call("update_settings", {
 			"master_volume": _master.value / 100.0,
 			"sfx_volume": _sfx.value / 100.0,
 		})
-
 
 func _on_master_changed(_v: float) -> void:
 	_apply_audio()
@@ -149,6 +164,19 @@ func _on_sfx_changed(_v: float) -> void:
 	if not _loading:
 		_kit.call("play", "ui_click")
 
+
+func _on_voice_mode_selected(index: int) -> void:
+	if _loading:
+		return
+	var speech := get_node_or_null("/root/Speech")
+	if speech != null:
+		speech.call("set_voice_mode", ["cadence", "tts", "off"][clampi(index, 0, 2)])
+
+func _on_music_changed(_value: float) -> void:
+	_apply_audio()
+
+func _on_ambience_changed(_value: float) -> void:
+	_apply_audio()
 
 func _on_mute_toggled(_pressed: bool) -> void:
 	_apply_audio()

@@ -14,7 +14,27 @@ extends Node
 ##
 ## Speech follows the game's Master bus. Local AudioStreamPlayers use that bus
 ## directly, while OS speech bypasses Godot's buses and is therefore gated by the
-## same bus reading. Music and Ambience are not ducked or otherwise modified.
+## same bus reading. AudioManager listens for activity and ducks Music/Ambience.
+
+signal speaking_changed(active: bool)
+signal speech_started(speaker: String, identity: String)
+signal speech_finished(speaker: String, identity: String)
+
+const CONFIG_PATH := "user://pps_ui_settings.cfg"
+const CADENCE_BUS := "Voice"
+const CADENCE_BASE_INTERVAL := 0.105
+const PUNCTUATION_PAUSE := 0.20
+const SENTENCE_PAUSE := 0.34
+const TTS_RATE := 0.95
+const TTS_VOLUME := 80
+const VOICE_PATHS := [
+	"res://assets/audio/original/voice_cadence_01.wav",
+	"res://assets/audio/original/voice_cadence_02.wav",
+	"res://assets/audio/original/voice_cadence_03.wav",
+	"res://assets/audio/original/voice_cadence_04.wav",
+	"res://assets/audio/original/voice_cadence_05.wav",
+	"res://assets/audio/original/voice_cadence_06.wav",
+]
 
 const SPEAKER_PHARMACIST := "pharmacist"
 const SPEAKER_PATIENT := "patient"
@@ -51,12 +71,26 @@ var _active_backend := ""
 var _active_speaker := ""
 var _active_text := ""
 var _clip_player: AudioStreamPlayer = null
+var _voice_mode := "cadence"
+var _cadence_player: AudioStreamPlayer
+var _cadence_streams: Array[AudioStream] = []
+var _active_identity := ""
+var _active_gender := ""
 
 
 func _ready() -> void:
 	# Speech must survive a pause: the consultation card is opened while the world
 	# is paused, and a paused node would never pump its own queue.
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_voice_mode = _load_voice_mode()
+	_cadence_player = AudioStreamPlayer.new()
+	_cadence_player.bus = CADENCE_BUS if AudioServer.get_bus_index(CADENCE_BUS) >= 0 else "SFX_UI"
+	add_child(_cadence_player)
+	for path in VOICE_PATHS:
+		var stream: AudioStream = null
+		if ResourceLoader.exists(path):
+			stream = load(path) as AudioStream
+		_cadence_streams.append(stream)
 	# Headless has no audio device and no synthesiser. Keeping it silent also
 	# avoids engine errors in CI; native and Web builds use the paths below.
 	if DisplayServer.get_name() == "headless":
@@ -67,6 +101,32 @@ func _ready() -> void:
 		DisplayServer.tts_set_utterance_callback(
 			DisplayServer.TTS_UTTERANCE_CANCELED, _on_utterance_ended)
 
+
+func voice_mode() -> String:
+	return _voice_mode
+
+func set_voice_mode(mode: String) -> bool:
+	var normalized := mode.to_lower()
+	if normalized not in ["cadence", "tts", "off"]:
+		return false
+	if normalized != _voice_mode and _busy:
+		stop()
+	_voice_mode = normalized
+	var cfg := ConfigFile.new()
+	cfg.load(CONFIG_PATH)
+	cfg.set_value("meta", "schema_version", 1)
+	cfg.set_value("audio", "voice_mode", normalized)
+	if cfg.save(CONFIG_PATH) != OK:
+		push_warning("Speech: unable to save dialogue voice mode")
+	return true
+
+func _load_voice_mode() -> String:
+	var cfg := ConfigFile.new()
+	if cfg.load(CONFIG_PATH) == OK:
+		var saved := str(cfg.get_value("audio", "voice_mode", "cadence"))
+		if saved in ["cadence", "tts", "off"]:
+			return saved
+	return "cadence"
 
 func _process(_delta: float) -> void:
 	# A player on Master follows volume changes automatically. Stop the queue as
@@ -83,9 +143,10 @@ func _process(_delta: float) -> void:
 ## being said is dropped. The pharmacist's question passes `true` (a student who
 ## takes a different question is not still waiting for the old answer), the
 ## patient's reply passes `false` (it must follow the question it belongs to).
-func speak(speaker: String, text: String, interrupt: bool = false) -> void:
+func speak(speaker: String, text: String, interrupt: bool = false,
+		identity: String = "", gender: String = "") -> void:
 	var line := _clean(text)
-	if line == "":
+	if line == "" or _voice_mode == "off":
 		return
 	if _volume() <= 0:
 		# Muted or Master at zero: speech is part of the game's sound.
@@ -94,21 +155,23 @@ func speak(speaker: String, text: String, interrupt: bool = false) -> void:
 	if interrupt:
 		_queue.clear()
 		_cancel_playback()
-	if not _available():
+	if _voice_mode == "tts" and not _available() and DisplayServer.get_name() != "headless":
 		_warn_unavailable()
 		return
-	_queue.append({"speaker": speaker, "text": line})
+	_queue.append({"speaker": speaker, "text": line,
+		"identity": identity if identity != "" else speaker, "gender": gender})
 	_pump()
 
 
 ## The pharmacist asks. Starts a new exchange, so a queued old answer goes.
 func pharmacist_says(text: String, interrupt: bool = true) -> void:
-	speak(SPEAKER_PHARMACIST, text, interrupt)
+	speak(SPEAKER_PHARMACIST, text, interrupt, "pharmacist")
 
 
 ## The patient answers, after whatever the pharmacist just asked.
-func patient_says(text: String, interrupt: bool = false) -> void:
-	speak(SPEAKER_PATIENT, text, interrupt)
+func patient_says(text: String, interrupt: bool = false, identity: String = "patient",
+		gender: String = "") -> void:
+	speak(SPEAKER_PATIENT, text, interrupt, identity, gender)
 
 
 ## Drop the queue and stop talking. Called when the card closes, when the scene
@@ -132,6 +195,10 @@ func queued_lines() -> int:
 
 ## True when either local dialogue audio or the platform synthesiser is available.
 func has_voices() -> bool:
+	if _voice_mode == "off":
+		return false
+	if _voice_mode == "cadence":
+		return not _cadence_streams.is_empty()
 	return _available()
 
 
@@ -142,6 +209,17 @@ func voice_for(speaker: String) -> String:
 		return ""
 	var index := 0 if speaker == SPEAKER_PHARMACIST else 1
 	return str(_voices[clampi(index, 0, _voices.size() - 1)].get("id", ""))
+
+
+## Remove stage directions and markdown before handing text to OS voices.
+func sanitize_tts_text(text: String) -> String:
+	var line := text
+	for pattern in ["\\[[^\\]]*\\]", "\\([^\\)]*\\)"]:
+		var regex := RegEx.new()
+		if regex.compile(pattern) == OK:
+			line = regex.sub(line, " ", true)
+	line = line.replace("*", " ").replace("#", " ").replace("_", " ")
+	return _clean(line)
 
 
 ## Diagnostics for the console and browser smoke tests. These describe the line
@@ -168,40 +246,98 @@ func _pump() -> void:
 		return
 	var item: Dictionary = _queue.pop_front()
 	var speaker := str(item.get("speaker", SPEAKER_PATIENT))
+	var identity := str(item.get("identity", speaker))
+	var gender := str(item.get("gender", ""))
 	var line := str(item.get("text", ""))
 	_busy = true
 	_watchdog_rearms = 0
 	_current_id = _next_id
 	_next_id += 1
 	_active_speaker = speaker
+	_active_identity = identity
+	_active_gender = gender
 	_active_text = line
 	_active_backend = ""
-
-	# Exact scenario lines are the reliable Web path. If an imported clip is
-	# missing, try the platform synthesiser before declaring this line silent.
+	speaking_changed.emit(true)
+	speech_started.emit(speaker, identity)
+	if DisplayServer.get_name() == "headless":
+		_complete_line(_current_id)
+		return
+	if _voice_mode == "cadence":
+		_active_backend = "cadence"
+		_run_cadence(line, speaker, identity, gender, _current_id)
+		return
+	# Prefer reviewed line-specific clips in TTS mode, then the optional OS voice.
 	var clip_path := _clip_for(speaker, line)
 	if clip_path != "" and _play_clip(clip_path):
 		_arm_watchdog(line, true)
 		return
 	if _tts_available():
 		_active_backend = "tts"
-		print("Speech: %s says \"%s\" (voice %s, volume %d)" % [speaker, line,
-			voice_for(speaker), _volume()])
-		DisplayServer.tts_speak(line, voice_for(speaker), _volume(),
-			float(PITCH.get(speaker, 1.0)), float(RATE.get(speaker, 1.0)),
-			_current_id, true)
-		_arm_watchdog(line, false)
+		DisplayServer.tts_stop()
+		var clean_line := sanitize_tts_text(line)
+		DisplayServer.tts_speak(clean_line, voice_for(speaker), mini(TTS_VOLUME, _volume()),
+			_tts_pitch(speaker, identity, gender), TTS_RATE, _current_id, true)
+		_arm_watchdog(clean_line, false)
 		return
+	_queue.clear()
+	_complete_line(_current_id)
+	_warn_unavailable()
 
-	# Never let an unplayable question release its answer out of order. Keep the
-	# transcript intact, drop this exchange, and make the failure visible once.
+func _run_cadence(line: String, speaker: String, identity: String, gender: String, token: int) -> void:
+	var syllable := 0
+	for word in line.split(" ", false):
+		if token != _current_id or not _busy:
+			return
+		if not _cadence_streams.is_empty():
+			var pick := posmod(_stable_hash(identity) + syllable, _cadence_streams.size())
+			if _cadence_streams[pick] != null:
+				_cadence_player.stream = _cadence_streams[pick]
+				_cadence_player.pitch_scale = _speaker_pitch(speaker, identity, gender)
+				_cadence_player.volume_db = -13.0
+				_cadence_player.play()
+		syllable += 1
+		var pause := 0.105
+		if word.ends_with(",") or word.ends_with(";") or word.ends_with(":"):
+			pause += 0.20
+		elif word.ends_with(".") or word.ends_with("?") or word.ends_with("!"):
+			pause += 0.34
+		await get_tree().create_timer(pause, true).timeout
+	_complete_line(token)
+
+func _complete_line(token: int) -> void:
+	if token != _current_id or not _busy:
+		return
+	var speaker := _active_speaker
+	var identity := _active_identity
 	_busy = false
 	_current_id = 0
 	_active_backend = ""
 	_active_speaker = ""
+	_active_identity = ""
+	_active_gender = ""
 	_active_text = ""
-	_queue.clear()
-	_warn_unavailable()
+	speaking_changed.emit(false)
+	speech_finished.emit(speaker, identity)
+	_pump()
+
+func _speaker_pitch(speaker: String, identity: String, gender: String) -> float:
+	if speaker == SPEAKER_PHARMACIST:
+		return 0.92
+	var offset := 0.04 if gender.to_lower() in ["female", "f", "woman"] else (-0.025 if gender.to_lower() in ["male", "m", "man"] else 0.0)
+	return clampf(0.88 + float(_stable_hash(identity) % 3000) / 10000.0 + offset, 0.88, 1.18)
+
+func _tts_pitch(speaker: String, identity: String, gender: String) -> float:
+	if speaker == SPEAKER_PHARMACIST:
+		return 0.94
+	var offset := 0.025 if gender.to_lower() in ["female", "f", "woman"] else (-0.015 if gender.to_lower() in ["male", "m", "man"] else 0.0)
+	return clampf(0.90 + float(_stable_hash(identity) % 2200) / 10000.0 + offset, 0.90, 1.12)
+
+func _stable_hash(value: String) -> int:
+	var result := 7
+	for code in value.to_lower().to_utf32_buffer():
+		result = int((result * 31 + code) % 2147483647)
+	return result
 
 
 func _play_clip(path: String) -> bool:
@@ -210,9 +346,9 @@ func _play_clip(path: String) -> bool:
 		return false
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
-	# Master is the single mixer source of truth. Do not add another SFX/Music
-	# volume multiplier to speech.
-	player.bus = "Master"
+	# Local dialogue shares the dedicated Voice bus; TTS still reads Master because
+	# the OS backend bypasses Godot's mixer.
+	player.bus = "Voice" if AudioServer.get_bus_index("Voice") >= 0 else "Master"
 	player.volume_db = 0.0
 	add_child(player)
 	_clip_player = player
@@ -233,12 +369,7 @@ func _on_clip_finished(token: int) -> void:
 	if _clip_player != null and is_instance_valid(_clip_player):
 		_clip_player.queue_free()
 	_clip_player = null
-	_busy = false
-	_current_id = 0
-	_active_backend = ""
-	_active_speaker = ""
-	_active_text = ""
-	_pump()
+	_complete_line(token)
 
 
 ## A backend that never reports completion must not wedge the queue: the queue is
@@ -267,11 +398,6 @@ func _arm_watchdog(line: String, clip: bool) -> void:
 		# The backend stalled or was cancelled without a useful callback. Stop it
 		# before advancing so two speakers cannot overlap.
 		_cancel_playback()
-		_busy = false
-		_current_id = 0
-		_active_backend = ""
-		_active_speaker = ""
-		_active_text = ""
 		_pump())
 
 
@@ -280,25 +406,30 @@ func _on_utterance_ended(utterance_id: int) -> void:
 	# has its own finished callback and must not be advanced by a stale TTS event.
 	if utterance_id != _current_id or not _busy or _active_backend != "tts":
 		return
-	_busy = false
-	_current_id = 0
-	_active_backend = ""
-	_active_speaker = ""
-	_active_text = ""
-	_pump()
+	_complete_line(utterance_id)
 
 
 func _cancel_playback() -> void:
+	var was_busy := _busy
+	var speaker := _active_speaker
+	var identity := _active_identity
 	_busy = false
 	_current_id = 0
 	_active_backend = ""
 	_active_speaker = ""
+	_active_identity = ""
+	_active_gender = ""
 	_active_text = ""
+	if was_busy:
+		speaking_changed.emit(false)
+		speech_finished.emit(speaker, identity)
 	var player := _clip_player
 	_clip_player = null
 	if player != null and is_instance_valid(player):
 		player.stop()
 		player.queue_free()
+	if _cadence_player != null:
+		_cadence_player.stop()
 	if DisplayServer.get_name() != "headless" \
 			and DisplayServer.has_method("tts_stop"):
 		DisplayServer.tts_stop()
@@ -307,6 +438,10 @@ func _cancel_playback() -> void:
 # --- backends and voices ----------------------------------------------------
 
 func _available() -> bool:
+	if _voice_mode == "off":
+		return false
+	if _voice_mode == "cadence":
+		return not _cadence_streams.is_empty()
 	if DisplayServer.get_name() == "headless":
 		return false
 	# The manifest is compiled into the script, so its presence does not depend on

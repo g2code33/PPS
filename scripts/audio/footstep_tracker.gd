@@ -32,4 +32,5 @@ func _physics_process(delta: float) -> void:
 	_accumulated_m += speed * delta
 	if _accumulated_m >= step_distance_m:
 		_accumulated_m = 0.0
-		_kit.call("play_footstep")
+		if _kit.has_method("play_footstep"):
+			_kit.call("play_footstep", _body.global_position)

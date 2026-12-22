@@ -345,6 +345,10 @@ func perform(payload: Dictionary) -> String:
 	var message := _dispatch(step, payload)
 	_problem_line.text = message
 	_refresh()
+	# Refusals are taught with the reason text; the audio is a system-response
+	# cue only. Dedicated step cues (stamp/scan/bag) already sound on success.
+	if message != "":
+		_play_ui("ui_error")
 	step_requested.emit(step, payload)
 	return message
 
@@ -401,6 +405,14 @@ func _suggest_label(medicine: Dictionary, ctx: Dictionary) -> Dictionary:
 	}
 
 
+## One-line passthrough to the project's audio router (PR #17). Optional: a
+## missing router is a warning-free no-op, never an error.
+func _play_ui(event_id: String) -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_ui", event_id)
+
+
 func _on_advance() -> void:
 	# Advance only performs steps that need no input. Anything else must come
 	# through `perform`, so a student cannot clear DS-12 with an empty click.
@@ -408,12 +420,24 @@ func _on_advance() -> void:
 	if (req["fields"] as Array).size() > 0:
 		_problem_line.text = ("%s needs %s before it can run: %s" % [
 			str(req["step"]), ", ".join(req["fields"]), str(req["why"])])
+		_play_ui("ui_error")
 		return
 	perform({})
 
 
-func _on_step_completed(_step_id: String, _next_step: String) -> void:
+func _on_step_completed(step_id: String, _next_step: String) -> void:
 	_refresh()
+	# Clinical workflow events are the source of truth here: no phantom scanner
+	# mesh or unapproved clinical dialogue is introduced for audio purposes.
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio == null:
+		return
+	if step_id == "DS-08" and str(_workflow.get("decision")) == "proceed":
+		audio.call("play_ui", "prescription_stamp")
+	elif step_id == "DS-09":
+		audio.call("play_ui", "barcode_scan")
+	elif step_id == "DS-14":
+		audio.call("play_ui", "dispense_bag")
 
 
 func _on_problem_raised(kind: String, detail: String) -> void:

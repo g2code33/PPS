@@ -30,6 +30,12 @@ func _ready() -> void:
 	var scene := load("res://scenes/gameplay/pharmacy_play.tscn") as PackedScene
 	var world := scene.instantiate() as Node
 	_world = world as Node3D
+	# This harness covers the legacy patient-console route. The production scene
+	# now defaults to station walk-up, so disable that path before _ready() while
+	# leaving the shipped scene and its default untouched.
+	var station := world.get_node_or_null("PrescriptionStation")
+	if station != null:
+		station.set("patient_walkup_enabled", false)
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -554,12 +560,16 @@ func _test_patient_interaction_route() -> void:
 		"sensor still addresses the patient while looking away")
 	await _stand_facing("behind counter", adapter)
 	var result: Dictionary = _system.call("activate", "")
-	_check("patient route: arbitrated talk opens the addressed consultation",
-		bool(result.get("ok", false)) and console.visible
-		and console.get("_session") == session, str(result))
-	console.call("dismiss")
-	_check("patient route: dismissal returns to the room", not console.visible,
-		"consultation card remained visible")
+	var reception_state := str(_world.call("reception_state_name"))
+	_check("patient route: arbitrated talk starts the opening reception",
+		bool(result.get("ok", false)) and bool(_world.get("_greeting_started"))
+		and reception_state in ["DIALOGUE_ACTIVE", "PRESCRIPTION_HANDOVER",
+			"PRESCRIPTION_RECEIVED", "PRESCRIPTION_INSPECTION", "READY_FOR_NEXT_STEP"],
+		str(result) + " · " + reception_state)
+	var presentation := _world.get("_prescription_presentation") as CanvasLayer
+	_check("patient route: opening line uses the prescription presentation",
+		presentation != null and presentation.visible,
+		"opening patient presentation is not visible")
 	session.call("_begin_leaving")
 	_sensor.set("world_occlusion_mask", previous_occlusion_mask)
 
@@ -633,3 +643,4 @@ func _report() -> void:
 		print("  FAILED %s" % f)
 	print("Result: %s (%d failure(s))" % ["PASS" if _failures.is_empty() else "FAIL",
 		_failures.size()])
+	get_tree().quit(0 if _failures.is_empty() else 1)

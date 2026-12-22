@@ -9,8 +9,45 @@ extends Node3D
 
 const MedicineShelfPanelScript := preload("res://scripts/ui/medicine_shelf_panel.gd")
 const EncounterContextScript := preload("res://scripts/gameplay/encounter_context.gd")
+const PrescriptionPresentationScript := preload("res://scripts/ui/prescription_presentation.gd")
+const PrescriptionDocumentScene := preload("res://scenes/interaction/prescription_document.tscn")
+const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
+
+enum ReceptionState {
+	PATIENT_APPROACHING,
+	WAITING_FOR_PLAYER,
+	INTERACTION_STARTED,
+	DIALOGUE_ACTIVE,
+	PRESCRIPTION_HANDOVER,
+	PRESCRIPTION_RECEIVED,
+	PRESCRIPTION_INSPECTION,
+	READY_FOR_NEXT_STEP,
+}
+
+const RECEPTION_STATE_NAMES := {
+	ReceptionState.PATIENT_APPROACHING: "PATIENT_APPROACHING",
+	ReceptionState.WAITING_FOR_PLAYER: "WAITING_FOR_PLAYER",
+	ReceptionState.INTERACTION_STARTED: "INTERACTION_STARTED",
+	ReceptionState.DIALOGUE_ACTIVE: "DIALOGUE_ACTIVE",
+	ReceptionState.PRESCRIPTION_HANDOVER: "PRESCRIPTION_HANDOVER",
+	ReceptionState.PRESCRIPTION_RECEIVED: "PRESCRIPTION_RECEIVED",
+	ReceptionState.PRESCRIPTION_INSPECTION: "PRESCRIPTION_INSPECTION",
+	ReceptionState.READY_FOR_NEXT_STEP: "READY_FOR_NEXT_STEP",
+}
+
+const RECEPTION_TRANSITIONS := {
+	ReceptionState.PATIENT_APPROACHING: [ReceptionState.WAITING_FOR_PLAYER],
+	ReceptionState.WAITING_FOR_PLAYER: [ReceptionState.INTERACTION_STARTED],
+	ReceptionState.INTERACTION_STARTED: [ReceptionState.DIALOGUE_ACTIVE],
+	ReceptionState.DIALOGUE_ACTIVE: [ReceptionState.PRESCRIPTION_HANDOVER],
+	ReceptionState.PRESCRIPTION_HANDOVER: [ReceptionState.PRESCRIPTION_RECEIVED],
+	ReceptionState.PRESCRIPTION_RECEIVED: [ReceptionState.PRESCRIPTION_INSPECTION],
+	ReceptionState.PRESCRIPTION_INSPECTION: [ReceptionState.READY_FOR_NEXT_STEP],
+	ReceptionState.READY_FOR_NEXT_STEP: [ReceptionState.PRESCRIPTION_INSPECTION],
+}
 
 signal encounter_context_loaded(context: RefCounted)
+signal reception_state_changed(state_name: String)
 
 @export var default_spawn_id: String = "entrance"
 ## Set false to boot straight into a running scene with no spawn resolution, e.g.
@@ -19,11 +56,35 @@ signal encounter_context_loaded(context: RefCounted)
 
 var _shelf_panel: CanvasLayer
 var encounter_context: RefCounted
+var _career_progression = null
+var _career_sandbox_override := false
+var _career_submission_done := false
 var _input_router: Node = null
 var _interaction_system: Node = null
 var _patient_session: Node = null
 var _patient_ready := false
 var _station_walkup_enabled := false
+var _reception_state: ReceptionState = ReceptionState.PATIENT_APPROACHING
+var _encounter_title := "Community pharmacy practice"
+var _prescription_presentation: CanvasLayer
+var _prescription_document: Node3D
+var _prescription_attachment: BoneAttachment3D
+var _camera_rig: Node
+var _inspection_open := false
+var _inspection_closing := false
+var _handover_busy := false
+var _inspection_restore_move := true
+var _inspection_restore_look := true
+var _inspection_restore_gameplay := true
+var _inspection_restore_mouse := false
+var _inspection_original_scale := Vector3.ONE
+var _inspection_original_parent: Node
+var _inspection_original_transform := Transform3D.IDENTITY
+var _inspection_tween: Tween
+var _handover_tween: Tween
+var _greeting_started := false
+var _document_created := false
+var _inspection_dragging := false
 
 @onready var _player: Node3D = $Player
 @onready var _settings: CanvasLayer = $PlayerSettings
@@ -43,6 +104,10 @@ func _ready() -> void:
 	if audio_manager != null and audio_manager.has_method("start_pharmacy_ambience"):
 		audio_manager.call("start_pharmacy_ambience")
 	encounter_context = EncounterContextScript.load_selected()
+	_career_progression = CareerProgressionScript.new()
+	var encounter_config := ConfigFile.new()
+	if encounter_config.load("user://pps_encounter.cfg") == OK:
+		_career_sandbox_override = bool(encounter_config.get_value("encounter", "sandbox_override", false))
 	if encounter_context != null and encounter_context.is_valid():
 		set_meta("encounter_scenario_id", encounter_context.scenario_id)
 		set_meta("encounter_mode", encounter_context.mode)
@@ -66,8 +131,11 @@ func _ready() -> void:
 	# rather than reaching into another scene's internals by node path.
 	_input_router = _player.get_node_or_null("Body/InputRouter")
 	var rig: Node = _player.get_node_or_null("Body/CameraRig")
+	_camera_rig = rig
 	if _input_router != null:
 		_settings.call("bind", _input_router, rig)
+		if _settings.has_signal("closed"):
+			_settings.connect("closed", Callable(self, "_on_settings_closed"))
 		_pause.call("bind", _input_router)
 		_patients.call("bind_input_router", _input_router)
 	else:
@@ -81,16 +149,20 @@ func _ready() -> void:
 		_shelf_panel = MedicineShelfPanelScript.new()
 		add_child(_shelf_panel)
 		_shelf_panel.call("bind", _medicine_database, _inventory, interaction, _input_router)
-		interaction.action_completed.connect(_on_interaction_action_completed)
+		if interaction.has_signal("action_completed"):
+			interaction.action_completed.connect(_on_interaction_action_completed)
+		if _input_router.has_signal("zoom_requested"):
+			var zoom_callback := Callable(self, "_on_zoom_requested")
+			if not _input_router.is_connected("zoom_requested", zoom_callback):
+				_input_router.connect("zoom_requested", zoom_callback)
 
-	# Initial presentation is honest even when no scenario was selected: the room
-	# has a general history-taking objective and no fabricated queue progress.
-	var encounter_title := "Community pharmacy practice"
-	var objective := "Take the patient's history"
+	# Milestone 1A owns only the opening reception, independent of draft clinical
+	# case objectives. The physical encounter remains the primary interface.
+	_encounter_title = "Community pharmacy practice"
 	if encounter_context != null and encounter_context.is_valid():
-		encounter_title = encounter_context.title
-		objective = _objective_from_context(encounter_context)
-	_hud.call("set_encounter", 1, encounter_title, objective)
+		_encounter_title = encounter_context.title
+	_hud.call("set_encounter", 1, _encounter_title,
+		"Wait for the patient to approach the dispensing counter")
 	_hud.call("set_shift", 1, 0.0)
 
 	# HUD's Menu button opens the pause menu. One owner of that gesture: the HUD
@@ -112,8 +184,10 @@ func _ready() -> void:
 	# public speed and asks the room's audio kit to play the next step.
 	var body: Node3D = _player.get_node_or_null("Body")
 	if body != null and _footsteps != null and _room_audio != null:
-		_footsteps.call("bind", body, _room_audio)
+		_footsteps.call("bind", body, get_node_or_null("/root/AudioManager"))
 
+	_prescription_presentation = PrescriptionPresentationScript.new()
+	add_child(_prescription_presentation)
 	_wire_patient_ui()
 
 	if resolve_spawn_on_ready:
@@ -166,7 +240,57 @@ func _wire_patient_ui() -> void:
 	_refresh_patient_state()
 
 
+## Evaluator seam: call once the clinical assessment has completed. The live patient
+## dialogue flow currently produces no scored assessment, so this is never inferred.
+func submit_authoritative_assessment(assessment: Dictionary) -> Dictionary:
+	if _career_submission_done or _career_progression == null or encounter_context == null or not encounter_context.is_valid():
+		return {"ok": false, "reason": "no_assessment_context_or_already_submitted"}
+	if not assessment.has("score"):
+		return {"ok": false, "reason": "assessment_missing_score"}
+	var score_data: Variant = assessment.get("score", {})
+	var score := float(score_data.get("score", -1.0)) if typeof(score_data) == TYPE_DICTIONARY else float(score_data)
+	var competency: Dictionary = assessment.get("competency", assessment.get("competencies", {}))
+	var critical_failures: Array = assessment.get("critical_failures", [])
+	if typeof(score_data) == TYPE_DICTIONARY:
+		critical_failures = score_data.get("critical_failures", critical_failures)
+	var capped := bool(score_data.get("safety_capped", false)) if typeof(score_data) == TYPE_DICTIONARY else bool(assessment.get("safety_capped", false))
+	var has_safety_evidence: bool = assessment.has("safe") or assessment.has("critical_failures") or (typeof(score_data) == TYPE_DICTIONARY and (score_data.has("critical_failures") or score_data.has("safety_capped")))
+	var safe_result := bool(assessment.get("safe", critical_failures.is_empty() and not capped))
+	var normalized := {
+		"score": score,
+		"safe": has_safety_evidence and safe_result and critical_failures.is_empty() and not capped,
+		"critical_failure": not critical_failures.is_empty() or capped,
+		"competencies": competency,
+		"patient_safety": float(competency.get("patient_safety", score)) if competency.get("patient_safety", null) != null else score,
+		"attempt_id": "%d_%d" % [int(Time.get_unix_time_from_system()), randi()],
+	}
+	for key in ["dispensing_accuracy", "red_flag_present", "red_flag_caught"]:
+		if assessment.has(key): normalized[key] = assessment[key]
+	if not normalized.has("dispensing_accuracy") and competency.get("dispensing_accuracy", null) != null:
+		normalized["dispensing_accuracy"] = competency.dispensing_accuracy
+	var result: Dictionary = _career_progression.call("record_encounter", normalized,
+		str(encounter_context.mode), str(encounter_context.level),
+		str(encounter_context.scenario_id), _career_sandbox_override)
+	if not bool(result.get("ok", false)): return result
+	_career_submission_done = true
+	var results := get_node_or_null("ResultsScreen")
+	if results != null:
+		results.call("set_context", encounter_context.scenario_id, encounter_context.mode, encounter_context.level)
+		results.call("set_assessment", assessment)
+		results.call("set_progression_result", result, result.get("snapshot", {}))
+		results.call("open")
+	return result
+
 func _unhandled_input(event: InputEvent) -> void:
+	if _inspection_open:
+		if event.is_action_pressed("pause") or event.is_action_pressed("interact"):
+			_close_inspection()
+			get_viewport().set_input_as_handled()
+			return
+		_handle_inspection_input(event)
+		if event is InputEventMouseMotion or event is InputEventMouseButton:
+			get_viewport().set_input_as_handled()
+			return
 	# Escape is the menu key. It closes the settings overlay first, because that
 	# panel sits on top of the pause menu: one Escape per layer, never two menus.
 	if event.is_action_pressed("pause"):
@@ -215,18 +339,33 @@ func _on_patient_ready_to_serve(session: Node) -> void:
 		var callback := Callable(self, "_on_patient_phase_changed").bind(session)
 		if not session.is_connected("phase_changed", callback):
 			session.connect("phase_changed", callback)
+	if _reception_state == ReceptionState.PATIENT_APPROACHING:
+		_set_reception_state(ReceptionState.WAITING_FOR_PLAYER)
+		_hud.call("set_objective", "Speak with the patient and receive the prescription.")
+		_prescription_presentation.call("show_status",
+			"The patient is ready at the counter.", "E  Speak to patient", 3.0)
 	_refresh_patient_state()
 
 
-func _on_patient_arrived(_slot: String, _character_id: String) -> void:
+func _on_patient_arrived(view_name: String, _character_id: String) -> void:
 	_update_queue_hud()
+	var patient := get_node_or_null("Patients/" + view_name) as Node3D
+	var audio := get_node_or_null("/root/AudioManager")
+	# Staged queue members are silent; the visible first arrival gets a chime.
+	if patient != null and patient.visible and audio != null:
+		audio.call("play_world", "door_chime", patient.global_position)
 
 
 func _on_patient_phase_changed(phase: String, session: Node) -> void:
 	if session != _patient_session:
 		return
+	if phase == "ARRIVING" and _reception_state == ReceptionState.PATIENT_APPROACHING:
+		return
+	if phase == "CONSULTING" and _reception_state == ReceptionState.PATIENT_APPROACHING:
+		_on_patient_ready_to_serve(session)
 	if phase in ["CLOSING", "LEAVING", "DONE"]:
 		_patient_ready = false
+		_cancel_unfinished_handover()
 		if phase == "DONE":
 			_patient_session = null
 	_refresh_patient_state()
@@ -255,10 +394,23 @@ func _on_interaction_target_changed(target: Node3D) -> void:
 
 func _on_patient_interaction_requested(session: Node) -> void:
 	if session != _patient_session or not _current_patient_live() \
-			or _patients.visible or _modal_blocks_patient():
+			or _patients.visible or _modal_blocks_patient() \
+			or _reception_state != ReceptionState.WAITING_FOR_PLAYER \
+			or _greeting_started:
 		return
-	_patients.call("open", session)
-	_refresh_patient_state()
+	_greeting_started = true
+	_set_reception_state(ReceptionState.INTERACTION_STARTED)
+	var actor := _patient_actor()
+	var patient_probe := actor.get_node_or_null("PatientInteraction") as Node \
+		if actor != null else null
+	if patient_probe != null and patient_probe.has_method("set_active"):
+		patient_probe.call("set_active", false)
+	if actor != null and actor.has_method("begin_consultation"):
+		actor.call("begin_consultation", _player)
+	_hud.call("set_objective", "Listen to the patient and receive the presented prescription.")
+	if _camera_rig != null and _camera_rig.has_method("focus_presentation_on"):
+		_camera_rig.call("focus_presentation_on", actor, 0.25)
+	_run_opening_reception()
 
 
 func _on_patient_prompt_requested() -> void:
@@ -384,12 +536,19 @@ func _on_pause_settings_requested() -> void:
 		_settings.call("open")
 
 
+## Settings has its own Resume button, which closes the overlay without
+## involving Escape. Leaving the player with no layer and no cursor capture is
+## not acceptable, so both routes land on the pause menu.
+func _on_settings_closed() -> void:
+	if not _patients.visible:
+		_pause.call("open")
+
+
 func _route_escape() -> void:
 	if _settings.visible:
 		_settings.call("close")
-		# The overlay is opened from the pause menu, so Escape steps back to that
-		# menu instead of dropping straight into the game.
-		_pause.call("open")
+		# close() emits "closed", which reopens the pause menu; see
+		# _on_settings_closed.
 	elif _pause.has_method("is_open") and bool(_pause.call("is_open")):
 		_pause.call("close")
 	elif _patients.visible:
@@ -400,11 +559,303 @@ func _route_escape() -> void:
 
 func _on_interaction_action_completed(target: Node3D, action_id: String,
 		result: Dictionary) -> void:
-	if action_id != "browse" or not bool(result.get("ok", false)):
+	if not bool(result.get("ok", false)):
+		return
+	var audio := get_node_or_null("/root/AudioManager")
+	if str(target.get("interaction_id")) == "IX_DOOR_ENTRANCE" \
+			and action_id in ["open", "close"] and audio != null:
+		audio.call("play_world", "door_chime", target.global_position)
+	if action_id != "browse":
 		return
 	if not target.has_method("batch_for") or _shelf_panel == null:
 		return
 	_shelf_panel.call("open", target, result.get("items", []))
+
+
+func _set_reception_state(next: ReceptionState) -> bool:
+	if next == _reception_state:
+		return true
+	var allowed: Array = RECEPTION_TRANSITIONS.get(_reception_state, [])
+	if next not in allowed:
+		push_warning("PlaySession: refused reception transition %s -> %s" % [
+			RECEPTION_STATE_NAMES.get(_reception_state, "?"),
+			RECEPTION_STATE_NAMES.get(next, "?"),
+		])
+		return false
+	_reception_state = next
+	reception_state_changed.emit(str(RECEPTION_STATE_NAMES[next]))
+	return true
+
+
+func reception_state_name() -> String:
+	return str(RECEPTION_STATE_NAMES.get(_reception_state, "UNKNOWN"))
+
+
+func _patient_actor() -> Node3D:
+	if not is_instance_valid(_patient_session):
+		return null
+	return _patient_session.get("actor") as Node3D
+
+
+func _run_opening_reception() -> void:
+	_set_reception_state(ReceptionState.DIALOGUE_ACTIVE)
+	var line := "Good morning. Please, I would like to have this prescription dispensed."
+	_prescription_presentation.call("show_line", "PATIENT", line, "", 6.0)
+	var actor := _patient_actor()
+	if actor != null and actor.has_method("on_patient_speaking"):
+		actor.call("on_patient_speaking", line)
+	var speech := get_node_or_null("/root/Speech")
+	if speech != null and speech.has_method("patient_says"):
+		speech.call("patient_says", line, true)
+	var waited := 0.0
+	while waited < 8.0 and speech != null and speech.has_method("is_speaking") \
+			and bool(speech.call("is_speaking")):
+		await get_tree().create_timer(0.1).timeout
+		waited += 0.1
+	if not is_inside_tree() or _reception_state != ReceptionState.DIALOGUE_ACTIVE:
+		return
+	_spawn_prescription_for_patient()
+	if not is_instance_valid(_prescription_document):
+		_prescription_presentation.call("show_status",
+			"Prescription handover is unavailable.", "Please return to the encounter start.", 0.0)
+		return
+	_set_reception_state(ReceptionState.PRESCRIPTION_HANDOVER)
+	_prescription_document.call("set_handover_in_progress", true)
+	_prescription_presentation.call("show_status", "The patient is presenting a prescription.",
+		"Receive the document", 0.0)
+	var handover_animated: bool = await _play_patient_handover_sequence()
+	if not is_inside_tree() or _reception_state != ReceptionState.PRESCRIPTION_HANDOVER \
+			or _handover_busy:
+		return
+	if not handover_animated:
+		_prescription_presentation.call("show_status",
+			"Handover paused: the approved patient animation is unavailable.",
+			"The document remains with the patient; no floating-hand fallback was used.", 0.0)
+		return
+	_handover_busy = true
+	_transfer_document_to_player()
+
+
+func _spawn_prescription_for_patient() -> void:
+	if _document_created or not is_instance_valid(_patient_session):
+		return
+	var actor := _patient_actor()
+	if actor == null:
+		return
+	var view := actor.get_parent() as Node
+	var model := view.get("model") as Node3D if view != null else null
+	if model == null:
+		return
+	var skeletons := model.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		push_warning("PlaySession: patient model has no skeleton; refusing floating-hand fallback")
+		return
+	var skeleton := skeletons[0] as Skeleton3D
+	if skeleton.find_bone("RightHand") < 0:
+		push_warning("PlaySession: patient skeleton has no RightHand bone; refusing floating-hand fallback")
+		return
+	var attachment := BoneAttachment3D.new()
+	attachment.name = "PrescriptionRightHand"
+	attachment.bone_name = "RightHand"
+	skeleton.add_child(attachment)
+	_prescription_attachment = attachment
+	_prescription_document = PrescriptionDocumentScene.instantiate() as Node3D
+	if _prescription_document == null:
+		attachment.queue_free()
+		_prescription_attachment = null
+		return
+	_prescription_document.name = "OpeningPrescription"
+	attachment.add_child(_prescription_document)
+	_prescription_document.position = Vector3(0.015, 0.015, 0.025)
+	_prescription_document.rotation_degrees = Vector3(0.0, 0.0, 0.0)
+	_prescription_document.visible = true
+	_prescription_document.connect("inspect_requested", Callable(self, "_begin_inspection"))
+	_prescription_document.connect("accept_requested", Callable(self, "_on_accept_requested"))
+	_document_created = true
+
+
+func _play_patient_handover_sequence() -> bool:
+	var actor := _patient_actor()
+	if actor == null or not actor.has_method("play_reception_animation"):
+		return false
+	for clip in ["PPS_CHAR_ANIM_EXAMINE", "PPS_CHAR_ANIM_HAND_OVER"]:
+		if not is_instance_valid(_prescription_document):
+			return false
+		var started: bool = actor.call("play_reception_animation", clip)
+		if not started:
+			if clip.ends_with("HAND_OVER"):
+				push_warning("PlaySession: approved patient handover animation is unavailable")
+				return false
+			continue
+		var length := float(actor.call("reception_animation_length", clip)) \
+			if actor.has_method("reception_animation_length") else 0.0
+		await get_tree().create_timer(clampf(length * 0.75, 0.35, 1.3)).timeout
+	if actor.has_method("on_turn_end"):
+		actor.call("on_turn_end")
+	return true
+
+
+func _on_accept_requested(_document: Node3D) -> void:
+	if _reception_state != ReceptionState.PRESCRIPTION_HANDOVER or _handover_busy:
+		return
+	# The prop action only requests the sequence. It cannot start a second handover.
+	_prescription_presentation.call("show_status", "The patient is handing over the prescription.",
+		"Please wait", 0.0)
+
+
+func _transfer_document_to_player() -> void:
+	if not is_instance_valid(_prescription_document) or _interaction_system == null:
+		_handover_busy = false
+		return
+	var anchor := _interaction_system.get("carry_anchor") as Node3D
+	if anchor == null:
+		_handover_busy = false
+		push_warning("PlaySession: carry anchor unavailable; keeping document with patient")
+		return
+	if _prescription_attachment != null and is_instance_valid(_prescription_attachment):
+		_prescription_document.reparent(self, true)
+		_prescription_attachment.queue_free()
+		_prescription_attachment = null
+	_prescription_document.set_meta("carry_origin", self)
+	_handover_tween = create_tween()
+	_handover_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_handover_tween.tween_property(_prescription_document, "global_position",
+		anchor.global_position, 0.48)
+	_handover_tween.parallel().tween_property(_prescription_document, "global_rotation",
+		anchor.global_rotation, 0.48)
+	_handover_tween.finished.connect(func() -> void:
+		if not is_instance_valid(_prescription_document) or not is_instance_valid(anchor):
+			_handover_busy = false
+			return
+		_prescription_document.call("set_handover_in_progress", false)
+		_prescription_document.call("set_handover_ready", true)
+		var result: Dictionary = _interaction_system.call("pick_up_specific", _prescription_document)
+		_handover_busy = false
+		if not bool(result.get("ok", false)):
+			push_warning("PlaySession: physical prescription transfer failed: %s" % str(result.get("reason", "unknown")))
+			return
+		_set_reception_state(ReceptionState.PRESCRIPTION_RECEIVED)
+		_hud.call("set_objective", "Prescription received. Inspect the document.")
+		if _camera_rig != null and _camera_rig.has_method("release_presentation_focus"):
+			_camera_rig.call("release_presentation_focus")
+		_prescription_presentation.call("show_status", "Prescription received.",
+			"E  Inspect prescription", 0.0)
+	)
+
+
+func _begin_inspection(document: Node3D) -> void:
+	if _inspection_open or document != _prescription_document \
+			or _reception_state not in [ReceptionState.PRESCRIPTION_RECEIVED,
+			ReceptionState.READY_FOR_NEXT_STEP]:
+		return
+	var camera: Camera3D = _camera_rig.call("camera") if _camera_rig != null \
+			and _camera_rig.has_method("camera") else null
+	if camera == null or not _set_reception_state(ReceptionState.PRESCRIPTION_INSPECTION):
+		return
+	if _input_router != null:
+		_inspection_restore_move = bool(_input_router.get("move_enabled"))
+		_inspection_restore_look = bool(_input_router.get("look_enabled"))
+		_inspection_restore_gameplay = bool(_input_router.get("gameplay_actions_enabled"))
+		_inspection_restore_mouse = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+		_input_router.set("move_enabled", false)
+		_input_router.set("look_enabled", false)
+		_input_router.call("set_gameplay_actions_enabled", false)
+		if _inspection_restore_mouse:
+			_input_router.call("release_mouse")
+	_inspection_original_parent = document.get_parent()
+	_inspection_original_transform = document.global_transform
+	_inspection_original_scale = document.scale
+	document.reparent(camera, false)
+	document.position = Vector3(0.0, 0.05, -0.82)
+	document.rotation = Vector3.ZERO
+	document.scale = _inspection_original_scale * 1.6
+	document.call("set_inspection_open", true)
+	_inspection_open = true
+	_prescription_presentation.call("show_inspection")
+
+
+func _close_inspection() -> void:
+	if not _inspection_open or _inspection_closing:
+		return
+	_inspection_closing = true
+	_inspection_dragging = false
+	if _inspection_tween != null and _inspection_tween.is_running():
+		_inspection_tween.kill()
+	if is_instance_valid(_prescription_document):
+		_prescription_document.call("set_inspection_open", false)
+		var anchor := _interaction_system.get("carry_anchor") as Node3D \
+			if is_instance_valid(_interaction_system) else null
+		if anchor != null:
+			_prescription_document.reparent(anchor, false)
+			_prescription_document.transform = Transform3D.IDENTITY
+			_prescription_document.scale = _inspection_original_scale
+		else:
+			_prescription_document.global_transform = _inspection_original_transform
+			if is_instance_valid(_inspection_original_parent):
+				_prescription_document.reparent(_inspection_original_parent, true)
+	_inspection_open = false
+	_restore_inspection_controls()
+	if _reception_state == ReceptionState.PRESCRIPTION_INSPECTION:
+		_set_reception_state(ReceptionState.READY_FOR_NEXT_STEP)
+		_hud.call("set_objective", "Prescription inspected — ready for assessment.")
+	_prescription_presentation.call("show_status", "Ready for prescription assessment.",
+		"Assessment content requires clinical approval and is not included in this milestone.", 6.0)
+	_inspection_closing = false
+
+
+func _restore_inspection_controls() -> void:
+	if _input_router == null or not is_instance_valid(_input_router):
+		return
+	_input_router.set("move_enabled", _inspection_restore_move)
+	_input_router.set("look_enabled", _inspection_restore_look)
+	_input_router.call("set_gameplay_actions_enabled", _inspection_restore_gameplay)
+	# The inspection borrowed the cursor; it hands it back. Restoring capture is
+	# keyed on what the capture actually was — not on the gameplay flag — so a
+	# player who had gameplay actions parked before inspecting still gets a
+	# captured mouse back instead of a live cursor and a dead look.
+	if _inspection_restore_mouse:
+		_input_router.call("capture_mouse")
+
+
+func _handle_inspection_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mouse_button := event as InputEventMouseButton
+		if mouse_button.button_index == MOUSE_BUTTON_LEFT:
+			_inspection_dragging = mouse_button.pressed
+		elif mouse_button.pressed and mouse_button.button_index in [MOUSE_BUTTON_WHEEL_UP,
+			MOUSE_BUTTON_WHEEL_DOWN]:
+			var factor := 1.08 if mouse_button.button_index == MOUSE_BUTTON_WHEEL_UP else 0.92
+			_prescription_document.scale *= factor
+			_prescription_document.scale = _prescription_document.scale.clamp(
+				_inspection_original_scale * 1.4, _inspection_original_scale * 3.2)
+	elif event is InputEventMouseMotion and _inspection_dragging \
+			and is_instance_valid(_prescription_document):
+		var motion := (event as InputEventMouseMotion).relative
+		_prescription_document.rotation_degrees.y -= motion.x * 0.35
+		_prescription_document.rotation_degrees.x += motion.y * 0.35
+
+
+func _cancel_unfinished_handover() -> void:
+	if _handover_tween != null and _handover_tween.is_running():
+		_handover_tween.kill()
+	_handover_busy = false
+	if _inspection_open:
+		_close_inspection()
+	if _reception_state == ReceptionState.PRESCRIPTION_HANDOVER:
+		if is_instance_valid(_prescription_document):
+			_prescription_document.queue_free()
+		_prescription_document = null
+		_document_created = false
+		if is_instance_valid(_prescription_attachment):
+			_prescription_attachment.queue_free()
+		_prescription_attachment = null
+		if _camera_rig != null and _camera_rig.has_method("release_presentation_focus"):
+			_camera_rig.call("release_presentation_focus")
+
+
+func _on_zoom_requested(delta: float) -> void:
+	if _inspection_open and is_instance_valid(_prescription_document):
+		_prescription_document.scale *= 1.0 + clampf(delta, -0.2, 0.2)
 
 
 ## Change perspective from UI or a test. Delegates to the rig, which owns it.

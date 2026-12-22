@@ -713,7 +713,9 @@ func open(session: Node) -> void:
 	# spoken as the card arrives.
 	var speech := _speech()
 	if speech != null:
-		speech.call("patient_says", opening, true)
+		var patient_identity := str(patient.get("patient_id", patient.get("display_name", "patient")))
+		var gender := str(patient.get("gender", patient.get("sex", "")))
+		speech.call("patient_says", opening, true, patient_identity, gender)
 	_clear_transcript()
 	_rebuild_questions()
 	_free_edit.text = ""
@@ -903,7 +905,18 @@ func ask(intent_id: String, free_text: String = "") -> void:
 	_append_student_line(intent_id, free_text)
 	var answer := str(turn.get("text", ""))
 	if voice != null:
-		voice.call("patient_says", answer, false)
+		var identity := "patient"
+		var engine: Node = null
+		if _session != null:
+			engine = _session.get("engine") as Node
+		if engine != null:
+			var scenario: Dictionary = engine.get("scenario") as Dictionary
+			var patient: Dictionary = scenario.get("patient", {})
+			identity = str(patient.get("patient_id", patient.get("display_name", "patient")))
+			var gender := str(patient.get("gender", patient.get("sex", "")))
+			voice.call("patient_says", answer, false, identity, gender)
+		else:
+			voice.call("patient_says", answer, false, identity)
 	_append_patient_line(answer, bool(turn.get("disclosed_new", false)))
 	_rebuild_questions()
 	_refresh_status()

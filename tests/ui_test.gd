@@ -70,7 +70,7 @@ func _run_tests() -> void:
 	await test_patient_console_is_a_bottom_panel()
 	await test_patient_console_current_patient()
 	test_the_third_person_camera_is_reachable_and_never_inside_the_body()
-	test_no_scene_plays_room_tone()
+	test_pharmacy_ambience_has_an_explicit_owner_and_control()
 	test_the_generated_theme_plays_until_a_supplied_one_lands()
 	test_the_supplied_soundtrack_is_present_and_in_order()
 	test_dialogue_is_spoken_in_two_voices_and_stops_with_the_card()
@@ -80,6 +80,7 @@ func _run_tests() -> void:
 	test_mouse_capture_follows_the_engine_state()
 	test_pause_menu_opens_without_router()
 	test_results_screen_renders_schema1_assessment()
+	await test_progression_scenario_gating_and_results_delta()
 	test_disclaimers_present()
 	await test_live_ui_scale_layout()
 	print("UI TESTS — %d checks, %d failed" % [_checks, _failures])
@@ -635,6 +636,9 @@ func test_character_selection_contract() -> void:
 func test_consolidated_setup_interaction() -> void:
 	var screen := (load("res://scenes/ui/character_select.tscn") as PackedScene).instantiate()
 	root.add_child(screen)
+	# The four loadout combinations include advanced cases, so exercise these
+	# synchronization checks through the intentional sandbox override.
+	screen.call("_on_sandbox_toggled", true)
 	var encounters := screen.get_node(
 		"SetupGrid/EncounterCard/Body/EncounterOption") as OptionButton
 	encounters.select(0)
@@ -681,7 +685,7 @@ func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
 				signal_name = "toggled"
 			elif node is OptionButton:
 				signal_name = "item_selected"
-			elif node is Range:
+			elif node is Slider or node is SpinBox:
 				signal_name = "value_changed"
 			elif node is BaseButton:
 				signal_name = "pressed"
@@ -1298,24 +1302,22 @@ func test_the_third_person_camera_is_reachable_and_never_inside_the_body() -> vo
 		"the room starts in third person, so V is the way back to first")
 
 
-func test_no_scene_plays_room_tone() -> void:
-	# Reported twice as "a bad background sound". A continuous bed under a quiet
-	# room is the sort of thing that sounds like a fault, so it is gone rather than
-	# turned down: no scene sets an ambience key, and AudioKit only starts one when
-	# a key is set.
-	for path in ["res://scenes/gameplay/pharmacy_play.tscn",
-			"res://scenes/environment/pharmacy_environment.tscn"]:
-		if not FileAccess.file_exists(path):
-			continue
-		var scene := FileAccess.get_file_as_string(path)
-		_check('ambience_key = "ambience' not in scene,
-			"%s starts no room tone" % path.get_file())
+func test_pharmacy_ambience_has_an_explicit_owner_and_control() -> void:
+	# Legacy AudioKit remains opt-in; the shift's generated room bed has one
+	# explicit start/stop owner and a user-facing ambience slider.
 	var kit := FileAccess.get_file_as_string("res://scripts/audio/audio_kit.gd")
 	_check('if ambience_key != "":' in kit,
-		"AudioKit only plays ambience when a scene asks for a key")
+		"legacy AudioKit only plays ambience when a scene asks for a key")
+	var session := FileAccess.get_file_as_string("res://scripts/gameplay/play_session.gd")
+	_check("start_pharmacy_ambience" in session and "stop_pharmacy_ambience" in session,
+		"pharmacy room tone follows the active play-session lifecycle")
+	var manager := FileAccess.get_file_as_string("res://scripts/audio/audio_manager.gd")
+	_check("func start_pharmacy_ambience()" in manager
+		and "func stop_pharmacy_ambience()" in manager,
+		"the generated pharmacy ambience has explicit lifecycle methods")
 	var settings := FileAccess.get_file_as_string("res://scenes/ui/settings_menu.tscn")
-	_check("AmbienceRow" not in settings,
-		"the settings screen has no slider for a bus nothing plays on")
+	_check("AmbienceRow" in settings and "AmbienceSlider" in settings,
+		"settings exposes the active ambience bus level")
 
 
 func test_the_supplied_soundtrack_is_present_and_in_order() -> void:
@@ -1559,6 +1561,35 @@ func test_results_screen_renders_schema1_assessment() -> void:
 		"results render missed criteria")
 	screen.free()
 
+
+func test_progression_scenario_gating_and_results_delta() -> void:
+	var selector := (load("res://scenes/ui/character_select.tscn") as PackedScene).instantiate()
+	root.add_child(selector)
+	await process_frame
+	var option: OptionButton = selector.get_node("SetupGrid/EncounterCard/Body/EncounterOption")
+	var saw_locked := false
+	for i in range(option.item_count):
+		if option.is_item_disabled(i) and "LOCKED" in option.get_item_text(i): saw_locked = true
+	_check(saw_locked, "character setup marks gated scenarios locked")
+	selector.call("_on_sandbox_toggled", true)
+	option = selector.get_node("SetupGrid/EncounterCard/Body/EncounterOption")
+	var sandbox_open := true
+	for i in range(option.item_count):
+		if option.is_item_disabled(i): sandbox_open = false
+	_check(sandbox_open, "sandbox override makes locked scenarios selectable")
+	selector.free()
+
+	var screen := (load("res://scenes/ui/results_screen.tscn") as PackedScene).instantiate()
+	root.add_child(screen)
+	screen.call("set_progression_result", {"ok":true,"xp_gained":18,"rank_promoted":"clinical_clerkship_student","new_unlocks":["intermediate_cases"],"competency_levels_gained":["Triage · level 2"]}, {"rank_id":"clinical_clerkship_student","clinical_xp":268,"safety_rating":91.0,"zero_harm_streak":5})
+	_check("+18 Clinical XP" in screen.get_node("Panel/Margin/Column/CareerSummary/CareerLine").text,
+		"results render clinical XP and safety summary")
+	_check("Promoted" in screen.get_node("Panel/Margin/Column/CareerSummary/CareerEvents").text,
+		"results render promotion and unlock deltas")
+	screen.call("set_progression_result", {"ok":true,"sandbox":true}, {"rank_id":"pharmacy_student"})
+	_check("SANDBOX" in screen.get_node("Panel/Margin/Column/CareerSummary/CareerLine").text,
+		"results safely render sandbox outcome")
+	screen.free()
 
 func test_disclaimers_present() -> void:
 	var help_text := FileAccess.get_file_as_string("res://scenes/ui/help.tscn").to_lower()

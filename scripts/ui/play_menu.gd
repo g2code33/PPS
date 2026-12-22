@@ -11,6 +11,8 @@ const PROGRESS_JSON := "user://progress.json"
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
+var _career = null
 
 @onready var _continue: Button = $Column/Continue
 @onready var _new_game: Button = $Column/NewGame
@@ -20,6 +22,11 @@ var _transitioning := false
 
 
 func _ready() -> void:
+	_career = CareerProgressionScript.new()
+	var profile: Dictionary = _career.call("snapshot")
+	var rank_label: Label = get_node_or_null("Column/CareerStatus")
+	if rank_label != null:
+		rank_label.text = "%s  ·  %d CLINICAL XP" % [str(profile.get("rank_id", "pharmacy_student")).replace("_", " ").to_upper(), int(profile.get("clinical_xp", 0))]
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
 	for child in $Column.get_children():

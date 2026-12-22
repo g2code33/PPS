@@ -31,6 +31,13 @@ signal state_changed(from_state: String, to_state: String)
 
 enum State { WAITING, APPROACHING, AT_COUNTER, LEAVING, GONE }
 
+const FOOTSTEP_STREAMS := [
+	preload("res://assets/audio/original/footstep_hard_01.wav"),
+	preload("res://assets/audio/original/footstep_hard_02.wav"),
+	preload("res://assets/audio/original/footstep_hard_03.wav"),
+	preload("res://assets/audio/original/footstep_hard_04.wav"),
+]
+
 ## Metres per second. Slower than the player on purpose: a patient hurrying reads
 ## as comedy, and a patient matching the player's speed reads as a chase.
 @export var walk_speed: float = 0.85
@@ -68,6 +75,9 @@ var _speech_pending: bool = false
 var _visual: Node3D = null
 var _visual_position_offset := Vector3.ZERO
 var _visual_yaw_offset := 0.0
+var _footstep_player: AudioStreamPlayer3D
+var _footstep_meter := 0.0
+var _footstep_index := 0
 
 
 func _ready() -> void:
@@ -78,10 +88,22 @@ func _ready() -> void:
 		push_warning("PatientActor '%s': no AnimationPlayer; the patient will slide" % name)
 	else:
 		_play(idle_clip, 0.0)
-	# Patients are on the Characters layer so the player can walk past them without
-	# the camera boom treating them as a wall, and without them blocking a route.
-	collision_layer = 8
-	collision_mask = 1
+		# Patients are on the Characters layer so the player can walk past them without
+		# the camera boom treating them as a wall, and without them blocking a route.
+		collision_layer = 8
+		collision_mask = 1
+		_create_footstep_player()
+
+
+func _create_footstep_player() -> void:
+	_footstep_player = AudioStreamPlayer3D.new()
+	_footstep_player.name = "PatientFootsteps"
+	_footstep_player.max_distance = 9.0
+	_footstep_player.unit_size = 3.0
+	_footstep_player.volume_db = -5.0
+	if AudioServer.get_bus_index("SFX") >= 0:
+		_footstep_player.bus = "SFX"
+	add_child(_footstep_player)
 
 
 func _find_anim(node: Node) -> AnimationPlayer:
@@ -133,6 +155,9 @@ func _step_travel(delta: float) -> void:
 	if distance <= arrive_radius:
 		var was := state
 		velocity = Vector3.ZERO
+		_footstep_meter = 0.0
+		if _footstep_player != null:
+			_footstep_player.stop()
 		_play(idle_clip, 0.2)
 		state = State.AT_COUNTER if was == State.APPROACHING else State.GONE
 		if state == State.GONE and get_parent() is Node3D:
@@ -147,7 +172,14 @@ func _step_travel(delta: float) -> void:
 		velocity.y -= gravity * delta
 	else:
 		velocity.y = 0.0
+	var before_move := global_position
 	move_and_slide()
+	var moved := global_position.distance_to(before_move)
+	if moved > 0.01:
+		_footstep_meter += moved
+		if _footstep_meter >= 0.72:
+			_play_next_footstep()
+			_footstep_meter = fmod(_footstep_meter, 0.72)
 
 	# Turn to face travel, not instantly: a body that snaps direction looks broken
 	# even at walking pace.
@@ -240,6 +272,31 @@ func on_turn_end() -> void:
 	if _speech_pending:
 		return
 	_play(listen_clip, 0.3)
+
+
+## Play only an exported patient animation while stopped at the counter. The
+## encounter owns timing; this actor still owns its AnimationPlayer.
+func play_reception_animation(clip: String) -> bool:
+	if state != State.AT_COUNTER or _anim == null or not _anim.has_animation(clip):
+		return false
+	_speech_generation += 1
+	_speech_pending = false
+	_play(clip, 0.25)
+	return true
+
+
+func reception_animation_length(clip: String) -> float:
+	if _anim == null or not _anim.has_animation(clip):
+		return 0.0
+	return _anim.get_animation(clip).length
+
+
+func _play_next_footstep() -> void:
+	if _footstep_player == null or _footstep_player.playing:
+		return
+	_footstep_player.stream = FOOTSTEP_STREAMS[_footstep_index % FOOTSTEP_STREAMS.size()]
+	_footstep_index += 1
+	_footstep_player.play()
 
 
 func is_at_counter() -> bool:
