@@ -45,6 +45,7 @@ func _run_tests() -> void:
 	test_opening_flow_has_cinematic_backdrop()
 	await test_stable_backdrop_and_reference_rows()
 	await test_splash_transition_guard_and_reduced_motion()
+	await test_splash_data_backed_menu_panels()
 	test_game_first_menu_copy_and_backdrop_asset()
 	await test_main_menu_dashboard_and_tab_controls()
 	await test_main_menu_learning_panel_responsive_layout()
@@ -203,29 +204,48 @@ func test_splash_transition_guard_and_reduced_motion() -> void:
 		"splash shows the official PPS game logo")
 	_check(not ("res://icon.svg" in splash_source),
 		"splash no longer references the retired placeholder icon")
-	var brand_panel := splash.get_node_or_null("BrandPanel") as Panel
-	var panel_style: StyleBoxFlat = null
-	if brand_panel != null:
-		panel_style = brand_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	var brand_panel := splash.get_node_or_null("BrandPanel")
+	_check(brand_panel == null,
+		"splash keeps the pharmacy artwork full-bleed without the old opaque brand box")
 	var rule := splash.get_node("Column/Rule") as ColorRect
 	var hint := splash.get_node_or_null("Column/Hint") as Label
-	_check(panel_style != null and is_equal_approx(panel_style.bg_color.a, 1.0)
-		and panel_style.shadow_size == 0,
-		"splash uses an opaque shadow-free brand panel without WebGPU banding")
 	_check(rule != null and rule.custom_minimum_size.x <= 180.0 and hint != null,
-		"splash uses a short gold rule and explicit entry guidance")
+		"splash keeps a compact gold divider and explicit input guidance")
+	var nav_names := ["Continue", "ScenarioSelect", "Formulary", "Career", "Controls", "Quit"]
+	var nav_copy_valid := true
+	for nav_name in nav_names:
+		var nav_button := splash.get_node_or_null("Column/" + nav_name) as Button
+		if nav_button == null:
+			nav_copy_valid = false
+			continue
+		if nav_button.get_node_or_null("Content/Copy/Title") == null \
+				or nav_button.get_node_or_null("Content/Copy/Subtitle") == null:
+			nav_copy_valid = false
+	_check(nav_copy_valid,
+		"splash exposes six title-and-micro-subtitle navigation actions")
+	_check(splash.get_node_or_null("CareerStatusPill") is PanelContainer
+		and splash.get_node_or_null("FeatureCards") is HBoxContainer,
+		"splash builds the career pill and bottom-right feature cards")
+	var left_vignette := FileAccess.get_file_as_string("res://scenes/ui/cinematic_backdrop.tscn")
+	_check("left_fade" in left_vignette and "smoothstep" in left_vignette,
+		"splash backdrop keeps the lightweight left gradient vignette")
 	var project_source := FileAccess.get_file_as_string("res://project.godot")
 	_check("res://assets/ui/PPS_OFFICIAL_LOGO_SECONDARY.png" in project_source,
 		"project icon is the official PPS game logo")
 	var continue_button := splash.get_node("Column/Continue") as Button
+	_check(continue_button.text == "ENTER SHIFT",
+		"splash labels the primary action ENTER SHIFT")
+	var splash_script_source := FileAccess.get_file_as_string("res://scripts/ui/splash.gd")
+	_check("res://scenes/gameplay/pharmacy_play.tscn" in splash_script_source,
+		"ENTER SHIFT targets the production pharmacy gameplay scene")
 	_check(root.gui_get_focus_owner() == continue_button,
-		"splash focuses Continue after entering the scene tree")
+		"splash auto-focuses ENTER SHIFT after entering the scene tree")
 	_check(bool(splash.call("_try_start_transition")),
 		"splash accepts its first transition request")
 	_check(not bool(splash.call("_try_start_transition")),
 		"splash rejects repeated transition requests")
 	_check((splash.get_node("Column/Continue") as Button).disabled,
-		"splash disables Continue while transitioning")
+		"splash disables ENTER SHIFT while transitioning")
 	splash.free()
 
 	UiSettings.set_reduced_motion(true)
@@ -238,6 +258,52 @@ func test_splash_transition_guard_and_reduced_motion() -> void:
 		"reduced motion keeps the splash entrance static and readable")
 	reduced.free()
 	UiSettings.set_reduced_motion(previous_motion)
+
+
+func test_splash_data_backed_menu_panels() -> void:
+	var splash := (load(SPLASH_SCENE) as PackedScene).instantiate()
+	root.add_child(splash)
+	await process_frame
+	var scenarios: Array = splash.get("_scenario_records")
+	var drugs: Array = splash.get("_formulary_drugs")
+	_check(scenarios.size() == 6,
+		"splash scenario selector reads the six repository learning records")
+	_check(not drugs.is_empty(),
+		"splash formulary feature count is sourced from the formulary database")
+
+	splash.call("_open_scenario_selector")
+	await process_frame
+	var scenario_buttons: Dictionary = splash.get("_scenario_buttons")
+	_check(scenario_buttons.size() == scenarios.size(),
+		"scenario overlay builds one selectable card per data record")
+	var selected_scenario := str(splash.get("_scenario_selected_id"))
+	_check(not selected_scenario.is_empty(),
+		"scenario overlay preselects an accessible real case")
+	splash.call("_close_modal", "scenario")
+	await process_frame
+
+	(splash.get_node("Column/Formulary") as Button).emit_signal("pressed")
+	await process_frame
+	var formulary_overlay := splash.get_node_or_null("FormularyOverlay")
+	_check(formulary_overlay != null and bool(formulary_overlay.call("is_open"))
+		and not (formulary_overlay.get("_all_drugs") as Array).is_empty(),
+		"splash opens the live formulary overlay using medicine records")
+	if formulary_overlay != null:
+		formulary_overlay.call("close_formulary")
+	await process_frame
+
+	splash.call("_open_career_panel")
+	await process_frame
+	var career_stats := splash.find_child("CareerStats", true, false) as GridContainer
+	_check(career_stats != null and career_stats.get_child_count() == 6,
+		"career panel displays saved rank, XP, safety, accuracy and encounter stats")
+	var career_snapshot: Dictionary = splash.get("_career_snapshot")
+	_check(career_snapshot.has("clinical_xp") and career_snapshot.has("safety_attempts")
+		and career_snapshot.has("accuracy_attempts"),
+		"career panel reads its persisted progression and optional accuracy fields")
+	splash.call("_close_modal", "career")
+	splash.free()
+	await process_frame
 
 
 func test_game_first_menu_copy_and_backdrop_asset() -> void:
