@@ -375,3 +375,42 @@ tied to an event: a UI action, a property being used, a person speaking.
   deleting them is a two-line change if nobody ever opts in.
 - The settings screen has Master, SFX and Mute only. `ambience_percent` stays in
   `user://pps_ui_settings.cfg` so an existing saved mix is not rewritten.
+
+## ADR-017 — Cutscenes are real-time camera moves owned by one autoload
+**Status:** Accepted · 2026-12-21
+
+**Context.** The practice needed opening/closing/promotion beats (establishing
+glide, counter pan, rank celebration) without the costs the project forbids:
+pre-rendered video, new rooms to compile shaders for, or any risk of stranding
+the player camera on the HD 520 target machine.
+
+**Decision.** One autoload, `CutsceneManager`
+(`scripts/autoload/cutscene_manager.gd`), plays `CutsceneSequence` resources
+(`data/cinematics/*.tres`: beats of marker transforms, FOV, subtitle, audio
+cue) with its own dedicated `Camera3D` tweened between authored marker poses
+inside the live scene. The player's `CameraRig` is never written to —
+perspective (V), shoulder (C), yaw/pitch and boom survive by construction.
+Input lock/restore is snapshot-based (the pause-menu/inspection pattern):
+restore reproduces exactly the flags found at start. Esc becomes skip while
+playing (`cutscene_skip` action, claimed in `_input` before PlaySession's
+unhandled-input route). The letterbox/subtitle overlay is a CanvasLayer at
+layer 9, below Settings/Pause/Results. PlaySession owns the lifecycle hooks
+(intro on ready, closing pan before results, promotion as a named hook for a
+future progression service); there is still no runtime rank service — levels
+remain chosen difficulty, so no promotion *trigger* was invented.
+
+**Why an autoload.** Playback state outlives the triggering interaction and
+has multiple independent consumers (PlaySession hooks, future progression,
+overlay) — the ADR-004 test, same as Music (ADR-014) and Speech (ADR-015).
+
+**Consequences.**
+- No `VideoStreamPlayer`, no new scene/room loads, no shader compiles: a
+  cutscene costs one Camera3D and one tween.
+- Skip, scene-change abort and natural finish all funnel through one
+  restore path; the playback coroutine is token-guarded so a killed tween
+  can never strand or double-finish it.
+- Input-driving test fixtures opt out of the auto-intro via
+  `play_intro_cutscene_on_ready = false`.
+- Engine-run verification of `tests/cinematics_test.gd` is still owed (no
+  Godot binary reachable in the implementation sandbox); the contract is
+  documented in `docs/technical/CINEMATICS_ARCHITECTURE.md` §8.

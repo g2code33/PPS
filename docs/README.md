@@ -41,6 +41,7 @@ update it in the same change that alters the thing it describes.
 | [`technical/INTERACTION_SYSTEM.md`](technical/INTERACTION_SYSTEM.md) | **Interaction framework: detection, verbs, prompts, carrying, input separation, verification status** |
 | [`technical/MEDICINE_DATABASE.md`](technical/MEDICINE_DATABASE.md) | **Medicine records, stock ledger, verification gate, what is and is not validated** |
 | [`technical/PERFORMANCE_STRATEGY.md`](technical/PERFORMANCE_STRATEGY.md) | HD 520 budgets: geometry, draw calls, lighting, textures, measurement method |
+| [`technical/CINEMATICS_ARCHITECTURE.md`](technical/CINEMATICS_ARCHITECTURE.md) | **Real-time cutscenes: CutsceneManager autoload, CutsceneSequence/Beat data, camera-blend + input snapshot contract, authoring guide, verification status** |
 
 ## `production/` — how content is made
 

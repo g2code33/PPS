@@ -469,6 +469,35 @@ assets redirect to an unallowlisted host; TLS reset at the redirect).
 ~44 % of the 150 k budget; 24 materials; 83–109 draw calls; 4.3 MB environment GLBs).
 **Next.** Await owner approval; first gated step is the engine-run gate on real hardware.
 
+## 2026-12-21 — Real-time cinematics (CutsceneManager, ADR-017)
+
+**Goal.** Opening/closing/promotion cutscene beats with no video files, no new
+rooms and no risk to the player-camera state on target hardware.
+**Done.** `CutsceneBeat`/`CutsceneSequence` resources (`scripts/cinematics/`);
+`CutsceneManager` autoload (`scripts/autoload/cutscene_manager.gd`) with a
+dedicated tweened Camera3D, snapshot-based input lock/restore, Space/Esc skip
+and scene-change abort; letterbox/subtitle overlay (`scenes/ui/cinematic_overlay.tscn`,
+layer 9, theme-token colours); three authored sequences in `data/cinematics/`
+(`shift_intro` 5.2 s entrance glide, `milestone_promotion` 3.3 s push-in/orbit,
+`shift_end_summary` 3.6 s counter pan) choreographed on existing spawn markers;
+PlaySession hooks (intro on ready with fixture opt-out, `present_results()`
+closing-then-results, `play_rank_promotion_cutscene()` hook — no rank service
+exists yet, none invented); `cutscene_skip` input action; headless contract
+test `tests/cinematics_test.gd`; `docs/technical/CINEMATICS_ARCHITECTURE.md`,
+ADR-017, docs index and architecture autoload list updated.
+**Verified.** In-sandbox: `gdlint` clean on all new/changed scripts;
+`tools/player/check_gdscript_refs.py` PASS (79 scripts, 0 errors);
+`tools/validate_assets.py` PASS (0 errors).
+**Not verified.** Everything requiring an engine — `cinematics_test.gd`,
+`ui_test.gd` and the `player_test_room.tscn` headless run could not be
+executed: no Godot binary in the sandbox and the 4.7.2-stable release asset
+redirects to an unallowlisted host (TLS reset), the same blocker recorded at
+PROMPT 18. Commands are listed in CINEMATICS_ARCHITECTURE.md §8.
+**Measured.** Nothing; no frame-time claim is made for playback.
+**Next.** Run the three Godot headless commands on the dev machine; fix any
+contract failures they surface before wiring the promotion hook to a real
+progression service.
+
 ## Template for future entries
 
 ```markdown
