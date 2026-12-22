@@ -39,6 +39,14 @@ EXPORTS = ROOT / "production_assets" / "exports" / "characters"
 REPORT = ROOT / "docs" / "production" / "SCENARIO_VALIDATION.json"
 CHARACTER_PROFILES = {
     "PPS_CHAR_PATIENT_ADULT_M": {"sex": "male", "age_min": 18, "age_max": 64},
+    "PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14": {"sex": "male", "age_min": 18, "age_max": 64},
+}
+
+# These local files are preserved for comparison only. They are not accepted
+# staging assets, and must not inflate the exported-character count.
+UNACCEPTED_PROVISIONAL_CHARACTERS = {
+    "PPS_CUSTOMER_IVAN_1304",
+    "PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D",
 }
 
 sys.path.insert(0, str(ROOT / "tools" / "medicine"))
@@ -103,7 +111,8 @@ def load_scenarios() -> dict[str, dict]:
 def exported_characters() -> set[str]:
     if not EXPORTS.exists():
         return set()
-    return {p.stem for p in EXPORTS.glob("*.glb")}
+    return {p.stem for p in EXPORTS.glob("*.glb")
+            if p.stem not in UNACCEPTED_PROVISIONAL_CHARACTERS}
 
 
 def check_scenario(doc: dict) -> None:

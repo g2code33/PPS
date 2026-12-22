@@ -39,10 +39,10 @@ mouse_filter = 2
 [node name="Column" type="VBoxContainer" parent="."]
 anchors_preset = 0
 offset_left = 76.0
-offset_top = 278.0
+offset_top = 262.0
 offset_right = 590.0
-offset_bottom = 690.0
-theme_override_constants/separation = 8
+offset_bottom = 620.0
+theme_override_constants/separation = 6
 
 [node name="Eyebrow" type="Label" parent="Column"]
 layout_mode = 2
@@ -62,34 +62,18 @@ layout_mode = 2
 color = Color(0.949, 0.788, 0.298, 1)
 
 [node name="Career" type="Button" parent="Column"]
-custom_minimum_size = Vector2(460, 62)
+custom_minimum_size = Vector2(460, 58)
 layout_mode = 2
 text = "CAREER MODE"
 alignment = 0
 theme_override_font_sizes/font_size = 21
 
-[node name="CareerInfo" type="Label" parent="Column"]
-custom_minimum_size = Vector2(460, 40)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.80, 0.85, 0.81, 1)
-theme_override_font_sizes/font_size = 13
-text = "Structured progression, missions, assessments and pharmacy unlocking."
-autowrap_mode = 2
-
 [node name="Locum" type="Button" parent="Column"]
-custom_minimum_size = Vector2(460, 62)
+custom_minimum_size = Vector2(460, 58)
 layout_mode = 2
 text = "LOCUM"
 alignment = 0
 theme_override_font_sizes/font_size = 21
-
-[node name="LocumInfo" type="Label" parent="Column"]
-custom_minimum_size = Vector2(460, 40)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.80, 0.85, 0.81, 1)
-theme_override_font_sizes/font_size = 13
-text = "Independent practice using pharmacies unlocked through Career Mode."
-autowrap_mode = 2
 
 [node name="Status" type="Label" parent="Column"]
 custom_minimum_size = Vector2(460, 32)
@@ -100,8 +84,9 @@ text = ""
 autowrap_mode = 2
 
 [node name="Back" type="Button" parent="Column"]
-custom_minimum_size = Vector2(180, 48)
+custom_minimum_size = Vector2(180, 46)
 layout_mode = 2
+size_flags_horizontal = 0
 icon = ExtResource("5_back")
 text = "BACK"
 alignment = 0

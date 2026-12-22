@@ -1,12 +1,20 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/ui/pps_menu_backdrop_cinematic.jpg" id="1_image"]
+[ext_resource type="Script" path="res://scripts/ui/cinematic_backdrop.gd" id="2_motion"]
 
 [sub_resource type="Shader" id="Shader_grade"]
-code = "shader_type canvas_item;\n\nvoid fragment() {\n\tfloat left_panel = 1.0 - smoothstep(0.24, 0.82, UV.x);\n\tfloat vignette = smoothstep(0.30, 0.96, distance(UV, vec2(0.5)));\n\tfloat alpha = 0.50 + left_panel * 0.27 + vignette * 0.08;\n\tCOLOR = vec4(0.008, 0.018, 0.016, clamp(alpha, 0.0, 0.82));\n}"
+code = "shader_type canvas_item;\n\nvoid fragment() {\n\t// Navy glass grade keeps the pharmacy readable on the right while giving\n\t// menu text a calm, dark leading edge. UV grading is resolution-independent.\n\tfloat left_panel = 1.0 - smoothstep(0.18, 0.72, UV.x);\n\tfloat vignette = smoothstep(0.35, 0.96, distance(UV, vec2(0.5)));\n\tfloat alpha = 0.10 + left_panel * 0.48 + vignette * 0.12;\n\tCOLOR = vec4(0.043137, 0.058824, 0.090196, clamp(alpha, 0.0, 0.72));\n}"
 
 [sub_resource type="ShaderMaterial" id="Material_grade"]
 shader = SubResource("Shader_grade")
+
+[sub_resource type="Shader" id="Shader_live"]
+code = "shader_type canvas_item;\n\nuniform float motion_enabled = 1.0;\nuniform float motion_time = 0.0;\nvarying vec4 vertex_color;\n\nvoid vertex() {\n\t// COLOR in vertex() is modulation only. Keep it separate from the texture:\n\t// multiplying the moved sample by fragment COLOR samples the image twice.\n\tvertex_color = COLOR;\n}\n\nvoid fragment() {\n\t// Keep the image UV fixed. Animated camera sampling tears into vertical\n\t// strips on WebGPU; the restrained lighting cycle supplies the cinematic motion.\n\tfloat t = motion_time;\n\tvec4 artwork = texture(TEXTURE, UV);\n\tfloat light = 1.0 + (0.045 * sin(t * 0.35 + UV.x * 3.0 + UV.y * 2.0) + 0.015 * sin(t * 0.13)) * motion_enabled;\n\tCOLOR = artwork * vertex_color;\n\tCOLOR.rgb *= light;\n}"
+
+[sub_resource type="ShaderMaterial" id="Material_live"]
+shader = SubResource("Shader_live")
+resource_local_to_scene = true
 
 [node name="CinematicBackdrop" type="Control"]
 layout_mode = 3
@@ -14,8 +22,11 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+clip_contents = true
+script = ExtResource("2_motion")
 
 [node name="Pharmacy" type="TextureRect" parent="."]
+material = SubResource("Material_live")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

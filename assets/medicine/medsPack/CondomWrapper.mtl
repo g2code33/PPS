@@ -7,7 +7,7 @@ Ks 0.500000 0.500000 0.500000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 2
-map_Kd C:/condom.png
-map_Ns C:/condom-ROUGHTNESS.png
-map_d C:/condom.png
-map_Bump -bm 1.000000 C:/condom-NORMAL.png
+map_Kd Textures/condom.png
+map_Ns Textures/condom-ROUGHTNESS.png
+map_d Textures/condom.png
+map_Bump -bm 1.000000 Textures/condom-NORMAL.png

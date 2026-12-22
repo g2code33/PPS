@@ -1,6 +1,6 @@
 {
   "generated": "tools/dispensing/validate_dispensing.py",
-  "result": "FAIL",
+  "result": "PASS",
   "checks": {
     "legal_rules": 13,
     "legal_sources": 4,
@@ -14,7 +14,5 @@
     "clinically_reviewed": 0
   },
   "warnings": [],
-  "errors": [
-    "data/dispensing/records/req_rx_codeine_quantity_mismatch.json [req_rx_codeine_quantity_mismatch]: declares a restricted legal class without requires_authoritative_confirmation = true"
-  ]
+  "errors": []
 }

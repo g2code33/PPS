@@ -9,9 +9,9 @@ extends Node3D
 ## exported GLB is left visibly empty and named in `blocked_slots()`.
 ##
 ## It also owns the one piece of behaviour the brief asks for that neither the
-## actor nor the session can own by itself: **who is next**. Patients arrive, take
-## a place in the waiting area, wait their turn, are called, are served, and leave
-## — one at a time, in a fixed order, with no randomness.
+## actor nor the session can own by itself: **who is next**. A customer walks in
+## through the shopfront, comes to the counter, is served, and leaves by the same
+## door — one at a time, in a fixed order, with no randomness.
 ##
 ## Why one at a time and in a fixed order
 ## --------------------------------------
@@ -33,12 +33,16 @@ signal patient_blocked(slot: String, character_id: String, reason: String)
 signal ready_to_serve(session: Node)
 ## Every registered patient has been served and has left.
 signal queue_finished()
+## A patient interaction probe asks the play session to open this consultation.
+signal patient_interaction_requested(session: Node)
 
 const VIEW_SCRIPT := "res://scripts/patient/patient_view.gd"
 const ACTOR_SCRIPT := "res://scripts/patient/patient_actor.gd"
 const SESSION_SCRIPT := "res://scripts/patient/patient_session.gd"
+const INTERACTION_SCRIPT := preload("res://scripts/patient/patient_interactable.gd")
 const ENGINE_SCRIPT := "res://scripts/dialogue/dialogue_engine.gd"
 const SCN_DIR := "res://data/scenarios/records"
+const ENCOUNTER_CONTEXT_SCRIPT := preload("res://scripts/gameplay/encounter_context.gd")
 
 ## Node holding the `CharSlot_*` markers. Found automatically if left empty.
 @export var slots_root: NodePath = NodePath("../../Environment/Markers")
@@ -46,13 +50,28 @@ const SCN_DIR := "res://data/scenarios/records"
 @export var waiting_slot: StringName = &"CharSlot_PATIENT_ADULT_M"
 ## Where a patient stands to be served. The at-counter marker.
 @export var counter_slot: StringName = &"CharSlot_PATIENT_ADULT_F"
-## Where patients walk out to. The room's doorway marker.
-@export var exit_slot: StringName = &"PlayerSpawn_SP04"
+## Where a called patient first appears: the doorway, so they walk in from the
+## street and come to the counter instead of materialising at it.
+@export var entrance_slot: StringName = &"PlayerSpawn_SP01"
+## False puts the patient straight at the counter, for any scene that wants a
+## customer already in place rather than walking in.
+@export var enter_through_door: bool = true
+## Where patients walk out to. The same doorway, so the shop empties the way it
+## filled. (This used to point at the clinical-room marker, which walked people
+## out through the back wall.)
+@export var exit_slot: StringName = &"PlayerSpawn_SP01"
 ## Node3D the patient faces while at the counter. The player rig if empty.
 @export var counter_speaker_path: NodePath = NodePath("../../Player")
 ## Call the next patient as soon as the current one leaves. Off lets the caller
 ## drive `call_next()` from a UI ("Ready for the next patient").
 @export var auto_advance: bool = true
+## Call the first patient without being asked. The shop has a customer in it from
+## the moment the shift starts; waiting for the student to press P left an empty
+## counter, which is not what a pharmacy looks like.
+@export var auto_greet: bool = true
+## Seconds before that first patient is called, so the door animation and the
+## room have a beat to settle.
+@export var first_call_delay: float = 1.5
 ## Seconds between a patient leaving and the next being called. Not a game timer;
 ## the pause is so the doorway is not occupied by two people at once.
 @export var between_patients: float = 1.0
@@ -68,22 +87,53 @@ var sessions: Array[Node] = []
 var _scenarios: Array[Dictionary] = []
 var _queue_index: int = -1
 var _current: Node = null
+var _patient_interaction: Node3D = null
 var _cooldown: float = 0.0
 var _slots: Dictionary = {}
+var _markers: Dictionary = {}
 var _counter_point: Vector3 = Vector3.ZERO
+var _entrance_point: Vector3 = Vector3.ZERO
+var _has_entrance: bool = false
 var _exit_point: Vector3 = Vector3.ZERO
+var _greet_countdown: float = -1.0
 var _speaker: Node3D = null
+var encounter_context: RefCounted = null
 
 
 func _ready() -> void:
 	_scan_slots()
+	var missing_markers: Array[String] = []
+	for required_marker in [String(waiting_slot), String(counter_slot)]:
+		if not _markers.has(required_marker):
+			missing_markers.append(required_marker)
+	if not missing_markers.is_empty():
+		push_error("PatientSpawner: required marker(s) missing: %s; patient staging skipped"
+			% ", ".join(missing_markers))
+		return
 	_speaker = get_node_or_null(counter_speaker_path) as Node3D
 	if _speaker == null:
 		push_warning("PatientSpawner: no counter speaker; patients will not turn to face anyone")
 	_counter_point = _slot_position(counter_slot, Vector3.ZERO)
-	_exit_point = _slot_position(exit_slot, Vector3(0.0, 0.0, 4.0))
+	# The door is a player spawn marker, not a CharSlot, so it is looked up by
+	# name under the same root rather than through the slot dictionary.
+	var door := _marker_node(entrance_slot)
+	_has_entrance = door != null
+	if door != null:
+		_entrance_point = door.global_position
+		_exit_point = _entrance_point
+	else:
+		# No doorway in this scene: fall back to the waiting area for arrivals and
+		# a point out past the shopfront for departures.
+		_exit_point = _marker_position(exit_slot, Vector3(0.0, 0.0, 4.0))
 	if _slots.is_empty():
 		push_warning("PatientSpawner: no CharSlot markers found under %s" % str(slots_root))
+	encounter_context = ENCOUNTER_CONTEXT_SCRIPT.load_selected()
+	if encounter_context != null and encounter_context.is_valid():
+		if encounter_context.has_dialogue():
+			scenarios = PackedStringArray([encounter_context.dialogue_scenario_id])
+		else:
+			push_warning("PatientSpawner: selected learning case '%s' has no dialogue record; "
+				+ "using configured queue" % encounter_context.scenario_id)
 	for sid in scenarios:
 		var err := register_scenario(str(sid))
 		if err != "":
@@ -92,18 +142,25 @@ func _ready() -> void:
 	if console != null and console.has_method("bind"):
 		console.call("bind", self)
 	stage_all()
-	# The first patient is already standing in the waiting area; the student calls
-	# them over. Calling automatically would start a conversation the student has
-	# not walked up to.
+	# The first customer is called by the shop, not by the student: they walk in
+	# and come to the counter. The student calls *the next* one, once this
+	# conversation is over.
+	if auto_greet:
+		_greet_countdown = maxf(0.0, first_call_delay)
 
 
 func _process(delta: float) -> void:
+	if _greet_countdown > 0.0:
+		_greet_countdown = maxf(0.0, _greet_countdown - delta)
+		if _greet_countdown == 0.0 and _current == null:
+			call_next()
 	if _cooldown > 0.0:
 		_cooldown = maxf(0.0, _cooldown - delta)
 		if _cooldown == 0.0 and auto_advance:
 			call_next()
 	if _current != null and _current.has_method("is_done") and _current.call("is_done"):
 		# The patient has walked out; free the chair for the next one.
+		_remove_patient_interaction()
 		_current = null
 		if _queue_index + 1 >= sessions.size():
 			queue_finished.emit()
@@ -115,14 +172,39 @@ func _process(delta: float) -> void:
 
 func _scan_slots() -> void:
 	_slots.clear()
+	_markers.clear()
 	var root := get_node_or_null(slots_root)
 	if root == null:
 		push_warning("PatientSpawner: slots root '%s' not found; no patients staged"
 			% str(slots_root))
 		return
 	for child in root.get_children():
-		if child is Node3D and String(child.name).begins_with("CharSlot_"):
-			_slots[String(child.name)] = child
+		if child is Node3D:
+			_markers[String(child.name)] = child
+			if String(child.name).begins_with("CharSlot_"):
+				_slots[String(child.name)] = child
+
+
+## Where a called patient first appears. The doorway by default; the waiting
+## area when the door is not wanted or not present.
+func _arrival_point() -> Vector3:
+	if enter_through_door and _has_entrance:
+		return _entrance_point
+	return _slot_position(waiting_slot, Vector3.ZERO)
+
+
+## Any marker under the slots root by node name, `CharSlot_*` or not. The door is
+## a player spawn marker, so it is not in the `CharSlot_*` dictionary.
+func _marker_node(marker_name: StringName) -> Node3D:
+	var root := get_node_or_null(slots_root)
+	if root == null:
+		return null
+	return root.get_node_or_null(String(marker_name)) as Node3D
+
+
+func _marker_position(marker_name: StringName, fallback: Vector3) -> Vector3:
+	var node := _marker_node(marker_name)
+	return node.global_position if node != null else fallback
 
 
 func _slot_position(slot: StringName, fallback: Vector3) -> Vector3:
@@ -222,6 +304,8 @@ func _make_session(doc: Dictionary, visible_now: bool) -> Node:
 	actor.add_child(shape)
 	actor.set("walk_speed", 0.85)
 	actor.set("scenario_id", str(doc.get("scenario_id", "")))
+	if view.has_method("has_model") and bool(view.call("has_model")):
+		actor.call("bind_visual", view.get("model") as Node3D)
 
 	var engine := Node.new()
 	engine.set_script(load(ENGINE_SCRIPT))
@@ -262,8 +346,8 @@ func _make_session(doc: Dictionary, visible_now: bool) -> Node:
 
 # --- queue ------------------------------------------------------------------
 
-## Bring the next waiting patient to the counter. Returns false when there is
-## nobody left, or when a consultation is already in progress.
+## Walk the next customer in from the door and send them to the counter. Returns
+## false when there is nobody left, or when a consultation is already in progress.
 func call_next() -> bool:
 	if _current != null:
 		return false
@@ -272,14 +356,20 @@ func call_next() -> bool:
 		queue_finished.emit()
 		return false
 	var session: Node = sessions[_queue_index]
-	var view: Node3D = session.get_parent() as Node3D
+	var start_point := _arrival_point()
+	# Appear at the door, then walk: the same straight-line steering the actor
+	# already uses for the counter, so no new movement code and no teleport.
+	# Sessions are siblings of PatientView under PatientSpawner; moving the
+	# session's parent would move the whole queue and its markers instead.
+	var actor := session.get("actor") as Node3D
+	var view := actor.get_parent() as Node3D if actor != null else null
 	if view != null:
 		view.visible = true
-		view.global_position = _slot_position(waiting_slot, Vector3.ZERO)
-	session.set("wait_point", _slot_position(waiting_slot, Vector3.ZERO))
+		view.global_position = start_point
+	session.set("wait_point", start_point)
 	session.set("counter_point", _counter_point)
 	session.set("exit_point", _exit_point)
-	session.call("place_waiting", _slot_position(waiting_slot, Vector3.ZERO))
+	session.call("place_waiting", start_point)
 	var ok: bool = session.call("call_to_counter")
 	if ok:
 		_current = session
@@ -315,4 +405,44 @@ func queue_status() -> Dictionary:
 
 func _on_phase_changed(phase: String, session: Node) -> void:
 	if phase == "CONSULTING" and session == _current:
+		# Arrival can emit this signal from PatientActor._physics_process(). A
+		# collision probe must be added after the physics flush, not inside it.
+		call_deferred("_ensure_patient_interaction", session)
 		ready_to_serve.emit(session)
+	elif session == _current and phase in ["CLOSING", "LEAVING", "DONE"]:
+		_remove_patient_interaction()
+
+
+func _ensure_patient_interaction(session: Node) -> void:
+	if session != _current or not is_instance_valid(session) or not session.has_method("is_live") \
+			or not bool(session.call("is_live")):
+		return
+	if _patient_interaction != null and is_instance_valid(_patient_interaction):
+		if _patient_interaction.get("session") == session:
+			return
+		_remove_patient_interaction()
+	var actor := session.get("actor") as Node3D
+	if actor == null:
+		return
+	var interaction := Node3D.new()
+	interaction.name = "PatientInteraction"
+	interaction.set_script(INTERACTION_SCRIPT)
+	interaction.set("session", session)
+	actor.add_child(interaction)
+	interaction.connect("talk_requested", Callable(self, "_on_patient_interaction_requested"))
+	_patient_interaction = interaction
+
+
+func _remove_patient_interaction() -> void:
+	if _patient_interaction == null:
+		return
+	var interaction := _patient_interaction
+	_patient_interaction = null
+	if is_instance_valid(interaction):
+		# Disable actions immediately; defer the physics-layer change and free.
+		interaction.set("enabled", false)
+		interaction.call_deferred("deactivate")
+
+
+func _on_patient_interaction_requested(session: Node) -> void:
+	patient_interaction_requested.emit(session)

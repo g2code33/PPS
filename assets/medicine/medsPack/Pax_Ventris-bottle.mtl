@@ -8,7 +8,7 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 2
-map_Kd C:/Pax Ventris-bottle.png
-map_Ns C:/AntiFlu-cought syrup-bottle-ROUGHNESS.png
-map_refl C:/bottle2-METALLIC.png
-map_Bump -bm 1.500000 C:/bottle2-NORMAL.png
+map_Kd Textures/Pax Ventris-bottle.png
+map_Ns Textures/AntiFlu-cought syrup-bottle-ROUGHNESS.png
+map_refl Textures/bottle2-METALLIC.png
+map_Bump -bm 1.500000 Textures/bottle2-NORMAL.png

@@ -45,6 +45,8 @@ signal target_changed(target: Node3D)
 @export var min_distance: float = 0.25
 ## Bit 3 (value 4) is the `Interactable` layer, per TECHNICAL_ARCHITECTURE §4.2.
 @export_flags_3d_physics var detection_mask: int = 4
+## Physics layers that block interaction sight lines (World layer by default).
+@export_flags_3d_physics var world_occlusion_mask: int = 1
 ## Re-scan interval. The area's own `body_entered` signal is the primary source;
 ## this is a safety net for objects enabled at runtime, and 10 Hz is invisible.
 @export var rescan_interval: float = 0.10
@@ -54,6 +56,13 @@ signal target_changed(target: Node3D)
 var view_camera: Camera3D = null
 ## The player body the distances are measured from. Injected by the player.
 var player: Node3D = null
+## Multiplier supplied by InteractionSystem; 1.0 preserves each object's range.
+## The broadphase detection volume scales with it as well as the per-object filter.
+var reach_scale: float = 1.0:
+	set(value):
+		reach_scale = clampf(value, 0.25, 4.0)
+		if is_node_ready():
+			_configure_shape()
 
 ## The current best candidate, or null.
 var current: Node3D = null
@@ -88,18 +97,20 @@ func _configure_shape() -> void:
 		push_error("InteractionSensor: Area3D/Shape missing")
 		return
 	var cyl := CylinderShape3D.new()
-	cyl.radius = detect_radius
+	cyl.radius = detect_radius * reach_scale
 	cyl.height = detect_height
 	shape.shape = cyl
 	shape.position = Vector3(0.0, detect_height * 0.5 - 0.10, 0.0)
 
 
 func _on_body_entered(body: Node3D) -> void:
-	_add(body)
+	# A probe can be a child of the Interactable rather than the Interactable
+	# itself (the patient adapter uses exactly that arrangement).
+	_add(_owner_of(body))
 
 
 func _on_body_exited(body: Node3D) -> void:
-	_remove(body)
+	_remove(_owner_of(body))
 
 
 func _on_area_entered(area: Area3D) -> void:
@@ -118,7 +129,7 @@ func _on_area_exited(area: Area3D) -> void:
 func _owner_of(hit: Node) -> Node3D:
 	var node: Node = hit
 	for _i in range(8):
-		if node == null:
+		if not is_instance_valid(node):
 			return null
 		if node.has_method("actions"):
 			return node as Node3D
@@ -127,7 +138,7 @@ func _owner_of(hit: Node) -> Node3D:
 
 
 func _add(node: Node3D) -> void:
-	if node == null or not node.has_method("actions"):
+	if not is_instance_valid(node) or not node.has_method("actions"):
 		return
 	if _candidates.has(node):
 		return
@@ -135,10 +146,10 @@ func _add(node: Node3D) -> void:
 
 
 func _remove(node: Node3D) -> void:
-	if node == null:
+	if not is_instance_valid(node):
 		return
 	_candidates.erase(node)
-	if current == node:
+	if is_instance_valid(current) and current == node:
 		_evaluate(true)
 
 
@@ -167,10 +178,13 @@ func _rescan_area() -> void:
 			_add(owner_node)
 	# drop anything that has walked out of reach without the signal firing (an
 	# object freed under us, or a parent that moved)
-	for node in _candidates.duplicate():
+	for index in range(_candidates.size() - 1, -1, -1):
+		var node: Variant = _candidates[index]
 		if not is_instance_valid(node) or not node.is_inside_tree() \
 				or not bool(node.get("enabled")):
-			_candidates.erase(node)
+			# Godot's typed Array operations validate a freed Object. Remove by
+			# index instead of passing the invalid object to erase() or find().
+			_candidates.remove_at(index)
 
 
 ## Rank every candidate and keep the best. Called every frame — the work is a
@@ -203,17 +217,33 @@ func _evaluate(force_emit: bool) -> void:
 		target_changed.emit(current)
 
 
+## Revalidate the currently addressed target at activation time. This closes the
+## small frame-order window where a target could move out of reach after sensor
+## evaluation but before the system handles the press.
+func can_address(node: Node3D) -> bool:
+	if node == null or not is_instance_valid(node):
+		return false
+	var origin: Vector3 = player.global_position if player != null else global_position
+	var forward := Vector3.FORWARD
+	if view_camera != null:
+		forward = -view_camera.global_transform.basis.z.normalized()
+	return not _score(node, origin, forward).is_empty()
+
+
 ## Returns {} when the candidate is out of reach or out of view, otherwise a
 ## dictionary with the node, its score and the numbers that produced it.
 func _score(node: Node3D, origin: Vector3, forward: Vector3) -> Dictionary:
 	var reach: float = float(node.get("interact_range"))
 	if reach <= 0.0:
 		reach = 1.6
+	reach *= reach_scale
 	# Measure to the object's focus point, not its pivot: a shelf's pivot is on
 	# the floor at its centre, and the student is aiming at the bay at chest height.
 	var point: Vector3 = node.global_position
 	if node.has_method("focus_point"):
 		point = node.call("focus_point")
+	if _is_occluded(node, point):
+		return {}
 	var to_object: Vector3 = point - origin
 	# Flatten for distance: standing on a threshold should not cost 0.4 m of reach
 	# because the object's marker is at waist height.
@@ -247,6 +277,53 @@ func _score(node: Node3D, origin: Vector3, forward: Vector3) -> Dictionary:
 		"aim_deg": rad_to_deg(acos(clampf(cos_angle, -1.0, 1.0))),
 		"dir": dir,
 	}
+
+
+## Test the actual camera-to-focus segment against world geometry. Excluding every
+## collision object belonging to the target avoids self-hits when a target also
+## has world collision; the player is excluded explicitly as well.
+func _is_occluded(node: Node3D, point: Vector3) -> bool:
+	if world_occlusion_mask == 0 or view_camera == null:
+		return false
+	var start := view_camera.global_position
+	# Most anchors are placed at the source geometry's origin, often on the floor.
+	# A ray ending there can hit the floor just before the target and falsely hide
+	# every grounded object. Aim the occlusion segment slightly above the player's
+	# floor plane while leaving reach and aim scoring on the authored focus point.
+	var sight_point := point
+	if player != null:
+		sight_point.y = maxf(sight_point.y, player.global_position.y + 0.25)
+	var to_sight_point := sight_point - start
+	var sight_distance := to_sight_point.length()
+	const TARGET_COLLISION_CLEARANCE := 0.45
+	if sight_distance <= TARGET_COLLISION_CLEARANCE:
+		return false
+	# Environment collision is generated separately from the visual anchor, so the
+	# target's own hull may be the final ray hit. Stop just before the target; walls
+	# and furniture earlier along the view segment remain blockers.
+	var ray_end := sight_point - to_sight_point.normalized() * TARGET_COLLISION_CLEARANCE
+	var query := PhysicsRayQueryParameters3D.create(start, ray_end, world_occlusion_mask)
+	query.collide_with_bodies = true
+	query.collide_with_areas = true
+	var excluded: Array[RID] = []
+	if player is CollisionObject3D:
+		excluded.append((player as CollisionObject3D).get_rid())
+	if node is CollisionObject3D:
+		excluded.append((node as CollisionObject3D).get_rid())
+	for child in node.find_children("*", "CollisionObject3D", true, false):
+		excluded.append((child as CollisionObject3D).get_rid())
+	# InteractionDirector parents each empty behaviour anchor to the furniture node
+	# it represents. The host's collision body is therefore part of the target, not
+	# an intervening wall; ignore that host geometry without excluding its siblings
+	# or any other world object.
+	var host := node.get_parent()
+	if host is CollisionObject3D:
+		excluded.append((host as CollisionObject3D).get_rid())
+	if host != null:
+		for child in host.find_children("*", "CollisionObject3D", true, false):
+			excluded.append((child as CollisionObject3D).get_rid())
+	query.exclude = excluded
+	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 ## Sorted candidate list for the debug overlay. Never used for gameplay.

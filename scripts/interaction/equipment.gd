@@ -47,7 +47,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _cycle_remaining <= 0.0:
+	if not is_on or _cycle_remaining <= 0.0:
 		return
 	_cycle_remaining -= delta
 	if _cycle_remaining <= 0.0:
@@ -59,14 +59,15 @@ func _process(delta: float) -> void:
 func actions() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if cycle_seconds > 0.0:
-		# A cycle device: switch on, then measure. Keeping them separate is what
-		# teaches the sequence — the student must power the monitor before taking
-		# a reading, which is the actual procedure.
+		# Power-on begins the initial cycle. Once it finishes, "Take a reading"
+		# starts a fresh cycle; while one is running the action stays disabled.
 		out.append(make_action("power", "Power on" if not is_on else "Power off",
 			{"verb": "toggle"}))
+		var measuring := _cycle_remaining > 0.0
 		out.append(make_action("use", "Take a reading", {
-			"enabled": is_on and not has_reading,
-			"reason": "power it on first" if not is_on else "already measuring",
+			"enabled": is_on and not measuring,
+			"reason": "power it on first" if not is_on
+				else "measurement in progress" if measuring else "",
 			"hold": false,
 		}))
 		out.append(make_action("read", "Read the display", {
@@ -84,8 +85,10 @@ func actions() -> Array[Dictionary]:
 
 func perform(_player: Node, action_id: String) -> Dictionary:
 	match action_id:
-		"power", "use":
+		"power":
 			return _toggle_power()
+		"use":
+			return _start_cycle() if cycle_seconds > 0.0 else _toggle_power()
 		"read":
 			return _read()
 		"inspect":
@@ -114,7 +117,10 @@ func is_carryable() -> bool:
 func _toggle_power() -> Dictionary:
 	is_on = not is_on
 	has_reading = false
-	reading = idle_reading if not is_on else idle_reading
+	# Invalidate any pending completion before changing state. A powered-off device
+	# must never publish the stale cycle, and a later power-on starts a fresh one.
+	_cycle_remaining = 0.0
+	reading = idle_reading
 	if is_on and cycle_seconds > 0.0:
 		# Switching on starts the cycle rather than requiring a second press: a
 		# student who powers on a thermometer expects it to be getting ready.
@@ -123,3 +129,14 @@ func _toggle_power() -> Dictionary:
 	elif is_on and cycle_seconds <= 0.0:
 		reading = active_reading
 	return {"ok": true, "on": is_on, "reading": reading}
+
+
+func _start_cycle() -> Dictionary:
+	if not is_on:
+		return {"ok": false, "reason": "power it on first"}
+	if _cycle_remaining > 0.0:
+		return {"ok": false, "reason": "measurement in progress"}
+	_cycle_remaining = cycle_seconds
+	has_reading = false
+	reading = idle_reading
+	return {"ok": true, "on": is_on, "reading": reading, "measuring": true}

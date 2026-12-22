@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://bom12l6mqkl16"
-path="res://.godot/imported/IrenesVagiClean-tube.obj-d7464c2a868003ac3e77816d97a2aea3.mesh"
+path="res://.godot/imported/IrenesVagiClean-tube.obj-3c8a1f9fba7d144165d2ebca739f25c7.mesh"
 
 [deps]
 
-files=["res://.godot/imported/IrenesVagiClean-tube.obj-d7464c2a868003ac3e77816d97a2aea3.mesh"]
+files=["res://.godot/imported/IrenesVagiClean-tube.obj-3c8a1f9fba7d144165d2ebca739f25c7.mesh"]
 
-source_file="res://medsPack/IrenesVagiClean-tube.obj"
-dest_files=["res://.godot/imported/IrenesVagiClean-tube.obj-d7464c2a868003ac3e77816d97a2aea3.mesh", "res://.godot/imported/IrenesVagiClean-tube.obj-d7464c2a868003ac3e77816d97a2aea3.mesh"]
+source_file="res://assets/medicine/medsPack/IrenesVagiClean-tube.obj"
+dest_files=["res://.godot/imported/IrenesVagiClean-tube.obj-3c8a1f9fba7d144165d2ebca739f25c7.mesh", "res://.godot/imported/IrenesVagiClean-tube.obj-3c8a1f9fba7d144165d2ebca739f25c7.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

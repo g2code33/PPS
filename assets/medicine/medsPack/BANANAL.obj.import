@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://dingorcb6bqcm"
-path="res://.godot/imported/BANANAL.obj-a769e745c078590e40bd54cea1d73132.mesh"
+path="res://.godot/imported/BANANAL.obj-f8e6ac18a922144805398a5fc385f908.mesh"
 
 [deps]
 
-files=["res://.godot/imported/BANANAL.obj-a769e745c078590e40bd54cea1d73132.mesh"]
+files=["res://.godot/imported/BANANAL.obj-f8e6ac18a922144805398a5fc385f908.mesh"]
 
-source_file="res://medsPack/BANANAL.obj"
-dest_files=["res://.godot/imported/BANANAL.obj-a769e745c078590e40bd54cea1d73132.mesh", "res://.godot/imported/BANANAL.obj-a769e745c078590e40bd54cea1d73132.mesh"]
+source_file="res://assets/medicine/medsPack/BANANAL.obj"
+dest_files=["res://.godot/imported/BANANAL.obj-f8e6ac18a922144805398a5fc385f908.mesh", "res://.godot/imported/BANANAL.obj-f8e6ac18a922144805398a5fc385f908.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

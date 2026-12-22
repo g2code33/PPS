@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://dfx8btgk53vxm"
-path="res://.godot/imported/HOWDOYOUTURNTHISON.obj-676832cd87d22d54823778e2838b79a0.mesh"
+path="res://.godot/imported/HOWDOYOUTURNTHISON.obj-14696a4fa42189c2dd869e796e4d68dc.mesh"
 
 [deps]
 
-files=["res://.godot/imported/HOWDOYOUTURNTHISON.obj-676832cd87d22d54823778e2838b79a0.mesh"]
+files=["res://.godot/imported/HOWDOYOUTURNTHISON.obj-14696a4fa42189c2dd869e796e4d68dc.mesh"]
 
-source_file="res://medsPack/HOWDOYOUTURNTHISON.obj"
-dest_files=["res://.godot/imported/HOWDOYOUTURNTHISON.obj-676832cd87d22d54823778e2838b79a0.mesh", "res://.godot/imported/HOWDOYOUTURNTHISON.obj-676832cd87d22d54823778e2838b79a0.mesh"]
+source_file="res://assets/medicine/medsPack/HOWDOYOUTURNTHISON.obj"
+dest_files=["res://.godot/imported/HOWDOYOUTURNTHISON.obj-14696a4fa42189c2dd869e796e4d68dc.mesh", "res://.godot/imported/HOWDOYOUTURNTHISON.obj-14696a4fa42189c2dd869e796e4d68dc.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

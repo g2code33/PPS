@@ -390,7 +390,9 @@ def play_scene() -> str:
     body = ("".join(subs) + "\n"
             '[node name="PharmacyPlay" type="Node3D"]\n'
             'script = ExtResource("4_session")\n'
-            'default_spawn_id = "entrance"\n'
+            # Behind the counter: this scene casts the player as the pharmacist,
+            # so the shift starts on the staff side, not among the customers.
+            'default_spawn_id = "behind counter"\n'
             "\n"
             '[node name="Environment" parent="." instance=ExtResource("1_env")]\n'
             "\n"
@@ -401,8 +403,8 @@ def play_scene() -> str:
             # in this scene would give the player two candidates per spawn and
             # an ambiguous answer to "where is the entrance".
             '[node name="Player" parent="." instance=ExtResource("2_player")]\n'
-            "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.02, 2.15)\n"
-            'start_spawn_id = "entrance"\n'
+            "transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -1.15)\n"
+            'start_spawn_id = "behind counter"\n'
             "\n"
             '[node name="PlayerSettings" parent="." instance=ExtResource("3_settings")]\n'
             "\n"
@@ -426,7 +428,11 @@ def ui_overlay_nodes() -> str:
     return (
         '\n[node name="RoomAudio" type="Node" parent="."]\n'
         'script = ExtResource("17_roomaudio")\n'
-        'ambience_key = "ambience_pharmacy_room"\n'
+        # Room tone is off: a continuous filtered bed was reported twice as "a bad
+        # background sound", so the room is quiet and the game's soundscape is UI
+        # effects, property sounds and the characters' voices. AudioKit keeps the
+        # ambience API; no scene sets a key.
+        'ambience_key = ""\n'
         '\n[node name="Footsteps" type="Node" parent="."]\n'
         'script = ExtResource("18_footsteps")\n'
         '\n[node name="Hud" parent="." instance=ExtResource("11_hud")]\n'
@@ -473,7 +479,10 @@ def patient_nodes() -> str:
         'slots_root = NodePath("../Environment/Markers")\n'
         'waiting_slot = &"CharSlot_PATIENT_ADULT_M"\n'
         'counter_slot = &"CharSlot_PATIENT_ADULT_F"\n'
-        'exit_slot = &"PlayerSpawn_SP04"\n'
+        # In and out through the shopfront, so the customer crosses the room
+        # instead of walking out through the clinical-room wall.
+        'entrance_slot = &"PlayerSpawn_SP01"\n'
+        'exit_slot = &"PlayerSpawn_SP01"\n'
         'counter_speaker_path = NodePath("../Player")\n'
         'scenarios = PackedStringArray("scn_headache_adult", "scn_cough_adult")\n'
         '\n[node name="PatientConsole" type="CanvasLayer" parent="."]\n'

@@ -6,9 +6,9 @@ Ka 1.000000 1.000000 1.000000
 Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 illum 2
-map_Kd C:/LorennaMakeup_idk.png
-map_Ks C:/LorennaMakeup_idk_metallic.png
-map_Ns C:/LorennaMakeup_idk_ROUGHNESS.png
-map_d C:/LorennaMakeup_idk.png
-map_refl C:/LorennaMakeup_idk_metallic.png
-map_Bump -bm 1.000000 C:/LorennaMakeup_idk_NORMAL.png
+map_Kd Textures/LorennaMakeup_idk.png
+map_Ks Textures/LorennaMakeup_idk_metallic.png
+map_Ns Textures/LorennaMakeup_idk_ROUGHNESS.png
+map_d Textures/LorennaMakeup_idk.png
+map_refl Textures/LorennaMakeup_idk_metallic.png
+map_Bump -bm 1.000000 Textures/LorennaMakeup_idk_NORMAL.png

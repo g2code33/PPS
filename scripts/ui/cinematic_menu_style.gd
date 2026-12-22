@@ -2,23 +2,28 @@ extends RefCounted
 class_name CinematicMenuStyle
 ## Shared game-space styling for title, setup, settings, and information screens.
 
-const INK := Color(0.012, 0.025, 0.023, 1.0)
-const PANEL := Color(0.025, 0.055, 0.050, 0.94)
-const PANEL_HOVER := Color(0.055, 0.095, 0.080, 0.98)
-const GOLD := Color(0.94, 0.76, 0.30, 1.0)
-const PAPER := Color(0.94, 0.95, 0.91, 1.0)
-const MUTED := Color(0.70, 0.77, 0.72, 1.0)
+const INK := Color(0.043137, 0.058824, 0.090196, 1.0)
+const GLASS := Color(0.043137, 0.058824, 0.090196, 0.84)
+const PANEL := Color(0.043137, 0.058824, 0.090196, 0.84)
+const PANEL_HOVER := Color(0.055, 0.075, 0.110, 0.92)
+const GOLD := Color(0.960784, 0.721569, 0.254902, 1.0)
+const TEAL := Color(0.176471, 0.831373, 0.749020, 1.0)
+const BORDER := Color(0.65, 0.75, 0.82, 0.32)
+const PAPER := Color(0.96, 0.97, 0.98, 1.0)
+const MUTED := Color(0.72, 0.78, 0.82, 1.0)
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const TRANSITION_LOGO := preload("res://assets/ui/PPS_OFFICIAL_LOGO_PRIMARY.png")
 
 
 static func apply(root: Node) -> void:
 	var audio_kit := root.get_node_or_null("AudioKit")
 	for node in root.find_children("*", "Control", true, false):
 		if node is Button:
-			style_button(node as Button, node.name in [
-				"NewPractice", "Select", "BeginCase", "Continue", "Again"], audio_kit)
+			style_button(node as Button, audio_kit)
 		elif node is PanelContainer:
 			style_panel(node as PanelContainer)
+		elif node is LineEdit:
+			style_text_field(node as LineEdit)
 		elif node is Label:
 			var label := node as Label
 			var title := label.name.ends_with("Title") or label.name in [
@@ -36,79 +41,240 @@ static func fade_in(root: Control) -> void:
 		return
 	root.modulate.a = 0.0
 	var tween := root.create_tween()
-	tween.tween_property(root, "modulate:a", 1.0, 0.28).set_trans(
+	tween.tween_property(root, "modulate:a", 1.0, 0.18).set_trans(
 		Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
-static func transition_to(tree: SceneTree, scene_path: String) -> void:
-	var overlay := ColorRect.new()
-	overlay.color = Color(0.008, 0.018, 0.016, 0.0)
-	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
-	tree.root.add_child(overlay)
+static func _set_outgoing_backdrop_motion(scene: Node, enabled: bool) -> void:
+	if scene == null or not is_instance_valid(scene):
+		return
+	for backdrop in scene.find_children("CinematicBackdrop", "", true, false):
+		if backdrop.has_method("set_motion_enabled"):
+			backdrop.call("set_motion_enabled", enabled)
+
+
+static func transition_to(tree: SceneTree, scene_path: String) -> bool:
+	# Load first. A synchronous scene load must never leave the old screen under a
+	# featureless dark rectangle while the target is still being prepared.
+	var packed := load(scene_path) as PackedScene
+	if packed == null:
+		push_error("CinematicMenuStyle: could not load scene %s" % scene_path)
+		return false
 	if UiSettings.reduced_motion():
-		overlay.color.a = 1.0
-	else:
-		var fade_out := tree.root.create_tween()
-		fade_out.tween_property(overlay, "color:a", 1.0, 0.22)
-		await fade_out.finished
-	var result := tree.change_scene_to_file(scene_path)
+		var reduced_result := tree.change_scene_to_packed(packed)
+		if reduced_result != OK:
+			push_error("CinematicMenuStyle: could not open scene %s (%s)" % [
+				scene_path, error_string(reduced_result)])
+			return false
+		return true
+
+	# A CanvasLayer keeps the branded overlay above the incoming scene. The old
+	# transition was only a ColorRect: once it reached full opacity it looked like
+	# a blank dark screen, even though the new scene was ready underneath.
+	var layer := CanvasLayer.new()
+	layer.name = "PPS Scene Transition"
+	layer.layer = 100
+	tree.root.add_child(layer)
+	var overlay := Control.new()
+	overlay.name = "Transition"
+	overlay.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var shade := ColorRect.new()
+	shade.name = "Shade"
+	shade.color = Color(INK.r, INK.g, INK.b, 0.0)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(shade)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	var brand := Control.new()
+	brand.name = "Brand"
+	brand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brand.anchor_left = 0.5
+	brand.anchor_right = 0.5
+	brand.anchor_top = 0.5
+	brand.anchor_bottom = 0.5
+	brand.offset_left = -220.0
+	brand.offset_right = 220.0
+	brand.offset_top = -170.0
+	brand.offset_bottom = 170.0
+	brand.pivot_offset = Vector2(220.0, 170.0)
+	brand.modulate.a = 0.0
+	var viewport_size := tree.root.size
+	var brand_scale := clampf(minf(viewport_size.x / 900.0, viewport_size.y / 500.0),
+		0.65, 1.0)
+	if is_zero_approx(brand_scale):
+		brand_scale = 1.0
+	brand.scale = Vector2.ONE * brand_scale * 0.88
+	overlay.add_child(brand)
+
+	var logo := TextureRect.new()
+	logo.name = "Logo"
+	logo.texture = TRANSITION_LOGO
+	# Set the expand mode before the rectangle. Changing it afterwards makes a
+	# TextureRect snap back to the source image's native pixel size.
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.position = Vector2(20.0, 0.0)
+	logo.size = Vector2(400.0, 260.0)
+	logo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brand.add_child(logo)
+	logo.size = Vector2(400.0, 260.0)
+
+	var caption := Label.new()
+	caption.name = "Caption"
+	caption.text = "ENTERING THE PRACTICE"
+	caption.position = Vector2(0.0, 270.0)
+	caption.size = Vector2(440.0, 28.0)
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.add_theme_font_size_override("font_size", 14)
+	caption.add_theme_color_override("font_color", GOLD)
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brand.add_child(caption)
+
+	var rule := ColorRect.new()
+	rule.name = "Rule"
+	rule.color = GOLD
+	rule.position = Vector2(170.0, 310.0)
+	rule.size = Vector2(100.0, 3.0)
+	rule.pivot_offset = Vector2(50.0, 1.5)
+	rule.scale = Vector2(0.0, 1.0)
+	rule.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brand.add_child(rule)
+
+	# The logo, caption and rule move together; there is no arbitrary hold on a
+	# black frame. The scene change happens while this branded motion is visible.
+	var enter := overlay.create_tween()
+	enter.set_parallel(true)
+	enter.tween_property(shade, "color:a", 1.0, 0.12)
+	enter.tween_property(brand, "modulate:a", 1.0, 0.18)
+	enter.tween_property(brand, "scale", Vector2.ONE * brand_scale, 0.28) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	enter.tween_property(rule, "scale:x", 1.0, 0.22).set_delay(0.12) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await enter.finished
+
+	# The old scene can remain alive for the deferred scene swap. Stop its
+	# backdrop clock before the new scene arrives so two animated images can
+	# never be presented together during the handoff.
+	var outgoing_scene := tree.current_scene
+	_set_outgoing_backdrop_motion(outgoing_scene, false)
+	var result := tree.change_scene_to_packed(packed)
 	if result != OK:
-		overlay.queue_free()
+		_set_outgoing_backdrop_motion(outgoing_scene, not UiSettings.reduced_motion())
+		layer.queue_free()
 		push_error("CinematicMenuStyle: could not open scene %s (%s)" % [
 			scene_path, error_string(result)])
-		return
+		return false
+	# Let the deferred outgoing scene leave the tree before revealing the new one.
 	await tree.process_frame
-	if UiSettings.reduced_motion():
-		overlay.queue_free()
-		return
-	var fade_in_tween := tree.root.create_tween()
-	fade_in_tween.tween_property(overlay, "color:a", 0.0, 0.28).set_trans(
-		Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	await fade_in_tween.finished
-	overlay.queue_free()
+	await tree.process_frame
+	var leave := overlay.create_tween()
+	leave.tween_property(overlay, "modulate:a", 0.0, 0.20) \
+		.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	await leave.finished
+	layer.queue_free()
+	return true
+
+
+static func style_text_field(field: LineEdit) -> void:
+	var normal := StyleBoxFlat.new()
+	normal.bg_color = GLASS
+	normal.border_color = BORDER
+	normal.set_border_width_all(1)
+	normal.set_corner_radius_all(6)
+	normal.content_margin_left = 14
+	normal.content_margin_right = 14
+	normal.content_margin_top = 10
+	normal.content_margin_bottom = 10
+	field.add_theme_stylebox_override("normal", normal)
+	var focus := normal.duplicate() as StyleBoxFlat
+	focus.border_color = GOLD
+	focus.set_border_width_all(1)
+	field.add_theme_stylebox_override("focus", focus)
+	field.add_theme_stylebox_override("read_only", normal)
+	field.add_theme_color_override("font_color", PAPER)
+	field.add_theme_color_override("font_placeholder_color", MUTED)
+	field.add_theme_color_override("font_selected_color", PAPER)
+	field.add_theme_color_override("selection_color", Color(GOLD.r, GOLD.g, GOLD.b, 0.25))
+	field.add_theme_color_override("caret_color", TEAL)
+	field.add_theme_color_override("clear_button_color", PAPER)
+	field.add_theme_color_override("clear_button_color_pressed", GOLD)
+	field.add_theme_font_size_override("font_size", 16)
+	field.custom_minimum_size.y = maxf(field.custom_minimum_size.y, 44.0)
 
 
 static func style_panel(panel: PanelContainer) -> void:
 	var style := StyleBoxFlat.new()
-	style.bg_color = PANEL
-	style.border_color = Color(0.68, 0.78, 0.70, 0.36)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(12)
+	style.bg_color = GLASS
+	style.border_color = BORDER
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
 	style.anti_aliasing = true
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	style.content_margin_top = 14
-	style.content_margin_bottom = 14
-	style.shadow_size = 12
-	style.shadow_color = Color(0, 0, 0, 0.34)
-	style.shadow_offset = Vector2(0, 3)
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	# Glass stays legible without a large blurred shadow on integrated graphics.
+	style.shadow_size = 0
+	style.shadow_color = Color(0, 0, 0, 0)
+	style.shadow_offset = Vector2.ZERO
 	panel.add_theme_stylebox_override("panel", style)
 
 
-static func style_button(button: Button, primary: bool = false,
-		audio_kit: Node = null) -> void:
-	var base := GOLD if primary else PANEL
-	var edge := Color(1.0, 0.89, 0.54, 1.0) if primary else Color(0.78, 0.62, 0.25, 0.78)
-	button.add_theme_stylebox_override("normal", _button_box(base, edge, primary))
+## Reference-style menu rows have no card fill. The gold keyline and label
+## travel with focus instead of leaving a permanent highlighted button.
+static func style_reference_row(button: Button) -> void:
+	_reset_button_transform(button)
+	var transparent := StyleBoxFlat.new()
+	transparent.bg_color = Color(0, 0, 0, 0)
+	transparent.set_border_width_all(0)
+	transparent.content_margin_left = 10
+	transparent.content_margin_right = 10
+	transparent.content_margin_top = 8
+	transparent.content_margin_bottom = 8
+	var hover := transparent.duplicate()
+	hover.border_color = Color(GOLD.r, GOLD.g, GOLD.b, 0.70)
+	hover.border_width_bottom = 1
+	var focus := transparent.duplicate()
+	focus.border_color = GOLD
+	focus.border_width_bottom = 1
+	button.add_theme_stylebox_override("normal", transparent)
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("pressed", focus)
+	button.add_theme_stylebox_override("focus", focus)
+	button.add_theme_stylebox_override("disabled", transparent)
+	button.add_theme_color_override("font_color", PAPER)
+	button.add_theme_color_override("font_hover_color", GOLD)
+	button.add_theme_color_override("font_focus_color", GOLD)
+	button.add_theme_color_override("font_disabled_color", Color(MUTED.r, MUTED.g, MUTED.b, 0.90))
+	button.add_theme_color_override("font_outline_color", Color(INK.r, INK.g, INK.b, 0.85))
+	button.add_theme_constant_override("outline_size", 1)
+
+
+static func style_button(button: Button, audio_kit: Node = null) -> void:
+	_reset_button_transform(button)
+	# Gold follows focus; teal is reserved for hover/status. Every state keeps a
+	# crisp 1 px edge and the same geometry so selection never makes rows jump.
+	button.add_theme_stylebox_override("normal", _button_box(GLASS, BORDER, 1))
 	button.add_theme_stylebox_override("hover", _button_box(
-		Color(1.0, 0.86, 0.48, 1.0) if primary else PANEL_HOVER,
-		Color(1.0, 0.91, 0.60, 1.0), primary))
+		PANEL_HOVER, TEAL, 1, true))
 	button.add_theme_stylebox_override("pressed", _button_box(
-		Color(1.0, 0.88, 0.52, 1.0), Color(1.0, 0.96, 0.76, 1.0), true))
+		Color(0.055, 0.075, 0.110, 0.94), GOLD, 1))
 	button.add_theme_stylebox_override("focus", _button_box(
-		Color(0.06, 0.10, 0.08, 0.98) if not primary else GOLD,
-		Color(1.0, 0.95, 0.70, 1.0), primary, 3))
+		PANEL_HOVER, GOLD, 1, true))
 	button.add_theme_stylebox_override("disabled", _button_box(
-		Color(0.03, 0.05, 0.045, 0.88), Color(0.45, 0.50, 0.46, 0.40)))
-	button.add_theme_color_override("font_color", INK if primary else PAPER)
-	button.add_theme_color_override("font_hover_color", INK if primary else PAPER)
-	button.add_theme_color_override("font_pressed_color", INK)
-	button.add_theme_color_override("font_focus_color", INK if primary else PAPER)
-	button.add_theme_color_override("font_disabled_color", MUTED.darkened(0.45))
+		Color(0.03, 0.045, 0.065, 0.88), Color(0.45, 0.50, 0.56, 0.30)))
+	button.add_theme_color_override("font_color", PAPER)
+	button.add_theme_color_override("font_hover_color", TEAL)
+	button.add_theme_color_override("font_pressed_color", GOLD)
+	button.add_theme_color_override("font_focus_color", GOLD)
+	button.add_theme_color_override("font_disabled_color", MUTED.darkened(0.35))
+	button.add_theme_color_override("font_outline_color", INK)
+	button.add_theme_constant_override("outline_size", 1)
 	button.add_theme_font_size_override("font_size", 17)
-	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y,
-		60.0 if primary else 52.0)
+	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 44.0)
 	button.add_theme_constant_override("h_separation", 14)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_wire_button_feedback(button, audio_kit)
@@ -118,13 +284,24 @@ static func _wire_button_feedback(button: Button, audio_kit: Node) -> void:
 	if button.has_meta("pps_menu_feedback_wired"):
 		return
 	button.set_meta("pps_menu_feedback_wired", true)
-	button.mouse_entered.connect(_animate_button.bind(button, true))
-	button.mouse_exited.connect(_animate_button.bind(button, false))
-	button.focus_entered.connect(_animate_button.bind(button, true))
-	button.focus_exited.connect(_animate_button.bind(button, false))
+	button.mouse_entered.connect(_focus_on_pointer.bind(button))
 	if audio_kit != null:
 		button.mouse_entered.connect(_play_hover.bind(audio_kit))
 		button.pressed.connect(_play_click.bind(audio_kit, button))
+
+
+## Pointer and keyboard share one selection cursor: hovering takes focus, so the
+## gold keyline is never drawn on two rows at once.
+static func _focus_on_pointer(button: Button) -> void:
+	if not is_instance_valid(button) or button.focus_mode == Control.FOCUS_NONE:
+		return
+	# A disabled row must never wear the selection: the gold keyline says "this is
+	# the action Enter will take", and hovering a greyed-out entry is not that.
+	if button.disabled:
+		return
+	if button.has_focus():
+		return
+	button.grab_focus()
 
 
 static func _play_hover(audio_kit: Node) -> void:
@@ -139,32 +316,29 @@ static func _play_click(audio_kit: Node, button: Button) -> void:
 	audio_kit.call("play", key)
 
 
-static func _animate_button(button: Button, active: bool) -> void:
-	if not is_instance_valid(button):
-		return
-	if UiSettings.reduced_motion():
-		button.scale = Vector2.ONE
-		return
-	button.pivot_offset = button.size * 0.5
-	var tween := button.create_tween()
-	tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	tween.tween_property(button, "scale", Vector2.ONE * (1.015 if active else 1.0), 0.14)
+static func _reset_button_transform(button: Button) -> void:
+	# Selection is communicated by the keyline and label colour only. Scaling a
+	# Container child makes its text and hit area appear to jump between rows.
+	button.scale = Vector2.ONE
+	button.pivot_offset = Vector2.ZERO
 
 
-static func _button_box(fill: Color, edge: Color, primary: bool = false,
-		border_width: int = 1) -> StyleBoxFlat:
+static func _button_box(fill: Color, edge: Color, border_width: int = 1,
+		glow: bool = false) -> StyleBoxFlat:
+	# One radius for every state: a focus border must not resize the plate, or
+	# the row would jump as the selection moves onto it.
 	var style := StyleBoxFlat.new()
 	style.bg_color = fill
 	style.border_color = edge
-	style.set_border_width_all(maxi(border_width, 2) if primary else border_width)
-	style.set_corner_radius_all(10 if not primary else 12)
-	style.content_margin_left = 18
-	style.content_margin_right = 18
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
+	style.set_border_width_all(border_width)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 10
+	style.content_margin_bottom = 10
 	style.anti_aliasing = true
-	style.shadow_size = 12 if primary else 7
-	style.shadow_color = (Color(0.73, 0.47, 0.11, 0.26) if primary
-		else Color(0, 0, 0, 0.24))
-	style.shadow_offset = Vector2(0, 2)
+	style.shadow_size = 2 if glow else 0
+	style.shadow_color = (Color(GOLD.r, GOLD.g, GOLD.b, 0.18) if glow
+		else Color(0, 0, 0, 0))
+	style.shadow_offset = Vector2.ZERO
 	return style

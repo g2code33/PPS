@@ -412,8 +412,19 @@ func _on_advance() -> void:
 	perform({})
 
 
-func _on_step_completed(_step_id: String, _next_step: String) -> void:
+func _on_step_completed(step_id: String, _next_step: String) -> void:
 	_refresh()
+	# Clinical workflow events are the source of truth here: no phantom scanner
+	# mesh or unapproved clinical dialogue is introduced for audio purposes.
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio == null:
+		return
+	if step_id == "DS-08" and str(_workflow.get("decision")) == "proceed":
+		audio.call("play_ui", "prescription_stamp")
+	elif step_id == "DS-09":
+		audio.call("play_ui", "barcode_scan")
+	elif step_id == "DS-14":
+		audio.call("play_ui", "dispense_bag")
 
 
 func _on_problem_raised(kind: String, detail: String) -> void:

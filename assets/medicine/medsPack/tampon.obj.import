@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://dyp2q524b3ig0"
-path="res://.godot/imported/tampon.obj-0b400698533d2e632b22bc6d71dc0872.mesh"
+path="res://.godot/imported/tampon.obj-005b8d97fbe45c6b51b5a6a6dc839156.mesh"
 
 [deps]
 
-files=["res://.godot/imported/tampon.obj-0b400698533d2e632b22bc6d71dc0872.mesh"]
+files=["res://.godot/imported/tampon.obj-005b8d97fbe45c6b51b5a6a6dc839156.mesh"]
 
-source_file="res://medsPack/tampon.obj"
-dest_files=["res://.godot/imported/tampon.obj-0b400698533d2e632b22bc6d71dc0872.mesh", "res://.godot/imported/tampon.obj-0b400698533d2e632b22bc6d71dc0872.mesh"]
+source_file="res://assets/medicine/medsPack/tampon.obj"
+dest_files=["res://.godot/imported/tampon.obj-005b8d97fbe45c6b51b5a6a6dc839156.mesh", "res://.godot/imported/tampon.obj-005b8d97fbe45c6b51b5a6a6dc839156.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

@@ -23,8 +23,20 @@ var _perf_warmup := 120
 var _perf_deltas: Array[float] = []
 var _perf_last_frame: Dictionary = {}
 
+const RX_STEPS := [
+	"Prescription intake",
+	"Clinical and legal checks",
+	"Pick and prepare",
+	"Pharmacist final check",
+	"Prescription handover",
+]
+var _rx_current := 0
+var _rx_status: Label
+var _rx_hint: Label
+
 
 func _ready() -> void:
+	add_to_group("jj_prescription_flow")
 	if _player != null:
 		var body := _player.get_node_or_null("Body")
 		if body != null:
@@ -67,6 +79,19 @@ func _process(_delta: float) -> void:
 		_status.text = str(interaction.call("prompt_for_target")) + "  [E]"
 	else:
 		_status.text = ""
+
+
+func attempt_station(sequence_index: int, station_id: String, station_name: String, hint: String) -> Dictionary:
+	if _rx_current >= RX_STEPS.size():
+		return {"ok": false, "reason": "Prescription encounter already handed over"}
+	if sequence_index != _rx_current:
+		return {"ok": false, "reason": "Next step is %s" % RX_STEPS[_rx_current]}
+	_rx_current += 1
+	if _rx_status != null:
+		_rx_status.text = "RX %d/5  %s" % [_rx_current, "Complete" if _rx_current == RX_STEPS.size() else "Next: " + RX_STEPS[_rx_current]]
+	if _rx_hint != null:
+		_rx_hint.text = hint
+	return {"ok": true, "station_id": station_id, "step": station_name, "next": _rx_current}
 
 
 func _finish_perf_sample() -> void:
@@ -119,6 +144,17 @@ func _create_hud() -> void:
 	controls.add_theme_color_override("font_color", Color(0.77, 0.84, 0.78))
 	controls.add_theme_font_size_override("font_size", 12)
 	lines.add_child(controls)
+	_rx_status = Label.new()
+	_rx_status.text = "RX 0/5  Next: Prescription intake"
+	_rx_status.add_theme_color_override("font_color", Color(0.55, 0.93, 0.74))
+	_rx_status.add_theme_font_size_override("font_size", 13)
+	lines.add_child(_rx_status)
+	_rx_hint = Label.new()
+	_rx_hint.text = "Open the staff gate, then follow the numbered stations."
+	_rx_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rx_hint.add_theme_color_override("font_color", Color(0.78, 0.84, 0.78))
+	_rx_hint.add_theme_font_size_override("font_size", 11)
+	lines.add_child(_rx_hint)
 	_status = Label.new()
 	_status.add_theme_color_override("font_color", Color(1.0, 0.88, 0.48))
 	_status.add_theme_font_size_override("font_size", 13)

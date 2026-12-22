@@ -3,20 +3,31 @@ extends CanvasLayer
 ##
 ## Design decisions
 ## ----------------
-##   * Escape is NOT handled here. The shipped Escape behaviour belongs to the
-##     mouse/camera settings panel; two consumers of one key is how overlays
-##     end up stacked on each other.
+##   * Escape is not read here; PlaySession owns that gesture and routes it to
+##     `open()` / `close()`. One key, one router — the earlier arrangement had two
+##     nodes racing for Escape, which is why it could appear to do nothing.
 ##   * The game is not paused. There is no clock-critical simulation in the
 ##     pharmacy yet; pretending to pause would imply one.
 ##   * On open, the mouse is released through the same router interface
 ##     player_settings.gd uses (release_mouse / capture_mouse), so camera
 ##     control never fights the overlay.
+##   * Settings hands the camera over instead of restoring it first: the settings
+##     panel is a second layer of the same pause, not a separate screen.
 
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
+
+## The player asked for the settings overlay. Emitted instead of reaching for it
+## directly, so this menu stays usable without the rest of the play scene.
+signal settings_requested()
 
 var _input: Node = null
 var _restore_look_enabled: bool = true
 var _restore_move_enabled: bool = true
+var _restore_gameplay_actions_enabled: bool = true
+## True while camera control is parked. Opening a second layer (settings) must
+## not re-snapshot the "enabled" state, or closing would restore the disabled one
+## and leave the player unable to look around.
+var _parked: bool = false
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _scrim: ColorRect = $Scrim
@@ -73,10 +84,15 @@ func open() -> void:
 	_panel.visible = true
 	_scrim.visible = true
 	if _input != null:
-		_restore_look_enabled = bool(_input.get("look_enabled"))
-		_restore_move_enabled = bool(_input.get("move_enabled"))
+		if not _parked:
+			_restore_look_enabled = bool(_input.get("look_enabled"))
+			_restore_move_enabled = bool(_input.get("move_enabled"))
+			_restore_gameplay_actions_enabled = bool(
+				_input.get("gameplay_actions_enabled"))
+			_parked = true
 		_input.set("look_enabled", false)
 		_input.set("move_enabled", false)
+		_input.call("set_gameplay_actions_enabled", false)
 		_input.call("release_mouse")
 	$Panel/Margin/VBox/Resume.grab_focus()
 	if _kit != null:
@@ -87,8 +103,11 @@ func close() -> void:
 	_panel.visible = false
 	_scrim.visible = false
 	if _input != null:
+		_parked = false
 		_input.set("look_enabled", _restore_look_enabled)
 		_input.set("move_enabled", _restore_move_enabled)
+		_input.call("set_gameplay_actions_enabled",
+			_restore_gameplay_actions_enabled)
 		if _restore_look_enabled:
 			_input.call("capture_mouse")
 		else:
@@ -102,6 +121,20 @@ func toggle() -> void:
 		close()
 	else:
 		open()
+
+
+## True while the panel is on screen. The CanvasLayer itself stays visible, so
+## `visible` is not an answer to "is the menu open".
+func is_open() -> bool:
+	return _panel.visible
+
+
+func _on_settings_pressed() -> void:
+	# Hide this layer without restoring camera control: the settings panel takes
+	# the mouse from here, and re-capturing for a frame would fight it.
+	_panel.visible = false
+	_scrim.visible = false
+	settings_requested.emit()
 
 
 func _on_restart_pressed() -> void:
