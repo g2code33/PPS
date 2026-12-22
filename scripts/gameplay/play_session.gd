@@ -113,6 +113,8 @@ func _ready() -> void:
 	_camera_rig = rig
 	if _input_router != null:
 		_settings.call("bind", _input_router, rig)
+		if _settings.has_signal("closed"):
+			_settings.connect("closed", Callable(self, "_on_settings_closed"))
 		_pause.call("bind", _input_router)
 		_patients.call("bind_input_router", _input_router)
 	else:
@@ -407,12 +409,19 @@ func _on_pause_settings_requested() -> void:
 		_settings.call("open")
 
 
+## Settings has its own Resume button, which closes the overlay without
+## involving Escape. Leaving the player with no layer and no cursor capture is
+## not acceptable, so both routes land on the pause menu.
+func _on_settings_closed() -> void:
+	if not _patients.visible:
+		_pause.call("open")
+
+
 func _route_escape() -> void:
 	if _settings.visible:
 		_settings.call("close")
-		# The overlay is opened from the pause menu, so Escape steps back to that
-		# menu instead of dropping straight into the game.
-		_pause.call("open")
+		# close() emits "closed", which reopens the pause menu; see
+		# _on_settings_closed.
 	elif _pause.has_method("is_open") and bool(_pause.call("is_open")):
 		_pause.call("close")
 	elif _patients.visible:
@@ -673,7 +682,11 @@ func _restore_inspection_controls() -> void:
 	_input_router.set("move_enabled", _inspection_restore_move)
 	_input_router.set("look_enabled", _inspection_restore_look)
 	_input_router.call("set_gameplay_actions_enabled", _inspection_restore_gameplay)
-	if _inspection_restore_mouse and _inspection_restore_gameplay:
+	# The inspection borrowed the cursor; it hands it back. Restoring capture is
+	# keyed on what the capture actually was — not on the gameplay flag — so a
+	# player who had gameplay actions parked before inspecting still gets a
+	# captured mouse back instead of a live cursor and a dead look.
+	if _inspection_restore_mouse:
 		_input_router.call("capture_mouse")
 
 
