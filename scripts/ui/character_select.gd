@@ -117,6 +117,7 @@ func _on_start_shift_pressed() -> void:
 	cfg.load(ENC_CFG)
 	cfg.set_value("encounter", "mode", _mode)
 	cfg.set_value("encounter", "level", _level)
+	cfg.set_value("encounter", "pharmacy_id", "dadmum_pharmacy")
 	cfg.set_value("encounter", "scenario_id", _selected_scenario_id)
 	cfg.set_value("encounter", "sandbox_override", _sandbox_button.button_pressed)
 	if cfg.save(ENC_CFG) != OK:
@@ -659,9 +660,11 @@ func _refresh_encounter_options() -> void:
 	if _encounter_option == null:
 		return
 	_encounter_option.clear()
+	var encounter_number := 0
 	for scenario in _scenarios:
 		var scenario_id := str(scenario.get("scenario_id", ""))
-		var title := str(scenario.get("title", scenario_id)).get_slice("—", 0).strip_edges()
+		encounter_number += 1
+		var title := "ENCOUNTER %02d" % encounter_number
 		var accessible := _scenario_accessible(scenario_id)
 		if not accessible and not (_sandbox_button != null and _sandbox_button.button_pressed):
 			title += "  ·  LOCKED"
