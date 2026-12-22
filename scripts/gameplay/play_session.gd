@@ -11,6 +11,7 @@ const MedicineShelfPanelScript := preload("res://scripts/ui/medicine_shelf_panel
 const EncounterContextScript := preload("res://scripts/gameplay/encounter_context.gd")
 const PrescriptionPresentationScript := preload("res://scripts/ui/prescription_presentation.gd")
 const PrescriptionDocumentScene := preload("res://scenes/interaction/prescription_document.tscn")
+const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
 
 enum ReceptionState {
 	PATIENT_APPROACHING,
@@ -55,6 +56,9 @@ signal reception_state_changed(state_name: String)
 
 var _shelf_panel: CanvasLayer
 var encounter_context: RefCounted
+var _career_progression = null
+var _career_sandbox_override := false
+var _career_submission_done := false
 var _input_router: Node = null
 var _interaction_system: Node = null
 var _patient_session: Node = null
@@ -96,6 +100,10 @@ var _inspection_dragging := false
 
 func _ready() -> void:
 	encounter_context = EncounterContextScript.load_selected()
+	_career_progression = CareerProgressionScript.new()
+	var encounter_config := ConfigFile.new()
+	if encounter_config.load("user://pps_encounter.cfg") == OK:
+		_career_sandbox_override = bool(encounter_config.get_value("encounter", "sandbox_override", false))
 	if encounter_context != null and encounter_context.is_valid():
 		set_meta("encounter_scenario_id", encounter_context.scenario_id)
 		set_meta("encounter_mode", encounter_context.mode)
@@ -211,6 +219,47 @@ func _wire_patient_ui() -> void:
 			_on_patient_ready_to_serve(current)
 	_refresh_patient_state()
 
+
+## Evaluator seam: call once the clinical assessment has completed. The live patient
+## dialogue flow currently produces no scored assessment, so this is never inferred.
+func submit_authoritative_assessment(assessment: Dictionary) -> Dictionary:
+	if _career_submission_done or _career_progression == null or encounter_context == null or not encounter_context.is_valid():
+		return {"ok": false, "reason": "no_assessment_context_or_already_submitted"}
+	if not assessment.has("score"):
+		return {"ok": false, "reason": "assessment_missing_score"}
+	var score_data: Variant = assessment.get("score", {})
+	var score := float(score_data.get("score", -1.0)) if typeof(score_data) == TYPE_DICTIONARY else float(score_data)
+	var competency: Dictionary = assessment.get("competency", assessment.get("competencies", {}))
+	var critical_failures: Array = assessment.get("critical_failures", [])
+	if typeof(score_data) == TYPE_DICTIONARY:
+		critical_failures = score_data.get("critical_failures", critical_failures)
+	var capped := bool(score_data.get("safety_capped", false)) if typeof(score_data) == TYPE_DICTIONARY else bool(assessment.get("safety_capped", false))
+	var has_safety_evidence := assessment.has("safe") or assessment.has("critical_failures") or (typeof(score_data) == TYPE_DICTIONARY and (score_data.has("critical_failures") or score_data.has("safety_capped")))
+	var safe_result := bool(assessment.get("safe", critical_failures.is_empty() and not capped))
+	var normalized := {
+		"score": score,
+		"safe": has_safety_evidence and safe_result and critical_failures.is_empty() and not capped,
+		"critical_failure": not critical_failures.is_empty() or capped,
+		"competencies": competency,
+		"patient_safety": float(competency.get("patient_safety", score)) if competency.get("patient_safety", null) != null else score,
+		"attempt_id": "%d_%d" % [int(Time.get_unix_time_from_system()), randi()],
+	}
+	for key in ["dispensing_accuracy", "red_flag_present", "red_flag_caught"]:
+		if assessment.has(key): normalized[key] = assessment[key]
+	if not normalized.has("dispensing_accuracy") and competency.get("dispensing_accuracy", null) != null:
+		normalized["dispensing_accuracy"] = competency.dispensing_accuracy
+	var result: Dictionary = _career_progression.call("record_encounter", normalized,
+		str(encounter_context.mode), str(encounter_context.level),
+		str(encounter_context.scenario_id), _career_sandbox_override)
+	if not bool(result.get("ok", false)): return result
+	_career_submission_done = true
+	var results := get_node_or_null("ResultsScreen")
+	if results != null:
+		results.call("set_context", encounter_context.scenario_id, encounter_context.mode, encounter_context.level)
+		results.call("set_assessment", assessment)
+		results.call("set_progression_result", result, result.get("snapshot", {}))
+		results.call("open")
+	return result
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _inspection_open:

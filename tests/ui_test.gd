@@ -69,6 +69,7 @@ func _run_tests() -> void:
 	test_mouse_capture_follows_the_engine_state()
 	test_pause_menu_opens_without_router()
 	test_results_screen_renders_schema1_assessment()
+	await test_progression_scenario_gating_and_results_delta()
 	test_disclaimers_present()
 	await test_live_ui_scale_layout()
 	print("UI TESTS — %d checks, %d failed" % [_checks, _failures])
@@ -1048,6 +1049,35 @@ func test_results_screen_renders_schema1_assessment() -> void:
 		"results render missed criteria")
 	screen.free()
 
+
+func test_progression_scenario_gating_and_results_delta() -> void:
+	var selector := (load("res://scenes/ui/character_select.tscn") as PackedScene).instantiate()
+	root.add_child(selector)
+	await process_frame
+	var option: OptionButton = selector.get_node("SetupGrid/EncounterCard/Body/EncounterOption")
+	var saw_locked := false
+	for i in range(option.item_count):
+		if option.is_item_disabled(i) and "LOCKED" in option.get_item_text(i): saw_locked = true
+	_check(saw_locked, "character setup marks gated scenarios locked")
+	selector.call("_on_sandbox_toggled", true)
+	option = selector.get_node("SetupGrid/EncounterCard/Body/EncounterOption")
+	var sandbox_open := true
+	for i in range(option.item_count):
+		if option.is_item_disabled(i): sandbox_open = false
+	_check(sandbox_open, "sandbox override makes locked scenarios selectable")
+	selector.free()
+
+	var screen := (load("res://scenes/ui/results_screen.tscn") as PackedScene).instantiate()
+	root.add_child(screen)
+	screen.call("set_progression_result", {"ok":true,"xp_gained":18,"rank_promoted":"clinical_clerkship_student","new_unlocks":["intermediate_cases"],"competency_levels_gained":["Triage · level 2"]}, {"rank_id":"clinical_clerkship_student","clinical_xp":268,"safety_rating":91.0,"zero_harm_streak":5})
+	_check("+18 Clinical XP" in screen.get_node("Panel/Margin/Column/CareerSummary/CareerLine").text,
+		"results render clinical XP and safety summary")
+	_check("Promoted" in screen.get_node("Panel/Margin/Column/CareerSummary/CareerEvents").text,
+		"results render promotion and unlock deltas")
+	screen.call("set_progression_result", {"ok":true,"sandbox":true}, {"rank_id":"pharmacy_student"})
+	_check("SANDBOX" in screen.get_node("Panel/Margin/Column/CareerSummary/CareerLine").text,
+		"results safely render sandbox outcome")
+	screen.free()
 
 func test_disclaimers_present() -> void:
 	var help_text := FileAccess.get_file_as_string("res://scenes/ui/help.tscn").to_lower()

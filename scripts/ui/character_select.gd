@@ -16,6 +16,7 @@ const CHARACTER_ASSET := "res://production_assets/exports/characters/PPS_CHAR_PH
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
 
 const GOLD := Color(0.94, 0.76, 0.30, 1.0)
 const PAPER := Color(0.94, 0.95, 0.91, 1.0)
@@ -39,6 +40,8 @@ var _foundation_button: Button
 var _intermediate_button: Button
 var _advanced_button: Button
 var _encounter_option: OptionButton
+var _sandbox_button: CheckButton
+var _career_progression = null
 var _practice_meta: Label
 var _challenge_meta: Label
 var _case_count: Label
@@ -57,13 +60,15 @@ var _starting := false
 
 
 func _ready() -> void:
+	_career_progression = CareerProgressionScript.new()
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
 	_style_chrome()
 	_build_setup()
 	_load_preferences()
 	_refresh_selection_ui()
-	_career_label.text = _career_text()
+	var career_snapshot: Dictionary = _career_progression.call("snapshot")
+	_career_label.text = "%s  ·  %s  ·  %d XP" % [_career_text(), str(career_snapshot.get("rank_id", "pharmacy_student")).replace("_", " ").to_upper(), int(career_snapshot.get("clinical_xp", 0))]
 	_register_font_sizes()
 	resized.connect(_layout)
 	_layout()
@@ -85,6 +90,10 @@ func _on_confirm_pressed() -> void:
 
 func _on_start_shift_pressed() -> void:
 	if _starting:
+		return
+	if not _scenario_accessible(_selected_scenario_id):
+		_status.text = str(_career_progression.call("access_requirement", _selected_scenario_id))
+		_status.add_theme_color_override("font_color", GOLD)
 		return
 	if _selected_scenario_id.is_empty():
 		_status.text = "SELECT AN ENCOUNTER"
@@ -109,6 +118,7 @@ func _on_start_shift_pressed() -> void:
 	cfg.set_value("encounter", "mode", _mode)
 	cfg.set_value("encounter", "level", _level)
 	cfg.set_value("encounter", "scenario_id", _selected_scenario_id)
+	cfg.set_value("encounter", "sandbox_override", _sandbox_button.button_pressed)
 	if cfg.save(ENC_CFG) != OK:
 		_status.text = "COULD NOT SAVE THE ENCOUNTER"
 		_status.add_theme_color_override("font_color", GOLD)
@@ -394,6 +404,12 @@ func _build_encounter_card() -> void:
 	_encounter_option.add_theme_stylebox_override("focus", _button_box(
 		Color(0.055, 0.095, 0.080, 1.0), GOLD, 2))
 	body.add_child(_encounter_option)
+	_sandbox_button = CheckButton.new()
+	_sandbox_button.name = "SandboxOverride"
+	_sandbox_button.text = "PRACTICE / SANDBOX · NO CAREER CREDIT"
+	_sandbox_button.tooltip_text = "Inspect locked scenarios without earning XP, competencies, promotions, or unlocks."
+	_sandbox_button.toggled.connect(_on_sandbox_toggled)
+	body.add_child(_sandbox_button)
 	body.add_child(_make_spacer())
 	var meta_row := HBoxContainer.new()
 	meta_row.name = "MetaRow"
@@ -544,6 +560,10 @@ func _style_encounter_popup() -> void:
 	popup.add_theme_font_size_override("font_size", 13)
 
 
+func _on_sandbox_toggled(_enabled: bool) -> void:
+	_select_matching_scenario()
+	_refresh_selection_ui()
+
 func _load_preferences() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(ENC_CFG) == OK:
@@ -588,8 +608,11 @@ func _select_matching_scenario() -> void:
 	var scenario := _find_scenario(_mode, _level, _selected_scenario_id)
 	if scenario.is_empty():
 		scenario = _find_scenario(_mode, _level, "")
-	if scenario.is_empty() and not _scenarios.is_empty():
-		scenario = _scenarios[0]
+	if scenario.is_empty():
+		for candidate in _scenarios:
+			if _scenario_accessible(str(candidate.get("scenario_id", ""))):
+				scenario = candidate
+				break
 	if scenario.is_empty():
 		_selected_scenario_id = ""
 	else:
@@ -605,11 +628,13 @@ func _find_scenario(mode: String, level: String, preferred_id: String) -> Dictio
 		var preferred := _scenario_by_id(preferred_id)
 		if (not preferred.is_empty()
 				and str(preferred.get("mode", "")) == mode
-				and str(preferred.get("student_level", "")) == level):
+				and str(preferred.get("student_level", "")) == level
+				and _scenario_accessible(str(preferred_id))):
 			return preferred
 	for scenario in _scenarios:
 		if (str(scenario.get("mode", "")) == mode
-				and str(scenario.get("student_level", "")) == level):
+				and str(scenario.get("student_level", "")) == level
+				and _scenario_accessible(str(scenario.get("scenario_id", "")))):
 			return scenario
 	return {}
 
@@ -621,6 +646,10 @@ func _scenario_by_id(scenario_id: String) -> Dictionary:
 	return {}
 
 
+func _scenario_accessible(scenario_id: String) -> bool:
+	return bool(_career_progression.call("can_access", scenario_id,
+		_sandbox_button != null and _sandbox_button.button_pressed))
+
 func _refresh_encounter_options() -> void:
 	if _encounter_option == null:
 		return
@@ -628,9 +657,14 @@ func _refresh_encounter_options() -> void:
 	for scenario in _scenarios:
 		var scenario_id := str(scenario.get("scenario_id", ""))
 		var title := str(scenario.get("title", scenario_id)).get_slice("—", 0).strip_edges()
+		var accessible := _scenario_accessible(scenario_id)
+		if not accessible and not (_sandbox_button != null and _sandbox_button.button_pressed):
+			title += "  ·  LOCKED"
 		var index := _encounter_option.item_count
 		_encounter_option.add_item(title)
 		_encounter_option.set_item_metadata(index, scenario_id)
+		_encounter_option.set_item_disabled(index, not accessible)
+		_encounter_option.set_item_tooltip(index, str(_career_progression.call("access_requirement", scenario_id)))
 	var selected := _scenario_index(_selected_scenario_id)
 	if selected >= 0:
 		_encounter_option.select(selected)
