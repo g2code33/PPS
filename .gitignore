@@ -25,6 +25,10 @@ renders/
 scratch/
 _unverified_assets/
 
+# Agent/runtime caches and raw external downloads (never project assets)
+.cache/
+google_drive/
+
 # Editor / OS noise
 .DS_Store
 Thumbs.db

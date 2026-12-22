@@ -24,6 +24,8 @@ config/icon="res://assets/ui/PPS_OFFICIAL_LOGO_SECONDARY.png"
 Music="*res://scripts/audio/music_director.gd"
 Speech="*res://scripts/audio/speech.gd"
 GraphicsQuality="*res://scripts/graphics/graphics_quality.gd"
+SaveManager="*res://scripts/autoload/save_manager.gd"
+PharmacyAudio="*res://scripts/audio/audio_manager.gd"
 
 [audio]
 

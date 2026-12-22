@@ -4,6 +4,7 @@ extends SceneTree
 
 const SPLASH_SCENE := "res://scenes/ui/splash.tscn"
 const GraphicsQualityScript := preload("res://scripts/graphics/graphics_quality.gd")
+const FormularyDatabaseScript := preload("res://scripts/data/formulary_database.gd")
 const SCENES := [
 	SPLASH_SCENE,
 	"res://scenes/ui/main_menu.tscn",
@@ -17,6 +18,8 @@ const SCENES := [
 	"res://scenes/ui/pause_menu.tscn",
 	"res://scenes/ui/results_screen.tscn",
 	"res://scenes/ui/hud.tscn",
+		"res://scenes/ui/shift_hud.tscn",
+	"res://scenes/ui/formulary_overlay.tscn",
 	"res://scenes/ui/feedback_banner.tscn",
 	"res://scenes/ui/medicine_info.tscn",
 	"res://scenes/ui/inventory_panel.tscn",
@@ -43,6 +46,8 @@ func _run_tests() -> void:
 	await test_stable_backdrop_and_reference_rows()
 	await test_splash_transition_guard_and_reduced_motion()
 	test_game_first_menu_copy_and_backdrop_asset()
+	await test_main_menu_dashboard_and_tab_controls()
+	await test_main_menu_learning_panel_responsive_layout()
 	await test_menu_lists_clear_the_controls_hint()
 	await test_secondary_controls_keep_their_own_width()
 	await test_unavailable_rows_leave_the_selection_order()
@@ -55,6 +60,12 @@ func _run_tests() -> void:
 	test_graphics_quality_scales_with_display_resolution()
 	test_hud_contract()
 	await test_hud_reference_state()
+	await test_shift_hud_contract()
+	test_formulary_database()
+	await test_formulary_overlay_modes_and_pause()
+	await test_main_menu_formulary_button()
+	await test_shift_hud_formulary_flow()
+	test_play_scene_uses_compatible_shift_hud()
 	test_hud_legend_lists_every_binding()
 	await test_patient_console_is_a_bottom_panel()
 	await test_patient_console_current_patient()
@@ -273,8 +284,202 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 	for child in menu.get_node("MenuColumn").get_children():
 		if child is Button:
 			actual.append((child as Button).text)
-	_check(actual == expected, "main menu exposes the exact six required options")
+	_check(actual == expected, "main menu exposes the exact six navigation options")
+	var formulary_button := menu.get_node("FormularyButton") as Button
+	_check(formulary_button.text == "FORMULARY"
+		and formulary_button.custom_minimum_size.y >= 44.0
+		and not formulary_button.get_signal_connection_list("pressed").is_empty(),
+		"main menu exposes a focused, keyboard-accessible FORMULARY action")
+	var shift_button := menu.get_node("ShiftSceneButton") as Button
+	var menu_script := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
+	_check(shift_button.text == "START SHIFT"
+		and shift_button.custom_minimum_size.y >= 44.0
+		and not shift_button.get_signal_connection_list("pressed").is_empty()
+		and 'const SHIFT_SCENE_PATH := "res://scenes/gameplay/pharmacy_play.tscn"' in menu_script
+		and ResourceLoader.exists("res://scenes/gameplay/pharmacy_play.tscn"),
+		"the root-level START SHIFT action targets the production 3D pharmacy scene")
 	menu.free()
+
+
+func test_main_menu_dashboard_and_tab_controls() -> void:
+	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	await process_frame
+
+	var tabs := menu.get_node("TopBar/Tabs") as HBoxContainer
+	_check(tabs.get_child_count() == 4
+		and (tabs.get_child(0) as Button).text == "HOME"
+		and (tabs.get_child(3) as Button).text == "ANALYTICS",
+		"the main-menu dashboard exposes its four named section tabs")
+	_check(menu.get_node("ProfileButton") is Button
+		and menu.get_node("ControlsHint/Disclaimer") is Label
+		and menu.get_node("ControlsHint/KeyPrompts") is HBoxContainer,
+		"the dashboard provides a profile action, disclaimer and key prompts")
+
+	var bento := menu.get_node("BentoRow") as HBoxContainer
+	var card_names := ["Card_CareerShift", "Card_NewPractice", "Card_Progress"]
+	var cards_interactive := true
+	for card_name in card_names:
+		var card := bento.get_node(card_name) as Button
+		if card == null or card.focus_mode == Control.FOCUS_NONE \
+				or card.custom_minimum_size.y < 44.0 \
+				or card.get_signal_connection_list("pressed").is_empty() \
+				or card.get_signal_connection_list("card_clicked").is_empty():
+			cards_interactive = false
+	_check(cards_interactive,
+		"Bento cards are keyboard-focusable buttons with connected actions")
+
+	var has_q := false
+	var has_e := false
+	var has_left_shoulder := false
+	var has_right_shoulder := false
+	for event in InputMap.action_get_events("tab_prev"):
+		if event is InputEventKey and ((event as InputEventKey).keycode == KEY_Q \
+				or (event as InputEventKey).physical_keycode == KEY_Q):
+			has_q = true
+		elif event is InputEventJoypadButton \
+				and (event as InputEventJoypadButton).button_index == JOY_BUTTON_LEFT_SHOULDER:
+			has_left_shoulder = true
+	for event in InputMap.action_get_events("tab_next"):
+		if event is InputEventKey and ((event as InputEventKey).keycode == KEY_E \
+				or (event as InputEventKey).physical_keycode == KEY_E):
+			has_e = true
+		elif event is InputEventJoypadButton \
+				and (event as InputEventJoypadButton).button_index == JOY_BUTTON_RIGHT_SHOULDER:
+			has_right_shoulder = true
+	_check(has_q and has_e and has_left_shoulder and has_right_shoulder,
+		"Q/E and gamepad shoulders are bound to previous/next tab actions")
+	var e_key := InputEventKey.new()
+	e_key.keycode = KEY_E
+	e_key.physical_keycode = KEY_E
+	e_key.pressed = true
+	menu.call("_unhandled_input", e_key)
+	_check(menu.get("_selected_tab") == 1,
+		"the E key moves the active tab forward through the menu input handler")
+	var left_shoulder := InputEventJoypadButton.new()
+	left_shoulder.button_index = JOY_BUTTON_LEFT_SHOULDER
+	left_shoulder.pressed = true
+	menu.call("_unhandled_input", left_shoulder)
+	_check(menu.get("_selected_tab") == 0,
+		"the previous-tab gamepad shoulder cycles back through the menu handler")
+
+	menu.call("_cycle_tab", 1)
+	_check(menu.get("_selected_tab") == 1
+		and (tabs.get_child(1) as Button).button_pressed
+		and root.gui_get_focus_owner() == tabs.get_child(1),
+		"cycling tabs updates the active tab and moves keyboard focus")
+	menu.call("_cycle_tab", -1)
+	_check(menu.get("_selected_tab") == 0
+		and not (menu.get_node("SectionNotice") as Control).visible,
+		"cycling back to Home clears the contextual tab notice")
+	menu.call("_select_tab", 2)
+	_check((menu.get_node("SectionNotice") as Control).visible
+		and "active pharmacy shift" in (menu.get_node("SectionNotice/Message") as Label).text,
+		"the Inventory tab explains where its in-game feature lives")
+
+	menu.size = Vector2(960.0, 540.0)
+	menu.call("_layout_menu")
+	await process_frame
+	var medium_card := menu.get_node("BentoRow") as Control
+	var footer := menu.get_node("ControlsHint") as Control
+	var career_card := menu.get_node("BentoRow/Card_CareerShift") as Control
+	_check(medium_card.visible
+		and not (menu.get_node("BentoRow/Card_NewPractice") as Control).visible
+		and career_card.get_global_rect().end.y <= footer.get_global_rect().position.y,
+		"the medium layout collapses to one feature card above the footer")
+	menu.free()
+
+
+func test_main_menu_learning_panel_responsive_layout() -> void:
+	var original_scale := UiSettings.ui_scale()
+	var original_factor := root.content_scale_factor
+	var original_size := root.size
+	root.size = Vector2i(1280, 720)
+	root.content_scale_factor = 1.0
+	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	await process_frame
+	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	var panel := menu.get_node("LearningPanel") as Control
+	var viewport_sizes := [
+		Vector2(1920.0, 1080.0),
+		Vector2(1280.0, 720.0),
+		Vector2(854.0, 480.0),
+		Vector2(640.0, 360.0),
+		Vector2(480.0, 360.0),
+	]
+	for viewport_size in viewport_sizes:
+		menu.size = viewport_size
+		menu.call("_layout_menu")
+		await process_frame
+		var view_before_open := Rect2(Vector2.ZERO, menu.size)
+		var rail := menu.get_node("MenuColumn") as Control
+		var footer_before_open := menu.get_node("ControlsHint") as Control
+		var action_rows_fit := true
+		var last_action_bottom := rail.get_global_rect().position.y
+		for child in rail.get_children():
+			if child is Control and (child as Control).visible:
+				var row := child as Control
+				var row_rect := row.get_global_rect()
+				if not view_before_open.encloses(row_rect) or row.custom_minimum_size.y < 44.0:
+					action_rows_fit = false
+				last_action_bottom = maxf(last_action_bottom, row_rect.end.y)
+		if footer_before_open.is_visible_in_tree() \
+				and last_action_bottom > footer_before_open.get_global_rect().position.y:
+			action_rows_fit = false
+		_check(action_rows_fit,
+			"visible menu actions fit above the footer at %d×%d" % [
+				int(viewport_size.x), int(viewport_size.y)])
+		menu.call("_on_tutorial_pressed")
+		menu.call("_layout_menu")
+		await process_frame
+		await process_frame
+
+		var view := Rect2(Vector2.ZERO, menu.size)
+		var panel_rect := panel.get_global_rect()
+		_check(view.encloses(panel_rect),
+			"learning selector fits the %d×%d menu viewport" % [
+				int(viewport_size.x), int(viewport_size.y)])
+		var hint := menu.get_node("ControlsHint") as Control
+		_check(not hint.is_visible_in_tree()
+			or not hint.get_global_rect().intersects(panel_rect),
+			"learning selector does not cover navigation hints at %d×%d" % [
+				int(viewport_size.x), int(viewport_size.y)])
+
+		var compact_overlay: bool = viewport_size.x < 720.0 or viewport_size.y < 480.0
+		_check((menu.get_node("MenuColumn") as Control).visible != compact_overlay,
+			"compact learning layout presents one focused panel at %d×%d" % [
+				int(viewport_size.x), int(viewport_size.y)])
+		var selected_id := str(panel.get("_selected_scenario_id"))
+		var scenario_buttons := panel.get("_scenario_buttons") as Dictionary
+		var selected_button := scenario_buttons.get(selected_id) as Button
+		_check(selected_button != null and root.gui_get_focus_owner() == selected_button,
+			"opening learning modes focuses its selected scenario at %d×%d" % [
+				int(viewport_size.x), int(viewport_size.y)])
+		_check(not (menu.get_node("FormularyButton") as Control).visible
+			and not (menu.get_node("ShiftSceneButton") as Control).visible
+			and not (menu.get_node("MenuColumn/Credits") as Control).visible,
+			"legacy quick actions stay hidden at %d×%d" % [
+				int(viewport_size.x), int(viewport_size.y)])
+
+		var cancel := InputEventAction.new()
+		cancel.action = "ui_cancel"
+		cancel.pressed = true
+		menu.call("_unhandled_input", cancel)
+		await process_frame
+		await process_frame
+		_check(not panel.visible and root.gui_get_focus_owner() == menu.get_node("MenuColumn/Tutorial"),
+			"closing learning modes restores Tutorial focus at %d×%d" % [
+				int(viewport_size.x), int(viewport_size.y)])
+		_check((menu.get_node("MenuColumn") as Control).visible,
+			"closing compact learning modes restores the menu rail at %d×%d" % [
+				int(viewport_size.x), int(viewport_size.y)])
+
+	menu.free()
+	await process_frame
+	root.content_scale_factor = original_factor
+	root.size = original_size
+	UiSettings.set_ui_scale(original_scale)
 
 
 func test_menu_lists_clear_the_controls_hint() -> void:
@@ -472,7 +677,7 @@ func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
 		await process_frame
 		for node in scene.find_children("*", "Control", true, false):
 			var signal_name := ""
-			if node is CheckButton:
+			if node is CheckButton or node is CheckBox:
 				signal_name = "toggled"
 			elif node is OptionButton:
 				signal_name = "item_selected"
@@ -508,6 +713,10 @@ func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
 
 func test_fullscreen_is_the_first_launch_default() -> void:
 	const CONFIG_PATH := "user://pps_ui_settings.cfg"
+	var save_manager := root.get_node_or_null("SaveManager")
+	var saved_settings: Dictionary = save_manager.call("get_settings") \
+		if save_manager != null else {"fullscreen": true}
+	var original_fullscreen := bool(saved_settings.get("fullscreen", true))
 	var existed := FileAccess.file_exists(CONFIG_PATH)
 	var original := FileAccess.get_file_as_string(CONFIG_PATH) if existed else ""
 	var config := ConfigFile.new()
@@ -546,6 +755,8 @@ func test_fullscreen_is_the_first_launch_default() -> void:
 			restore.store_string(original)
 	else:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(CONFIG_PATH))
+	if save_manager != null:
+		save_manager.call("update_settings", {"fullscreen": original_fullscreen})
 
 
 func test_graphics_quality_scales_with_display_resolution() -> void:
@@ -631,6 +842,302 @@ func test_hud_contract() -> void:
 	hud.free()
 
 
+func test_shift_hud_contract() -> void:
+	var packed := load("res://scenes/ui/shift_hud.tscn") as PackedScene
+	var hud := packed.instantiate() as CanvasLayer
+	root.add_child(hud)
+	await process_frame
+	var card := hud.get_node("Root/PrescriptionCard") as Control
+	var rx_number := card.get_node("CardLayout/RxHeader/RxNumber") as Label
+	var patient_name := card.get_node(
+		"CardLayout/DetailsScroll/Details/PatientSection/Content/PatientName") as Label
+	var drug := card.get_node(
+		"CardLayout/DetailsScroll/Details/MedicationSection/Content/DrugAndStrength") as Label
+	_check(rx_number.text == "RX #4092" and patient_name.text == "Ama Serwaa"
+		and drug.text == "Amoxicillin 500 mg",
+		"standalone shift HUD loads the fictional sample prescription")
+	_check(hud.has_method("load_prescription") and hud.has_method("update_shift_stats")
+		and hud.has_method("update_patient_queue") and hud.has_method("set_context_hint")
+		and hud.has_method("show_feedback_toast"),
+		"ShiftHUD exposes the station-facing update API")
+	_check(hud.has_signal("dispense_submitted") and hud.has_signal("issue_flagged")
+		and hud.has_signal("pause_requested"),
+		"ShiftHUD exposes dispensing, issue and pause signals")
+
+	var captured := {"rx_id": "", "checklist": {}}
+	var submitted_callback: Callable = func(rx_id: String, state: Dictionary) -> void:
+		captured["rx_id"] = rx_id
+		captured["checklist"] = state
+	hud.connect("dispense_submitted", submitted_callback)
+	var checks := card.get_node(
+		"CardLayout/DetailsScroll/Details/ChecklistSection/Content") as VBoxContainer
+	for child in checks.get_children():
+		if child is CheckBox:
+			(child as CheckBox).button_pressed = true
+	card.call("_refresh_dispense_state")
+	var dispense := card.get_node("CardLayout/ActionRow/DispenseAndSign") as Button
+	_check(not dispense.disabled, "dispensing unlocks only after all three checks are complete")
+	dispense.emit_signal("pressed")
+	_check(captured["rx_id"] == "4092"
+		and (captured["checklist"] as Dictionary).size() == 3,
+		"verified prescription submits its id and complete checklist")
+
+	hud.call("update_shift_stats", 0.875, 420, 4, 15)
+	_check((hud.get_node("Root/TopRightStats/XpPill/Value") as Label).text == "XP: +420"
+		and (hud.get_node("Root/TopRightStats/DispensedPill/Value") as Label).text == "DISPENSED: 4/15",
+		"shift stat updates refresh XP and dispensing count")
+	var queue: Array[Dictionary] = [
+		{"id": "01", "name": "Ama Serwaa", "urgency": "routine", "patience": 72.0, "active": true},
+		{"id": "02", "name": "Kojo Mensah", "urgency": "priority"},
+		{"id": "03", "name": "Esi Owusu", "urgency": "urgent"},
+	]
+	hud.call("update_patient_queue", queue)
+	await process_frame
+	_check((hud.get_node("Root/PatientQueue") as HBoxContainer).get_child_count() == 3,
+		"patient queue shows supplied waiting patients")
+	hud.call("set_context_hint", "Inspecting the selected medicine")
+	_check((hud.get_node("Root/BottomActionBar/FooterContent/ContextPrompt/ContextHint") as Label).text
+		== "Inspecting the selected medicine", "context hint updates from gameplay")
+	var flagged := {"rx_id": ""}
+	var flag_callback: Callable = func(rx_id: String) -> void: flagged["rx_id"] = rx_id
+	hud.connect("issue_flagged", flag_callback)
+	(card.get_node("CardLayout/ActionRow/FlagIssue") as Button).emit_signal("pressed")
+	_check(flagged["rx_id"] == "4092", "flag issue emits the current prescription id")
+
+	var tab_event := InputEventKey.new()
+	tab_event.keycode = KEY_TAB
+	tab_event.physical_keycode = KEY_TAB
+	tab_event.pressed = true
+	hud.call("_input", tab_event)
+	_check((hud.get_node("Root/ToggleRx") as Button).text.contains("TOGGLE RX"),
+		"Tab collapses the prescription clipboard")
+	var pause_requested := {"value": false}
+	var pause_callback: Callable = func() -> void: pause_requested["value"] = true
+	hud.connect("pause_requested", pause_callback)
+	var escape_event := InputEventKey.new()
+	escape_event.keycode = KEY_ESCAPE
+	escape_event.physical_keycode = KEY_ESCAPE
+	escape_event.pressed = true
+	hud.call("_input", escape_event)
+	_check(root.get_tree().paused and pause_requested["value"]
+		and bool(hud.get_node("Root/PauseModal").visible),
+		"Escape opens and pauses the shift modal")
+	(hud.get_node("Root/PauseModal/PausePanel/PauseContent/ResumeShift") as Button).emit_signal("pressed")
+	_check(not root.get_tree().paused, "Resume Shift unpauses gameplay")
+	hud.free()
+
+
+func test_formulary_database() -> void:
+	var drugs: Array[Dictionary] = FormularyDatabaseScript.get_all_drugs()
+	_check(drugs.size() >= 10, "FormularyDatabase includes ten or more core medicines")
+	var required_fields := [
+		"id", "generic_name", "brand_names", "drug_class", "dosage_forms",
+		"standard_adult_dose", "max_daily_dose", "contraindications",
+		"common_side_effects", "counseling_points", "interactions",
+	]
+	var schema_valid := true
+	for drug in drugs:
+		for field in required_fields:
+			if not drug.has(field):
+				schema_valid = false
+		_check(schema_valid, "every formulary entry carries the complete reference schema")
+	var brand_search: Array[Dictionary] = FormularyDatabaseScript.search_drugs("Nurofen")
+	var class_search: Array[Dictionary] = FormularyDatabaseScript.search_drugs("ACE", "CARDIOVASCULAR")
+	var filtered_antibiotics: Array[Dictionary] = FormularyDatabaseScript.search_drugs("", "ANTIBIOTICS")
+	_check(brand_search.size() == 1 and brand_search[0]["id"] == "ibuprofen",
+		"formulary search matches brand names")
+	_check(class_search.size() == 1 and class_search[0]["id"] == "lisinopril"
+		and filtered_antibiotics.size() >= 2,
+		"formulary search supports class and therapeutic category filters")
+	var warfarin_pair := FormularyDatabaseScript.check_pair_interaction("warfarin", "ibuprofen")
+	var reverse_pair := FormularyDatabaseScript.check_pair_interaction("ibuprofen", "warfarin")
+	_check(warfarin_pair["severity"] == "MAJOR"
+		and reverse_pair["severity"] == "MAJOR"
+		and "bleeding" in str(warfarin_pair["summary"]).to_lower(),
+		"interaction checker detects major warfarin–ibuprofen bleeding risk symmetrically")
+	var defensive_copy: Dictionary = drugs[0]
+	defensive_copy["generic_name"] = "MUTATED"
+	_check(FormularyDatabaseScript.get_drug_by_id("amoxicillin")["generic_name"] == "Amoxicillin",
+		"formulary callers cannot mutate the shared reference dataset")
+
+
+func test_formulary_overlay_modes_and_pause() -> void:
+	var packed := load("res://scenes/ui/formulary_overlay.tscn") as PackedScene
+	var overlay := packed.instantiate() as CanvasLayer
+	root.add_child(overlay)
+	await process_frame
+	await process_frame
+	var search := overlay.find_child("SearchField", true, false) as LineEdit
+	var rows := overlay.find_child("DrugRows", true, false) as VBoxContainer
+	var formulary_action_has_f := false
+	if InputMap.has_action("toggle_formulary"):
+		for event in InputMap.action_get_events("toggle_formulary"):
+			if event is InputEventKey and ((event as InputEventKey).keycode == KEY_F
+					or (event as InputEventKey).physical_keycode == KEY_F):
+				formulary_action_has_f = true
+	_check(formulary_action_has_f,
+		"Formulary registers the toggle_formulary F action if it was missing")
+	_check(overlay.call("is_open") and search != null
+		and root.gui_get_focus_owner() == search,
+		"standalone formulary opens and focuses its live search")
+	search.text = "Nurofen"
+	search.emit_signal("text_changed", "Nurofen")
+	await process_frame
+	_check(rows.get_child_count() == 1 and rows.get_child(0).name == "DrugRow_ibuprofen"
+		and overlay.get("_selected_drug_id") == "ibuprofen",
+		"formulary search filters brand names live and selects the match")
+	_check(overlay.find_child("CommonSideEffects", true, false) != null
+		and overlay.find_child("Patient Counseling Points", true, false) != null,
+		"monographs display common effects and patient counseling callouts")
+	search.text = ""
+	search.emit_signal("text_changed", "")
+	overlay.call("_on_category_pressed", "ANTIBIOTICS")
+	_check(rows.get_child_count() == 2,
+		"quick category pills filter the monograph list")
+	var down_key := InputEventKey.new()
+	down_key.keycode = KEY_DOWN
+	down_key.physical_keycode = KEY_DOWN
+	down_key.pressed = true
+	overlay.call("_input", down_key)
+	_check(overlay.get("_selected_drug_id") == "azithromycin",
+		"arrow keys select a drug while search retains focus")
+
+	var checker_tab := overlay.find_child("InteractionCheckerTab", true, false) as Button
+	checker_tab.emit_signal("pressed")
+	await process_frame
+	var major_alert := overlay.find_child("Alert_warfarin_ibuprofen", true, false) as Control
+	var severity_badge := major_alert.find_child("BadgeLabel", true, false) as Label \
+		if major_alert != null else null
+	_check(overlay.get("_mode_index") == 1 and major_alert != null
+		and severity_badge != null and severity_badge.text == "MAJOR",
+		"interaction checker renders a color-coded major Warfarin + Ibuprofen alert")
+	var summary := major_alert.find_child("MechanismSummary", true, false) as Label \
+		if major_alert != null else null
+	_check(summary != null and "bleeding" in summary.text.to_lower(),
+		"interaction alert includes the mechanism summary and management guidance")
+	overlay.call("_on_clear_regimen_pressed")
+	overlay.call("_add_regimen_drug", "amoxicillin")
+	overlay.call("_add_regimen_drug", "salbutamol")
+	var none_alert := overlay.find_child("Alert_amoxicillin_salbutamol", true, false) as Control
+	var none_badge := none_alert.find_child("BadgeLabel", true, false) as Label \
+		if none_alert != null else null
+	_check(none_badge != null and none_badge.text == "NONE DETECTED",
+		"unlisted medicine pairs are labelled NONE DETECTED, not as proven safe")
+
+	search.release_focus()
+	var q_key := InputEventKey.new()
+	q_key.keycode = KEY_Q
+	q_key.physical_keycode = KEY_Q
+	q_key.pressed = true
+	overlay.call("_input", q_key)
+	var e_key := InputEventKey.new()
+	e_key.keycode = KEY_E
+	e_key.physical_keycode = KEY_E
+	e_key.pressed = true
+	overlay.call("_input", e_key)
+	_check(overlay.get("_mode_index") == 1,
+		"Q and E switch formulary modes from the keyboard")
+	overlay.call("close_formulary")
+	_check(not overlay.call("is_open"), "formulary exposes a clean close action")
+	overlay.free()
+
+	var paused_overlay := packed.instantiate() as CanvasLayer
+	paused_overlay.set("open_on_ready", false)
+	paused_overlay.set("pause_tree_on_open", true)
+	paused_overlay.set("demo_regimen_on_ready", false)
+	root.add_child(paused_overlay)
+	paused_overlay.call("open_formulary")
+	_check(root.get_tree().paused, "gameplay formulary can pause the scene tree while open")
+	var escape := InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.physical_keycode = KEY_ESCAPE
+	escape.pressed = true
+	paused_overlay.call("_input", escape)
+	_check(not root.get_tree().paused and not paused_overlay.call("is_open"),
+		"Escape closes the formulary and restores the previous pause state")
+	paused_overlay.free()
+
+
+func test_main_menu_formulary_button() -> void:
+	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	await process_frame
+	var button := menu.get_node("FormularyButton") as Button
+	button.emit_signal("pressed")
+	await process_frame
+	var overlay := menu.get_node_or_null("FormularyOverlay") as CanvasLayer
+	_check(overlay != null and overlay.call("is_open")
+		and not root.get_tree().paused and menu.get_parent() == root,
+		"FORMULARY opens as a modal above the main menu without a scene transition")
+	if overlay != null:
+		overlay.call("close_formulary")
+	await process_frame
+	_check(menu.get_parent() == root and menu.get_node_or_null("FormularyOverlay") == null
+		and not root.get_tree().paused,
+		"closing the menu formulary returns cleanly to the main menu")
+	menu.free()
+
+
+func test_shift_hud_formulary_flow() -> void:
+	var hud := (load("res://scenes/ui/shift_hud.tscn") as PackedScene).instantiate() as CanvasLayer
+	root.add_child(hud)
+	await process_frame
+	hud.call("load_prescription", {"drug_name": "Warfarin"})
+	var f_key := InputEventKey.new()
+	f_key.keycode = KEY_F
+	f_key.physical_keycode = KEY_F
+	f_key.pressed = true
+	hud.call("_input", f_key)
+	await process_frame
+	var overlay := hud.get_node_or_null("FormularyOverlay") as CanvasLayer
+	_check(overlay != null and overlay.call("is_open") and root.get_tree().paused,
+		"F opens the formulary during a shift and pauses gameplay input")
+	if overlay != null:
+		_check(overlay.get("_selected_drug_id") == "warfarin"
+			and "Warfarin" in (overlay.find_child("SearchField", true, false) as LineEdit).text,
+			"shift formulary seeds search and checker from the loaded prescription")
+		(overlay.find_child("LoadCurrentShiftRx", true, false) as Button).emit_signal("pressed")
+		_check(overlay.get("_regimen_ids") == ["warfarin"],
+			"Load Current Shift Rx uses the active shift prescription hook")
+		hud.call("_input", f_key)
+	_check(not root.get_tree().paused,
+		"F closes the shift formulary and resumes gameplay cleanly")
+	await process_frame
+	hud.free()
+
+
+func test_play_scene_uses_compatible_shift_hud() -> void:
+	var play := FileAccess.get_file_as_string("res://scenes/gameplay/pharmacy_play.tscn")
+	var shift_script := FileAccess.get_file_as_string("res://scripts/ui/shift_hud.gd")
+	var station_script := FileAccess.get_file_as_string("res://scripts/gameplay/prescription_station_controller.gd")
+	var medication_script := FileAccess.get_file_as_string("res://scripts/gameplay/interactable_medication.gd")
+	var session := FileAccess.get_file_as_string("res://scripts/gameplay/play_session.gd")
+	_check('path="res://scenes/ui/shift_hud.tscn" id="11_hud"' in play
+		and '[node name="Hud" parent="." instance=ExtResource("11_hud")]' in play
+		and "standalone_preview = false" in play
+		and "external_pause_owner = true" in play,
+		"production shift replaces its HUD in-place without changing the Hud node path")
+	_check('path="res://scripts/gameplay/prescription_station_controller.gd" id="19_station"' in play
+		and '[node name="PrescriptionStation" type="Node3D" parent="."]' in play
+		and "class_name PrescriptionStationController" in station_script
+		and "class_name InteractableMedication" in medication_script,
+		"the production 3D pharmacy scene wires the modular prescription station")
+	_check('signal dispense_submitted(rx_id: String, checklist_state: Dictionary)' in shift_script
+		and 'signal issue_flagged(rx_id: String)' in shift_script
+		and 'func open_formulary_for_drug(drug_id: String)' in shift_script,
+		"ShiftHUD exposes prescription signals and a bottle-focused Formulary route")
+	_check('ExtResource("12_pause")' in play and "$PauseMenu" in session
+		and 'connect("menu_requested"' in session,
+		"production retains its existing PauseMenu and menu signal route")
+	for method_name in ["set_encounter", "set_shift", "set_patient_prompt", "set_perspective",
+			"set_objective", "clear_objective", "show_feedback"]:
+		_check(("func %s(" % method_name) in shift_script,
+			"ShiftHUD preserves the existing Hud.%s hook" % method_name)
+	for signal_name in ["menu_requested", "perspective_requested", "patient_prompt_requested"]:
+		_check(("signal %s()" % signal_name) in shift_script,
+			"ShiftHUD preserves the existing %s signal" % signal_name)
+
+
 func test_hud_reference_state() -> void:
 	var hud := (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
 	root.add_child(hud)
@@ -684,7 +1191,9 @@ func test_patient_console_is_a_bottom_panel() -> void:
 	# not the old narrow right-hand card. Use a real game viewport so the test
 	# checks the delivered geometry rather than Godot's headless 64 px default.
 	var previous_size := root.size
+	var previous_scale_factor := root.content_scale_factor
 	root.size = Vector2i(1280, 720)
+	root.content_scale_factor = 1.0
 	var console := CanvasLayer.new()
 	console.set_script(load("res://scripts/ui/patient_console.gd"))
 	root.add_child(console)
@@ -694,6 +1203,7 @@ func test_patient_console_is_a_bottom_panel() -> void:
 	_check(panel != null, "the patient console builds a bottom panel")
 	if panel == null:
 		console.free()
+		root.content_scale_factor = previous_scale_factor
 		root.size = previous_size
 		return
 	_check(not console.visible, "the console does not cover the room until it is opened")
@@ -723,6 +1233,7 @@ func test_patient_console_is_a_bottom_panel() -> void:
 	_check(call_button != null and call_button.get_combined_minimum_size().y >= 44.0,
 		"the call button keeps the 44 px target")
 	console.free()
+	root.content_scale_factor = previous_scale_factor
 	root.size = previous_size
 
 
@@ -1076,7 +1587,8 @@ func test_live_ui_scale_layout() -> void:
 		await process_frame
 		var menu_view := Rect2(Vector2.ZERO, menu.size)
 		var menu_inside := true
-		for path in ["MenuGlass", "BrandLogo", "MenuColumn", "ControlsHint"]:
+		for path in ["MenuGlass", "BrandLogo", "MenuColumn", "ControlsHint",
+				"TopBar", "ProfileButton", "BentoRow", "ShiftSceneButton", "FormularyButton", "ControlsHint/KeyPrompts"]:
 			var control := menu.get_node(path) as Control
 			if control.is_visible_in_tree() and not menu_view.encloses(control.get_global_rect()):
 				menu_inside = false

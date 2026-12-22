@@ -1,20 +1,22 @@
 extends Control
 ## Settings — audio, display & motion, controls.
-##
-## Everything persists to user://pps_ui_settings.cfg (see audio_kit.gd and
-## ui_settings.gd for the section ownership split). Changes apply live;
-## there is no "apply" button to forget.
+## Career-save settings are persisted by SaveManager; the legacy ConfigFile
+## remains for resolution, ambience, mute, UI scale and motion preferences.
+## Changes apply live; there is no "apply" button to forget.
 
 const BACK := "res://scenes/ui/main_menu.tscn"
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 
 const AUDIO_CARD := "SafeArea/Column/Scroll/Body/AudioCard/VBox"
 const DISPLAY_CARD := "SafeArea/Column/Scroll/Body/DisplayCard/VBox"
 const DISPLAY_CONFIG := "user://pps_ui_settings.cfg"
 
 var _loading := true
+var _reset_confirmation_armed := false
+var _reset_confirmation_timer: Timer
 ## Carried through untouched: nothing plays on the Ambience bus in this build.
 var _ambience_percent: float = 45.0
 
@@ -30,6 +32,7 @@ var _ambience_percent: float = 45.0
 @onready var _window_mode: OptionButton = get_node(DISPLAY_CARD + "/WindowRow/WindowOption")
 @onready var _resolution: OptionButton = get_node(DISPLAY_CARD + "/ResolutionRow/ResolutionOption")
 @onready var _resolution_note: Label = get_node(DISPLAY_CARD + "/ResolutionNote")
+@onready var _reset_save_button: Button = get_node(DISPLAY_CARD + "/ResetSave")
 @onready var _section_cards: Array[Control] = [
 	$SafeArea/Column/Scroll/Body/AudioCard,
 	$SafeArea/Column/Scroll/Body/DisplayCard,
@@ -42,19 +45,33 @@ var _ambience_percent: float = 45.0
 ]
 
 
+func _save_manager() -> Node:
+	return get_node_or_null("/root/SaveManager")
+
+
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
 	_show_section(0)
-	var saved: Dictionary = _kit.call("saved_volumes")
-	_master.value = float(saved.get("master_percent", 100.0))
+	_reset_confirmation_timer = Timer.new()
+	_reset_confirmation_timer.name = "ResetSaveConfirmationTimer"
+	_reset_confirmation_timer.one_shot = true
+	_reset_confirmation_timer.wait_time = 4.0
+	_reset_confirmation_timer.timeout.connect(_on_reset_confirmation_timeout)
+	add_child(_reset_confirmation_timer)
+	var legacy_audio: Dictionary = _kit.call("saved_volumes")
+	var save_manager := _save_manager()
+	var saved_settings: Dictionary = save_manager.call("get_settings") if save_manager != null else {}
+	_master.value = clampf(float(saved_settings.get("master_volume", 1.0)) * 100.0, 0.0, 100.0)
 	# No scene plays room tone any more (the beds were reported as a bad background
 	# sound), so there is no slider for it. The value is still carried through so a
 	# saved mix is not silently rewritten.
-	_ambience_percent = float(saved.get("ambience_percent", 45.0))
-	_sfx.value = float(saved.get("sfx_percent", 80.0))
-	_mute.button_pressed = bool(saved.get("muted", false))
+	_ambience_percent = float(legacy_audio.get("ambience_percent", 45.0))
+	_sfx.value = clampf(float(saved_settings.get("sfx_volume", 0.80)) * 100.0, 0.0, 100.0)
+	_mute.button_pressed = bool(legacy_audio.get("muted", false))
 	_refresh_labels()
+	_kit.call("set_volumes", _master.value, _ambience_percent, _sfx.value,
+		_mute.button_pressed)
 	for option in ["100%", "125%", "150%"]:
 		_scale.add_item(option)
 	var current := UiSettings.ui_scale()
@@ -115,6 +132,12 @@ func _apply_audio() -> void:
 	_refresh_labels()
 	_kit.call("set_volumes", _master.value, _ambience_percent, _sfx.value,
 		_mute.button_pressed)
+	var save_manager := _save_manager()
+	if save_manager != null:
+		save_manager.call("update_settings", {
+			"master_volume": _master.value / 100.0,
+			"sfx_volume": _sfx.value / 100.0,
+		})
 
 
 func _on_master_changed(_v: float) -> void:
@@ -185,7 +208,9 @@ func _load_display_preferences() -> void:
 			selected = i
 			break
 	_resolution.select(selected)
-	var fullscreen := bool(cfg.get_value("display", "fullscreen", true)) if err == OK else true
+	var save_manager := _save_manager()
+	var saved_settings: Dictionary = save_manager.call("get_settings") if save_manager != null else {}
+	var fullscreen := bool(saved_settings.get("fullscreen", true))
 	_window_mode.select(1 if fullscreen else 0)
 	_resolution.disabled = fullscreen
 	_resolution_note.text = "Resolution selection is available in windowed mode." if fullscreen else "Select a display size. Higher resolutions need more GPU power."
@@ -201,6 +226,44 @@ func _save_display_preferences() -> void:
 	cfg.set_value("display", "fullscreen", _window_mode.selected == 1)
 	if cfg.save(DISPLAY_CONFIG) != OK:
 		push_warning("SettingsMenu: could not save display preferences")
+	var save_manager := _save_manager()
+	if save_manager != null:
+		save_manager.call("update_settings", {"fullscreen": _window_mode.selected == 1})
+
+
+func _on_reset_save_pressed() -> void:
+	if not _reset_confirmation_armed:
+		_reset_confirmation_armed = true
+		_reset_save_button.text = "CLICK AGAIN TO CONFIRM RESET"
+		_reset_confirmation_timer.start()
+		_kit.call("play", "ui_notice")
+		return
+
+	_reset_confirmation_armed = false
+	_reset_confirmation_timer.stop()
+	var save_manager := _save_manager()
+	if save_manager == null:
+		push_error("SettingsMenu: SaveManager autoload is unavailable.")
+		return
+	save_manager.call("reset_save")
+	var reset_settings: Dictionary = save_manager.call("get_settings")
+	_loading = true
+	_master.value = float(reset_settings.get("master_volume", 1.0)) * 100.0
+	_sfx.value = float(reset_settings.get("sfx_volume", 0.80)) * 100.0
+	_mute.button_pressed = false
+	_window_mode.select(1 if bool(reset_settings.get("fullscreen", true)) else 0)
+	_refresh_labels()
+	_loading = false
+	_kit.call("set_volumes", _master.value, _ambience_percent, _sfx.value, false)
+	_save_display_preferences()
+	_reset_save_button.text = "CAREER SAVE RESET"
+	_reset_confirmation_timer.start(1.8)
+
+
+func _on_reset_confirmation_timeout() -> void:
+	_reset_confirmation_armed = false
+	if is_instance_valid(_reset_save_button):
+		_reset_save_button.text = "RESET CAREER SAVE"
 
 
 func _on_back_pressed() -> void:

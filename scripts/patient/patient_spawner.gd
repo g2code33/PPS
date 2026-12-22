@@ -80,6 +80,9 @@ const ENCOUNTER_CONTEXT_SCRIPT := preload("res://scripts/gameplay/encounter_cont
 @export var scenarios: PackedStringArray = PackedStringArray([
 	"scn_headache_adult", "scn_cough_adult",
 ])
+## Tests and standalone showcases can opt out of the globally selected lesson so
+## their explicitly configured queue remains deterministic.
+@export var use_selected_encounter_context: bool = true
 ## Optional console to bind to. Found as a sibling if left empty.
 @export var console_path: NodePath = NodePath("../PatientConsole")
 
@@ -97,10 +100,15 @@ var _has_entrance: bool = false
 var _exit_point: Vector3 = Vector3.ZERO
 var _greet_countdown: float = -1.0
 var _speaker: Node3D = null
+var _station_walkup_suppressed := false
 var encounter_context: RefCounted = null
 
 
 func _ready() -> void:
+	var station := get_node_or_null("../PrescriptionStation")
+	_station_walkup_suppressed = station != null \
+		and station.has_method("is_patient_walkup_enabled") \
+		and bool(station.call("is_patient_walkup_enabled"))
 	_scan_slots()
 	var missing_markers: Array[String] = []
 	for required_marker in [String(waiting_slot), String(counter_slot)]:
@@ -127,7 +135,8 @@ func _ready() -> void:
 		_exit_point = _marker_position(exit_slot, Vector3(0.0, 0.0, 4.0))
 	if _slots.is_empty():
 		push_warning("PatientSpawner: no CharSlot markers found under %s" % str(slots_root))
-	encounter_context = ENCOUNTER_CONTEXT_SCRIPT.load_selected()
+	encounter_context = ENCOUNTER_CONTEXT_SCRIPT.load_selected() \
+		if use_selected_encounter_context else null
 	if encounter_context != null and encounter_context.is_valid():
 		if encounter_context.has_dialogue():
 			scenarios = PackedStringArray([encounter_context.dialogue_scenario_id])
@@ -142,6 +151,9 @@ func _ready() -> void:
 	if console != null and console.has_method("bind"):
 		console.call("bind", self)
 	stage_all()
+	if _station_walkup_suppressed:
+		suppress_for_station_walkup()
+		return
 	# The first customer is called by the shop, not by the student: they walk in
 	# and come to the counter. The student calls *the next* one, once this
 	# conversation is over.
@@ -149,7 +161,40 @@ func _ready() -> void:
 		_greet_countdown = maxf(0.0, first_call_delay)
 
 
+func suppress_for_station_walkup() -> void:
+	_station_walkup_suppressed = true
+	_greet_countdown = -1.0
+	_cooldown = 0.0
+	_remove_patient_interaction()
+	for session in sessions:
+		if not is_instance_valid(session):
+			continue
+		var actor := session.get("actor") as Node3D
+		var view := actor.get_parent() as Node3D if actor != null else null
+		if view != null:
+			view.visible = false
+		if actor is CollisionObject3D:
+			(actor as CollisionObject3D).collision_layer = 0
+			(actor as CollisionObject3D).collision_mask = 0
+			actor.set_physics_process(false)
+		if actor != null:
+			for actor_child in actor.get_children():
+				if actor_child is CollisionShape3D:
+					(actor_child as CollisionShape3D).disabled = true
+	var console := get_node_or_null(console_path) as CanvasLayer
+	if console != null:
+		console.visible = false
+	set_process(false)
+	set_physics_process(false)
+
+
+func is_suppressed_for_station_walkup() -> bool:
+	return _station_walkup_suppressed
+
+
 func _process(delta: float) -> void:
+	if _station_walkup_suppressed:
+		return
 	if _greet_countdown > 0.0:
 		_greet_countdown = maxf(0.0, _greet_countdown - delta)
 		if _greet_countdown == 0.0 and _current == null:
@@ -349,6 +394,8 @@ func _make_session(doc: Dictionary, visible_now: bool) -> Node:
 ## Walk the next customer in from the door and send them to the counter. Returns
 ## false when there is nobody left, or when a consultation is already in progress.
 func call_next() -> bool:
+	if _station_walkup_suppressed:
+		return false
 	if _current != null:
 		return false
 	_queue_index += 1

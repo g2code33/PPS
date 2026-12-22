@@ -128,6 +128,13 @@ func apply_config() -> void:
 	_set_bus("Master", float(cfg.get_value("audio", "master_percent", 100.0)))
 	_set_bus(BUS_AMBIENCE, float(cfg.get_value("audio", "ambience_percent", DEFAULT_AMBIENCE_PERCENT)))
 	_set_bus(BUS_SFX, float(cfg.get_value("audio", "sfx_percent", 80.0)))
+	# SaveManager owns the canonical career-linked Master/SFX settings. Keep the
+	# old ConfigFile values as a migration/fallback source and for Ambience/Mute.
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager != null and save_manager.has_method("get_settings"):
+		var persisted: Dictionary = save_manager.call("get_settings")
+		_set_bus("Master", float(persisted.get("master_volume", 1.0)) * 100.0)
+		_set_bus(BUS_SFX, float(persisted.get("sfx_volume", 0.80)) * 100.0)
 	var muted := bool(cfg.get_value("audio", "muted", false))
 	AudioServer.set_bus_mute(bus_index("Master"), muted)
 	# A muted Master silences music, effects and voices at once, which is

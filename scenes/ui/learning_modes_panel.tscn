@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/learning_modes_panel.gd" id="1_panel"]
+[ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
+
+; A true inline region owned by the main menu — deliberately not a Window,
+; popup, CanvasLayer, or scene transition.
+[node name="LearningPanel" type="PanelContainer"]
+visible = false
+mouse_filter = 0
+theme = ExtResource("2_theme")
+script = ExtResource("1_panel")
