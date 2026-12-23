@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "tiers": [
+    {
+      "id": "observer",
+      "label": "OBSERVER",
+      "xp_mult": 0.8,
+      "patience_mult": 1.4,
+      "hint_mode": "full_mentor",
+      "zero_tolerance": false,
+      "encounter_tier_pool": [
+        "routine_outpatient"
+      ],
+      "xp_multiplier": 0.8,
+      "guidance_level": 5,
+      "tempo_level": 1,
+      "strictness_level": 0,
+      "complexity_level": 1,
+      "rule_summary": "Full mentor guidance; highlighted allergy and interaction flags; generous patient patience."
+    },
+    {
+      "id": "student",
+      "label": "STUDENT",
+      "xp_mult": 1.0,
+      "patience_mult": 1.15,
+      "hint_mode": "light_prompts",
+      "zero_tolerance": false,
+      "encounter_tier_pool": [
+        "routine_outpatient"
+      ],
+      "xp_multiplier": 1.0,
+      "guidance_level": 4,
+      "tempo_level": 2,
+      "strictness_level": 1,
+      "complexity_level": 2,
+      "rule_summary": "Light clinical prompts; routine outpatient cases; standard patience."
+    },
+    {
+      "id": "intern",
+      "label": "INTERN",
+      "xp_mult": 1.15,
+      "patience_mult": 1.0,
+      "hint_mode": "manual_lookup",
+      "zero_tolerance": false,
+      "encounter_tier_pool": [
+        "routine_outpatient",
+        "independent_interview"
+      ],
+      "xp_multiplier": 1.15,
+      "guidance_level": 2,
+      "tempo_level": 2,
+      "strictness_level": 2,
+      "complexity_level": 2,
+      "rule_summary": "Hints off; complete the patient interview with [1–3] and look up the formulary with [F]."
+    },
+    {
+      "id": "pharmacist",
+      "label": "PHARMACIST",
+      "xp_mult": 1.35,
+      "patience_mult": 0.85,
+      "hint_mode": "off",
+      "zero_tolerance": false,
+      "encounter_tier_pool": [
+        "routine_outpatient",
+        "independent_interview",
+        "controlled_drug",
+        "fefo_expiry"
+      ],
+      "xp_multiplier": 1.35,
+      "guidance_level": 1,
+      "tempo_level": 4,
+      "strictness_level": 3,
+      "complexity_level": 3,
+      "rule_summary": "Busy outpatient pace; Controlled Drug legal audits and FEFO batch-expiry traps."
+    },
+    {
+      "id": "specialist",
+      "label": "SPECIALIST",
+      "xp_mult": 1.6,
+      "patience_mult": 0.75,
+      "hint_mode": "off",
+      "zero_tolerance": false,
+      "encounter_tier_pool": [
+        "routine_outpatient",
+        "independent_interview",
+        "controlled_drug",
+        "fefo_expiry",
+        "high_acuity_interactions",
+        "pediatric_renal_dosing",
+        "acute_red_flag_referral"
+      ],
+      "xp_multiplier": 1.6,
+      "guidance_level": 1,
+      "tempo_level": 4,
+      "strictness_level": 4,
+      "complexity_level": 5,
+      "rule_summary": "High-acuity interactions, pediatric and renal dose adjustment, and acute red-flag referrals."
+    },
+    {
+      "id": "consultant",
+      "label": "CONSULTANT",
+      "xp_mult": 2.0,
+      "patience_mult": 0.65,
+      "hint_mode": "off",
+      "zero_tolerance": true,
+      "encounter_tier_pool": [
+        "routine_outpatient",
+        "independent_interview",
+        "controlled_drug",
+        "fefo_expiry",
+        "high_acuity_interactions",
+        "pediatric_renal_dosing",
+        "acute_red_flag_referral"
+      ],
+      "xp_multiplier": 2.0,
+      "guidance_level": 0,
+      "tempo_level": 5,
+      "strictness_level": 5,
+      "complexity_level": 5,
+      "rule_summary": "Zero UI hints; any critical dispensing error fails the shift; peak rush."
+    }
+  ]
+}

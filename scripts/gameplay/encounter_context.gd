@@ -11,6 +11,7 @@ const DISPENSING_DIR := "res://data/dispensing/records"
 var scenario_id := ""
 var mode := ""
 var level := ""
+var pharmacy_id := "dadmum_pharmacy"
 var title := ""
 var dialogue_scenario_id := ""
 var dispensing_request_id := ""
@@ -26,6 +27,7 @@ static func load_selected() -> EncounterContext:
 	context.scenario_id = str(cfg.get_value("encounter", "scenario_id", ""))
 	context.mode = str(cfg.get_value("encounter", "mode", ""))
 	context.level = str(cfg.get_value("encounter", "level", ""))
+	context.pharmacy_id = str(cfg.get_value("encounter", "pharmacy_id", "dadmum_pharmacy"))
 	if context.scenario_id == "":
 		return context
 	context.learning_scenario = _read_json(LEARNING_DIR + "/" + context.scenario_id + ".json")
