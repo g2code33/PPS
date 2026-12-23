@@ -1,7 +1,6 @@
 extends SceneTree
 
 const MODE_SCENE := "res://scenes/ui/new_game_mode.tscn"
-const SLOT_SCENE := "res://scenes/ui/save_slot_create.tscn"
 const SETUP_SCENE := "res://scenes/ui/character_select.tscn"
 const GAMEPLAY_SCENE := "res://scenes/gameplay/pharmacy_play.tscn"
 const UI_SETTINGS := preload("res://scripts/ui/ui_settings.gd")
@@ -30,26 +29,24 @@ func _run() -> void:
 	root.add_child(mode)
 	current_scene = mode
 	await process_frame
+	var name_field := mode.get_node("Column/CareerName") as LineEdit
+	name_field.text = "Wizard Smoke Career"
 	mode.call("_on_career_pressed")
-	_check(await _wait_for_scene(SLOT_SCENE, 180), "step 01 routes Career Mode into step 02")
-	if _current_path() == SLOT_SCENE:
-		var slot := current_scene as Control
-		var name_field := slot.get_node("Column/CareerName") as LineEdit
-		name_field.text = "Wizard Smoke Career"
-		slot.call("_on_create_pressed")
-		_check(await _wait_for_scene(SETUP_SCENE, 180), "step 02 saves a named slot and opens step 03")
+	_check(await _wait_for_scene(SETUP_SCENE, 240),
+		"step 01 saves the named Career Mode slot and opens step 02 directly")
 	if _current_path() == SETUP_SCENE:
 		var setup := current_scene as Control
-		_check(int(setup.get("_wizard_step")) == 3 and bool(wizard.get("active")),
-			"new career stays active while steps 03–06 are built")
-		setup.call("_set_wizard_step", 4, false)
+		_check(int(setup.get("_wizard_step")) == 2 and bool(wizard.get("active"))
+			and int(wizard.get("current_step")) == 2,
+			"new career stays active while five-step identity through review are built")
+		setup.call("_set_wizard_step", 3, false)
 		setup.call("_on_tier_pressed", "student")
-		setup.call("_set_wizard_step", 5, false)
+		setup.call("_set_wizard_step", 4, false)
 		setup.call("_on_wizard_facility_selected", "dadmum_pharmacy")
-		setup.call("_set_wizard_step", 6, false)
+		setup.call("_set_wizard_step", 5, false)
 		var launch := setup.find_child("WizardStartShift", true, false) as Button
 		_check(launch != null and not launch.disabled,
-			"step 06 enables launch for the unlocked starter pharmacy")
+			"step 05 enables launch for the unlocked starter pharmacy")
 		_set_reduced_motion(false)
 		setup.call("_on_start_shift_pressed")
 		var launch_config := ConfigFile.new()
@@ -66,7 +63,7 @@ func _run() -> void:
 		_check(launch_config_ok,
 			"launch selects production gameplay and clears stale case/rotation setup for the new career")
 		_check(await _wait_for_scene(GAMEPLAY_SCENE, 240),
-			"step 06 enters the production Dadmum pharmacy gameplay scene")
+			"step 05 enters the production Dadmum pharmacy gameplay scene")
 		var patient_spawner: Node = current_scene.get_node_or_null("Patients") \
 			if is_instance_valid(current_scene) else null
 		var staged_patients: Array = patient_spawner.get("sessions") if patient_spawner != null else []
@@ -75,11 +72,11 @@ func _run() -> void:
 		var slots := _load_slots()
 		var slot_index := _find_slot(slots, str(wizard.get("slot_id")))
 		var slot_data: Dictionary = slots[slot_index] as Dictionary if slot_index >= 0 else {}
-		_check(bool(wizard.get("active")) and config_ok
+		_check(bool(wizard.get("active")) and not bool(wizard.get("wizard_open")) and config_ok
 			and str(slot_data.get("name", "")) == "Wizard Smoke Career"
 			and str(slot_data.get("pharmacy_id", "")) == "dadmum_pharmacy"
 			and str(slot_data.get("pharmacy_scene_path", "")) == GAMEPLAY_SCENE,
-			"production handoff keeps the new career active and persists its starter facility")
+			"production handoff keeps the career slot active, closes setup and persists its starter facility")
 		await _wait_for_transition_to_finish(240)
 	if is_instance_valid(current_scene):
 		current_scene.queue_free()
@@ -97,7 +94,6 @@ func _run() -> void:
 	_restore_files()
 	print("CAREER WIZARD LAUNCH TESTS — %d checks, %d failed" % [_checks, _failures])
 	quit(1 if _failures > 0 else 0)
-
 
 func _wait_for_scene(path: String, max_frames: int) -> bool:
 	for _frame in range(max_frames):

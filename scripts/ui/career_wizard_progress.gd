@@ -1,6 +1,6 @@
 extends Control
 class_name CareerWizardProgress
-## Compact six-step career contract ribbon. The conduit is drawn once in _draw();
+## Compact five-step career contract ribbon. The conduit is drawn once in _draw();
 ## marker controls stay light and readable on Compatibility / Intel HD hardware.
 
 const GOLD := Color("#E0BA42")
@@ -8,7 +8,7 @@ const EMERALD := Color("#21B873")
 const PAPER := Color("#F2F5EF")
 const MUTED := Color("#90A49A")
 const INK := Color("#082319")
-const STEP_NAMES := ["MODE", "SLOT", "PROFILE", "DIFFICULTY", "FACILITY", "LAUNCH"]
+const STEP_NAMES := ["CAREER", "PROFILE", "DIFFICULTY", "PHARMACY", "REVIEW"]
 
 var active_step := 1
 var _step_nodes: Array[PanelContainer] = []

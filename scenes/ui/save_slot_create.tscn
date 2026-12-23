@@ -42,7 +42,7 @@ theme_override_constants/separation = 8
 layout_mode = 2
 theme_override_colors/font_color = Color(0.13, 0.72, 0.45, 1)
 theme_override_font_sizes/font_size = 10
-text = "NEW GAME  ·  02 / 06"
+text = "NEW CAREER  ·  01 / 05"
 
 [node name="Title" type="Label" parent="Column"]
 layout_mode = 2
@@ -67,7 +67,7 @@ clear_button_enabled = true
 [node name="Create" type="Button" parent="Column"]
 custom_minimum_size = Vector2(470, 58)
 layout_mode = 2
-text = "CREATE CAREER"
+text = "SAVE SLOT & CONTINUE"
 alignment = 0
 theme_override_font_sizes/font_size = 18
 

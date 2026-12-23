@@ -2656,6 +2656,7 @@ func test_career_contract_wizard_steps() -> void:
 	root.content_scale_factor = 1.0
 	var wizard := root.get_node("CareerWizard")
 	var previous_state: Dictionary = wizard.call("contract_snapshot")
+	wizard.call("begin_new_career", "career")
 
 	var mode := (load("res://scenes/ui/new_game_mode.tscn") as PackedScene).instantiate() as Control
 	root.add_child(mode)
@@ -2665,9 +2666,13 @@ func test_career_contract_wizard_steps() -> void:
 	var mode_ribbon := mode_chrome.get_node("CareerProgressRibbon") as Control
 	var mode_dossier := mode_chrome.get_node("CareerContractDossier") as PanelContainer
 	var mode_nodes := mode_ribbon.get_node("StepNodes") as HBoxContainer
-	_check(mode_ribbon.get("active_step") == 1 and mode_nodes.get_child_count() == 6
-		and (mode_chrome.find_child("StepCounter", true, false) as Label).text == "STEP 01  /  06",
-		"NEW GAME mode is step 01/06 with six connected progress nodes")
+	var step_counter := mode_chrome.find_child("StepCounter", true, false) as Label
+	var locum_button := mode.get_node("Column/Locum") as Button
+	_check(mode_ribbon.get("active_step") == 1 and mode_nodes.get_child_count() == 5
+		and step_counter != null and step_counter.text == "STEP 01  /  05"
+		and (mode.find_child("Title", true, false) as Label).text == "CHOOSE MODE & NAME YOUR SLOT"
+		and locum_button.disabled,
+		"NEW CAREER combines mode and named-slot creation as step 01/05 with five connected progress nodes")
 	_check((mode.find_child("PPSWordmark", true, false) as Label).text == "P   P   S  •  THE PRACTICE"
 		and (mode.find_child("BrandSubtitle", true, false) as Label).text
 			== "GHANAIAN COMMUNITY PHARMACY SIMULATION"
@@ -2677,6 +2682,13 @@ func test_career_contract_wizard_steps() -> void:
 	_check((mode_dossier.find_child("ModeValue", true, false) as Label).text == "CAREER MODE"
 		and (mode_dossier.find_child("InsightStep", true, false) as Label).text == "STEP 01 INSIGHT",
 		"step 01 starts with a live career-mode dossier and contextual guidance")
+	var mode_name_field := mode.get_node("Column/CareerName") as LineEdit
+	mode_name_field.text = "Community Care"
+	mode.call("_on_career_name_changed", mode_name_field.text)
+	_check(mode_name_field.text == "Community Care"
+		and (mode_dossier.find_child("ModeDetail", true, false) as Label).text
+			== "SLOT · COMMUNITY CARE",
+		"step 01 keeps the typed slot name in the dossier before save")
 	var wizard_viewport := Rect2(Vector2.ZERO, Vector2(1280.0, 720.0))
 	var mode_page_rect := (mode_chrome.get_node("WizardPagePanel") as Control).get_global_rect()
 	var mode_dossier_rect := mode_dossier.get_global_rect()
@@ -2687,7 +2699,8 @@ func test_career_contract_wizard_steps() -> void:
 	mode.free()
 	await process_frame
 
-	wizard.call("begin_new_career", "career")
+	# The old slot-only route remains available for compatibility, but is now
+	# labeled as another presentation of the consolidated first step.
 	var slot := (load("res://scenes/ui/save_slot_create.tscn") as PackedScene).instantiate() as Control
 	root.add_child(slot)
 	await process_frame
@@ -2697,21 +2710,21 @@ func test_career_contract_wizard_steps() -> void:
 	var slot_dossier := slot_chrome.get_node("CareerContractDossier") as PanelContainer
 	var quick_names := slot.get_node("Column/QuickNameBento/PresetContent/QuickNameOptions") as HBoxContainer
 	var slot_field := slot.get_node("Column/CareerName") as LineEdit
-	slot.call("_on_career_name_changed", "Community Care")
-	_check(slot_ribbon.get("active_step") == 2 and quick_names.get_child_count() == 3
+	_check(slot_ribbon.get("active_step") == 1 and quick_names.get_child_count() == 3
 		and slot_dossier.size.x == 460.0
 		and (slot_dossier.find_child("ModeDetail", true, false) as Label).text
-			== "SLOT · COMMUNITY CARE",
-		"step 02 provides three quick-name presets and updates the persistent dossier live")
+			== "SLOT · COMMUNITY CARE"
+		and (slot_dossier.find_child("InsightStep", true, false) as Label).text == "STEP 01 INSIGHT",
+		"legacy slot-only route stays on step 01/05 and updates its persistent dossier live")
 	_check(not slot_field.get_signal_connection_list("text_submitted").is_empty()
-		and (slot_dossier.find_child("InsightStep", true, false) as Label).text == "STEP 02 INSIGHT",
-		"slot ENTER remains wired and the dossier supplies step-specific guidance")
+		and (slot.find_child("Eyebrow", true, false) as Label).text == "NEW CAREER  ·  01 / 05",
+		"compatibility slot form keeps ENTER wired and displays the consolidated step count")
 	var slot_page_rect := (slot_chrome.get_node("WizardPagePanel") as Control).get_global_rect()
 	var slot_dossier_rect := slot_dossier.get_global_rect()
 	_check(wizard_viewport.encloses(slot_page_rect) and wizard_viewport.encloses(slot_dossier_rect)
 		and not slot_page_rect.intersects(slot_dossier_rect)
 		and slot.find_child("Rule", true, false) == null,
-		"step 02 Bento card and 460 px dossier fit without overlap at 1280×720")
+		"step 01 compatibility form and 460 px dossier fit without overlap at 1280×720")
 	slot.free()
 	await process_frame
 
@@ -2724,26 +2737,26 @@ func test_career_contract_wizard_steps() -> void:
 	var progress := chrome.get_node("CareerProgressRibbon") as Control
 	var dossier := chrome.get_node("CareerContractDossier") as PanelContainer
 	var profile_portrait := dossier.find_child("PharmacistPortrait", true, false) as TextureRect
-	_check(screen.get("_wizard_step") == 3 and progress.get("active_step") == 3
-		and profile_portrait != null and profile_portrait.texture != null
+	_check(screen.get("_wizard_step") == 2 and progress.get("active_step") == 2
+		and chrome.visible and profile_portrait != null and profile_portrait.texture != null
 		and (dossier.find_child("PharmacistValue", true, false) as Label).text == "DR. AMA"
 		and (dossier.find_child("ModeDetail", true, false) as Label).text == "SLOT · COMMUNITY CARE",
-		"step 03 binds the selected pharmacist portrait and career slot into the live dossier")
+		"step 02 binds the selected pharmacist portrait and career slot into the live dossier")
 	var panel_rect: Rect2 = chrome.get_node("WizardPagePanel").get_global_rect()
 	var dossier_rect: Rect2 = dossier.get_global_rect()
 	_check(is_equal_approx(dossier_rect.size.x, 460.0)
-		and Rect2(Vector2.ZERO, Vector2(1280.0, 720.0)).encloses(panel_rect)
-		and Rect2(Vector2.ZERO, Vector2(1280.0, 720.0)).encloses(dossier_rect)
+		and wizard_viewport.encloses(panel_rect) and wizard_viewport.encloses(dossier_rect)
+		and not panel_rect.intersects(dossier_rect)
 		and screen.find_child("Rule", true, false) == null,
 		"1280×720 career pages and 460 px dossier fit in the viewport without yellow rules")
 
-	screen.call("_set_wizard_step", 4, false)
+	screen.call("_set_wizard_step", 3, false)
 	await process_frame
 	var tier_choices := screen.find_child("WizardTierChoices", true, false) as GridContainer
 	var intern_choice := screen.find_child("WizardTier_intern", true, false) as Button
-	_check(progress.get("active_step") == 4 and tier_choices.get_child_count() == 6
-		and (dossier.find_child("InsightStep", true, false) as Label).text == "STEP 04 INSIGHT",
-		"step 04 exposes all six clinical tiers and updates the dossier guidance")
+	_check(progress.get("active_step") == 3 and tier_choices.get_child_count() == 6
+		and (dossier.find_child("InsightStep", true, false) as Label).text == "STEP 03 INSIGHT",
+		"step 03 exposes all six clinical tiers and updates the dossier guidance")
 	screen.call("_on_tier_pressed", "intern")
 	await process_frame
 	var tier_pill := intern_choice.find_child("SelectionPill", true, false) as Control
@@ -2751,29 +2764,30 @@ func test_career_contract_wizard_steps() -> void:
 		and (dossier.find_child("DifficultyDetail", true, false) as Label).text == "1.1× XP MULTIPLIER"
 		and tier_pill != null and is_equal_approx(tier_pill.size.x, 4.0)
 		and is_equal_approx(tier_pill.size.y, 34.0),
-		"tier selection updates the difficulty and XP multiplier telemetry and retains the exact 4×34 gold selection pill")
+		"tier selection updates difficulty and XP telemetry while retaining the exact 4×34 gold selection pill")
 
-	screen.call("_set_wizard_step", 5, false)
+	screen.call("_set_wizard_step", 4, false)
 	await process_frame
 	var facility_choices := screen.find_child("WizardFacilityChoices", true, false) as GridContainer
-	_check(progress.get("active_step") == 5 and facility_choices.get_child_count() == 4
-		and (dossier.find_child("InsightStep", true, false) as Label).text == "STEP 05 INSIGHT",
-		"step 05 exposes all four ordered pharmacies with a facility-specific dossier insight")
+	_check(progress.get("active_step") == 4 and facility_choices.get_child_count() == 4
+		and (dossier.find_child("InsightStep", true, false) as Label).text == "STEP 04 INSIGHT",
+		"step 04 exposes all four ordered pharmacies with a facility-specific dossier insight")
 	screen.call("_on_wizard_facility_selected", "dadmum_pharmacy")
 	await process_frame
 	_check((dossier.find_child("FacilityValue", true, false) as Label).text == "DADMUM PHARMACY"
-		and (dossier.find_child("InsightStep", true, false) as Label).text == "STEP 05 INSIGHT",
-		"step 05 selection immediately updates the live facility tile and guidance")
-	screen.call("_set_wizard_step", 6, false)
+		and (dossier.find_child("InsightStep", true, false) as Label).text == "STEP 04 INSIGHT",
+		"step 04 selection immediately updates the live facility tile and guidance")
+
+	screen.call("_set_wizard_step", 5, false)
 	await process_frame
 	var launch := screen.find_child("WizardStartShift", true, false) as Button
 	var scene_copy := screen.find_child("ReviewScenePath", true, false) as Label
-	_check(progress.get("active_step") == 6 and launch != null and not launch.disabled
+	_check(progress.get("active_step") == 5 and launch != null and not launch.disabled
 		and scene_copy != null and "res://scenes/gameplay/pharmacy_play.tscn" in scene_copy.text
-		and (dossier.find_child("InsightStep", true, false) as Label).text == "STEP 06 INSIGHT",
-		"step 06 reviews the production pharmacy destination and enables the career-shift launch")
+		and (dossier.find_child("InsightStep", true, false) as Label).text == "STEP 05 INSIGHT",
+		"step 05 reviews the production pharmacy destination and enables the career-shift launch")
 	var wizard_bounds := Rect2(Vector2.ZERO, Vector2(1280.0, 720.0))
-	for page_step in range(3, 7):
+	for page_step in range(2, 6):
 		screen.call("_set_wizard_step", page_step, false)
 		await process_frame
 		var page_rect := (chrome.get_node("WizardPagePanel") as Control).get_global_rect()
@@ -2783,6 +2797,16 @@ func test_career_contract_wizard_steps() -> void:
 			and screen.find_child("Rule", true, false) == null,
 			"wizard step %02d keeps both surfaces inside the viewport with no yellow rule" % page_step)
 	screen.free()
+	await process_frame
+	wizard.call("complete_setup")
+	var direct_screen := _make_character_select_test_screen()
+	await process_frame
+	var direct_chrome := direct_screen.find_child("CareerWizardChrome", true, false) as Control
+	_check(bool(wizard.get("active")) and not bool(wizard.get("wizard_open"))
+		and direct_chrome != null and not direct_chrome.visible
+		and int(direct_screen.get("_wizard_step")) == 5,
+		"completed setup keeps the career slot but leaves Continue/results callers on the direct-to-shift hub")
+	direct_screen.free()
 	await process_frame
 	_remove_character_select_test_save()
 	for key in previous_state:
