@@ -1,12 +1,15 @@
 extends Node
-## Small session state shared by the six NEW GAME scenes. Persistent profile,
-## tier progression, slot JSON and launch configuration remain owned by their
-## existing services; this only carries the in-progress contract between scenes.
+## Small session state shared by the five-step NEW CAREER flow. Persistent
+## profile, tier progression, slot JSON and launch configuration remain owned by
+## their existing services; this carries the in-progress contract between scenes.
 
 const PROFILE_IDENTITY := preload("res://scripts/profile/profile_identity.gd")
 const CHARACTER_CATALOG := preload("res://scripts/profile/pharmacist_character_catalog.gd")
 
 var active := false
+## True only while the five-step setup overlay is in progress. The selected
+## career slot can remain active after launch without reopening the wizard.
+var wizard_open := false
 var mode_id := "career"
 var slot_name := "My First Career"
 var slot_id := ""
@@ -19,12 +22,13 @@ var current_step := 1
 
 func begin_new_career(next_mode: String = "career") -> void:
 	active = true
+	wizard_open = true
 	mode_id = next_mode.to_lower() if next_mode.to_lower() in ["career", "locum"] else "career"
 	slot_name = "My First Career"
 	slot_id = ""
 	difficulty_tier = "student"
 	facility_id = "dadmum_pharmacy"
-	current_step = 2
+	current_step = 1
 	_seed_saved_identity()
 
 
@@ -33,7 +37,25 @@ func set_slot(next_slot_id: String, next_slot_name: String) -> void:
 	slot_name = next_slot_name.strip_edges() if not next_slot_name.strip_edges().is_empty() \
 		else "My First Career"
 	active = true
-	current_step = 3
+	wizard_open = true
+	current_step = 2
+
+
+func complete_setup() -> void:
+	wizard_open = false
+
+
+func reopen_setup() -> void:
+	wizard_open = true
+
+
+## Leave the setup flow without deleting the already-saved career slot.
+func cancel_new_career() -> void:
+	active = false
+	wizard_open = false
+	slot_name = "My First Career"
+	slot_id = ""
+	current_step = 1
 
 
 func set_profile(next_name: String, next_character_id: String) -> void:
@@ -50,12 +72,13 @@ func set_facility(next_facility_id: String) -> void:
 
 
 func set_step(step_number: int) -> void:
-	current_step = clampi(step_number, 1, 6)
+	current_step = clampi(step_number, 1, 5)
 
 
 func contract_snapshot() -> Dictionary:
 	return {
 		"active": active,
+		"wizard_open": wizard_open,
 		"mode_id": mode_id,
 		"slot_name": slot_name,
 		"slot_id": slot_id,

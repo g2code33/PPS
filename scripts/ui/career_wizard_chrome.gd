@@ -46,11 +46,11 @@ func _ready() -> void:
 
 
 func set_active_step(step_number: int) -> void:
-	active_step = clampi(step_number, 1, 6)
+	active_step = clampi(step_number, 1, 5)
 	if is_instance_valid(progress_ribbon):
 		progress_ribbon.call("set_active_step", active_step)
 	if is_instance_valid(_step_badge):
-		_step_badge.text = "STEP %02d  /  06" % active_step
+		_step_badge.text = "STEP %02d  /  05" % active_step
 	if is_instance_valid(_step_caption):
 		_step_caption.text = _header_step_copy(active_step)
 
@@ -98,7 +98,7 @@ func _build_brand_header() -> void:
 	_step_caption.size = Vector2(520.0, 16.0)
 	add_child(_step_caption)
 
-	_step_badge = _label("STEP %02d  /  06" % active_step, 9, GOLD)
+	_step_badge = _label("STEP %02d  /  05" % active_step, 9, GOLD)
 	_step_badge.name = "StepCounter"
 	_step_badge.anchor_left = 1.0
 	_step_badge.anchor_right = 1.0
@@ -186,8 +186,7 @@ func _layout() -> void:
 
 func _header_step_copy(step_number: int) -> String:
 	var copy := [
-		"CAREER CONTRACT  ·  CHOOSE A PRACTICE MODE",
-		"CAREER CONTRACT  ·  CREATE A SAVE SLOT",
+		"CAREER CONTRACT  ·  CHOOSE MODE & NAME YOUR SLOT",
 		"CAREER CONTRACT  ·  SET PHARMACIST IDENTITY",
 		"CAREER CONTRACT  ·  SELECT CLINICAL DIFFICULTY",
 		"CAREER CONTRACT  ·  CHOOSE A DISPENSARY",

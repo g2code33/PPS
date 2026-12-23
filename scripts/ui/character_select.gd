@@ -4,6 +4,7 @@ extends Control
 ## pharmacy gates, tier definitions, rank rules, or character records.
 
 const BACK := "res://scenes/ui/save_slot_create.tscn"
+const NEW_GAME := "res://scenes/ui/new_game_mode.tscn"
 const SLOTS_PATH := "user://pps_career_slots.json"
 const ENC_CFG := "user://pps_encounter.cfg"
 const SHIFT_PATIENT_COUNT := 5
@@ -213,7 +214,7 @@ var _status_label: Label
 var _rotate_tween: Tween
 
 var _wizard_state: Node
-var _wizard_step := 3
+var _wizard_step := 5
 var _wizard_chrome: Control
 var _wizard_page_host: VBoxContainer
 var _wizard_profile_edit: LineEdit
@@ -328,11 +329,11 @@ func _load_user_state() -> void:
 			_selected_facility_id = requested_facility
 		else:
 			_selected_facility_id = _highest_unlocked_facility_id(wizard_statuses)
-		_wizard_step = clampi(int(_wizard_state.get("current_step")), 3, 6)
+		_wizard_step = clampi(int(_wizard_state.get("current_step")), 2, 5)
 	else:
-		# character_select remains the existing direct-to-shift entry point for
-		# Continue and results flows. Only a NEW GAME session opens at step 03.
-		_wizard_step = 6
+		# Direct-to-shift callers keep the flagship command hub; the career wizard
+		# begins at step 02 after the first page creates its named save slot.
+		_wizard_step = 5
 	if _wizard_state != null and _wizard_state.has_method("set_profile"):
 		_wizard_state.call("set_profile", _profile_name, _character_id)
 	if _wizard_state != null and _wizard_state.has_method("set_difficulty"):
@@ -558,26 +559,27 @@ func _build_footer() -> void:
 
 func _build_wizard_shell() -> void:
 	_refresh_facility_statuses()
-	# The flagship command hub is the visible setup surface. Keep the legacy
-	# six-step chrome mounted and synchronized for existing callers and launch
-	# handoffs, but do not dim, cover, or disable the live hub or 3D preview.
+	var wizard_active := _wizard_state != null and bool(_wizard_state.get("wizard_open"))
+	# Career creation uses a focused five-step contract surface over the hub;
+	# direct Continue/results routes retain the live command hub and its preview.
 	_layout_root.modulate = Color.WHITE
 	_layout_root.mouse_filter = Control.MOUSE_FILTER_PASS
 	var preview_viewport := find_child("PreviewViewport", true, false) as SubViewport
 	if preview_viewport != null:
-		preview_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	if _wizard_state != null and bool(_wizard_state.get("active")):
-		_wizard_step = clampi(int(_wizard_state.get("current_step")), 3, 6)
+		preview_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED \
+			if wizard_active else SubViewport.UPDATE_ALWAYS
+	if wizard_active:
+		_wizard_step = clampi(int(_wizard_state.get("current_step")), 2, 5)
 	else:
-		_wizard_step = 6
+		_wizard_step = 5
 
 	_wizard_chrome = WIZARD_CHROME.new()
 	_wizard_chrome.active_step = _wizard_step
-	_wizard_chrome.dim_backdrop = 0.0
+	_wizard_chrome.dim_backdrop = 0.72 if wizard_active else 0.0
 	_wizard_chrome.contract_data = _wizard_contract_values()
 	add_child(_wizard_chrome)
 	_wizard_chrome.z_index = 20
-	_wizard_chrome.visible = false
+	_wizard_chrome.visible = wizard_active
 	_wizard_page_host = _wizard_chrome.get("page_content") as VBoxContainer
 	_build_wizard_page(false)
 	if _wizard_state != null and _wizard_state.has_method("set_step"):
@@ -604,22 +606,20 @@ func _build_wizard_page(animate: bool = true) -> void:
 	_wizard_review_portrait = null
 
 	var step_titles := [
-		"Choose a practice mode",
-		"Create your career slot",
+		"Name your career",
 		"Set pharmacist identity",
 		"Choose clinical difficulty",
 		"Select a dispensary",
 		"Review your career contract",
 	]
 	var step_copies := [
-		"Pick the progression path that frames this shift.",
-		"Name this independent save before building its clinical contract.",
+		"Choose Career Mode and name this independent save slot.",
 		"Set the pharmacist name and portrait shown throughout your career.",
 		"Every tier changes guidance and experience earned per shift.",
 		"Choose an unlocked community pharmacy for the next shift.",
 		"Confirm the live contract details before entering the pharmacy.",
 	]
-	var kicker := _make_wizard_label("STEP %02d OF 06  ·  CAREER SETUP" % _wizard_step, 8, EMERALD, 220.0, 14.0)
+	var kicker := _make_wizard_label("STEP %02d OF 05  ·  CAREER SETUP" % _wizard_step, 8, EMERALD, 220.0, 14.0)
 	kicker.name = "WizardStepKicker"
 	_wizard_page_host.add_child(kicker)
 	_wizard_step_title = _make_wizard_label(str(step_titles[_wizard_step - 1]), 21, PAPER, 320.0, 29.0)
@@ -640,13 +640,13 @@ func _build_wizard_page(animate: bool = true) -> void:
 	page_body.mouse_filter = Control.MOUSE_FILTER_PASS
 	_wizard_page_host.add_child(page_body)
 	match _wizard_step:
-		3:
+		2:
 			_build_wizard_identity_step(page_body)
-		4:
+		3:
 			_build_wizard_difficulty_step(page_body)
-		5:
+		4:
 			_build_wizard_facility_step(page_body)
-		6:
+		5:
 			_build_wizard_review_step(page_body)
 	_build_wizard_navigation()
 	_refresh_wizard_contract_and_controls()
@@ -907,7 +907,7 @@ func _build_wizard_navigation() -> void:
 	_wizard_status_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_wizard_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	navigation.add_child(_wizard_status_label)
-	var is_launch_step := _wizard_step == 6
+	var is_launch_step := _wizard_step == 5
 	_wizard_continue_button = _make_wizard_button(
 		"WizardStartShift" if is_launch_step else "WizardContinue",
 		"START CAREER SHIFT  ›" if is_launch_step else "CONTINUE  ›",
@@ -1104,15 +1104,15 @@ func _refresh_wizard_contract_and_controls() -> void:
 		slot_name = str((slots.back() as Dictionary).get("name", slot_name))
 	var insight := ""
 	match _wizard_step:
-		3:
+		2:
 			insight = "Choose a pharmacist portrait and name. The live dossier and saved profile update together."
-		4:
+		3:
 			insight = "%s  ·  %.1f× XP. Higher tiers reduce prompts and expand the clinical challenge." % [
 				str(tier.get("rule_summary", "Select the tier that fits your practice.")), multiplier]
-		5:
+		4:
 			insight = "%s. Later pharmacies unlock through qualifying shifts and tier progression." % \
 				str(facility.get("subtitle", "Dadmum Pharmacy is the always-open starter facility."))
-		6:
+		5:
 			insight = "Your contract launches a blind five-patient shift at the selected pharmacy. Career tier and facility are saved before entry."
 		_:
 			insight = "Build a focused pharmacy career contract one choice at a time."
@@ -1191,7 +1191,7 @@ func _refresh_wizard_contract_and_controls() -> void:
 	if is_instance_valid(_wizard_review_portrait):
 		_wizard_review_portrait.texture = CHARACTER_CATALOG.portrait_texture_for_id(_character_id)
 	if is_instance_valid(_wizard_continue_button):
-		var is_launch_step := _wizard_step == 6
+		var is_launch_step := _wizard_step == 5
 		_wizard_continue_button.disabled = is_launch_step and (
 			_start_button == null or _start_button.disabled or _starting)
 		if not is_launch_step:
@@ -1267,13 +1267,13 @@ func _on_wizard_sandbox_pressed() -> void:
 
 
 func _on_wizard_continue_pressed() -> void:
-	if _wizard_step >= 6:
+	if _wizard_step >= 5:
 		_on_start_shift_pressed()
 		return
-	if _wizard_step == 3:
+	if _wizard_step == 2:
 		if not _save_profile_identity():
 			return
-	if _wizard_step == 5:
+	if _wizard_step == 4:
 		var status := _selected_facility_status()
 		if status.is_empty() or not bool(status.get("unlocked", false)) \
 				or not bool(status.get("scene_available", false)):
@@ -1284,20 +1284,20 @@ func _on_wizard_continue_pressed() -> void:
 
 
 func _set_wizard_step(step_number: int, animate: bool = true) -> void:
-	_wizard_step = clampi(step_number, 3, 6)
+	_wizard_step = clampi(step_number, 2, 5)
 	if _wizard_state != null and _wizard_state.has_method("set_step"):
 		_wizard_state.call("set_step", _wizard_step)
 	_build_wizard_page(animate)
 	_refresh_all()
-	if _wizard_step == 3 and is_instance_valid(_wizard_profile_edit):
+	if _wizard_step == 2 and is_instance_valid(_wizard_profile_edit):
 		_wizard_profile_edit.grab_focus()
-	elif _wizard_step == 4 and _wizard_tier_buttons.has(_active_tier_id):
+	elif _wizard_step == 3 and _wizard_tier_buttons.has(_active_tier_id):
 		(_wizard_tier_buttons[_active_tier_id] as Button).grab_focus()
-	elif _wizard_step == 5 and _wizard_facility_buttons.has(_selected_facility_id):
+	elif _wizard_step == 4 and _wizard_facility_buttons.has(_selected_facility_id):
 		var selected := _wizard_facility_buttons[_selected_facility_id] as Button
 		if not selected.disabled:
 			selected.grab_focus()
-	elif _wizard_step == 6 and is_instance_valid(_wizard_continue_button) \
+	elif _wizard_step == 5 and is_instance_valid(_wizard_continue_button) \
 				and not _wizard_continue_button.disabled:
 		_wizard_continue_button.grab_focus()
 
@@ -1305,13 +1305,13 @@ func _set_wizard_step(step_number: int, animate: bool = true) -> void:
 func _on_wizard_back_pressed() -> void:
 	if _starting:
 		return
-	if _wizard_step > 3:
+	if _wizard_step > 2:
 		_set_wizard_step(_wizard_step - 1, true)
 		return
-	if _wizard_state != null and bool(_wizard_state.get("active")) \
+	if _wizard_state != null and bool(_wizard_state.get("wizard_open")) \
 			and _wizard_state.has_method("set_step"):
-		_wizard_state.call("set_step", 2)
-	await MENU_STYLE.transition_to(get_tree(), BACK)
+		_wizard_state.call("set_step", 1)
+	await MENU_STYLE.transition_to(get_tree(), NEW_GAME)
 
 
 func _create_card(card_name: String, card_index: int, minimum_height: float) -> Control:
@@ -1921,19 +1921,19 @@ func _focus_default_control() -> void:
 			_start_button.grab_focus()
 		return
 	match _wizard_step:
-		3:
+		2:
 			if is_instance_valid(_wizard_profile_edit):
 				_wizard_profile_edit.grab_focus()
 				_set_active_card(0)
-		4:
+		3:
 			if _wizard_tier_buttons.has(_active_tier_id):
 				(_wizard_tier_buttons[_active_tier_id] as Button).grab_focus()
-		5:
+		4:
 			if _wizard_facility_buttons.has(_selected_facility_id):
 				var selected := _wizard_facility_buttons[_selected_facility_id] as Button
 				if not selected.disabled:
 					selected.grab_focus()
-		6:
+		5:
 			if is_instance_valid(_wizard_continue_button) and not _wizard_continue_button.disabled:
 				_wizard_continue_button.grab_focus()
 
@@ -2401,7 +2401,7 @@ func _set_status(message: String, success: bool) -> void:
 	if _status_label != null:
 		_status_label.text = message
 		_status_label.add_theme_color_override("font_color", EMERALD if success else GOLD)
-	if is_instance_valid(_wizard_status_label) and _wizard_step == 6:
+	if is_instance_valid(_wizard_status_label) and _wizard_step == 5:
 		_wizard_status_label.text = message
 		_wizard_status_label.add_theme_color_override("font_color", EMERALD if success else GOLD)
 
@@ -2477,11 +2477,17 @@ func _on_start_shift_pressed() -> void:
 	# Every pharmacy record owns its entry scene. Route ranked and sandbox shifts
 	# to that exact destination so the facility plaque and the loaded 3D pharmacy
 	# cannot diverge; Dadmum's configured destination is the production gameplay
-	# scene with the PrescriptionStation.
+	# scene with the PrescriptionStation. Close only the setup overlay here; keep
+	# the active career slot available to results and direct-to-shift callers.
+	var wizard_was_open := _wizard_state != null and bool(_wizard_state.get("wizard_open"))
+	if wizard_was_open and _wizard_state.has_method("complete_setup"):
+		_wizard_state.call("complete_setup")
 	var opened: bool = await MENU_STYLE.transition_to(get_tree(), scene_path)
 	if is_instance_valid(self) and not opened:
 		_starting = false
 		_start_button.disabled = false
+		if wizard_was_open and _wizard_state != null and _wizard_state.has_method("reopen_setup"):
+			_wizard_state.call("reopen_setup")
 		_set_status("THE SELECTED SCENE COULD NOT BE OPENED", false)
 
 

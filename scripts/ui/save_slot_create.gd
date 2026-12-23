@@ -1,5 +1,5 @@
 extends Control
-## NEW GAME — step 02: create a named Career Mode slot.
+## Compatibility route for step 01: create a named Career Mode slot.
 
 const BACK := "res://scenes/ui/new_game_mode.tscn"
 const NEXT := "res://scenes/ui/character_select.tscn"
@@ -109,7 +109,7 @@ func _build_quick_name_bento() -> void:
 
 func _build_chrome() -> void:
 	_chrome = CHROME_SCRIPT.new()
-	_chrome.active_step = 2
+	_chrome.active_step = 1
 	_chrome.dim_backdrop = 0.58
 	_chrome.contract_data = _contract_values(
 		"Name this career to create an independent save slot. The pharmacist, difficulty and facility can be tuned in the next steps.")
@@ -163,12 +163,12 @@ func _contract_values(insight: String) -> Dictionary:
 		"facility_id": str(state.get("facility_id", "dadmum_pharmacy")),
 		"facility_name": "DADMUM PHARMACY",
 		"facility_note": "STARTER FACILITY · OPEN",
-		"step": 2,
+		"step": 1,
 		"insight": insight,
 	}
 
 
-func _refresh_dossier(insight: String = "Name this career to create an independent save slot. The pharmacist, difficulty and facility can be tuned in the next steps.") -> void:
+func _refresh_dossier(insight: String = "Name this independent Career Mode save. The pharmacist, clinical tier and pharmacy gates follow in the next four steps.") -> void:
 	if not is_instance_valid(_dossier):
 		if is_instance_valid(_chrome):
 			_dossier = _chrome.get("dossier")

@@ -42,27 +42,50 @@ theme_override_constants/separation = 6
 layout_mode = 2
 theme_override_colors/font_color = Color(0.13, 0.72, 0.45, 1)
 theme_override_font_sizes/font_size = 10
-text = "NEW GAME  ·  01 / 06"
+text = "NEW CAREER  ·  01 / 05"
 
 [node name="Title" type="Label" parent="Column"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 28
-text = "CHOOSE YOUR MODE"
+text = "CHOOSE MODE & NAME YOUR SLOT"
+
+[node name="Prompt" type="Label" parent="Column"]
+custom_minimum_size = Vector2(460, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.80, 0.85, 0.81, 1)
+theme_override_font_sizes/font_size = 11
+text = "One save slot keeps its pharmacist profile, tier progress and pharmacy gates together."
+autowrap_mode = 2
+
+[node name="CareerNameLabel" type="Label" parent="Column"]
+custom_minimum_size = Vector2(460, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.73, 0.26, 1)
+theme_override_font_sizes/font_size = 9
+text = "CAREER SLOT NAME"
+
+[node name="CareerName" type="LineEdit" parent="Column"]
+custom_minimum_size = Vector2(470, 50)
+layout_mode = 2
+placeholder_text = "Name this career"
+text = "My First Career"
+clear_button_enabled = true
+max_length = 36
 
 [node name="Career" type="Button" parent="Column"]
 custom_minimum_size = Vector2(460, 58)
 layout_mode = 2
-text = "CAREER MODE"
+text = "CAREER MODE  ·  CREATE SLOT & CONTINUE"
 alignment = 0
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 16
 
 [node name="Locum" type="Button" parent="Column"]
-custom_minimum_size = Vector2(460, 58)
+custom_minimum_size = Vector2(460, 52)
 layout_mode = 2
-text = "LOCUM"
+text = "LOCUM  ·  LOCKED"
 alignment = 0
-theme_override_font_sizes/font_size = 20
+theme_override_font_sizes/font_size = 15
 
 [node name="Status" type="Label" parent="Column"]
 custom_minimum_size = Vector2(460, 32)
@@ -89,9 +112,10 @@ offset_right = 620.0
 offset_bottom = -12.0
 theme_override_colors/font_color = Color(0.6, 0.69, 0.64, 1)
 theme_override_font_sizes/font_size = 8
-text = "[ENTER] CONTINUE  ·  [ESC] BACK  ·  [TAB] NAVIGATE"
+text = "[ENTER] CREATE CAREER  ·  [ESC] BACK  ·  [TAB] NAVIGATE"
 autowrap_mode = 0
 
 [connection signal="pressed" from="Column/Career" to="." method="_on_career_pressed"]
 [connection signal="pressed" from="Column/Locum" to="." method="_on_locum_pressed"]
+[connection signal="text_submitted" from="Column/CareerName" to="." method="_on_name_submitted"]
 [connection signal="pressed" from="Column/Back" to="." method="_on_back_pressed"]
