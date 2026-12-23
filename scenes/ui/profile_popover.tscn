@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Theme" path="res://theme/tokens.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/ui/profile_popover.gd" id="2_profile"]
+
+[node name="ProfilePopover" type="PanelContainer"]
+custom_minimum_size = Vector2(340, 480)
+visible = false
+mouse_filter = 0
+theme = ExtResource("1_theme")
+script = ExtResource("2_profile")

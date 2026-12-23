@@ -109,6 +109,11 @@ func _ready() -> void:
 	_station_walkup_suppressed = station != null \
 		and station.has_method("is_patient_walkup_enabled") \
 		and bool(station.call("is_patient_walkup_enabled"))
+	if _station_walkup_suppressed:
+		# PrescriptionStation owns customer presentation in this scene. Avoid
+		# staging the legacy dialogue queue that PlaySession immediately hides.
+		suppress_for_station_walkup()
+		return
 	_scan_slots()
 	var missing_markers: Array[String] = []
 	for required_marker in [String(waiting_slot), String(counter_slot)]:
@@ -135,12 +140,29 @@ func _ready() -> void:
 		_exit_point = _marker_position(exit_slot, Vector3(0.0, 0.0, 4.0))
 	if _slots.is_empty():
 		push_warning("PatientSpawner: no CharSlot markers found under %s" % str(slots_root))
+	var configured_rotation_queue := PackedStringArray()
+	var encounter_config := ConfigFile.new()
+	if encounter_config.load("user://pps_encounter.cfg") == OK \
+			and not str(encounter_config.get_value("encounter", "rotation_id", "")).is_empty():
+		var queue_value: Variant = encounter_config.get_value(
+			"encounter", "rotation_patient_scenario_ids", PackedStringArray())
+		if queue_value is PackedStringArray:
+			configured_rotation_queue = queue_value
+		elif queue_value is Array:
+			for patient_scenario_id in queue_value as Array:
+				configured_rotation_queue.append(str(patient_scenario_id))
+	var valid_rotation_queue := PackedStringArray()
+	for patient_scenario_id in configured_rotation_queue:
+		if FileAccess.file_exists("%s/%s.json" % [SCN_DIR, patient_scenario_id]):
+			valid_rotation_queue.append(patient_scenario_id)
+	if not valid_rotation_queue.is_empty():
+		scenarios = valid_rotation_queue
 	encounter_context = ENCOUNTER_CONTEXT_SCRIPT.load_selected() \
 		if use_selected_encounter_context else null
 	if encounter_context != null and encounter_context.is_valid():
-		if encounter_context.has_dialogue():
+		if encounter_context.has_dialogue() and valid_rotation_queue.is_empty():
 			scenarios = PackedStringArray([encounter_context.dialogue_scenario_id])
-		else:
+		elif not encounter_context.has_dialogue() and valid_rotation_queue.is_empty():
 			push_warning("PatientSpawner: selected learning case '%s' has no dialogue record; "
 				+ "using configured queue" % encounter_context.scenario_id)
 	for sid in scenarios:
@@ -151,9 +173,6 @@ func _ready() -> void:
 	if console != null and console.has_method("bind"):
 		console.call("bind", self)
 	stage_all()
-	if _station_walkup_suppressed:
-		suppress_for_station_walkup()
-		return
 	# The first customer is called by the shop, not by the student: they walk in
 	# and come to the counter. The student calls *the next* one, once this
 	# conversation is over.

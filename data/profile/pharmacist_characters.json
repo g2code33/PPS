@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "default_character_id": "PPS_CHAR_PHARMACIST",
+  "characters": [
+    {
+      "character_id": "PPS_CHAR_PHARMACIST",
+      "display_name": "COMMUNITY PHARMACIST",
+      "model_path": "res://production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb",
+      "portrait_path": "res://assets/ui/profile/ghanaian_pharmacist_portrait.jpg"
+    }
+  ]
+}

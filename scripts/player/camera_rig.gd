@@ -12,8 +12,8 @@ extends Node3D
 ## but would slip through the gap beside a thin door leaf; a sphere of the
 ## camera's own radius is the honest test and costs one query per frame.
 ##
-## Deliberately absent: no camera shake, no head bob, no roll, no FOV punch when
-## running. Each is a comfort cost paid for a thrill this game does not sell.
+## No shake, head bob, roll or sprint FOV punch. A separately opted-in,
+## near-imperceptible breathing offset is the only camera motion this rig adds.
 
 signal perspective_changed(is_first_person: bool)
 ## True when the third-person camera has been pushed so close to the pivot that it
@@ -23,8 +23,8 @@ signal perspective_changed(is_first_person: bool)
 signal boom_collapsed(collapsed: bool)
 
 @export_group("Common")
-@export var fov_first_person: float = 75.0
-@export var fov_third_person: float = 72.0
+@export var fov_first_person: float = 65.0
+@export var fov_third_person: float = 65.0
 @export var near_plane: float = 0.05
 @export var far_plane: float = 60.0
 ## Looking fully vertical is disorienting and, in third person, buries the
@@ -65,11 +65,14 @@ var yaw: float = 0.0
 var pitch: float = 0.0
 var is_first_person: bool = true
 var shoulder_side: float = 1.0
+var _default_shoulder_side: float = 1.0
+var camera_motion_enabled := false
+var _camera_motion_phase := 0.0
 
 var _boom_current: float = 2.60
 var _shoulder_current: float = 0.35
-var _target_fov: float = 75.0
-var _current_fov: float = 75.0
+var _target_fov: float = 65.0
+var _current_fov: float = 65.0
 var _is_seated: bool = false
 var _boom_collapsed: bool = false
 var _seated_eye_height: float = 1.20
@@ -132,20 +135,29 @@ func toggle_shoulder_side() -> void:
 	shoulder_side = -shoulder_side
 
 
+func set_shoulder_preference(side: String) -> void:
+	_default_shoulder_side = -1.0 if side.to_lower() == "left" else 1.0
+	shoulder_side = _default_shoulder_side
+
+
+func set_camera_motion_enabled(enabled: bool) -> void:
+	camera_motion_enabled = enabled
+
+
 ## Restore the current player's forward direction and the rig's default view
 ## offsets without changing first/third-person preference or FOV settings.
 func reset_view() -> void:
 	yaw = get_parent().global_rotation.y if get_parent() is Node3D else 0.0
 	pitch = 0.0
-	shoulder_side = 1.0
+	shoulder_side = _default_shoulder_side
 	boom_distance = _default_boom_distance
 	snap_to_target()
 
 
 ## Apply player-facing view options from the settings overlay.
 func set_player_preferences(first_person: bool, fov: float) -> void:
-	fov_first_person = clampf(fov, 60.0, 95.0)
-	fov_third_person = clampf(fov, 60.0, 95.0)
+	fov_first_person = clampf(fov, 55.0, 80.0)
+	fov_third_person = clampf(fov, 55.0, 80.0)
 	if is_first_person != first_person:
 		is_first_person = first_person
 		_apply_perspective(false)
@@ -216,7 +228,9 @@ func _process(delta: float) -> void:
 	var rate: float = 6.0 if desired < _boom_current else 2.5
 	_boom_current = lerpf(_boom_current, desired, clampf(rate * delta, 0.0, 1.0))
 
-	_camera.position = Vector3(0.0, 0.0, _boom_current)
+	_camera_motion_phase = fposmod(_camera_motion_phase + delta * TAU * 0.18, TAU)
+	var breathing_offset := sin(_camera_motion_phase) * 0.006 if camera_motion_enabled else 0.0
+	_camera.position = Vector3(0.0, breathing_offset, _boom_current)
 	_current_fov = lerpf(_current_fov, _target_fov, t)
 	_camera.fov = _current_fov
 	_update_boom_collapse()

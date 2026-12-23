@@ -58,6 +58,12 @@ const SETTINGS := {
 
 var tier: int = Tier.MEDIUM
 var gpu_name: String = ""
+var render_scale_override: float = -1.0
+var fps_cap_override: int = 0
+var shadow_quality_override: String = "auto"
+var vsync_enabled: bool = true
+var _brightness_adjustment: float = 1.0
+var _gamma_adjustment: float = 1.0
 
 
 func _ready() -> void:
@@ -65,6 +71,8 @@ func _ready() -> void:
 	var saved := _load_saved()
 	tier = saved if saved >= 0 else _auto_tier(gpu_name)
 	get_viewport().size_changed.connect(_apply_resolution_scale)
+	if get_tree() != null and not get_tree().scene_changed.is_connected(_on_scene_changed):
+		get_tree().scene_changed.connect(_on_scene_changed)
 	apply(tier)
 
 
@@ -92,33 +100,124 @@ func _auto_tier(adapter: String) -> int:
 
 ## Apply a tier to the running engine and remember it.
 func set_tier(new_tier: int) -> void:
-	apply(new_tier)
-	_save(new_tier)
-	tier_changed.emit(new_tier)
+	tier = clampi(new_tier, Tier.LOW, Tier.ULTRA_PLUS)
+	render_scale_override = -1.0
+	fps_cap_override = 0
+	shadow_quality_override = "auto"
+	apply(tier)
+	_save(tier)
+	tier_changed.emit(tier)
 
 
 func apply(new_tier: int) -> void:
 	new_tier = clampi(new_tier, Tier.LOW, Tier.ULTRA_PLUS)
 	tier = new_tier
-	var s: Dictionary = SETTINGS[new_tier]
-	var vp := get_viewport()
-	vp.scaling_3d_scale = _render_scale_for(
-		vp.get_visible_rect().size, s["max_render_size"])
-	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
-	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][_msaa_index(s["msaa"])]
-	RenderingServer.directional_shadow_atlas_set_size(s["shadow"], true)
-	RenderingServer.directional_soft_shadow_filter_set_quality(_shadow_quality(s["shadow_filter"]))
-	RenderingServer.positional_soft_shadow_filter_set_quality(_shadow_quality(s["shadow_filter"]))
-	Engine.max_fps = s["fps"]
+	var preset: Dictionary = SETTINGS[new_tier]
+	var viewport := get_viewport()
+	viewport.scaling_3d_scale = _render_scale_for(
+		viewport.get_visible_rect().size, preset["max_render_size"]) \
+		if render_scale_override <= 0.0 else clampf(render_scale_override, 0.25, 1.0)
+	viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	viewport.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][_msaa_index(preset["msaa"])]
+	_apply_shadow_settings(preset)
+	Engine.max_fps = int(preset["fps"]) if fps_cap_override == 0 else (0 if fps_cap_override < 0 else fps_cap_override)
 	DisplayServer.window_set_vsync_mode(
-		DisplayServer.VSYNC_ENABLED if s["fps"] > 0 else DisplayServer.VSYNC_DISABLED)
+		DisplayServer.VSYNC_ENABLED if vsync_enabled else DisplayServer.VSYNC_DISABLED)
+	_apply_scene_environment_adjustments()
+
+
+## Apply the advanced controls without replacing the selected performance preset.
+## A zero FPS cap and "auto" shadows follow the active preset; -1 means uncapped.
+func apply_preferences(preferences: Dictionary) -> void:
+	var requested_scale := float(preferences.get("render_scale", -1.0))
+	render_scale_override = -1.0 if requested_scale <= 0.0 else clampf(requested_scale, 0.25, 1.0)
+	var requested_cap := int(preferences.get("fps_cap", 0))
+	fps_cap_override = requested_cap if requested_cap in [-1, 0, 30, 60, 90, 120] else 0
+	var requested_shadows := str(preferences.get("shadow_quality", "auto")).to_lower()
+	shadow_quality_override = requested_shadows if requested_shadows in ["auto", "off", "low", "balanced", "high"] else "auto"
+	vsync_enabled = bool(preferences.get("vsync", true))
+	_brightness_adjustment = clampf(float(preferences.get("brightness", 1.0)), 0.75, 1.25)
+	_gamma_adjustment = clampf(float(preferences.get("gamma", 1.0)), 0.80, 1.20)
+	apply(tier)
+
+
+## Reset the explicit preset to the hardware recommendation.
+func reset_to_auto() -> void:
+	tier = _auto_tier(gpu_name if not gpu_name.is_empty() else RenderingServer.get_video_adapter_name())
+	render_scale_override = -1.0
+	fps_cap_override = 0
+	shadow_quality_override = "auto"
+	vsync_enabled = true
+	_save(-1)
+	apply(tier)
+	tier_changed.emit(tier)
 
 
 func _apply_resolution_scale() -> void:
 	var viewport := get_viewport()
-	var s: Dictionary = SETTINGS[tier]
+	if render_scale_override > 0.0:
+		viewport.scaling_3d_scale = clampf(render_scale_override, 0.25, 1.0)
+		return
+	var preset: Dictionary = SETTINGS[tier]
 	viewport.scaling_3d_scale = _render_scale_for(
-		viewport.get_visible_rect().size, s["max_render_size"])
+		viewport.get_visible_rect().size, preset["max_render_size"])
+
+
+func _apply_shadow_settings(preset: Dictionary) -> void:
+	var atlas_size := int(preset["shadow"])
+	var filter := int(preset["shadow_filter"])
+	match shadow_quality_override:
+		"off":
+			atlas_size = 0
+			filter = 0
+		"low":
+			atlas_size = 1024
+			filter = 0
+		"balanced":
+			atlas_size = 2048
+			filter = 1
+		"high":
+			atlas_size = 4096
+			filter = 2
+	RenderingServer.directional_shadow_atlas_set_size(atlas_size, true)
+	RenderingServer.directional_soft_shadow_filter_set_quality(_shadow_quality(filter))
+	RenderingServer.positional_soft_shadow_filter_set_quality(_shadow_quality(filter))
+
+
+func _on_scene_changed() -> void:
+	_apply_scene_environment_adjustments()
+
+
+func _apply_scene_environment_adjustments() -> void:
+	if get_tree() == null or get_tree().current_scene == null:
+		return
+	for world_value in get_tree().current_scene.find_children("*", "WorldEnvironment", true, false):
+		var world := world_value as WorldEnvironment
+		if world == null or world.environment == null:
+			continue
+		if not world.has_meta("pps_base_environment_adjustments"):
+			var base_environment := world.environment
+			var adjusted_environment := base_environment.duplicate(true) as Environment
+			if adjusted_environment == null:
+				continue
+			world.set_meta("pps_base_environment_adjustments", {
+				"enabled": base_environment.adjustment_enabled,
+				"brightness": base_environment.adjustment_brightness,
+				"contrast": base_environment.adjustment_contrast,
+				"environment": adjusted_environment,
+			})
+			world.environment = adjusted_environment
+		var base_values: Dictionary = world.get_meta("pps_base_environment_adjustments") as Dictionary
+		var adjusted := base_values.get("environment") as Environment
+		if adjusted == null:
+			continue
+		adjusted.adjustment_enabled = bool(base_values.get("enabled", false)) \
+			or not is_equal_approx(_brightness_adjustment, 1.0) \
+			or not is_equal_approx(_gamma_adjustment, 1.0)
+		adjusted.adjustment_brightness = float(base_values.get("brightness", 1.0)) * _brightness_adjustment
+		adjusted.adjustment_contrast = float(base_values.get("contrast", 1.0)) * _gamma_adjustment
+		if world.environment != adjusted:
+			world.environment = adjusted
 
 
 func _render_scale_for(viewport_size: Vector2, max_render_size: Vector2i) -> float:

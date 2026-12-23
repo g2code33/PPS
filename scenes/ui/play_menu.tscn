@@ -3,9 +3,10 @@
 [ext_resource type="Script" path="res://scripts/ui/play_menu.gd" id="1_play"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
-[ext_resource type="Texture2D" path="res://assets/ui/PPS_OFFICIAL_LOGO_SECONDARY.png" id="4_logo"]
+[ext_resource type="Script" path="res://scripts/ui/pps_title_mark.gd" id="4_mark"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="5_back"]
 [ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="6_backdrop"]
+[ext_resource type="Script" path="res://scripts/ui/career_vector_icon.gd" id="7_icon"]
 
 [node name="PlayMenu" type="Control"]
 anchors_preset = 15
@@ -26,121 +27,188 @@ mouse_filter = 2
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_kit")
 
-[node name="BrandLogo" type="TextureRect" parent="."]
-anchors_preset = 0
-offset_left = 72.0
-offset_top = 44.0
-offset_right = 303.0
-offset_bottom = 196.0
-texture = ExtResource("4_logo")
-expand_mode = 1
-stretch_mode = 5
+[node name="BrandMark" type="Control" parent="."]
+custom_minimum_size = Vector2(240, 48)
+offset_left = 66.0
+offset_top = 28.0
+offset_right = 306.0
+offset_bottom = 76.0
+mouse_filter = 2
+script = ExtResource("4_mark")
+
+[node name="BrandSubtitle" type="Label" parent="."]
+offset_left = 71.0
+offset_top = 77.0
+offset_right = 390.0
+offset_bottom = 97.0
+theme_override_colors/font_color = Color(0.878431, 0.729412, 0.258824, 1)
+theme_override_constants/font_spacing = 2
+theme_override_font_sizes/font_size = 9
+text = "P P S   •   THE PRACTICE"
 mouse_filter = 2
 
 [node name="Column" type="VBoxContainer" parent="."]
-anchors_preset = 0
-offset_left = 76.0
-offset_top = 208.0
-offset_right = 540.0
-offset_bottom = 636.0
-theme_override_constants/separation = 4
+offset_left = 68.0
+offset_top = 120.0
+offset_right = 635.0
+offset_bottom = 650.0
+theme_override_constants/separation = 3
 
 [node name="Header" type="Label" parent="Column"]
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.878431, 0.729412, 0.258824, 1)
+theme_override_font_sizes/font_size = 11
 text = "PLAY"
 
 [node name="Title" type="Label" parent="Column"]
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 27
 text = "CHOOSE YOUR EXPERIENCE"
 
 [node name="CareerStatus" type="Label" parent="Column"]
-custom_minimum_size = Vector2(420, 24)
+custom_minimum_size = Vector2(0, 23)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
-theme_override_font_sizes/font_size = 12
-text = "PHARMACY STUDENT  ·  0 CLINICAL XP"
-
-[node name="Rule" type="ColorRect" parent="Column"]
-custom_minimum_size = Vector2(360, 2)
-layout_mode = 2
-color = Color(0.949, 0.788, 0.298, 1)
+theme_override_colors/font_color = Color(0.878431, 0.729412, 0.258824, 1)
+theme_override_font_sizes/font_size = 10
+text = "STUDENT  ·  STUDENT CAREER  ·  0 CLINICAL XP  ·  DAY 01"
 
 [node name="Continue" type="Button" parent="Column"]
-custom_minimum_size = Vector2(280, 52)
+custom_minimum_size = Vector2(520, 52)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "CONTINUE"
 alignment = 0
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 1
+focus_mode = 2
 
 [node name="NewGame" type="Button" parent="Column"]
-custom_minimum_size = Vector2(280, 56)
+custom_minimum_size = Vector2(520, 52)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "NEW GAME"
 alignment = 0
-theme_override_font_sizes/font_size = 21
+theme_override_font_sizes/font_size = 1
+focus_mode = 2
 
 [node name="Multiplayer" type="Button" parent="Column"]
-custom_minimum_size = Vector2(280, 46)
+custom_minimum_size = Vector2(520, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "MULTIPLAYER"
 alignment = 0
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 1
+focus_mode = 2
 
 [node name="PpsArena" type="Button" parent="Column"]
-custom_minimum_size = Vector2(280, 46)
+custom_minimum_size = Vector2(520, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "PPS ARENA"
 alignment = 0
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 1
+focus_mode = 2
 
 [node name="Online" type="Button" parent="Column"]
-custom_minimum_size = Vector2(280, 46)
+custom_minimum_size = Vector2(520, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "ONLINE"
 alignment = 0
-theme_override_font_sizes/font_size = 19
+theme_override_font_sizes/font_size = 1
+focus_mode = 2
 
 [node name="Back" type="Button" parent="Column"]
-custom_minimum_size = Vector2(180, 46)
+custom_minimum_size = Vector2(138, 40)
 layout_mode = 2
 size_flags_horizontal = 0
 icon = ExtResource("5_back")
 text = "BACK"
 alignment = 0
 
-[node name="Availability" type="Label" parent="."]
-anchors_preset = 12
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 76.0
-offset_top = -80.0
-offset_right = 560.0
-offset_bottom = -46.0
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.76, 0.82, 0.78, 1)
-theme_override_font_sizes/font_size = 12
+[node name="ModeDossier" type="PanelContainer" parent="."]
+anchor_left = 1.0
+anchor_top = 0.355
+anchor_right = 1.0
+anchor_bottom = 0.91
+offset_left = -520.0
+offset_right = -60.0
+mouse_filter = 1
+
+[node name="DossierContent" type="VBoxContainer" parent="ModeDossier"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="DossierHeader" type="HBoxContainer" parent="ModeDossier/DossierContent"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ModeIcon" type="Control" parent="ModeDossier/DossierContent/DossierHeader"]
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("7_icon")
+icon_kind = "book"
+
+[node name="DossierCopy" type="VBoxContainer" parent="ModeDossier/DossierContent/DossierHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="DossierKicker" type="Label" parent="ModeDossier/DossierContent/DossierHeader/DossierCopy"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.129412, 0.721569, 0.45098, 1)
+theme_override_font_sizes/font_size = 9
+text = "MODE DOSSIER  ·  01"
+
+[node name="DossierTitle" type="Label" parent="ModeDossier/DossierContent/DossierHeader/DossierCopy"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.878431, 0.729412, 0.258824, 1)
+theme_override_font_sizes/font_size = 18
+text = "CONTINUE YOUR PRACTICE"
+
+[node name="DossierDescription" type="Label" parent="ModeDossier/DossierContent"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.72, 0.70, 1)
+theme_override_font_sizes/font_size = 10
+text = "Resume the active career and return to the pharmacy floor."
 autowrap_mode = 2
+
+[node name="DossierBody" type="VBoxContainer" parent="ModeDossier/DossierContent"]
+custom_minimum_size = Vector2(0, 142)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 5
+
+[node name="DossierStatus" type="Label" parent="ModeDossier/DossierContent"]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.72, 0.70, 1)
+theme_override_font_sizes/font_size = 9
+text = ""
+
+[node name="DossierCTA" type="Button" parent="ModeDossier/DossierContent"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "RESUME SHIFT"
+alignment = 1
+theme_override_font_sizes/font_size = 12
 
 [node name="ControlsHint" type="Label" parent="."]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 76.0
+offset_left = 70.0
 offset_top = -38.0
-offset_right = 510.0
+offset_right = 630.0
 offset_bottom = -12.0
-theme_override_colors/font_color = Color(0.66, 0.72, 0.68, 1)
-theme_override_font_sizes/font_size = 11
-text = "SELECT    ENTER    BACK    ESC"
+theme_override_colors/font_color = Color(0.78, 0.84, 0.80, 1)
+theme_override_font_sizes/font_size = 10
+text = "[ENTER] SELECT • [↑↓] NAVIGATE • [ESC] BACK"
 
 [connection signal="pressed" from="Column/Continue" to="." method="_on_continue_pressed"]
 [connection signal="pressed" from="Column/NewGame" to="." method="_on_new_game_pressed"]
@@ -148,3 +216,4 @@ text = "SELECT    ENTER    BACK    ESC"
 [connection signal="pressed" from="Column/PpsArena" to="." method="_on_arena_pressed"]
 [connection signal="pressed" from="Column/Online" to="." method="_on_online_pressed"]
 [connection signal="pressed" from="Column/Back" to="." method="_on_back_pressed"]
+[connection signal="pressed" from="ModeDossier/DossierContent/DossierCTA" to="." method="_on_dossier_cta_pressed"]

@@ -10,6 +10,9 @@ signal main_menu_requested()
 const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 const BentoCardScript := preload("res://scripts/ui/bento_card.gd")
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const ProfileIdentity := preload("res://scripts/profile/profile_identity.gd")
+const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
+const ConfirmActionModalScript := preload("res://scripts/ui/confirm_action_modal.gd")
 const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 
 ## Accuracy grade cutoffs are intentionally centralized here for tuning.
@@ -48,8 +51,10 @@ var _main_menu_button: Button
 var _retry_button: Button
 var _next_button: Button
 var _summary_data: Dictionary = {}
+var _career_progression: RefCounted
 var _is_open := false
 var _action_started := false
+var _confirmation: Control
 var _pause_before_open := false
 var _mouse_mode_before_open := Input.MOUSE_MODE_VISIBLE
 var _xp_tween: Tween
@@ -70,6 +75,7 @@ var _level_after := 1
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 120
+	_career_progression = CareerProgressionScript.new()
 	_build_overlay()
 	_root.visible = false
 	get_viewport().size_changed.connect(_layout_overlay)
@@ -193,10 +199,10 @@ func _normalize_summary(data: Dictionary) -> Dictionary:
 	var current_level := maxi(1, int(data.get("current_level", data.get("level_before", 1))))
 	var xp_per_level := maxi(1, int(data.get("xp_per_level_before",
 		data.get("xp_per_level", 3000))))
-	var save_manager := get_node_or_null("/root/SaveManager")
-	var default_rank := "SENIOR PHARMACIST"
-	if save_manager != null:
-		default_rank = str(save_manager.call("get_rank_title", current_level))
+	var default_rank := "Pharmacy Student"
+	if _career_progression != null:
+		var rank_definition: Dictionary = _career_progression.call("current_rank_definition")
+		default_rank = str(rank_definition.get("label", default_rank))
 	return {
 		"shift_title": str(data.get("shift_title", "SHIFT COMPLETE • ACUTE CARE")),
 		"accuracy": clampf(float(data.get("accuracy", 0.0)), 0.0, 100.0),
@@ -216,7 +222,8 @@ func _normalize_summary(data: Dictionary) -> Dictionary:
 		"current_level": current_level,
 		"level_before": maxi(1, int(data.get("level_before", current_level))),
 		"level_after": maxi(1, int(data.get("level_after", current_level))),
-		"pharmacist_name": str(data.get("pharmacist_name", "DR. MENSAH")),
+		"pharmacist_name": ProfileIdentity.normalize_pharmacist_name(
+			str(data.get("pharmacist_name", ProfileIdentity.DEFAULT_PHARMACIST_NAME))),
 		"rank_title": str(data.get("rank_title", default_rank)),
 		"credits_earned": maxi(0, int(data.get("credits_earned", 0))),
 		"case_log": case_log,
@@ -376,14 +383,14 @@ func _build_xp_strip(parent: VBoxContainer) -> void:
 	heading.name = "ProfileHeading"
 	heading.add_theme_constant_override("separation", 8)
 	content.add_child(heading)
-	_profile_label = _make_label("PlayerRank", "DR. MENSAH  •  SENIOR PHARMACIST", 10,
+	_profile_label = _make_label("PlayerRank", "DR. PHARMACIST  •  PHARMACY STUDENT", 10,
 		ThemeFactory.COL_TEXT_PRIMARY, true)
 	_profile_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(_profile_label)
-	_level_label = _make_label("CurrentLevel", "LVL 14", 12,
+	_level_label = _make_label("CurrentLevel", "CAREER LEVEL", 12,
 		ThemeFactory.COL_EMERALD, true)
 	heading.add_child(_level_label)
-	_level_transition_label = _make_label("LevelTransition", "→ LVL 15", 10,
+	_level_transition_label = _make_label("LevelTransition", "→ NEXT LEVEL", 10,
 		ThemeFactory.COL_GOLD, true)
 	_level_transition_label.visible = false
 	heading.add_child(_level_transition_label)
@@ -539,9 +546,10 @@ func _make_action_button(node_name: String, button_text: String, primary: bool) 
 func _populate_summary() -> void:
 	var shift_title := str(_summary_data.get("shift_title", "SHIFT COMPLETE"))
 	_shift_tag.text = shift_title
-	var pharmacist_name := str(_summary_data.get("pharmacist_name", "DR. MENSAH"))
-	var rank_title := str(_summary_data.get("rank_title", "SENIOR PHARMACIST"))
-	_profile_label.text = "%s  •  %s" % [pharmacist_name, rank_title]
+	var pharmacist_name := ProfileIdentity.display_pharmacist_name(
+		str(_summary_data.get("pharmacist_name", ProfileIdentity.DEFAULT_PHARMACIST_NAME)))
+	var rank_title := str(_summary_data.get("rank_title", "Pharmacy Student"))
+	_profile_label.text = "%s  •  %s" % [pharmacist_name, rank_title.to_upper()]
 	var log: Array = _summary_data.get("case_log", []) as Array
 	var errors := _error_count(log)
 	var accuracy := float(_summary_data.get("accuracy", 0.0))
@@ -862,10 +870,34 @@ func _request_next_shift() -> void:
 
 
 func _request_retry() -> void:
+	if not _is_open or _action_started:
+		return
+	if is_instance_valid(_confirmation) and _confirmation.has_method("is_open") \
+			and bool(_confirmation.call("is_open")):
+		return
+	_confirmation = ConfirmActionModalScript.present(self,
+		"RESTART THIS SHIFT?", "Restart this rotation from its first patient?",
+		"WARNING · CURRENT SHIFT PROGRESS WILL BE RESET", "gold", "CONFIRM RESTART", "gold",
+		Callable(self, "_confirm_retry_shift"))
+
+
+func _confirm_retry_shift() -> void:
 	_dispatch_action("retry_shift_requested")
 
 
 func _request_main_menu() -> void:
+	if not _is_open or _action_started:
+		return
+	if is_instance_valid(_confirmation) and _confirmation.has_method("is_open") \
+			and bool(_confirmation.call("is_open")):
+		return
+	_confirmation = ConfirmActionModalScript.present(self,
+		"RETURN TO MAIN MENU?", "Leave the completed shift and return to the duty desk?",
+		"UNSAVED · SHIFT DETAILS MAY BE LOST", "gold", "RETURN TO MENU", "gold",
+		Callable(self, "_confirm_return_to_main_menu"))
+
+
+func _confirm_return_to_main_menu() -> void:
 	_dispatch_action("main_menu_requested")
 
 

@@ -106,7 +106,12 @@ func _run() -> void:
 	overlay.call("show_summary", overlay.call("get_summary_data"))
 	if retry_button != null:
 		retry_button.pressed.emit()
-	_check("retry action emits and closes the scorecard cleanly",
+	await process_frame
+	var retry_confirm := overlay.find_child("ConfirmAction", true, false) as Button
+	if retry_confirm != null:
+		retry_confirm.pressed.emit()
+	await create_timer(0.2).timeout
+	_check("confirmed retry emits and closes the scorecard cleanly",
 		_retry_requested == 1 and not paused and not bool(overlay.call("is_open")))
 	overlay.call("show_summary", {
 		"shift_title": "SHIFT 03 COMPLETE • ACUTE CARE",
@@ -125,7 +130,12 @@ func _run() -> void:
 	})
 	if menu_button != null:
 		menu_button.pressed.emit()
-	_check("main-menu action emits and restores gameplay pause ownership",
+	await process_frame
+	var menu_confirm := overlay.find_child("ConfirmAction", true, false) as Button
+	if menu_confirm != null:
+		menu_confirm.pressed.emit()
+	await create_timer(0.2).timeout
+	_check("confirmed main-menu action emits and restores gameplay pause ownership",
 		_menu_requested == 1 and not paused and not bool(overlay.call("is_open")))
 
 	overlay.queue_free()

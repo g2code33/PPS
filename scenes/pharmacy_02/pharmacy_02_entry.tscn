@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/pharmacy_02/pharmacy_02_environment.tscn" id="1_environment"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/pharmacy_02/pharmacy_02_director.gd" id="3_director"]
 [ext_resource type="Resource" path="res://resources/pharmacy_02/adom_community_pharmacy.tres" id="4_identity"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shift_hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/gameplay/prescription_station_controller.gd" id="6_station"]
 
 [node name="Pharmacy02Entry" type="Node3D"]
 script = ExtResource("3_director")
@@ -12,3 +14,10 @@ pharmacy_identity = ExtResource("4_identity")
 [node name="Environment" parent="." instance=ExtResource("1_environment")]
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]
+standalone_preview = false
+external_pause_owner = true
+
+[node name="PrescriptionStation" type="Node3D" parent="."]
+script = ExtResource("6_station")

@@ -1,11 +1,14 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_audio"]
-[ext_resource type="Texture2D" path="res://assets/ui/PPS_OFFICIAL_LOGO_PRIMARY.png" id="4_logo"]
+[ext_resource type="Script" path="res://scripts/ui/pps_title_mark.gd" id="4_mark"]
 [ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="5_backdrop"]
 [ext_resource type="PackedScene" path="res://scenes/ui/learning_modes_panel.tscn" id="6_learning"]
+[ext_resource type="Script" path="res://scripts/ui/tab_analytics_view.gd" id="7_analytics"]
+[ext_resource type="Script" path="res://scripts/ui/inventory_command_center.gd" id="8_inventory"]
+[ext_resource type="Script" path="res://scripts/ui/tab_shifts_view.gd" id="9_shifts"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -30,17 +33,17 @@ offset_left = 32.0
 offset_top = 24.0
 offset_right = 392.0
 offset_bottom = 640.0
+visible = false
 mouse_filter = 2
 
-[node name="BrandLogo" type="TextureRect" parent="."]
+[node name="BrandLogo" type="Control" parent="."]
+custom_minimum_size = Vector2(300, 72)
 offset_left = 52.0
 offset_top = 42.0
 offset_right = 372.0
 offset_bottom = 160.0
-texture = ExtResource("4_logo")
-expand_mode = 1
-stretch_mode = 5
 mouse_filter = 2
+script = ExtResource("4_mark")
 
 [node name="BrandSubtitle" type="Label" parent="."]
 offset_left = 66.0
@@ -48,8 +51,9 @@ offset_top = 168.0
 offset_right = 420.0
 offset_bottom = 190.0
 theme_override_colors/font_color = Color(0.878431, 0.729412, 0.258824, 1)
-theme_override_font_sizes/font_size = 11
-text = "GHANA  ·  COMMUNITY PHARMACY PRACTICE"
+theme_override_font_sizes/font_size = 10
+text = "T H E   P R A C T I C E"
+horizontal_alignment = 1
 mouse_filter = 2
 
 [node name="MenuColumn" type="VBoxContainer" parent="."]
@@ -102,7 +106,7 @@ focus_mode = 2
 [node name="ExitGame" type="Button" parent="MenuColumn"]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
-text = "EXIT GAME"
+text = "QUIT"
 alignment = 0
 theme_override_font_sizes/font_size = 17
 focus_mode = 2
@@ -138,6 +142,33 @@ offset_right = 1248.0
 offset_bottom = 716.0
 theme_override_constants/separation = 12
 mouse_filter = 2
+
+[node name="TabAnalyticsView" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+visible = false
+mouse_filter = 2
+script = ExtResource("7_analytics")
+
+[node name="TabShiftsView" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+visible = false
+mouse_filter = 2
+script = ExtResource("9_shifts")
+
+[node name="TabInventoryView" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+visible = false
+mouse_filter = 2
+script = ExtResource("8_inventory")
 
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_audio")

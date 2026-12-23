@@ -254,6 +254,55 @@ func expiry_report(today: String, window_days: int = 90) -> Dictionary:
 
 # --- mutations -------------------------------------------------------------
 
+## Add an in-memory batch definition before receiving a new delivery.
+## Batch definitions and movements stay separate: callers cannot create stock by
+## registering a batch; `receive()` must append the positive ledger movement.
+## Returns the batch id, or an empty string on refusal.
+func register_batch(batch: Dictionary) -> String:
+	var batch_id := str(batch.get("batch_id", "")).strip_edges()
+	var medicine_id := str(batch.get("medicine_id", "")).strip_edges()
+	var batch_number := str(batch.get("batch_number", "")).strip_edges()
+	var expiry := str(batch.get("expiry", "")).strip_edges()
+	var location_id := str(batch.get("location_id", "")).strip_edges()
+	var prefix := "BAT_%s_" % medicine_id
+	var suffix := batch_id.substr(prefix.length()) if batch_id.begins_with(prefix) else ""
+	var suffix_is_numeric := suffix.length() == 3
+	for index in suffix.length():
+		var digit := suffix.substr(index, 1)
+		if digit < "0" or digit > "9":
+			suffix_is_numeric = false
+	if not _is_valid_medicine_id(medicine_id) or batch_id in batches \
+			or not suffix_is_numeric or int(suffix) <= 0:
+		return _reject_batch("register_batch() needs a unique BAT_<medicine>_<sequence> id")
+	if batch_number.length() < 3 or batch_number.length() > 20:
+		return _reject_batch("register_batch() needs a printed batch number of 3–20 characters")
+	for index in batch_number.length():
+		var character := batch_number.substr(index, 1)
+		if not (character >= "A" and character <= "Z") \
+				and not (character >= "0" and character <= "9") \
+				and character not in ["-", "/"]:
+			return _reject_batch("register_batch() batch number contains an unsupported character")
+	if not _has_valid_expiry_shape(expiry) or _expiry_end_days(expiry) < 0:
+		return _reject_batch("register_batch() needs a YYYY-MM or YYYY-MM-DD expiry")
+	if not locations.has(location_id):
+		return _reject_batch("register_batch() needs an existing storage location")
+	var threshold := int(batch.get("reorder_threshold", 20))
+	var order_quantity := int(batch.get("reorder_quantity", 100))
+	if threshold < 0 or order_quantity < 0:
+		return _reject_batch("register_batch() reorder values cannot be negative")
+	batches[batch_id] = {
+		"batch_id": batch_id,
+		"medicine_id": medicine_id,
+		"batch_number": batch_number,
+		"expiry": expiry,
+		"received": str(batch.get("received", Time.get_date_string_from_system())),
+		"location_id": location_id,
+		"reorder_threshold": threshold,
+		"reorder_quantity": order_quantity,
+	}
+	return batch_id
+
+
 ## Add stock to a batch. Returns the movement dictionary, or {} on refusal.
 func receive(batch_id: String, amount: int, note: String = "",
 		at: String = "") -> Dictionary:
@@ -268,8 +317,8 @@ func deduct(batch_id: String, amount: int, reason: String = "dispensed",
 		note: String = "", at: String = "") -> Dictionary:
 	if amount <= 0:
 		return _reject("deduct() needs a positive amount")
-	if reason not in ["dispensed", "damaged", "expired_removed", "stocktake",
-			"correction", "returned", "picked_for_dispensing"]:
+	if reason not in ["dispensed", "damaged", "expired_removed", "quarantined",
+			"stocktake", "correction", "returned", "picked_for_dispensing"]:
 		return _reject("unknown deduction reason '%s'" % reason)
 	if quantity_of(batch_id) - amount < 0:
 		return _reject("batch %s has %d, cannot remove %d"
@@ -332,10 +381,45 @@ func _reject(reason: String) -> Dictionary:
 	return {}
 
 
+func _reject_batch(reason: String) -> String:
+	problems.append(reason)
+	movement_rejected.emit(reason)
+	return ""
+
+
 # --- helpers ---------------------------------------------------------------
 
 func _report(message: String) -> void:
 	problems.append(message)
+
+
+func _is_valid_medicine_id(medicine_id: String) -> bool:
+	if medicine_id.length() < 3 or medicine_id.length() > 49:
+		return false
+	var first := medicine_id.substr(0, 1)
+	if first < "a" or first > "z":
+		return false
+	for index in range(1, medicine_id.length()):
+		var character := medicine_id.substr(index, 1)
+		if character < "a" or character > "z":
+			if character < "0" or character > "9":
+				if character != "_":
+					return false
+	return true
+
+
+func _has_valid_expiry_shape(expiry: String) -> bool:
+	var parts := expiry.split("-")
+	if parts.size() not in [2, 3] or parts[0].length() != 4 or parts[1].length() != 2:
+		return false
+	for part in parts:
+		if part.is_empty():
+			return false
+		for index in part.length():
+			var digit := part.substr(index, 1)
+			if digit < "0" or digit > "9":
+				return false
+	return parts.size() == 2 or parts[2].length() == 2
 
 
 func _numeric_suffix(id: String) -> int:

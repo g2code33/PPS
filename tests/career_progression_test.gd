@@ -24,6 +24,14 @@ func _run() -> void:
 	var tier_state: Dictionary = career.call("get_tier_save_state", "student")
 	check(tier_state.pharmacy_progress == [0,0,0,0] and tier_state.shifts_completed == 0 and tier_state.best_grade == "N/A", "tier save exposes independent career fields")
 	check(career.get_difficulty_profiles().size() == 6, "all six difficulty profiles are initialized independently")
+	var selected_starter := bool(career.call("select_pharmacy", "dadmum_pharmacy", "student"))
+	var selected_starter_state: Dictionary = career.call("get_tier_save_state", "student")
+	check(selected_starter and int(selected_starter_state.current_pharmacy_index) == 0
+		and not bool(selected_starter_state.has_started)
+		and FileAccess.file_exists(ProjectSettings.globalize_path(SAVE)),
+		"choosing an unlocked pharmacy persists its selection without starting a career")
+	check(not bool(career.call("select_pharmacy", "kronum_pharmacy", "student")),
+		"facility selection rejects a locked progression gate")
 	var start_state: Dictionary = career.call("start_or_continue_tier", "student", 0)
 	check(start_state.ok and career.call("get_tier_save_state", "student").has_started, "start-or-continue activates only the selected tier save")
 	var tiers: Array = career.call("get_difficulty_tiers")
@@ -58,6 +66,13 @@ func _run() -> void:
 	check(not pharmacy_status[2].unlocked and pharmacy_status[2].required_difficulty_label == "PHARMACIST+", "Adom follows Kronum and requires PHARMACIST+")
 	check(not pharmacy_status[3].unlocked and pharmacy_status[3].required_difficulty_label == "SPECIALIST+", "J&J follows Adom and requires SPECIALIST+")
 	check(not career.call("complete_shift", "unknown_facility"), "shift progression rejects unknown pharmacy IDs")
+	career.call("set_active_difficulty", "consultant")
+	var failed_shift: Dictionary = career.call("complete_encounter", {
+		"score": 20.0, "safe": false, "critical_failure": true,
+		"attempt_id": "consultant-critical-failure"}, "guided", "consultant", "verified_scenario_fixture")
+	check(failed_shift.ok and failed_shift.shift_failed
+		and not career.call("complete_shift", "dadmum_pharmacy"),
+		"consultant critical failure prevents the pharmacy shift from advancing")
 	career.call("set_active_difficulty", "intern")
 	for _i in range(3): check(career.call("complete_shift", "dadmum_pharmacy"), "qualifying DADMUM shift saves")
 	var intern_status: Array = career.call("get_pharmacy_progression_status", "intern")
@@ -102,11 +117,73 @@ func _run() -> void:
 	restored.call("set_active_difficulty", "intern")
 	check(restored.snapshot().clinical_xp == 12, "resetting student leaves intern profile unchanged")
 
+	var bonus_save := SAVE + ".bonus"
+	var bonus_path := ProjectSettings.globalize_path(bonus_save)
+	if FileAccess.file_exists(bonus_path): DirAccess.remove_absolute(bonus_path)
+	var bonus_career = Career.new(bonus_save)
+	var ranks: Array = bonus_career.call("rank_definitions")
+	check(ranks.size() == 4 and ranks[0].rank_id == "pharmacy_student",
+		"rank definitions expose the shared, data-backed career ladder")
+	check(bonus_career.call("current_rank_definition").rank_id == "pharmacy_student"
+		and bonus_career.call("next_rank_definition").rank_id == "clinical_clerkship_student",
+		"current and next rank accessors follow the active profile")
+	var bonus := bonus_career.call("award_bonus_xp", 25, "test", "test-award-1") as Dictionary
+	var duplicate_bonus := bonus_career.call("award_bonus_xp", 25, "test", "test-award-1") as Dictionary
+	check(bonus.ok and bonus.xp_gained == 25 and duplicate_bonus.ok
+		and duplicate_bonus.duplicate and duplicate_bonus.xp_gained == 0
+		and bonus_career.snapshot().clinical_xp == 25,
+		"bonus Clinical XP is saved once for an idempotent award ID")
+	var bonus_reload = Career.new(bonus_save)
+	check(bonus_reload.snapshot().clinical_xp == 25
+		and bonus_reload.call("award_bonus_xp", 25, "test", "test-award-1").duplicate,
+		"bonus-award idempotency survives a save reload")
+
 	var corrupt_path := ProjectSettings.globalize_path(SAVE + ".corrupt")
 	var corrupt_file := FileAccess.open(SAVE + ".corrupt", FileAccess.WRITE)
 	corrupt_file.store_string("not-json")
 	corrupt_file.close()
 	var corrupt = Career.new(SAVE + ".corrupt")
 	check(corrupt.snapshot().clinical_xp == 0 and corrupt.snapshot().active_difficulty == "student", "corrupt save uses safe defaults")
+
+	# Earlier builds shared pps_save.json with SaveManager. Preserve and migrate
+	# only a recognizable CareerProgression root document into its new file.
+	var shared_save := "user://pps_save.json"
+	var dedicated_save := "user://pps_career_progression.json"
+	var shared_path := ProjectSettings.globalize_path(shared_save)
+	var dedicated_path := ProjectSettings.globalize_path(dedicated_save)
+	var had_shared := FileAccess.file_exists(shared_path)
+	var had_dedicated := FileAccess.file_exists(dedicated_path)
+	var previous_shared := FileAccess.get_file_as_bytes(shared_save) if had_shared else PackedByteArray()
+	var previous_dedicated := FileAccess.get_file_as_bytes(dedicated_save) if had_dedicated else PackedByteArray()
+	if FileAccess.file_exists(dedicated_path): DirAccess.remove_absolute(dedicated_path)
+	var migration_source = Career.new(SAVE + ".migration-source")
+	migration_source.call("set_active_difficulty", "intern")
+	migration_source.call("complete_shift", "dadmum_pharmacy", "intern")
+	var legacy_data := FileAccess.get_file_as_string(SAVE + ".migration-source")
+	var shared_file := FileAccess.open(shared_save, FileAccess.WRITE)
+	shared_file.store_string(legacy_data)
+	shared_file.close()
+	var migrated = Career.new()
+	var migrated_state: Dictionary = migrated.call("get_tier_save_state", "intern")
+	var migrated_progress: Array = migrated_state.get("pharmacy_progress", [])
+	check(int(migrated_state.get("shifts_completed", 0)) == 1
+		and migrated_progress.size() == 4 and int(migrated_progress[0]) == 1
+		and FileAccess.get_file_as_string(shared_save) == legacy_data,
+		"legacy shared career saves migrate without overwriting SaveManager's source file")
+	if had_shared:
+		var restore_shared := FileAccess.open(shared_save, FileAccess.WRITE)
+		restore_shared.store_buffer(previous_shared)
+		restore_shared.close()
+	else:
+		DirAccess.remove_absolute(shared_path)
+	if had_dedicated:
+		var restore_dedicated := FileAccess.open(dedicated_save, FileAccess.WRITE)
+		restore_dedicated.store_buffer(previous_dedicated)
+		restore_dedicated.close()
+	else:
+		DirAccess.remove_absolute(dedicated_path)
+	for temporary_path in [SAVE + ".migration-source", SAVE + ".migration-source.tmp"]:
+		var temporary_absolute := ProjectSettings.globalize_path(temporary_path)
+		if FileAccess.file_exists(temporary_absolute): DirAccess.remove_absolute(temporary_absolute)
 	print("CAREER PROGRESSION TESTS — %d failure(s)" % failures)
 	quit(1 if failures else 0)
