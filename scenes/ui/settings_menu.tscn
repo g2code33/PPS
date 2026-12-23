@@ -64,7 +64,7 @@ custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.88, 0.73, 0.26, 1)
 theme_override_font_sizes/font_size = 10
-text = "SYSTEM, CAMERA & DISPENSARY PREFERENCES"
+text = "SYSTEM PREFERENCES"
 autowrap_mode = 3
 
 [node name="Title" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
@@ -72,7 +72,7 @@ custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.97, 0.96, 1)
 theme_override_font_sizes/font_size = 27
-text = "CAMERA & SETTINGS"
+text = "SYSTEM SETTINGS"
 autowrap_mode = 3
 
 [node name="Sub" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
@@ -80,7 +80,7 @@ custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.69, 0.76, 0.72, 1)
 theme_override_font_sizes/font_size = 11
-text = "Changes are applied and saved immediately."
+text = "Sound, display, camera and controls · saved live."
 autowrap_mode = 3
 
 [node name="GpuPill" type="PanelContainer" parent="SafeArea/Column/Header"]

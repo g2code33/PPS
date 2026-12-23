@@ -121,7 +121,7 @@ theme_override_font_sizes/font_size = 1
 focus_mode = 2
 
 [node name="Back" type="Button" parent="Column"]
-custom_minimum_size = Vector2(138, 40)
+custom_minimum_size = Vector2(138, 44)
 layout_mode = 2
 size_flags_horizontal = 0
 icon = ExtResource("5_back")

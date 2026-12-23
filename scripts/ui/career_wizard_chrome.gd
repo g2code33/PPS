@@ -1,7 +1,7 @@
 extends Control
 class_name CareerWizardChrome
 ## Shared lightweight frame for each NEW GAME step: PPS wordmark, connected
-## progress ribbon, left Bento/page surface and persistent 460 px dossier.
+## progress ribbon, page surface and a live dossier that yields on compact widths.
 
 const GOLD := Color("#E0BA42")
 const EMERALD := Color("#21B873")
@@ -163,20 +163,25 @@ func _layout() -> void:
 		return
 	var width := size.x
 	var height := size.y
-	var side_margin := 48.0
-	var actual_dossier_width := dossier_width if width >= 1120.0 else minf(dossier_width, maxf(330.0, width * 0.40))
+	var compact := width < 960.0
+	var side_margin := 24.0 if compact else 48.0
+	var actual_dossier_width := 0.0 if compact else (
+		dossier_width if width >= 1120.0 else minf(dossier_width, maxf(439.0, width * 0.40)))
 	var panel_gap := 16.0
 	var main_top := 190.0 if height >= 650.0 else 166.0
 	var footer_reserve := 60.0
 	var main_height := maxf(360.0, height - main_top - footer_reserve)
 	var dossier_left := width - side_margin - actual_dossier_width
-	var page_width := maxf(410.0, dossier_left - panel_gap - side_margin)
+	var page_width := maxf(1.0, width - side_margin * 2.0) if compact else maxf(
+		410.0, dossier_left - panel_gap - side_margin)
 	page_panel.position = Vector2(side_margin, main_top)
 	page_panel.size = Vector2(page_width, main_height)
+	dossier.custom_minimum_size.x = actual_dossier_width
 	dossier.position = Vector2(dossier_left, main_top)
 	dossier.size = Vector2(actual_dossier_width, main_height)
+	dossier.visible = not compact
 	progress_ribbon.position = Vector2(side_margin, 107.0 if height >= 650.0 else 92.0)
-	progress_ribbon.size = Vector2(maxf(500.0, width - side_margin * 2.0), 58.0)
+	progress_ribbon.size = Vector2(maxf(320.0, width - side_margin * 2.0), 58.0)
 	if is_instance_valid(_step_badge):
 		_step_badge.offset_left = -210.0
 		_step_badge.offset_right = -side_margin

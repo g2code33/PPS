@@ -78,16 +78,34 @@ func _build_chrome() -> void:
 func _layout_column() -> void:
 	if not is_instance_valid(_column):
 		return
-	var dossier_width := 460.0 if size.x >= 1120.0 else minf(460.0, size.x * 0.40)
-	var page_right := size.x - 48.0 - dossier_width - 16.0
+	var page_rect := Rect2(Vector2(48.0, 190.0), Vector2(708.0, maxf(360.0, size.y - 250.0)))
+	if is_instance_valid(_chrome) and _chrome.has_method("page_rect"):
+		page_rect = _chrome.call("page_rect")
+	var inset := 18.0
+	var content_width := maxf(1.0, page_rect.size.x - inset * 2.0)
+	var title := _column.get_node("Title") as Label
+	title.text = "CHOOSE CAREER MODE" if content_width < 500.0 else "CHOOSE MODE & NAME YOUR SLOT"
+	title.add_theme_font_size_override("font_size", 24 if content_width < 500.0 else 28)
 	_column.anchor_left = 0.0
 	_column.anchor_right = 0.0
 	_column.anchor_top = 0.0
 	_column.anchor_bottom = 0.0
-	_column.offset_left = 64.0
-	_column.offset_top = 180.0
-	_column.offset_right = maxf(520.0, page_right - 18.0)
-	_column.offset_bottom = size.y - 60.0
+	_column.position = Vector2(page_rect.position.x + inset, page_rect.position.y + 16.0)
+	_column.size = Vector2(content_width, maxf(1.0, page_rect.size.y - 32.0))
+	# The fixed-width scene defaults are kept on the reference resolution, then
+	# clamped to the live page width so buttons never spill into the dossier.
+	for control_name in ["Prompt", "CareerNameLabel", "CareerName", "Career", "Locum", "Status"]:
+		var control := _column.get_node_or_null(control_name) as Control
+		if control == null:
+			continue
+		if not control.has_meta("career_wizard_reference_min_width"):
+			control.set_meta("career_wizard_reference_min_width",
+				control.custom_minimum_size.x)
+		var minimum := control.custom_minimum_size
+		var reference_width := float(control.get_meta("career_wizard_reference_min_width"))
+		if reference_width > 0.0:
+			minimum.x = minf(reference_width, content_width)
+			control.custom_minimum_size = minimum
 
 
 func _contract_values(insight: String) -> Dictionary:
