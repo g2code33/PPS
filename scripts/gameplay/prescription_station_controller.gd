@@ -10,6 +10,9 @@ const ShiftSummaryScene := preload("res://scenes/ui/shift_summary_overlay.tscn")
 const PharmacyPatientScene := preload("res://scenes/characters/pharmacy_patient.tscn")
 const PatientDialogueBubbleScript := preload("res://scripts/ui/patient_dialogue_bubble.gd")
 const FormularyDatabase := preload("res://scripts/data/formulary_database.gd")
+const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
+const ProfileIdentity := preload("res://scripts/profile/profile_identity.gd")
+const ShiftPayoutRules := preload("res://scripts/gameplay/shift_payout.gd")
 
 const DEFAULT_XP_PER_LEVEL := 3000
 const VERIFIED_ORDER_XP := 150
@@ -27,6 +30,7 @@ const CHECKLIST_KEYS := [
 const DEFAULT_RAY_MASK := 4 # Interactable physics layer.
 const WORLD_BLOCKER_MASK := 1
 const MAX_CASES_VISIBLE := 4
+const CAREER_SHIFT_CASE_COUNT := 5
 
 @export var player_path: NodePath = NodePath("../Player")
 @export var hud_path: NodePath = NodePath("../Hud")
@@ -185,10 +189,23 @@ var catches := 0
 var _total_traps := 0
 var shift_start_time: int = 0 ## Monotonic Time.get_ticks_msec() captured at shift start.
 var _shift_number := INITIAL_SHIFT_NUMBER
+var _rotation_id := ""
+var _scenario_id := ""
+var _shift_modifier_id := "standard"
+var _shift_multiplier := 1.0
+var _pre_duty_options: Dictionary = {}
+var _sandbox_override := false
 var _xp_before := 0
 var _xp_per_level := DEFAULT_XP_PER_LEVEL
 var _current_level := 1
+var _career_difficulty_tier := ""
+var _career_pharmacy_id := ""
+var _career_shift := false
+var _career_shift_xp_awarded := 0
+var _career_shift_completion_attempted := false
+var _career_shift_completed := false
 var _summary_overlay: CanvasLayer
+var _career_progression: RefCounted
 var _summary_presented := false
 var _summary_recorded := false
 var _persisted_summary: Dictionary = {}
@@ -212,6 +229,15 @@ func _ready() -> void:
 	for value in TRAINING_CASES:
 		_case_records.append((value as Dictionary).duplicate(true))
 	call_deferred("_initialize_station")
+
+
+func configure_career_progression(career_progression: RefCounted) -> void:
+	# PlaySession owns the active encounter submission. Reuse its service so
+	# shift completion sees any safety failure recorded during this session.
+	if _station_ready:
+		push_warning("PrescriptionStationController: progression must be configured before station initialization.")
+		return
+	_career_progression = career_progression
 
 
 func _save_manager() -> Node:
@@ -925,6 +951,7 @@ func _on_dispense_submitted(rx_id: String, checklist_state: Dictionary) -> void:
 	_record_case_outcome(active_case, "VERIFIED", _verified_case_note(active_case))
 	_update_hud_stats()
 	_show_toast("PRESCRIPTION VERIFIED", "Accurate dispense! +%d XP" % VERIFIED_ORDER_XP, true)
+	_increment_daily_goal("verify_rx")
 	_advance_case("Thank you, pharmacist!")
 
 
@@ -938,6 +965,7 @@ func _on_issue_flagged(rx_id: String) -> void:
 	if rx_id != str(active_case.get("rx_id", "")):
 		_show_toast("PRESCRIPTION CHANGED", "Reload the active clipboard before flagging.", false)
 		return
+	var qualifies_for_trap_goal := _is_allergy_or_interaction_trap(active_case)
 	if _case_has_clinical_trap(active_case):
 		catches += 1
 		_completed_orders += 1
@@ -945,6 +973,8 @@ func _on_issue_flagged(rx_id: String) -> void:
 		_record_case_outcome(active_case, "FLAGGED", _clinical_flag_note(active_case))
 		_update_hud_stats()
 		_show_toast("CLINICAL CATCH!", "Issue properly flagged (+%d XP)" % CLINICAL_CATCH_XP, true)
+		if qualifies_for_trap_goal:
+			_increment_daily_goal("catch_traps")
 		_advance_case("Good catch. I'll call my doctor before taking this.")
 	else:
 		_mark_case_missed(active_case,
@@ -1106,6 +1136,11 @@ func _case_has_clinical_trap(active_case: Dictionary) -> bool:
 				if _staged_expected_stock_is_expired(active_case):
 					return true
 	return false
+
+
+func _is_allergy_or_interaction_trap(active_case: Dictionary) -> bool:
+	return not _allergy_problem(active_case).is_empty() \
+		or not _major_interaction_problem(active_case).is_empty()
 
 
 func _staged_strength_mismatch(active_case: Dictionary) -> bool:
@@ -1546,6 +1581,10 @@ func _finish_case_queue() -> void:
 	_set_context_hint("Prescription station queue complete · Resolved cases: %d/%d" \
 		% [_completed_orders, _case_records.size()])
 	_show_toast("SHIFT CASES COMPLETE", "Review the results before starting another practice.", true)
+	var safety_percent := _shift_safety_percent()
+	if safety_percent >= 90.0:
+		_increment_daily_goal("high_safety_shift")
+	_record_career_shift_progress()
 	if not _summary_recorded:
 		var completion := _build_summary_data()
 		completion["completion_id"] = "%d:%d:%d" % [
@@ -1559,8 +1598,38 @@ func _finish_case_queue() -> void:
 		else:
 			_persisted_summary = completion
 			push_error("PrescriptionStationController: SaveManager autoload is unavailable.")
-		_summary_recorded = true
+	_summary_recorded = true
 	_present_shift_summary()
+
+
+func _record_career_shift_progress() -> bool:
+	if _career_shift_completion_attempted:
+		return _career_shift_completed
+	_career_shift_completion_attempted = true
+	if _career_progression == null or _career_difficulty_tier.is_empty() \
+			or _career_pharmacy_id.is_empty():
+		return false
+	_career_shift_completed = bool(_career_progression.call(
+		"complete_shift", _career_pharmacy_id, _career_difficulty_tier))
+	if _career_shift_completed and _career_shift and not _sandbox_override:
+		var base_xp := maxi(0, xp_earned)
+		if base_xp > 0:
+			var modifiers: Dictionary = _career_progression.call(
+				"get_active_modifiers", _career_pharmacy_id)
+			var multiplier := float(modifiers.get("xp_multiplier", 1.0))
+			_career_shift_xp_awarded = maxi(0, roundi(float(base_xp) * multiplier))
+			var award_id := "career_shift_%s_%s_%d" % [
+				_career_difficulty_tier, _career_pharmacy_id, Time.get_ticks_usec()]
+			var award: Dictionary = _career_progression.call("award_bonus_xp",
+				_career_shift_xp_awarded, "ranked_career_shift", award_id)
+			if not bool(award.get("ok", false)) or not bool(award.get("saved", false)):
+				push_warning("PrescriptionStationController: ranked career XP could not be saved.")
+				_career_shift_xp_awarded = 0
+	if not _career_shift_completed \
+			and not bool(_career_progression.call("is_sandbox_override_active")):
+		push_warning("PrescriptionStationController: career shift was not recorded for %s / %s." % [
+			_career_difficulty_tier, _career_pharmacy_id])
+	return _career_shift_completed
 
 
 func _present_shift_summary() -> void:
@@ -1590,14 +1659,19 @@ func _build_summary_data() -> Dictionary:
 	var elapsed := 0
 	if shift_start_time > 0:
 		elapsed = maxi(0, floori(float(Time.get_ticks_msec() - shift_start_time) / 1000.0))
-	var credits := maxi(0,
+	var base_credits := maxi(0,
 		_completed_orders * CREDITS_PER_RESOLVED_ORDER
 		+ catches * CREDITS_PER_CLINICAL_CATCH)
+	var credits := ShiftPayoutRules.calculate_payout(base_credits, _shift_multiplier)
 	var save_manager := _save_manager()
 	var profile: Dictionary = save_manager.call("get_profile") if save_manager != null else {}
+	if _career_progression == null:
+		_career_progression = CareerProgressionScript.new()
+	var career_rank: Dictionary = _career_progression.call("current_rank_definition")
 	return {
 		"shift_title": "SHIFT %02d COMPLETE • ACUTE CARE" % _shift_number,
 		"accuracy": float(_accuracy_percent),
+		"safety_percent": _shift_safety_percent(),
 		"completed": _completed_orders,
 		"total": _case_records.size(),
 		"catches": catches,
@@ -1608,12 +1682,37 @@ func _build_summary_data() -> Dictionary:
 		"xp_per_level": _xp_per_level,
 		"current_level": _current_level,
 		"credits_earned": credits,
+		"base_credits_earned": base_credits,
+		"rotation_id": _rotation_id,
+		"scenario_id": _scenario_id,
+		"shift_modifier": _shift_modifier_id,
+		"shift_multiplier": _shift_multiplier,
+		"pre_duty_options": _pre_duty_options.duplicate(true),
+		"sandbox_override": _sandbox_override,
 		"career_shift": true,
-		"pharmacist_name": str(profile.get("pharmacist_name", "DR. MENSAH")),
-		"rank_title": str(save_manager.call("get_rank_title", _current_level)) \
-			if save_manager != null else "SENIOR PHARMACIST",
+		"career_shift_completed": _career_shift_completed,
+		"career_shift_xp_awarded": _career_shift_xp_awarded,
+		"career_tier_id": _career_difficulty_tier,
+		"career_pharmacy_id": _career_pharmacy_id,
+		"pharmacist_name": str(profile.get("pharmacist_name",
+			ProfileIdentity.DEFAULT_PHARMACIST_NAME)),
+		"rank_title": str(career_rank.get("label", "Pharmacy Student")),
 		"case_log": case_log.duplicate(true),
 	}
+
+
+## Safety is the share of shift cases resolved without a missed safety flag,
+## false-positive flag, or earlier unsafe dispense attempt. It is distinct from
+## the station's accuracy score and is measured at case level for the 90% goal.
+func _shift_safety_percent() -> float:
+	var total_cases := _case_records.size()
+	if total_cases <= 0:
+		return 0.0
+	var safely_resolved := 0
+	for outcome in case_log:
+		if bool(outcome.get("passed", false)):
+			safely_resolved += 1
+	return 100.0 * float(safely_resolved) / float(total_cases)
 
 
 func _count_total_traps() -> int:
@@ -1626,12 +1725,62 @@ func _count_total_traps() -> int:
 
 
 func _load_progression_state() -> void:
+	if _career_progression == null:
+		_career_progression = CareerProgressionScript.new()
 	var save_manager := _save_manager()
+	if save_manager != null and save_manager.has_method("configure_career_progression"):
+		save_manager.call("configure_career_progression", _career_progression)
 	var profile: Dictionary = save_manager.call("get_profile") if save_manager != null else {}
 	_shift_number = maxi(1, int(profile.get("shift_day", INITIAL_SHIFT_NUMBER)))
 	_current_level = maxi(1, int(profile.get("level", 1)))
 	_xp_before = maxi(0, int(profile.get("current_xp", 0)))
 	_xp_per_level = maxi(1, int(profile.get("xp_per_level", DEFAULT_XP_PER_LEVEL)))
+	_rotation_id = ""
+	_scenario_id = ""
+	_shift_modifier_id = "standard"
+	_shift_multiplier = 1.0
+	_pre_duty_options.clear()
+	_sandbox_override = false
+	_career_shift = false
+	_career_shift_xp_awarded = 0
+	_career_pharmacy_id = "dadmum_pharmacy"
+	_career_difficulty_tier = ""
+	var encounter_config := ConfigFile.new()
+	if encounter_config.load("user://pps_encounter.cfg") == OK:
+		_career_pharmacy_id = str(encounter_config.get_value(
+			"encounter", "pharmacy_id", "dadmum_pharmacy"))
+		_sandbox_override = bool(encounter_config.get_value("encounter", "sandbox_override", false))
+		_career_shift = bool(encounter_config.get_value("encounter", "career_shift", false))
+		_rotation_id = str(encounter_config.get_value("encounter", "rotation_id", ""))
+		var configured_tier := str(encounter_config.get_value("encounter", "difficulty_tier", "")).strip_edges()
+		var configured_tier_definition: Dictionary = _career_progression.call(
+			"get_tier_definition", configured_tier)
+		if not configured_tier.is_empty() and not configured_tier_definition.is_empty():
+			_career_difficulty_tier = configured_tier
+		if not _rotation_id.is_empty():
+			_scenario_id = str(encounter_config.get_value("encounter", "scenario_id", ""))
+			_shift_modifier_id = str(encounter_config.get_value("encounter", "shift_modifier", "standard"))
+			_shift_multiplier = ShiftPayoutRules.normalize_multiplier(float(
+				encounter_config.get_value("encounter", "projected_multiplier", 1.0)))
+			var options_value: Variant = encounter_config.get_value("encounter", "pre_duty_options", {})
+			if options_value is Dictionary:
+				_pre_duty_options = (options_value as Dictionary).duplicate(true)
+		if _career_difficulty_tier.is_empty():
+			match str(encounter_config.get_value("encounter", "level", "")):
+				"foundation": _career_difficulty_tier = "student"
+				"intermediate": _career_difficulty_tier = "intern"
+				"advanced": _career_difficulty_tier = "specialist"
+	if _career_difficulty_tier.is_empty():
+		_career_difficulty_tier = str(_career_progression.call("get_active_difficulty"))
+	if not bool(_career_progression.call("set_active_difficulty", _career_difficulty_tier)):
+		_career_difficulty_tier = str(_career_progression.call("get_active_difficulty"))
+	_career_progression.call("set_sandbox_override", _sandbox_override)
+	_sandbox_override = bool(_career_progression.call("is_sandbox_override_active"))
+	if _career_shift and _case_records.size() > CAREER_SHIFT_CASE_COUNT:
+		var blind_queue: Array[Dictionary] = []
+		for index in range(CAREER_SHIFT_CASE_COUNT):
+			blind_queue.append((_case_records[index] as Dictionary).duplicate(true))
+		_case_records = blind_queue
 
 
 func _on_summary_next_shift() -> void:
@@ -1658,6 +1807,8 @@ func _on_summary_retry_shift() -> void:
 
 
 func _on_summary_main_menu() -> void:
+	# ShiftSummaryOverlay emits this intent only after its reusable confirmation
+	# modal is accepted; keep this callback as the single scene-change commit.
 	if _summary_action_pending:
 		return
 	_summary_action_pending = true
@@ -1685,6 +1836,31 @@ func _update_hud_stats() -> void:
 func _show_toast(title: String, detail: String, success: bool) -> void:
 	if _hud != null and _hud.has_method("show_feedback_toast"):
 		_hud.call("show_feedback_toast", title, detail, success)
+
+
+func _increment_daily_goal(goal_id: String, amount: int = 1) -> Dictionary:
+	var save_manager := _save_manager()
+	if save_manager == null or not save_manager.has_method("increment_daily_goal"):
+		return {}
+	var outcome: Dictionary = save_manager.call("increment_daily_goal", goal_id, amount)
+	if not bool(outcome.get("ok", false)) or not bool(outcome.get("updated", false)):
+		return outcome
+	if _hud != null and _hud.has_method("set_profile_data"):
+		_hud.call("set_profile_data", save_manager.call("get_profile"))
+	var goal: Dictionary = outcome.get("goal", {}) as Dictionary
+	var goal_title := str(goal.get("title", "Daily clinical objective"))
+	var title := "DAILY GOAL COMPLETE" if bool(outcome.get("just_completed", false)) \
+		else "DAILY GOAL UPDATED"
+	var detail := "%s · %d / %d" % [goal_title,
+		int(outcome.get("progress", 0)), int(outcome.get("target", 1))]
+	if bool(outcome.get("just_completed", false)):
+		detail = "%s · +%d Clinical XP" % [goal_title, int(outcome.get("xp_awarded", 0))]
+	call_deferred("_show_daily_goal_toast", title, detail)
+	return outcome
+
+
+func _show_daily_goal_toast(title: String, detail: String) -> void:
+	_show_toast(title, detail, true)
 
 
 func _current_patient_name() -> String:

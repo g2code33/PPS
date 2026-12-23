@@ -253,8 +253,8 @@ CHARACTER_VISUAL = {
 
 CAMERA = {
     "start_first_person": False, # show the full 3D avatar immediately
-    "fp_fov": 75.0,              # comfortable at 1.62 m in a 10x7 m room
-    "tp_fov": 72.0,
+    "fp_fov": 65.0,              # conservative comfort-first starting field of view
+    "tp_fov": 65.0,
     "near": 0.05,
     "far": 60.0,
     "pitch_min": -85.0,

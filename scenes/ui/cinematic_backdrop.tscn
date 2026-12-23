@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://scripts/ui/cinematic_backdrop.gd" id="2_motion"]
 
 [sub_resource type="Shader" id="Shader_grade"]
-code = "shader_type canvas_item;\n\nvoid fragment() {\n\t// A single low-cost horizontal vignette keeps menu copy legible at the\n\t// leading edge without putting a modal plate over the pharmacy artwork.\n\t// It is a flat color blend only: no screen reads, blur, or extra passes.\n\tfloat left_fade = 1.0 - smoothstep(0.04, 0.76, UV.x);\n\tfloat alpha = mix(0.015, 0.46, pow(left_fade, 1.45));\n\tCOLOR = vec4(0.012, 0.030, 0.023, alpha);\n}"
+code = "shader_type canvas_item;\n\nvoid fragment() {\n\t// A single low-cost horizontal vignette keeps menu copy legible at the\n\t// leading edge without putting a modal plate over the pharmacy artwork.\n\t// It is a flat color blend only: no screen reads, blur, or extra passes.\n\tfloat left_fade = 1.0 - smoothstep(0.04, 0.76, UV.x);\n\tfloat alpha = mix(0.015, 0.88, pow(left_fade, 1.45));\n\tCOLOR = vec4(0.012, 0.030, 0.023, alpha);\n}"
 
 [sub_resource type="ShaderMaterial" id="Material_grade"]
 shader = SubResource("Shader_grade")

@@ -167,6 +167,53 @@ const _DRUGS := [
 		"common_side_effects": ["Tremor", "Palpitations", "Headache", "Transient muscle cramps"],
 		"counseling_points": ["Demonstrate inhaler technique and spacer use where appropriate.", "Keep the reliever accessible and follow the written asthma action plan.", "Increasing use, night waking, or poor relief needs prompt clinical review."],
 		"interactions": {}
+	},
+	{
+		"id": "paracetamol_500_tablet",
+		"generic_name": "Paracetamol",
+		"brand_names": [],
+		"drug_class": "Analgesic and antipyretic",
+		"category": "ANALGESICS",
+		"dosage_forms": ["500 mg Tablet"],
+		"standard_adult_dose": "No dose rule is encoded in this source-checked draft; verify current product information and local guidance.",
+		"max_daily_dose": "Not listed in this draft. Count all paracetamol-containing products together.",
+		"contraindications": ["Hypersensitivity to paracetamol or an excipient in the formulation."],
+		"common_side_effects": ["Adverse effects at therapeutic doses are uncommon in the cited training record."],
+		"counseling_points": ["Do not take this with another product that also contains paracetamol.", "If too much may have been taken, seek emergency care immediately, even if the person feels well."],
+		"source_record_id": "paracetamol_500_tablet",
+		"reference_note": "Dosing, paediatric weight bands, hepatic impairment, and acute-overdose management are deliberately not encoded; the in-repository record remains marked for pharmacist review.",
+		"interactions": {}
+	},
+	{
+		"id": "oral_rehydration_salts_sachet",
+		"generic_name": "Oral rehydration salts",
+		"brand_names": [],
+		"drug_class": "Oral rehydration therapy",
+		"category": "REHYDRATION",
+		"dosage_forms": ["20.5 g Sachet"],
+		"standard_adult_dose": "Not a single fixed dose. Give small frequent sips and replace ongoing losses; follow the product instructions.",
+		"max_daily_dose": "No universal daily maximum is encoded. Dissolve one whole sachet in the exact volume of clean water printed on that product.",
+		"contraindications": [],
+		"common_side_effects": [],
+		"counseling_points": ["Dissolve one whole sachet in the volume of clean water printed on the sachet, not in less.", "Keep giving small frequent sips while diarrhoea continues; seek care if the person cannot drink or keeps vomiting."],
+		"source_record_id": "oral_rehydration_salts_sachet",
+		"reference_note": "The in-repository record deliberately avoids a fixed reconstitution volume because sachet sizes vary by manufacturer; clinical details remain marked for review.",
+		"interactions": {}
+	},
+	{
+		"id": "methotrexate",
+		"generic_name": "Methotrexate",
+		"brand_names": [],
+		"drug_class": "Antimetabolite and immunomodulator",
+		"category": "OTHER",
+		"dosage_forms": [],
+		"standard_adult_dose": "Not established in this training dataset. Methotrexate regimens are indication-specific; confirm the prescribed dose and schedule.",
+		"max_daily_dose": "No universal maximum is encoded in this training dataset.",
+		"contraindications": [],
+		"common_side_effects": [],
+		"counseling_points": ["Confirm the indication-specific regimen and schedule against current product information and the treating clinician's plan.", "The training database records a potential interaction with amoxicillin; seek the prescriber's advice and review for toxicity."],
+		"reference_note": "This minimal index record is present so the existing amoxicillin interaction pair can be selected and checked. Product forms, dose limits, contraindications, and common adverse effects are not verified in this dataset.",
+		"interactions": {}
 	}
 ]
 

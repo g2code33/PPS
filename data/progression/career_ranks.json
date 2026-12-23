@@ -1,9 +1,55 @@
 {
   "schema_version": 1,
   "ranks": [
-    {"rank_id":"pharmacy_student","label":"Pharmacy Student","context":"Year 1–2 — OTC & Basic Triage","minimum_xp":0,"minimum_safety":0,"difficulty_access":["foundation"],"competencies":[]},
-    {"rank_id":"clinical_clerkship_student","label":"Clinical Clerkship Student","context":"Year 3–4 — Prescription Validation & Counseling","minimum_xp":250,"minimum_safety":75,"difficulty_access":["foundation","intermediate"],"competencies":["triage","otc_counseling"]},
-    {"rank_id":"pre_registration_intern","label":"Pre-Registration Intern Pharmacist","context":"Housemanship — Controlled Drugs, Drug Interactions & Stock Management","minimum_xp":800,"minimum_safety":85,"difficulty_access":["foundation","intermediate","advanced"],"competencies":["prescription_audit","interactions","inventory_control"]},
-    {"rank_id":"registered_community_pharmacist","label":"Registered Community Pharmacist","context":"Full Practice — Complex Polypharmacy, Emergency Referrals & Pharmacy Supervision","minimum_xp":1800,"minimum_safety":92,"difficulty_access":["foundation","intermediate","advanced"],"competencies":["complex_polypharmacy","emergency_referral","supervision"]}
+    {
+      "rank_id": "pharmacy_student",
+      "label": "Pharmacy Student",
+      "context": "Foundation practice — safe triage, medicine knowledge and patient-centred learning.",
+      "minimum_xp": 0,
+      "minimum_safety": 0,
+      "minimum_competency_level": 0,
+      "difficulty_access": ["foundation"],
+      "competencies": []
+    },
+    {
+      "rank_id": "clinical_clerkship_student",
+      "label": "Pre-Registration Intern",
+      "context": "UNLOCKS AT 1,000 XP • ≥85% SAFETY",
+      "minimum_xp": 1000,
+      "minimum_safety": 85,
+      "minimum_competency_level": 2,
+      "difficulty_access": ["foundation", "intermediate"],
+      "competencies": ["triage", "otc_counseling"]
+    },
+    {
+      "rank_id": "pre_registration_intern",
+      "label": "Registered Pharmacist",
+      "context": "UNLOCKS AT 3,000 XP • ≥90% SAFETY",
+      "minimum_xp": 3000,
+      "minimum_safety": 90,
+      "minimum_competency_level": 2,
+      "difficulty_access": ["foundation", "intermediate", "advanced"],
+      "competencies": ["prescription_audit", "interactions", "inventory_control"]
+    },
+    {
+      "rank_id": "registered_community_pharmacist",
+      "label": "Senior Community Pharmacist",
+      "context": "UNLOCKS AT 6,000 XP • FULL MASTERY",
+      "minimum_xp": 6000,
+      "minimum_safety": 95,
+      "minimum_competency_level": 4,
+      "difficulty_access": ["foundation", "intermediate", "advanced"],
+      "competencies": [
+        "triage",
+        "otc_counseling",
+        "prescription_audit",
+        "interactions",
+        "inventory_control",
+        "dispensing_accuracy",
+        "patient_safety",
+        "communication",
+        "formulary_alignment"
+      ]
+    }
   ]
 }

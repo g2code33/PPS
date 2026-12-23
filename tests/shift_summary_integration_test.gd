@@ -135,11 +135,17 @@ func _run() -> void:
 		var retry_instance := current_scene.get_instance_id()
 		if retry_button != null:
 			retry_button.pressed.emit()
+		await process_frame
+		var retry_confirm := retry_overlay.find_child("ConfirmAction", true, false) as Button
+		_check("RETRY SHIFT requests explicit confirmation", retry_confirm != null)
+		if retry_confirm != null:
+			retry_confirm.pressed.emit()
 		await _wait_for_scene_change(retry_instance, PLAY_SCENE)
 		await process_frame
 		station = current_scene.get_node_or_null("PrescriptionStation") if is_instance_valid(current_scene) else null
-		_check("RETRY SHIFT reloads fresh cases without advancing progression",
-			station != null and int(station.call("get_shift_number")) == 2
+		_check("confirmed RETRY SHIFT reloads fresh cases without advancing progression",
+			is_instance_valid(current_scene) and current_scene.get_instance_id() != retry_instance
+				and station != null and int(station.call("get_shift_number")) == 2
 				and int(station.get("_current_level")) == 15
 				and int(station.get("_xp_before")) == 700)
 
@@ -150,6 +156,11 @@ func _run() -> void:
 		var menu_button := menu_overlay.find_child("MainMenuAction", true, false) as Button
 		if menu_button != null:
 			menu_button.pressed.emit()
+		await process_frame
+		var menu_confirm := menu_overlay.find_child("ConfirmAction", true, false) as Button
+		_check("RETURN TO MENU opens its explicit confirmation action", menu_confirm != null)
+		if menu_confirm != null:
+			menu_confirm.pressed.emit()
 		var menu_frames := 0
 		while _current_scene_path() != MAIN_MENU_SCENE and menu_frames < 240:
 			await process_frame

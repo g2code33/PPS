@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://pps.local/schemas/rotation_deck.schema.json",
+  "title": "PPS Clinical Shift Rotation Deck",
+  "description": "UI routing metadata referencing learning-scenario and dialogue records. focus_axes are illustrative display weights only and must not be interpreted as clinical risk scores.",
+  "type": "object",
+  "required": ["schema_version", "rotations", "duty_modifiers", "pre_duty_options", "payout_model"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"type": "integer", "const": 1},
+    "description": {"type": "string"},
+    "payout_model": {
+      "type": "object",
+      "required": ["base_station_cases", "credits_per_resolved_case", "modifier_applies_to"],
+      "additionalProperties": false,
+      "properties": {
+        "base_station_cases": {"type": "integer", "minimum": 1},
+        "credits_per_resolved_case": {"type": "integer", "minimum": 0},
+        "modifier_applies_to": {"type": "string", "const": "credits_only"}
+      }
+    },
+    "duty_modifiers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["modifier_id", "label", "multiplier", "caption"],
+        "additionalProperties": false,
+        "properties": {
+          "modifier_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]+$"},
+          "label": {"type": "string", "minLength": 1},
+          "multiplier": {"type": "number", "minimum": 1, "maximum": 2},
+          "caption": {"type": "string"}
+        }
+      }
+    },
+    "pre_duty_options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["option_id", "label"],
+        "additionalProperties": false,
+        "properties": {
+          "option_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]+$"},
+          "label": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "rotations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["rotation_id", "scenario_id", "kind", "patient_count", "focus_axes"],
+        "additionalProperties": false,
+        "properties": {
+          "rotation_id": {"type": "string", "pattern": "^[a-z][a-z0-9_]+$"},
+          "scenario_id": {"type": "string", "pattern": "^lern_[a-z0-9_]+$"},
+          "kind": {"type": "string", "enum": ["career_day", "clinical_challenge"]},
+          "patient_count": {"type": "integer", "minimum": 0},
+          "patient_scenario_ids": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^scn_[a-z0-9_]+$"}
+          },
+          "focus_axes": {
+            "type": "object",
+            "required": ["allergy_screening", "drug_interactions", "dosing_accuracy", "patient_counseling"],
+            "additionalProperties": false,
+            "properties": {
+              "allergy_screening": {"type": "number", "minimum": 0, "maximum": 1},
+              "drug_interactions": {"type": "number", "minimum": 0, "maximum": 1},
+              "dosing_accuracy": {"type": "number", "minimum": 0, "maximum": 1},
+              "patient_counseling": {"type": "number", "minimum": 0, "maximum": 1}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -22,6 +22,8 @@
     "medicines_without_stock": 1,
     "batches_at_or_below_reorder": 1
   },
-  "warnings": [],
+  "warnings": [
+    "data/medicine_catalogue/decisions.json: generated catalogue not present; catalogue_id check skipped"
+  ],
   "errors": []
 }

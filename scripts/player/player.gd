@@ -1,5 +1,8 @@
 extends Node3D
 ## Player — the assembly point. Wires input to camera to body, and nothing else.
+
+const PharmacistCharacterCatalog := preload("res://scripts/profile/pharmacist_character_catalog.gd")
+const DEFAULT_CHARACTER_MODEL := "res://production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb"
 ##
 ## Composition, and why each part is separate:
 ##   Body/CharacterBody3D   owns collision and translation   (PlayerController)
@@ -21,6 +24,7 @@ extends Node3D
 @export var show_capsule_debug: bool = false
 
 var is_first_person: bool = true
+var selected_character_id := ""
 
 @onready var _body: Variant = $Body
 @onready var _rig: Variant = $Body/CameraRig
@@ -30,6 +34,12 @@ var is_first_person: bool = true
 @onready var _interaction: Variant = $Body/InteractionSystem
 @onready var _sensor: Variant = $Body/InteractionSystem/InteractionSensor
 @onready var _carry_anchor: Node3D = $Body/InteractionSystem/CarryAnchor
+
+
+func _enter_tree() -> void:
+	# Select the saved model before CharacterVisual._ready() binds an
+	# AnimationPlayer; replacing it later would leave the visual on a freed rig.
+	_sync_character_model()
 
 
 func _ready() -> void:
@@ -47,6 +57,10 @@ func _ready() -> void:
 	_rig.perspective_changed.connect(_on_perspective_changed)
 	_rig.boom_collapsed.connect(_on_boom_collapsed)
 
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager != null and save_manager.has_method("apply_player_preferences"):
+		save_manager.call("apply_player_preferences")
+
 	_wire_interaction()
 
 	is_first_person = _rig.is_first_person
@@ -54,6 +68,46 @@ func _ready() -> void:
 	_debug.visible = show_capsule_debug
 	if show_capsule_debug:
 		_align_debug_capsule()
+
+
+func _sync_character_model() -> void:
+	var save_manager := get_node_or_null("/root/SaveManager")
+	var profile: Dictionary = save_manager.call("get_profile") if save_manager != null \
+		and save_manager.has_method("get_profile") else {}
+	selected_character_id = PharmacistCharacterCatalog.resolve_character_id(
+		str(profile.get("selected_character_id", PharmacistCharacterCatalog.default_character_id())))
+	var model_path := PharmacistCharacterCatalog.model_path_for_id(selected_character_id)
+	if model_path.is_empty():
+		return
+	var model_slot := get_node_or_null("Body/Visual/ModelSlot") as Node3D
+	if model_slot == null:
+		push_warning("Player: model slot is missing; selected pharmacist model was not applied.")
+		return
+	var existing := model_slot.get_node_or_null("Model") as Node3D
+	if existing != null:
+		var current_character_id := str(existing.get_meta("character_id", ""))
+		if current_character_id == selected_character_id \
+				or (current_character_id.is_empty() and model_path == DEFAULT_CHARACTER_MODEL):
+			existing.set_meta("character_id", selected_character_id)
+			return
+	var model_scene := ResourceLoader.load(model_path) as PackedScene
+	if model_scene == null:
+		push_warning("Player: could not load selected pharmacist model %s." % model_path)
+		return
+	var replacement := model_scene.instantiate() as Node3D
+	if replacement == null:
+		push_warning("Player: selected pharmacist model %s has no Node3D root." % model_path)
+		return
+	replacement.name = "Model"
+	if existing != null:
+		replacement.transform = existing.transform
+		model_slot.remove_child(existing)
+		existing.queue_free()
+	else:
+		replacement.rotation = Vector3(0.0, PI, 0.0)
+		replacement.scale = Vector3.ONE * 0.2
+	model_slot.add_child(replacement)
+	replacement.set_meta("character_id", selected_character_id)
 
 
 ## Give the interaction system the three references it must not go hunting for.

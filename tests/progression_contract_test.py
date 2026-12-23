@@ -20,10 +20,13 @@ assert [f["unlock_gate"]["required_shifts"] for f in facilities] == [0, 3, 3, 3]
 for f in facilities:
     if f["scene_path"]: assert (root / f["scene_path"].removeprefix("res://")).exists()
 career = (root / "scripts/progression/career_progression.gd").read_text()
-for api in ["reset_difficulty_profile", "get_pharmacy_progression_status", "get_active_modifiers", "complete_shift", "get_blind_encounter_pool"]:
+for api in ["reset_difficulty_profile", "get_pharmacy_progression_status", "get_active_modifiers", "complete_shift", "get_blind_encounter_pool", "select_pharmacy"]:
     assert f"func {api}(" in career
 assert '"difficulty_profiles"' in career and '"active_difficulty"' in career
-assert 'const SAVE_PATH := "user://pps_save.json"' in career
+assert 'const SAVE_PATH := "user://pps_career_progression.json"' in career
+assert 'const SHARED_LEGACY_SAVE_PATH := "user://pps_save.json"' in career
+save_manager = (root / "scripts/autoload/save_manager.gd").read_text()
+assert 'const SAVE_PATH := "user://pps_save.json"' in save_manager
 assert 'signal state_changed' in career and 'signal xp_gained' in career
 for api in ["get_tier_save_state", "start_or_continue_tier", "set_sandbox_override", "is_sandbox_override_active"]:
     assert f"func {api}(" in career

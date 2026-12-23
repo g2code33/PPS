@@ -36,6 +36,15 @@ const SFX_CATALOG := {
 				"envelope": "pluck"},
 		]},
 	},
+	"ui_confirm": {
+		"folder": "ui", "stem": "ui_confirm", "volume_db": -7.0,
+		"legacy_paths": ["res://assets/audio/original/ui_confirm.wav"],
+		"recipe": {"duration": 0.095, "tones": [
+			{"start": 0.0, "duration": 0.082, "from_hz": 690.0, "to_hz": 980.0,
+				"gain": 0.40, "harmonic_ratio": 2.0, "harmonic_gain": 0.09,
+				"envelope": "soft"},
+		]},
+	},
 	"ui_tab": {
 		"folder": "ui", "stem": "ui_tab", "volume_db": -10.0,
 		"recipe": {"duration": 0.085, "tones": [
@@ -189,6 +198,7 @@ var _ambience_player: AudioStreamPlayer
 var _ambience_stream: AudioStream
 var _ambience_tween: Tween
 var _ambience_requested := false
+var spatial_audio_enabled := true
 
 
 func _ready() -> void:
@@ -301,10 +311,20 @@ func _on_settings_updated(settings: Dictionary) -> void:
 func _apply_settings(settings: Dictionary) -> void:
 	var master_volume := clampf(float(settings.get("master_volume", 1.0)), 0.0, 1.0)
 	var sfx_volume := clampf(float(settings.get("sfx_volume", 0.80)), 0.0, 1.0)
+	var ambience_volume := clampf(float(settings.get("ambience_volume", 0.45)), 0.0, 1.0)
 	_set_bus_linear(BUS_MASTER, master_volume)
 	_set_bus_linear(BUS_UI, sfx_volume)
 	_set_bus_linear(BUS_SFX_3D, sfx_volume)
-	_set_bus_linear(BUS_AMBIENCE, sfx_volume)
+	_set_bus_linear(BUS_AMBIENCE, ambience_volume)
+	set_spatial_audio_enabled(bool(settings.get("spatial_audio", true)))
+
+
+func set_spatial_audio_enabled(enabled: bool) -> void:
+	spatial_audio_enabled = enabled
+	if not enabled:
+		for player in _spatial_players:
+			if is_instance_valid(player):
+				player.stop()
 
 
 func _set_bus_linear(bus_name: String, linear_volume: float) -> void:

@@ -6,6 +6,7 @@ signal question_requested(question_id: String)
 signal speech_finished()
 
 const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
+const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const QUESTION_LABELS := {
 	"allergies": "[1] Allergies?",
 	"meds": "[2] Other Meds?",
@@ -17,9 +18,15 @@ const QUESTION_LABELS := {
 @export var preferred_card_size := Vector2(368.0, 214.0)
 
 var _panel: PanelContainer
+var _panel_style: StyleBoxFlat
+var _speech_style: StyleBoxFlat
+var _badge_style: StyleBoxFlat
 var _patient_label: Label
 var _complaint_label: Label
 var _speech_label: Label
+var _text_scale := 1.0
+var _high_contrast_alerts := false
+var _reduced_motion := false
 var _question_buttons: Dictionary = {}
 var _patient_actor: Node3D
 var _speech_text := ""
@@ -38,6 +45,10 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	z_index = 40
 	_build_card()
+	add_to_group("pps_accessibility_settings")
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager != null and save_manager.has_method("get_settings"):
+		apply_accessibility_settings(save_manager.call("get_settings") as Dictionary)
 	visible = false
 	modulate.a = 0.0
 	get_viewport().size_changed.connect(_layout_card)
@@ -157,7 +168,8 @@ func _build_card() -> void:
 	_panel = PanelContainer.new()
 	_panel.name = "PatientDialogueCard"
 	_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	_panel.add_theme_stylebox_override("panel", ThemeFactory.create_glass_panel(10, true))
+	_panel_style = ThemeFactory.create_glass_panel(10, true)
+	_panel.add_theme_stylebox_override("panel", _panel_style)
 	add_child(_panel)
 
 	var margin := MarginContainer.new()
@@ -184,12 +196,12 @@ func _build_card() -> void:
 	header.add_child(_patient_label)
 	var complaint_badge := PanelContainer.new()
 	complaint_badge.name = "ChiefComplaintBadge"
-	var badge_style := ThemeFactory.create_glass_panel(5, false)
-	badge_style.bg_color = Color(ThemeFactory.COL_EMERALD.r,
+	_badge_style = ThemeFactory.create_glass_panel(5, false)
+	_badge_style.bg_color = Color(ThemeFactory.COL_EMERALD.r,
 		ThemeFactory.COL_EMERALD.g, ThemeFactory.COL_EMERALD.b, 0.16)
-	badge_style.border_color = Color(ThemeFactory.COL_EMERALD.r,
+	_badge_style.border_color = Color(ThemeFactory.COL_EMERALD.r,
 		ThemeFactory.COL_EMERALD.g, ThemeFactory.COL_EMERALD.b, 0.56)
-	complaint_badge.add_theme_stylebox_override("panel", badge_style)
+	complaint_badge.add_theme_stylebox_override("panel", _badge_style)
 	_complaint_label = _make_label("ChiefComplaint", "PRESCRIPTION DROP-OFF", 8,
 		ThemeFactory.COL_EMERALD, true)
 	_complaint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -199,11 +211,11 @@ func _build_card() -> void:
 	var speech_panel := PanelContainer.new()
 	speech_panel.name = "SpeechPanel"
 	speech_panel.mouse_filter = Control.MOUSE_FILTER_STOP
-	var speech_style := ThemeFactory.create_glass_panel(7, false)
-	speech_style.bg_color = Color(ThemeFactory.COL_INK.r,
+	_speech_style = ThemeFactory.create_glass_panel(7, false)
+	_speech_style.bg_color = Color(ThemeFactory.COL_INK.r,
 		ThemeFactory.COL_INK.g, ThemeFactory.COL_INK.b, 0.58)
-	speech_style.border_color = ThemeFactory.COL_BORDER_SUBTLE
-	speech_panel.add_theme_stylebox_override("panel", speech_style)
+	_speech_style.border_color = ThemeFactory.COL_BORDER_SUBTLE
+	speech_panel.add_theme_stylebox_override("panel", _speech_style)
 	speech_panel.gui_input.connect(_on_speech_gui_input)
 	column.add_child(speech_panel)
 	var speech_margin := MarginContainer.new()
@@ -265,6 +277,69 @@ func _make_label(node_name: String, text_value: String, font_size: int,
 	return label
 
 
+func apply_accessibility_settings(settings: Dictionary) -> void:
+	characters_per_second = clampf(float(settings.get("typewriter_speed", 45.0)), 10.0, 100.0)
+	_text_scale = clampf(float(settings.get("text_scale", 1.0)), 0.80, 1.50)
+	_high_contrast_alerts = bool(settings.get("high_contrast_alerts", false))
+	_reduced_motion = bool(settings.get("reduced_motion", UiSettings.reduced_motion()))
+	if not is_instance_valid(_speech_label):
+		return
+	_patient_label.add_theme_font_size_override("font_size", maxi(8, roundi(12.0 * _text_scale)))
+	_complaint_label.add_theme_font_size_override("font_size", maxi(7, roundi(8.0 * _text_scale)))
+	_speech_label.add_theme_font_size_override("font_size", maxi(9, roundi(12.0 * _text_scale)))
+	_speech_label.custom_minimum_size.y = 54.0 * _text_scale
+	for button_value in _question_buttons.values():
+		var button := button_value as Button
+		if button != null:
+			button.add_theme_font_size_override("font_size", maxi(7, roundi(8.0 * _text_scale)))
+	_apply_contrast_style()
+	_layout_card()
+
+
+func _apply_contrast_style() -> void:
+	if not is_instance_valid(_panel_style):
+		return
+	if _high_contrast_alerts:
+		_panel_style.bg_color = Color(0.012, 0.026, 0.021, 1.0)
+		_panel_style.border_color = Color(1.0, 0.94, 0.66, 1.0)
+		_panel_style.set_border_width_all(2)
+		_speech_style.bg_color = Color(0.004, 0.008, 0.006, 1.0)
+		_speech_style.border_color = Color(1.0, 0.94, 0.66, 1.0)
+		_speech_style.set_border_width_all(2)
+		_badge_style.bg_color = Color(0.02, 0.09, 0.055, 1.0)
+		_badge_style.border_color = Color(0.45, 1.0, 0.68, 1.0)
+		_badge_style.set_border_width_all(2)
+		_patient_label.add_theme_color_override("font_color", Color.WHITE)
+		_complaint_label.add_theme_color_override("font_color", Color(1.0, 0.96, 0.78, 1.0))
+		_speech_label.add_theme_color_override("font_color", Color.WHITE)
+		for button_value in _question_buttons.values():
+			var button := button_value as Button
+			if button != null:
+				button.add_theme_color_override("font_color", Color.WHITE)
+				button.add_theme_color_override("font_hover_color", Color(1.0, 0.96, 0.78, 1.0))
+	else:
+		_panel_style.bg_color = ThemeFactory.COL_BG_GLASS
+		_panel_style.border_color = ThemeFactory.COL_EMERALD
+		_panel_style.set_border_width_all(1)
+		_speech_style.bg_color = Color(ThemeFactory.COL_INK.r,
+			ThemeFactory.COL_INK.g, ThemeFactory.COL_INK.b, 0.58)
+		_speech_style.border_color = ThemeFactory.COL_BORDER_SUBTLE
+		_speech_style.set_border_width_all(1)
+		_badge_style.bg_color = Color(ThemeFactory.COL_EMERALD.r,
+			ThemeFactory.COL_EMERALD.g, ThemeFactory.COL_EMERALD.b, 0.16)
+		_badge_style.border_color = Color(ThemeFactory.COL_EMERALD.r,
+			ThemeFactory.COL_EMERALD.g, ThemeFactory.COL_EMERALD.b, 0.56)
+		_badge_style.set_border_width_all(1)
+		_patient_label.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_PRIMARY)
+		_complaint_label.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD)
+		_speech_label.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_PRIMARY)
+		for button_value in _question_buttons.values():
+			var button := button_value as Button
+			if button != null:
+				button.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+				button.add_theme_color_override("font_hover_color", ThemeFactory.COL_TEXT_PRIMARY)
+
+
 func _layout_card() -> void:
 	if not is_instance_valid(_panel):
 		return
@@ -278,7 +353,8 @@ func _layout_card() -> void:
 		var right_space := viewport_size.x - safe_margin * 2.0 - protected.end.x
 		var unobstructed_width := maxf(left_space, right_space)
 		width = minf(width, maxf(196.0, unobstructed_width))
-	var height := minf(preferred_card_size.y, viewport_size.y - safe_margin * 2.0)
+	var requested_height := preferred_card_size.y + maxf(0.0, _text_scale - 1.0) * 32.0
+	var height := minf(requested_height, viewport_size.y - safe_margin * 2.0)
 	_panel.size = Vector2(maxf(196.0, width), maxf(154.0, height))
 	_panel.custom_minimum_size = _panel.size
 	_panel.pivot_offset = _panel.size * 0.5
@@ -350,6 +426,13 @@ func _set_projected_visibility(should_show: bool) -> void:
 	if should_show == _projected_visible:
 		return
 	_projected_visible = should_show
+	if _reduced_motion or UiSettings.reduced_motion():
+		if _fade_tween != null and _fade_tween.is_running():
+			_fade_tween.kill()
+		visible = should_show
+		modulate.a = 1.0 if should_show else 0.0
+		_panel.scale = Vector2.ONE
+		return
 	if should_show:
 		if visible and modulate.a >= 0.99:
 			return

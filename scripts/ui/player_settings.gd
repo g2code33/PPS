@@ -32,7 +32,9 @@ const SCHEMA_VERSION := 1
 var _input: Node = null
 var _rig: Node = null
 var _default_first_person: bool = false
-var _camera_fov: float = 72.0
+var _camera_fov: float = 65.0
+var _camera_shoulder := "right"
+var _camera_motion_enabled := false
 var _restore_look_enabled: bool = true
 var _restore_move_enabled: bool = true
 var _restore_gameplay_actions_enabled: bool = true
@@ -60,8 +62,8 @@ func _ready() -> void:
 	_stick.min_value = 0.5
 	_stick.max_value = 6.0
 	_stick.step = 0.1
-	_fov.min_value = 60.0
-	_fov.max_value = 95.0
+	_fov.min_value = 55.0
+	_fov.max_value = 80.0
 	_fov.step = 1.0
 	_default_view.add_item("Third-person")
 	_default_view.add_item("First-person")
@@ -82,13 +84,27 @@ func _ready() -> void:
 func bind(router: Node, camera_rig: Node = null) -> void:
 	_input = router
 	_rig = camera_rig
+	var canonical: Dictionary = {}
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager != null and save_manager.has_method("get_settings"):
+		canonical = save_manager.call("get_settings") as Dictionary
 	if _input != null:
-		var settings: Dictionary = _input.call("current_settings")
-		_sensitivity.set_value_no_signal(float(settings.get("mouse_sensitivity", 1.0)))
-		_stick.set_value_no_signal(float(settings.get("stick_sensitivity", 2.4)))
-		_invert.set_pressed_no_signal(bool(settings.get("invert_y", false)))
-		_refresh_labels()
-		_status.text = ""
+		var router_settings: Dictionary = _input.call("current_settings")
+		_sensitivity.set_value_no_signal(float(canonical.get("mouse_sensitivity",
+			router_settings.get("mouse_sensitivity", 1.0))))
+		_stick.set_value_no_signal(float(canonical.get("stick_sensitivity",
+			router_settings.get("stick_sensitivity", 2.4))))
+		_invert.set_pressed_no_signal(bool(canonical.get("invert_y",
+			router_settings.get("invert_y", false))))
+	if not canonical.is_empty():
+		_default_first_person = str(canonical.get("camera_perspective", "third_person")) == "first_person"
+		_camera_fov = clampf(float(canonical.get("camera_fov", 65.0)), 55.0, 80.0)
+		_camera_shoulder = "left" if str(canonical.get("camera_shoulder", "right")) == "left" else "right"
+		_camera_motion_enabled = bool(canonical.get("camera_motion", false))
+		_default_view.select(1 if _default_first_person else 0)
+		_fov.set_value_no_signal(_camera_fov)
+	_refresh_labels()
+	_status.text = ""
 	_apply_camera_preferences()
 
 
@@ -148,7 +164,9 @@ func _on_reset_pressed() -> void:
 	_stick.set_value_no_signal(2.4)
 	_invert.set_pressed_no_signal(false)
 	_default_first_person = false
-	_camera_fov = 72.0
+	_camera_fov = 65.0
+	_camera_shoulder = "right"
+	_camera_motion_enabled = false
 	_default_view.select(0)
 	_fov.set_value_no_signal(_camera_fov)
 	_status.text = "Defaults restored."
@@ -173,8 +191,13 @@ func _on_camera_option_changed(_value: Variant = null) -> void:
 
 
 func _apply_camera_preferences() -> void:
-	if _rig != null:
-		_rig.call("set_player_preferences", _default_first_person, _camera_fov)
+	if _rig == null:
+		return
+	_rig.call("set_player_preferences", _default_first_person, _camera_fov)
+	if _rig.has_method("set_shoulder_preference"):
+		_rig.call("set_shoulder_preference", _camera_shoulder)
+	if _rig.has_method("set_camera_motion_enabled"):
+		_rig.call("set_camera_motion_enabled", _camera_motion_enabled)
 
 
 func _current() -> Dictionary:
@@ -184,6 +207,8 @@ func _current() -> Dictionary:
 		"stick_sensitivity": _stick.value,
 		"first_person_default": _default_view.selected == 1,
 		"fov": _fov.value,
+		"camera_shoulder": _camera_shoulder,
+		"camera_motion": _camera_motion_enabled,
 	}
 
 
@@ -191,13 +216,26 @@ func _current() -> Dictionary:
 
 func save_settings() -> void:
 	var cfg := ConfigFile.new()
+	cfg.load(SETTINGS_PATH)
 	cfg.set_value("meta", "schema_version", SCHEMA_VERSION)
-	for key in _current():
-		cfg.set_value("camera", key, _current()[key])
+	var current := _current()
+	for key in current:
+		cfg.set_value("camera", key, current[key])
 	var err := cfg.save(SETTINGS_PATH)
 	if err != OK:
 		# Failing to save a preference must never block play.
 		push_warning("PlayerSettings: could not write %s (err %d)" % [SETTINGS_PATH, err])
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager != null and save_manager.has_method("update_settings"):
+		save_manager.call("update_settings", {
+			"mouse_sensitivity": _sensitivity.value,
+			"invert_y": _invert.button_pressed,
+			"stick_sensitivity": _stick.value,
+			"camera_perspective": "first_person" if _default_view.selected == 1 else "third_person",
+			"camera_fov": _fov.value,
+			"camera_shoulder": _camera_shoulder,
+			"camera_motion": _camera_motion_enabled,
+		})
 
 
 func load_settings() -> void:
@@ -214,13 +252,17 @@ func load_settings() -> void:
 		"invert_y": bool(cfg.get_value("camera", "invert_y", false)),
 		"stick_sensitivity": float(cfg.get_value("camera", "stick_sensitivity", 2.4)),
 		"first_person_default": bool(cfg.get_value("camera", "first_person_default", false)),
-		"fov": float(cfg.get_value("camera", "fov", 72.0)),
+		"fov": float(cfg.get_value("camera", "fov", 65.0)),
+		"camera_shoulder": str(cfg.get_value("camera", "camera_shoulder", "right")),
+		"camera_motion": bool(cfg.get_value("camera", "camera_motion", false)),
 	}
 	_sensitivity.set_value_no_signal(clampf(float(settings["mouse_sensitivity"]), 0.2, 3.0))
 	_stick.set_value_no_signal(clampf(float(settings["stick_sensitivity"]), 0.5, 6.0))
 	_invert.set_pressed_no_signal(bool(settings["invert_y"]))
 	_default_first_person = bool(settings["first_person_default"])
-	_camera_fov = clampf(float(settings["fov"]), 60.0, 95.0)
+	_camera_fov = clampf(float(settings["fov"]), 55.0, 80.0)
+	_camera_shoulder = "left" if str(settings["camera_shoulder"]) == "left" else "right"
+	_camera_motion_enabled = bool(settings["camera_motion"])
 	_default_view.select(1 if _default_first_person else 0)
 	_fov.set_value_no_signal(_camera_fov)
 	_refresh_labels()

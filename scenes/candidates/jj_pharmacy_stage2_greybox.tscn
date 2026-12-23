@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/candidates/jj_pharmacy_stage2_environment.tscn" id="Environment"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="Player"]
 [ext_resource type="Script" path="res://scripts/candidates/jj_pharmacy_greybox_director.gd" id="Director"]
 [ext_resource type="Script" path="res://tests/jj_pharmacy_stage2_test.gd" id="TestHarness"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shift_hud.tscn" id="ShiftHUD"]
+[ext_resource type="Script" path="res://scripts/gameplay/prescription_station_controller.gd" id="PrescriptionStation"]
 
 [node name="JJPharmacyStage2Greybox" type="Node3D"]
 
@@ -22,3 +24,10 @@ script = ExtResource("Director")
 
 [node name="TestHarness" type="Node" parent="."]
 script = ExtResource("TestHarness")
+
+[node name="Hud" parent="." instance=ExtResource("ShiftHUD")]
+standalone_preview = false
+external_pause_owner = true
+
+[node name="PrescriptionStation" type="Node3D" parent="."]
+script = ExtResource("PrescriptionStation")

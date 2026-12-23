@@ -1,15 +1,13 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
-; Settings: audio (Master / SFX + mute; room tone was removed, so it has no
-; slider), display (UI scale,
-; reduced motion), controls. Persists to user://pps_ui_settings.cfg.
+; Four-tab camera and settings command center. The existing AudioCard, DisplayCard,
+; ControlsCard and their established node paths remain in place for compatibility.
 
 [ext_resource type="Script" path="res://scripts/ui/settings_menu.gd" id="1_settings"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
 [ext_resource type="Texture2D" path="res://assets/ui/icons/icon_back.svg" id="4_i_back"]
-[ext_resource type="Texture2D" path="res://assets/ui/icons/icon_sound.svg" id="5_i_sound"]
-[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="6_backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="5_backdrop"]
 
 [node name="SettingsMenu" type="Control"]
 anchors_preset = 15
@@ -22,9 +20,10 @@ script = ExtResource("1_settings")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
 color = Color(0.01, 0.025, 0.022, 1)
 
-[node name="CinematicBackdrop" parent="." instance=ExtResource("6_backdrop")]
+[node name="CinematicBackdrop" parent="." instance=ExtResource("5_backdrop")]
 
 [node name="AudioKit" type="Node" parent="."]
 script = ExtResource("3_kit")
@@ -33,357 +32,1067 @@ script = ExtResource("3_kit")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-theme_override_constants/margin_left = 60
-theme_override_constants/margin_right = 60
-theme_override_constants/margin_top = 28
-theme_override_constants/margin_bottom = 28
+theme_override_constants/margin_left = 42
+theme_override_constants/margin_right = 42
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_bottom = 22
 
-[node name="Column" type="VBoxContainer" parent="SafeArea"]
+[node name="Column" type="Control" parent="SafeArea"]
 layout_mode = 2
-theme_override_constants/separation = 14
 
 [node name="Header" type="HBoxContainer" parent="SafeArea/Column"]
-layout_mode = 2
-theme_override_constants/separation = 16
+layout_mode = 1
+anchor_right = 1.0
+offset_bottom = 72
+theme_override_constants/separation = 14
 
 [node name="Back" type="Button" parent="SafeArea/Column/Header"]
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(112, 46)
 layout_mode = 2
+focus_mode = 2
 icon = ExtResource("4_i_back")
-tooltip_text = "Back to main menu"
+text = "BACK"
+tooltip_text = "Return to the main menu. Escape does the same."
 
 [node name="TitleBlock" type="VBoxContainer" parent="SafeArea/Column/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 0
+
+[node name="Eyebrow" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.73, 0.26, 1)
+theme_override_font_sizes/font_size = 10
+text = "SYSTEM, CAMERA & DISPENSARY PREFERENCES"
+autowrap_mode = 3
 
 [node name="Title" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
-theme_override_font_sizes/font_size = 26
-text = "Options"
+theme_override_colors/font_color = Color(0.95, 0.97, 0.96, 1)
+theme_override_font_sizes/font_size = 27
+text = "CAMERA & SETTINGS"
+autowrap_mode = 3
 
 [node name="Sub" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
+custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-theme_override_font_sizes/font_size = 13
-text = "Changes apply instantly."
+theme_override_colors/font_color = Color(0.69, 0.76, 0.72, 1)
+theme_override_font_sizes/font_size = 11
+text = "Changes are applied and saved immediately."
+autowrap_mode = 3
+
+[node name="GpuPill" type="PanelContainer" parent="SafeArea/Column/Header"]
+custom_minimum_size = Vector2(190, 40)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SafeArea/Column/Header/GpuPill"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+text = "GL COMPATIBILITY · GPU"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SavedPill" type="PanelContainer" parent="SafeArea/Column/Header"]
+visible = false
+custom_minimum_size = Vector2(162, 40)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SafeArea/Column/Header/SavedPill"]
+custom_minimum_size = Vector2(142, 0)
+layout_mode = 2
+text = "✓ SETTINGS SAVED"
+horizontal_alignment = 1
+autowrap_mode = 3
 
 [node name="Rule" type="ColorRect" parent="SafeArea/Column"]
-custom_minimum_size = Vector2(0, 2)
-layout_mode = 2
-color = Color(0.949, 0.788, 0.298, 1)
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 80.0
+offset_bottom = 82.0
+mouse_filter = 2
+color = Color(0.878431, 0.729412, 0.258824, 0.92)
 
 [node name="Tabs" type="HBoxContainer" parent="SafeArea/Column"]
-layout_mode = 2
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 94.0
+offset_bottom = 142.0
 theme_override_constants/separation = 10
 
 [node name="SoundTab" type="Button" parent="SafeArea/Column/Tabs"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 2
 toggle_mode = true
-text = "SOUND"
+text = "SOUND & AUDIO"
 
 [node name="DisplayTab" type="Button" parent="SafeArea/Column/Tabs"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 2
 toggle_mode = true
-text = "DISPLAY"
+text = "DISPLAY & GRAPHICS"
+
+[node name="CameraTab" type="Button" parent="SafeArea/Column/Tabs"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+toggle_mode = true
+text = "CAMERA & GAMEPLAY"
 
 [node name="ControlsTab" type="Button" parent="SafeArea/Column/Tabs"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
+focus_mode = 2
 toggle_mode = true
-text = "CONTROLS"
+text = "CONTROLS & ACCESSIBILITY"
 
 [node name="Scroll" type="ScrollContainer" parent="SafeArea/Column"]
-layout_mode = 2
+layout_mode = 1
+anchor_right = 0.62
+anchor_bottom = 1.0
+offset_top = 154.0
+offset_right = -12.0
+offset_bottom = -62.0
+size_flags_horizontal = 3
 size_flags_vertical = 3
+mouse_filter = 1
 horizontal_scroll_mode = 4
 
 [node name="Body" type="VBoxContainer" parent="SafeArea/Column/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 18
+theme_override_constants/separation = 12
 
 [node name="AudioCard" type="PanelContainer" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_horizontal = 3
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Scroll/Body/AudioCard"]
 layout_mode = 2
-size_flags_vertical = 3
-alignment = 1
-theme_override_constants/separation = 10
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
 [node name="AudioTitle" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
+custom_minimum_size = Vector2(220, 28)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
-text = "Audio"
+theme_override_colors/font_color = Color(0.95, 0.97, 0.96, 1)
+theme_override_font_sizes/font_size = 17
+text = "SOUND & AUDIO"
+autowrap_mode = 3
+
+[node name="AudioNote" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
+custom_minimum_size = Vector2(300, 20)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.67, 0.75, 0.71, 1)
+theme_override_font_sizes/font_size = 10
+text = "Four independent mix levels · changes are live"
+autowrap_mode = 3
 
 [node name="MasterRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="MasterLabel" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "Master volume"
-
-[node name="MasterSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow"]
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="MasterLabel" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MASTER OUTPUT"
+autowrap_mode = 3
+
+[node name="MasterSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
 min_value = 0.0
 max_value = 100.0
 step = 1.0
 value = 100.0
 
-[node name="MasterValue" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow"]
-custom_minimum_size = Vector2(48, 0)
+[node name="MasterMeter" type="Control" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow"]
+custom_minimum_size = Vector2(116, 24)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="MasterValue" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "100%"
 horizontal_alignment = 2
-text = "100"
+autowrap_mode = 3
 
 [node name="SfxRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="SfxLabel" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "Interface & objects"
-
-[node name="SfxSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow"]
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="SfxLabel" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "INTERFACE & FX"
+autowrap_mode = 3
+
+[node name="SfxSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
 min_value = 0.0
 max_value = 100.0
 step = 1.0
 value = 80.0
 
-[node name="SfxValue" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow"]
-custom_minimum_size = Vector2(48, 0)
+[node name="SfxMeter" type="Control" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow"]
+custom_minimum_size = Vector2(116, 24)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="SfxValue" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "80%"
 horizontal_alignment = 2
-text = "80"
+autowrap_mode = 3
 
 [node name="MusicRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="MusicLabel" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MusicRow"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "Music"
-
-[node name="MusicSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MusicRow"]
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="MusicLabel" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MusicRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "MUSIC"
+autowrap_mode = 3
+
+[node name="MusicSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MusicRow"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
 min_value = 0.0
 max_value = 100.0
 step = 1.0
 value = 70.0
 
-[node name="MusicValue" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MusicRow"]
-custom_minimum_size = Vector2(48, 0)
+[node name="MusicMeter" type="Control" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MusicRow"]
+custom_minimum_size = Vector2(116, 24)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="MusicValue" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MusicRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "70%"
 horizontal_alignment = 2
-text = "70"
+autowrap_mode = 3
 
 [node name="AmbienceRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="AmbienceLabel" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "Ambience"
-
-[node name="AmbienceSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow"]
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="AmbienceLabel" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "PHARMACY AMBIENCE"
+autowrap_mode = 3
+
+[node name="AmbienceSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
 min_value = 0.0
 max_value = 100.0
 step = 1.0
 value = 45.0
 
-[node name="AmbienceValue" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow"]
-custom_minimum_size = Vector2(48, 0)
+[node name="AmbienceMeter" type="Control" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow"]
+custom_minimum_size = Vector2(116, 24)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="AmbienceValue" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "45%"
 horizontal_alignment = 2
-text = "45"
+autowrap_mode = 3
 
 [node name="VoiceModeRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="VoiceModeLabel" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/VoiceModeRow"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "Dialogue voice"
-
-[node name="VoiceModeOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/VoiceModeRow"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="MuteRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
+[node name="VoiceModeLabel" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/VoiceModeRow"]
+custom_minimum_size = Vector2(154, 0)
 layout_mode = 2
+size_flags_horizontal = 3
+text = "DIALOGUE CADENCE"
+autowrap_mode = 3
+
+[node name="VoiceModeOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/VoiceModeRow"]
+custom_minimum_size = Vector2(210, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Warm / natural"
+
+[node name="SpatialRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SpatialAudio" type="CheckButton" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/SpatialRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Spatial 3D audio"
+tooltip_text = "Enable or silence positioned pharmacy and object sounds."
+
+[node name="MuteRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="Mute" type="CheckButton" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox/MuteRow"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
 text = "Mute all audio"
+tooltip_text = "Mute the master output, including dialogue and music."
 
 [node name="MuteNote" type="Label" parent="SafeArea/Column/Scroll/Body/AudioCard/VBox"]
+custom_minimum_size = Vector2(250, 18)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "Adjust the sound mix."
+theme_override_colors/font_color = Color(0.67, 0.75, 0.71, 1)
+theme_override_font_sizes/font_size = 10
+text = "Sound is routed through the existing PPS audio buses."
+autowrap_mode = 2
 
 [node name="DisplayCard" type="PanelContainer" parent="SafeArea/Column/Scroll/Body"]
+visible = false
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_horizontal = 3
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard"]
 layout_mode = 2
-size_flags_vertical = 3
-alignment = 1
-theme_override_constants/separation = 10
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
 [node name="DisplayTitle" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(240, 28)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
-text = "Display & motion"
+theme_override_colors/font_color = Color(0.95, 0.97, 0.96, 1)
+theme_override_font_sizes/font_size = 17
+text = "DISPLAY & GRAPHICS"
+autowrap_mode = 3
 
 [node name="QualityRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="QualityLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "Graphics quality"
-
-[node name="QualityOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow"]
-layout_mode = 2
-custom_minimum_size = Vector2(220, 40)
 size_flags_horizontal = 3
 
-[node name="QualityNote" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+[node name="QualityLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow"]
+custom_minimum_size = Vector2(154, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "Fullscreen uses your display's native resolution. Presets cap 3D rendering at 720p, 1080p, 1440p or 4K; Ultra+ renders at native resolution. The interface stays full-resolution."
+size_flags_horizontal = 3
+text = "GRAPHICS PRESET"
+autowrap_mode = 3
+
+[node name="QualityOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow"]
+custom_minimum_size = Vector2(210, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Performance"
+
+[node name="QualityNote" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(280, 22)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.67, 0.75, 0.71, 1)
+theme_override_font_sizes/font_size = 10
+text = "Intel HD 520-friendly presets cap 3D rendering; the interface stays native."
 autowrap_mode = 2
 
 [node name="WindowRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_constants/separation = 12
+size_flags_horizontal = 3
 
 [node name="WindowLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow"]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(154, 0)
 layout_mode = 2
-text = "Window mode"
+size_flags_horizontal = 3
+text = "DISPLAY MODE"
+autowrap_mode = 3
 
 [node name="WindowOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow"]
+custom_minimum_size = Vector2(210, 44)
 layout_mode = 2
-custom_minimum_size = Vector2(220, 40)
 size_flags_horizontal = 3
+focus_mode = 2
+text = "Fullscreen"
 
 [node name="ResolutionRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="ResolutionLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow"]
-custom_minimum_size = Vector2(150, 0)
-layout_mode = 2
-text = "Window resolution"
-
-[node name="ResolutionOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow"]
-layout_mode = 2
-custom_minimum_size = Vector2(220, 40)
 size_flags_horizontal = 3
 
-[node name="ResolutionNote" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+[node name="ResolutionLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow"]
+custom_minimum_size = Vector2(154, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "Select a display size. Higher resolutions need more GPU power."
+size_flags_horizontal = 3
+text = "WINDOW RESOLUTION"
+autowrap_mode = 3
+
+[node name="ResolutionOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow"]
+custom_minimum_size = Vector2(210, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "1280 × 720"
+
+[node name="ResolutionNote" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(280, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.67, 0.75, 0.71, 1)
+theme_override_font_sizes/font_size = 10
+text = "Resolution selection is available in windowed mode."
 autowrap_mode = 2
 
 [node name="ScaleRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
-theme_override_constants/separation = 12
+size_flags_horizontal = 3
 
 [node name="ScaleLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ScaleRow"]
-custom_minimum_size = Vector2(150, 0)
+custom_minimum_size = Vector2(154, 0)
 layout_mode = 2
-text = "Interface scale"
+size_flags_horizontal = 3
+text = "INTERFACE SCALE"
+autowrap_mode = 3
 
 [node name="ScaleOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ScaleRow"]
+custom_minimum_size = Vector2(210, 44)
 layout_mode = 2
-custom_minimum_size = Vector2(160, 40)
+size_flags_horizontal = 3
+focus_mode = 2
+text = "100%"
+
+[node name="RenderScaleRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="RenderScaleLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/RenderScaleRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "3D RENDER SCALE"
+autowrap_mode = 3
+
+[node name="RenderScaleSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/RenderScaleRow"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+min_value = 0.25
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="RenderScaleMeter" type="Control" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/RenderScaleRow"]
+custom_minimum_size = Vector2(116, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="RenderScaleValue" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/RenderScaleRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="FpsCapRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="FpsCapLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/FpsCapRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FRAME RATE CAP"
+autowrap_mode = 3
+
+[node name="FpsCapOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/FpsCapRow"]
+custom_minimum_size = Vector2(210, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Use preset"
+
+[node name="VsyncRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Vsync" type="CheckButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/VsyncRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Vertical sync"
+
+[node name="ShadowRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ShadowLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ShadowRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SHADOW QUALITY"
+autowrap_mode = 3
+
+[node name="ShadowOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ShadowRow"]
+custom_minimum_size = Vector2(210, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Preset default"
+
+[node name="BrightnessRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BrightnessLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/BrightnessRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "BRIGHTNESS"
+autowrap_mode = 3
+
+[node name="BrightnessSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/BrightnessRow"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+min_value = 0.75
+max_value = 1.25
+step = 0.05
+value = 1.0
+
+[node name="BrightnessMeter" type="Control" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/BrightnessRow"]
+custom_minimum_size = Vector2(116, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BrightnessValue" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/BrightnessRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "1.00"
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="GammaRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="GammaLabel" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/GammaRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "GAMMA"
+autowrap_mode = 3
+
+[node name="GammaSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/GammaRow"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+min_value = 0.80
+max_value = 1.20
+step = 0.01
+value = 1.0
+
+[node name="GammaMeter" type="Control" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/GammaRow"]
+custom_minimum_size = Vector2(116, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="GammaValue" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/GammaRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "1.00"
+horizontal_alignment = 2
+autowrap_mode = 3
 
 [node name="MotionRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="ReducedMotion" type="CheckButton" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox/MotionRow"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-text = "Reduce motion"
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Reduce menu motion"
 
 [node name="MotionNote" type="Label" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
+custom_minimum_size = Vector2(250, 18)
 layout_mode = 2
-theme_override_font_sizes/font_size = 12
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
-text = "Softens animated menu and panel transitions."
+theme_override_colors/font_color = Color(0.67, 0.75, 0.71, 1)
+theme_override_font_sizes/font_size = 10
+text = "Softens transition and decorative movement."
+autowrap_mode = 2
 
 [node name="ResetSave" type="Button" parent="SafeArea/Column/Scroll/Body/DisplayCard/VBox"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 focus_mode = 2
 text = "RESET CAREER SAVE"
-tooltip_text = "Erase career progress and restore Master/SFX and window-mode defaults. Click twice to confirm."
+tooltip_text = "Click twice to erase career progress and restore all settings defaults."
+
+[node name="CameraCard" type="PanelContainer" parent="SafeArea/Column/Scroll/Body"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Scroll/Body/CameraCard"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="CameraTitle" type="Label" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox"]
+custom_minimum_size = Vector2(240, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.97, 0.96, 1)
+theme_override_font_sizes/font_size = 17
+text = "CAMERA & GAMEPLAY"
+autowrap_mode = 3
+
+[node name="CameraNote" type="Label" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox"]
+custom_minimum_size = Vector2(300, 20)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.67, 0.75, 0.71, 1)
+theme_override_font_sizes/font_size = 10
+text = "Comfort-first defaults · clinical prompts remain optional"
+autowrap_mode = 3
+
+[node name="PerspectiveRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PerspectiveLabel" type="Label" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/PerspectiveRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "PREFERRED VIEW"
+autowrap_mode = 3
+
+[node name="PerspectiveOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/PerspectiveRow"]
+custom_minimum_size = Vector2(210, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Third-person"
+
+[node name="ShoulderRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ShoulderLabel" type="Label" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/ShoulderRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "CAMERA SHOULDER"
+autowrap_mode = 3
+
+[node name="ShoulderOption" type="OptionButton" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/ShoulderRow"]
+custom_minimum_size = Vector2(210, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Right shoulder"
+
+[node name="FovRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="FovLabel" type="Label" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/FovRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "FIELD OF VIEW"
+autowrap_mode = 3
+
+[node name="FovSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/FovRow"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+min_value = 55.0
+max_value = 80.0
+step = 1.0
+value = 65.0
+
+[node name="FovMeter" type="Control" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/FovRow"]
+custom_minimum_size = Vector2(116, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="FovValue" type="Label" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/FovRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "65°"
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="SensitivityRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SensitivityLabel" type="Label" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/SensitivityRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "LOOK SENSITIVITY"
+autowrap_mode = 3
+
+[node name="SensitivitySlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/SensitivityRow"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+min_value = 0.20
+max_value = 3.00
+step = 0.05
+value = 1.00
+
+[node name="SensitivityMeter" type="Control" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/SensitivityRow"]
+custom_minimum_size = Vector2(116, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SensitivityValue" type="Label" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/SensitivityRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "1.00×"
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="InvertRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="InvertY" type="CheckButton" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/InvertRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Invert look on Y"
+
+[node name="MotionToggleRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CameraMotion" type="CheckButton" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/MotionToggleRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Subtle head-bob / breathing"
+
+[node name="GuidanceRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ClinicalGuidance" type="CheckButton" parent="SafeArea/Column/Scroll/Body/CameraCard/VBox/GuidanceRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "Show clinical interaction guidance"
+tooltip_text = "Show or hide concise context hints in the pharmacy HUD."
 
 [node name="ControlsCard" type="PanelContainer" parent="SafeArea/Column/Scroll/Body"]
+visible = false
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_horizontal = 3
 
 [node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Scroll/Body/ControlsCard"]
 layout_mode = 2
-size_flags_vertical = 3
-alignment = 1
+size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
 [node name="ControlsTitle" type="Label" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox"]
+custom_minimum_size = Vector2(270, 28)
 layout_mode = 2
-theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
-text = "Controls"
+theme_override_colors/font_color = Color(0.95, 0.97, 0.96, 1)
+theme_override_font_sizes/font_size = 17
+text = "CONTROLS & ACCESSIBILITY"
+autowrap_mode = 3
 
 [node name="ControlsText" type="Label" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox"]
+custom_minimum_size = Vector2(350, 20)
 layout_mode = 2
-theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = "W A S D     WALK\nMOUSE       LOOK\nSHIFT       RUN\nWHEEL       ZOOM\nE           USE / SIT / STAND\nQ           CARRY\nP           PATIENTS\nV           VIEW\nC           SHOULDER\nR           RESET VIEW\nESC         MENU / BACK"
+theme_override_colors/font_color = Color(0.67, 0.75, 0.71, 1)
+theme_override_font_sizes/font_size = 10
+text = "Select a keycap to rebind. Duplicate keys are rejected."
 autowrap_mode = 2
+
+[node name="RebindGrid" type="GridContainer" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 6
+columns = 2
+
+[node name="AccessTitle" type="Label" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox"]
+custom_minimum_size = Vector2(220, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.73, 0.26, 1)
+theme_override_font_sizes/font_size = 12
+text = "ACCESSIBILITY"
+autowrap_mode = 3
+
+[node name="TypewriterRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TypewriterLabel" type="Label" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox/TypewriterRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "DIALOGUE TYPEWRITER"
+autowrap_mode = 3
+
+[node name="TypewriterSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox/TypewriterRow"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+min_value = 10.0
+max_value = 100.0
+step = 1.0
+value = 45.0
+
+[node name="TypewriterMeter" type="Control" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox/TypewriterRow"]
+custom_minimum_size = Vector2(116, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TypewriterValue" type="Label" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox/TypewriterRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "45 CPS"
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="TextScaleRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox"]
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TextScaleLabel" type="Label" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox/TextScaleRow"]
+custom_minimum_size = Vector2(154, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "TEXT SCALE"
+autowrap_mode = 3
+
+[node name="TextScaleSlider" type="HSlider" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox/TextScaleRow"]
+custom_minimum_size = Vector2(100, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+min_value = 0.80
+max_value = 1.50
+step = 0.05
+value = 1.0
+
+[node name="TextScaleMeter" type="Control" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox/TextScaleRow"]
+custom_minimum_size = Vector2(116, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TextScaleValue" type="Label" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox/TextScaleRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+autowrap_mode = 3
+
+[node name="HighContrastRow" type="HBoxContainer" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HighContrastAlerts" type="CheckButton" parent="SafeArea/Column/Scroll/Body/ControlsCard/VBox/HighContrastRow"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "High-contrast clinical alerts"
+
+[node name="Inspector" type="PanelContainer" parent="SafeArea/Column"]
+layout_mode = 1
+anchor_left = 0.64
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 154.0
+offset_bottom = -62.0
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="VBox" type="VBoxContainer" parent="SafeArea/Column/Inspector"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="InspectorEyebrow" type="Label" parent="SafeArea/Column/Inspector/VBox"]
+custom_minimum_size = Vector2(170, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.878431, 0.729412, 0.258824, 1)
+theme_override_font_sizes/font_size = 10
+text = "LIVE INSPECTOR"
+autowrap_mode = 3
+
+[node name="InspectorTitle" type="Label" parent="SafeArea/Column/Inspector/VBox"]
+custom_minimum_size = Vector2(210, 30)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.97, 0.96, 1)
+theme_override_font_sizes/font_size = 18
+text = "AUDIO MIX"
+autowrap_mode = 3
+
+[node name="InspectorSubtitle" type="Label" parent="SafeArea/Column/Inspector/VBox"]
+custom_minimum_size = Vector2(220, 26)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.67, 0.75, 0.71, 1)
+theme_override_font_sizes/font_size = 10
+text = "Bus activity and a live cue check."
+autowrap_mode = 2
+
+[node name="VisualizerHost" type="Control" parent="SafeArea/Column/Inspector/VBox"]
+custom_minimum_size = Vector2(0, 204)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="AudioTestButton" type="Button" parent="SafeArea/Column/Inspector/VBox"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 2
+text = "PLAY TEST CUE"
+
+[node name="ImpactTitle" type="Label" parent="SafeArea/Column/Inspector/VBox"]
+custom_minimum_size = Vector2(180, 20)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.73, 0.26, 1)
+theme_override_font_sizes/font_size = 10
+text = "SETTING IMPACT"
+autowrap_mode = 3
+
+[node name="ImpactText" type="Label" parent="SafeArea/Column/Inspector/VBox"]
+custom_minimum_size = Vector2(220, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.95, 0.93, 1)
+theme_override_font_sizes/font_size = 12
+text = "Changes are written as you adjust them."
+autowrap_mode = 2
+
+[node name="RecommendationBadge" type="PanelContainer" parent="SafeArea/Column/Inspector/VBox"]
+custom_minimum_size = Vector2(176, 32)
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SafeArea/Column/Inspector/VBox/RecommendationBadge"]
+custom_minimum_size = Vector2(156, 0)
+layout_mode = 2
+text = "RECOMMENDED"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Telemetry" type="Label" parent="SafeArea/Column/Inspector/VBox"]
+custom_minimum_size = Vector2(220, 18)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.67, 0.75, 0.71, 1)
+theme_override_font_sizes/font_size = 9
+text = "PROFILE · LOW-LATENCY"
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="SafeArea/Column"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -50.0
+offset_bottom = 0.0
+theme_override_constants/separation = 10
+
+[node name="KeyHints" type="HBoxContainer" parent="SafeArea/Column/Footer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="HintText" type="Label" parent="SafeArea/Column/Footer/KeyHints"]
+custom_minimum_size = Vector2(190, 20)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.67, 0.75, 0.71, 1)
+theme_override_font_sizes/font_size = 9
+text = "←/→ TABS   ·   ↑↓ NAVIGATE"
+autowrap_mode = 3
+
+[node name="ResetTabDefaults" type="Button" parent="SafeArea/Column/Footer"]
+custom_minimum_size = Vector2(178, 44)
+layout_mode = 2
+focus_mode = 2
+text = "RESET TAB DEFAULTS"
+
+[node name="ApplyReturn" type="Button" parent="SafeArea/Column/Footer"]
+custom_minimum_size = Vector2(174, 44)
+layout_mode = 2
+focus_mode = 2
+text = "APPLY & RETURN"
 
 [connection signal="pressed" from="SafeArea/Column/Header/Back" to="." method="_on_back_pressed"]
 [connection signal="pressed" from="SafeArea/Column/Tabs/SoundTab" to="." method="_on_sound_tab_pressed"]
 [connection signal="pressed" from="SafeArea/Column/Tabs/DisplayTab" to="." method="_on_display_tab_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Tabs/CameraTab" to="." method="_on_camera_tab_pressed"]
 [connection signal="pressed" from="SafeArea/Column/Tabs/ControlsTab" to="." method="_on_controls_tab_pressed"]
-[connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow/MasterSlider" to="." method="_on_master_changed"]
-[connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow/SfxSlider" to="." method="_on_sfx_changed"]
-[connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/MusicRow/MusicSlider" to="." method="_on_music_changed"]
-[connection signal="value_changed" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow/AmbienceSlider" to="." method="_on_ambience_changed"]
-[connection signal="toggled" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/MuteRow/Mute" to="." method="_on_mute_toggled"]
-[connection signal="item_selected" from="SafeArea/Column/Scroll/Body/AudioCard/VBox/VoiceModeRow/VoiceModeOption" to="." method="_on_voice_mode_selected"]
-[connection signal="item_selected" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ScaleRow/ScaleOption" to="." method="_on_scale_selected"]
-[connection signal="toggled" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/MotionRow/ReducedMotion" to="." method="_on_reduced_motion_toggled"]
-[connection signal="item_selected" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/QualityRow/QualityOption" to="." method="_on_quality_selected"]
-[connection signal="item_selected" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow/WindowOption" to="." method="_on_window_mode_selected"]
-[connection signal="item_selected" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResolutionRow/ResolutionOption" to="." method="_on_resolution_selected"]
 [connection signal="pressed" from="SafeArea/Column/Scroll/Body/DisplayCard/VBox/ResetSave" to="." method="_on_reset_save_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Inspector/VBox/AudioTestButton" to="." method="_on_audio_test_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Footer/ResetTabDefaults" to="." method="_on_reset_tab_defaults_pressed"]
+[connection signal="pressed" from="SafeArea/Column/Footer/ApplyReturn" to="." method="_on_apply_return_pressed"]

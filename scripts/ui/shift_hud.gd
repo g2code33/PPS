@@ -17,6 +17,9 @@ const PrescriptionCardScript := preload("res://scripts/ui/prescription_card.gd")
 const FormularyOverlayScene := preload("res://scenes/ui/formulary_overlay.tscn")
 const FormularyOverlayScript := preload("res://scripts/ui/formulary_overlay.gd")
 const FormularyDatabase := preload("res://scripts/data/formulary_database.gd")
+const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
+const ConfirmActionModalScript := preload("res://scripts/ui/confirm_action_modal.gd")
+const ProfileIdentity := preload("res://scripts/profile/profile_identity.gd")
 const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 
 ## Standalone F6 preview uses fictional sample data. Production instances turn this
@@ -36,6 +39,7 @@ var _status_panel: PanelContainer
 var _shift_badge: Label
 var _career_profile_label: Label
 var _profile_data: Dictionary = {}
+var _career_progression: RefCounted
 var _clock_label: Label
 var _accuracy_label: Label
 var _objective_label: Label
@@ -55,6 +59,9 @@ var _rx_open := true
 var _rx_tween: Tween
 var _bottom_panel: PanelContainer
 var _context_label: Label
+var _context_hint_text := ""
+var _clinical_guidance_enabled := true
+var _toast_canvas_layer: CanvasLayer
 var _toast_panel: PanelContainer
 var _toast_title: Label
 var _toast_detail: Label
@@ -63,6 +70,7 @@ var _toast_tween: Tween
 var _pause_overlay: Control
 var _pause_scrim: ColorRect
 var _pause_open := false
+var _confirmation: Control
 var _formulary_overlay: CanvasLayer
 var _focus_before_formulary: Control
 var _active_prescription_data: Dictionary = {}
@@ -84,7 +92,12 @@ var _total_orders := 15
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_audio_manager = get_node_or_null("/root/PharmacyAudio")
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager != null and save_manager.has_method("get_settings"):
+		var settings: Dictionary = save_manager.call("get_settings")
+		_clinical_guidance_enabled = bool(settings.get("clinical_guidance", true))
 	layer = 5 if external_pause_owner else 20
+	_career_progression = CareerProgressionScript.new()
 	FormularyOverlayScript.ensure_toggle_action()
 	_build_root()
 	_build_top_clusters()
@@ -186,6 +199,11 @@ func _gameplay_pause_is_open() -> bool:
 
 func _open_formulary() -> void:
 	_open_formulary_with_seed(_current_rx_primary_name(), _current_rx_drug_ids())
+
+
+## PauseMenu's explicit Formulary action reuses the production HUD overlay.
+func open_formulary_from_pause() -> void:
+	_open_formulary()
 
 
 ## Opens the shared Formulary focused on a physical shelf item, while seeding the
@@ -336,7 +354,7 @@ func _build_top_clusters() -> void:
 	_shift_badge = _make_label("ShiftBadge", "SHIFT 01 • ACUTE CARE", 10,
 		ThemeFactory.COL_EMERALD, true)
 	status_content.add_child(_shift_badge)
-	_career_profile_label = _make_label("CareerProfile", "LVL 14 • SENIOR PHARMACIST", 8,
+	_career_profile_label = _make_label("CareerProfile", "DR. PHARMACIST • PHARMACY STUDENT", 8,
 		ThemeFactory.COL_TEXT_MUTED)
 	status_content.add_child(_career_profile_label)
 
@@ -552,13 +570,18 @@ func _make_keycap(key_text: String) -> PanelContainer:
 
 
 func _build_feedback_toast() -> void:
+	_toast_canvas_layer = CanvasLayer.new()
+	_toast_canvas_layer.name = "FeedbackToastLayer"
+	# Keep brief feedback visible over the end-of-shift scorecard as well as the HUD.
+	_toast_canvas_layer.layer = 130
+	add_child(_toast_canvas_layer)
 	_toast_panel = PanelContainer.new()
 	_toast_panel.name = "FeedbackToast"
 	_toast_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_toast_panel.visible = false
 	_toast_panel.z_index = 9
 	_toast_panel.add_theme_stylebox_override("panel", ThemeFactory.create_glass_panel(10, true))
-	_root.add_child(_toast_panel)
+	_toast_canvas_layer.add_child(_toast_panel)
 
 	var row := HBoxContainer.new()
 	row.name = "ToastContent"
@@ -837,7 +860,7 @@ func _layout_footer(width: float) -> void:
 	for i in prompt_count:
 		var prompt := prompts.get_child(i) as HBoxContainer
 		prompt.visible = width >= 720.0 or i in [0, 2, 4, 5, 6]
-	_context_label.visible = width >= 520.0
+	_context_label.visible = width >= 520.0 and _clinical_guidance_enabled
 
 
 func _render_patient_queue(available_width: float) -> void:
@@ -978,6 +1001,19 @@ func update_shift_stats(accuracy: float, xp: int, completed: int, total: int) ->
 	_refresh_stats_labels(_root.size.x < 300.0)
 
 
+## Read-only telemetry consumed by PauseMenu while the session remains live.
+func get_shift_telemetry() -> Dictionary:
+	return {
+		"accuracy_percent": _accuracy_percent if _accuracy_known else -1,
+		"xp_earned": _xp_earned,
+		"completed_orders": _completed_orders,
+		"total_orders": _total_orders,
+		"elapsed_seconds": floori(_elapsed_seconds),
+		"shift_index": _shift_index,
+		"shift_progress": _shift_progress,
+	}
+
+
 ## Draws up to four queue entries. Each record can provide id, name, urgency,
 ## patience (0–100), and active=true for the patient at the counter.
 func update_patient_queue(patients: Array[Dictionary]) -> void:
@@ -989,8 +1025,18 @@ func update_patient_queue(patients: Array[Dictionary]) -> void:
 
 
 func set_context_hint(text: String) -> void:
+	_context_hint_text = text.strip_edges()
 	if is_instance_valid(_context_label):
-		_context_label.text = text.strip_edges()
+		_context_label.text = _context_hint_text if _clinical_guidance_enabled else ""
+
+
+func set_clinical_guidance_enabled(enabled: bool) -> void:
+	_clinical_guidance_enabled = enabled
+	if not is_instance_valid(_context_label):
+		return
+	_context_label.text = _context_hint_text if enabled else ""
+	var viewport_width := get_viewport().get_visible_rect().size.x if get_viewport() != null else 0.0
+	_context_label.visible = enabled and viewport_width >= 520.0
 
 
 ## Compatibility with the existing PlaySession HUD contract.
@@ -1023,17 +1069,32 @@ func set_shift(index: int, progress: float) -> void:
 
 func set_profile_data(profile: Dictionary) -> void:
 	_profile_data = profile.duplicate(true)
-	var level := maxi(1, int(profile.get("level", 1)))
-	var rank := str(profile.get("rank_title", "SENIOR PHARMACIST"))
-	var save_manager := get_node_or_null("/root/SaveManager")
-	if not profile.has("rank_title") and save_manager != null:
-		rank = str(save_manager.call("get_rank_title", level))
-	_career_profile_label.text = "LVL %d • %s" % [level, rank]
+	if _career_progression == null:
+		_career_progression = CareerProgressionScript.new()
+	if _career_progression.has_method("load_state"):
+		_career_progression.call("load_state")
+	var career_snapshot: Dictionary = _career_progression.call("snapshot")
+	var rank: Dictionary = _career_progression.call("current_rank_definition")
+	var pharmacist_name := ProfileIdentity.display_pharmacist_name(
+		str(profile.get("pharmacist_name", ProfileIdentity.DEFAULT_PHARMACIST_NAME)))
+	var rank_title := str(rank.get("label", "Pharmacy Student")).to_upper()
+	var clinical_xp := maxi(0, int(career_snapshot.get("clinical_xp", 0)))
+	_career_profile_label.text = "%s • %s · %s XP" % [
+		pharmacist_name, rank_title, _format_integer(clinical_xp)]
 	set_shift(int(profile.get("shift_day", _shift_index)), _shift_progress)
 
 
 func get_profile_data() -> Dictionary:
 	return _profile_data.duplicate(true)
+
+
+func _format_integer(value: int) -> String:
+	var digits := str(maxi(0, value))
+	var result := ""
+	while digits.length() > 3:
+		result = "," + digits.substr(digits.length() - 3) + result
+		digits = digits.substr(0, digits.length() - 3)
+	return digits + result
 
 
 func set_patient_prompt(available: bool, patient_name: String = "") -> void:
@@ -1161,16 +1222,38 @@ func _resume_shift() -> void:
 
 
 func _restart_shift() -> void:
+	if is_instance_valid(_confirmation) and _confirmation.has_method("is_open") \
+			and bool(_confirmation.call("is_open")):
+		return
+	_confirmation = ConfirmActionModalScript.present(self,
+		"RESTART CURRENT SHIFT?", "Your current shift will restart from Patient #01.",
+		"WARNING · SHIFT PROGRESS WILL BE RESET", "gold", "CONFIRM RESTART", "gold",
+		Callable(self, "_confirm_restart_shift"))
+
+
+func _confirm_restart_shift() -> void:
 	if _pause_open:
 		_play_ui_sound("ui_close")
-	_pause_open = false
+		_pause_open = false
+		_pause_overlay.visible = false
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
 
 func _return_to_main_menu() -> void:
+	if is_instance_valid(_confirmation) and _confirmation.has_method("is_open") \
+			and bool(_confirmation.call("is_open")):
+		return
+	_confirmation = ConfirmActionModalScript.present(self,
+		"RETURN TO MAIN MENU?", "Leave this shift and return to the duty desk?",
+		"UNSAVED · ACTIVE SHIFT PROGRESS MAY BE LOST", "gold", "RETURN TO MENU", "gold",
+		Callable(self, "_confirm_return_to_main_menu"))
+
+
+func _confirm_return_to_main_menu() -> void:
 	if _pause_open:
 		_play_ui_sound("ui_close")
-	_pause_open = false
+		_pause_open = false
+		_pause_overlay.visible = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)

@@ -34,6 +34,7 @@ var _ui_players: Array[AudioStreamPlayer] = []
 var _world_players: Array[AudioStreamPlayer3D] = []
 var _ambience_player: AudioStreamPlayer = null
 var _streams: Dictionary = {}
+var spatial_audio_enabled := true
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -66,7 +67,17 @@ func play_ui(event_id: String) -> void:
 	_play_pooled(event_id, false, Vector3.ZERO)
 
 func play_world(event_id: String, position: Vector3, pitch: float = 1.0, volume_db: float = 0.0) -> void:
+	if not spatial_audio_enabled:
+		return
 	_play_pooled(event_id, true, position, pitch, volume_db)
+
+
+func set_spatial_audio_enabled(enabled: bool) -> void:
+	spatial_audio_enabled = enabled
+	if not enabled:
+		for player in _world_players:
+			if is_instance_valid(player):
+				player.stop()
 
 func play_footstep(position: Vector3) -> void:
 	var key: String = FOOTSTEP_KEYS[_footstep_index % FOOTSTEP_KEYS.size()]
@@ -74,6 +85,8 @@ func play_footstep(position: Vector3) -> void:
 	play_world(key, position, randf_range(0.94, 1.06), -3.0)
 
 func _play_pooled(event_id: String, spatial: bool, position: Vector3, pitch: float = 1.0, volume_db: float = 0.0) -> void:
+	if spatial and not spatial_audio_enabled:
+		return
 	if DisplayServer.get_name() == "headless":
 		return
 	if not EVENTS.has(event_id):

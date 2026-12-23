@@ -19,7 +19,20 @@ func _initialize() -> void:
 func _run() -> void:
 	for pharmacy in PHARMACIES:
 		await _check_pharmacy(pharmacy)
+	await _stop_test_ambience()
 	_report()
+
+func _stop_test_ambience() -> void:
+	var pharmacy_audio := root.get_node_or_null("PharmacyAudio")
+	if pharmacy_audio == null or not pharmacy_audio.has_method("stop_pharmacy_ambience"):
+		return
+	pharmacy_audio.call("stop_pharmacy_ambience")
+	await create_timer(0.75).timeout
+	var ambience_player := pharmacy_audio.get("_ambience_player") as AudioStreamPlayer
+	if ambience_player != null:
+		ambience_player.stream = null
+	pharmacy_audio.set("_ambience_stream", null)
+	await process_frame
 
 func _check_pharmacy(spec: Dictionary) -> void:
 	var id := str(spec["id"])
@@ -62,6 +75,10 @@ func _check_pharmacy(spec: Dictionary) -> void:
 		_check(world.get_node_or_null("ResultsScreen") != null, id + ": results surface is present")
 	else:
 		_check(world.get_node_or_null("Player/Body") != null, id + ": entry scene has playable body")
+	var station := world.get_node_or_null("PrescriptionStation")
+	_check(station != null and station.has_method("get_case_count")
+		and world.get_node_or_null("Hud") != null,
+		id + ": selected facility includes the live prescription station and shift HUD")
 	world.queue_free()
 	await process_frame
 
