@@ -447,6 +447,7 @@ var _saved_tween: Tween
 var _back_tween: Tween
 var _telemetry_elapsed := 0.0
 var _legacy_ambience: float = 45.0
+var _compact_layout := false
 
 @onready var _kit: Node = $AudioKit
 @onready var _master: HSlider = $SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow/MasterSlider
@@ -540,11 +541,13 @@ func _ready() -> void:
 	_show_section(0)
 	_loading = false
 	_back_button.grab_focus()
+	resized.connect(_setup_layout)
+	get_viewport().size_changed.connect(_setup_layout)
 	MenuStyle.fade_in(self)
 
 
 func _process(delta: float) -> void:
-	if _current_tab == 1:
+	if _current_tab == 1 and not _compact_layout:
 		_telemetry_elapsed += delta
 		if _telemetry_elapsed >= 0.45:
 			_telemetry_elapsed = 0.0
@@ -552,21 +555,66 @@ func _process(delta: float) -> void:
 
 
 func _setup_layout() -> void:
+	var safe_area := $SafeArea as MarginContainer
 	var column := $SafeArea/Column as Control
 	var scroll := $SafeArea/Column/Scroll as ScrollContainer
 	var inspector := $SafeArea/Column/Inspector as PanelContainer
-	# Anchors retain the 62/38 command-center split while the outer safe area
-	# preserves readable card widths on smaller windows.
-	scroll.anchor_right = 0.62
+	var viewport_size := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
+	_compact_layout = viewport_size.x < 860.0 or viewport_size.y < 560.0
+	var horizontal_margin := 22 if _compact_layout else 42
+	var vertical_margin := 14 if _compact_layout else 24
+	safe_area.add_theme_constant_override("margin_left", horizontal_margin)
+	safe_area.add_theme_constant_override("margin_right", horizontal_margin)
+	safe_area.add_theme_constant_override("margin_top", vertical_margin)
+	safe_area.add_theme_constant_override("margin_bottom", vertical_margin - 2)
+
+	# Keep the live inspector beside the settings where there is room. Compact
+	# windows give the only settings scroll region the full width, never squeeze
+	# the rebind matrix or slider controls into an unreadable 62% column.
+	scroll.anchor_right = 1.0 if _compact_layout else 0.62
+	scroll.offset_right = 0.0 if _compact_layout else -12.0
 	inspector.anchor_left = 0.64
-	var safe_size := get_viewport_rect().size
-	if safe_size.x < 920.0:
-		_gpu_label.text = "GL COMPAT · GPU"
-		($SafeArea/Column/Header/GpuPill as Control).custom_minimum_size.x = 148.0
-	else:
-		_gpu_label.text = "GL COMPATIBILITY · GPU"
-		($SafeArea/Column/Header/GpuPill as Control).custom_minimum_size.x = 190.0
+	inspector.visible = not _compact_layout
 	column.mouse_filter = Control.MOUSE_FILTER_PASS
+
+	var gpu_pill := $SafeArea/Column/Header/GpuPill as Control
+	gpu_pill.visible = not _compact_layout
+	_gpu_label.text = "GL COMPAT · GPU" if viewport_size.x < 920.0 else "GL COMPATIBILITY · GPU"
+	gpu_pill.custom_minimum_size.x = 148.0 if viewport_size.x < 920.0 else 190.0
+
+	var compact_tab_names := ["SOUND", "DISPLAY", "CAMERA", "CONTROLS"]
+	var full_tab_names := ["SOUND & AUDIO", "DISPLAY & GRAPHICS",
+		"CAMERA & GAMEPLAY", "CONTROLS & ACCESSIBILITY"]
+	var short_tabs := viewport_size.x < 920.0
+	for index in range(_section_tabs.size()):
+		var tab := _section_tabs[index]
+		tab.text = str(compact_tab_names[index] if short_tabs else full_tab_names[index])
+		tab.tooltip_text = str(full_tab_names[index])
+		tab.add_theme_font_size_override("font_size", 9 if short_tabs else 10)
+		tab.custom_minimum_size.y = 44.0 if short_tabs else 46.0
+	$SafeArea/Column/Tabs.add_theme_constant_override(
+		"separation", 4 if short_tabs else 10)
+
+	_back_button.custom_minimum_size.x = 88.0 if _compact_layout else 112.0
+	var key_hints := $SafeArea/Column/Footer/KeyHints as Control
+	var hint := $SafeArea/Column/Footer/KeyHints/HintText as Label
+	var reset_button := _reset_tab_button
+	if _compact_layout:
+		hint.text = "←/→ TABS · ↑↓ NAV" if viewport_size.x >= 600.0 else ""
+		key_hints.visible = viewport_size.x >= 600.0
+		reset_button.text = "RESET TAB"
+		reset_button.custom_minimum_size.x = 126.0
+		_apply_return_button.text = "DONE"
+		_apply_return_button.custom_minimum_size.x = 112.0
+	else:
+		hint.text = "←/→ TABS   ·   ↑↓ NAVIGATE"
+		key_hints.visible = true
+		reset_button.text = "RESET TAB DEFAULTS"
+		reset_button.custom_minimum_size.x = 178.0
+		_apply_return_button.text = "APPLY & RETURN"
+		_apply_return_button.custom_minimum_size.x = 174.0
+	if is_instance_valid(_visualizer):
+		_visualizer.set_process(not _compact_layout)
 
 
 func _setup_styles() -> void:
@@ -848,6 +896,7 @@ func _setup_visualizer() -> void:
 	_visualizer.name = "InspectorCanvas"
 	_visualizer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_visualizer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_visualizer.set_process(not _compact_layout)
 	_visualizer_host.add_child(_visualizer)
 
 

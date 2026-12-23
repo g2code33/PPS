@@ -1,18 +1,17 @@
 extends Control
-## Animated 2D title stage for the Ghanaian community-pharmacy key art.
-## The motion is deliberately inexpensive for GL Compatibility / Intel HD 520.
+## Full-bleed 2D title stage for the Ghanaian community-pharmacy key art.
+## Static artwork keeps the opening light on GL Compatibility / Intel HD 520.
 
 const TOP_LEVEL_MENU_SCENE := "res://scenes/ui/splash.tscn"
 const CLEAN_KEY_ART := "res://assets/ui/title_key_art_clean.png"
-const FALLBACK_KEY_ART := "res://assets/ui/title_key_art.png"
 const REFERENCE_RAY_SIZE := Vector2(1600.0, 950.0)
 const ART_OVERSCAN := 24.0
 const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 const TitleMarkScript := preload("res://scripts/ui/pps_title_mark.gd")
 const ConfirmActionModalScript := preload("res://scripts/ui/confirm_action_modal.gd")
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
 const RAY_COLOR := Color(1.0, 0.86, 0.55, 0.08)
-const GOLD_DUST := Color(1.0, 0.90, 0.65, 0.45)
 const EMERALD_INK := Color(0.006, 0.022, 0.017, 1.0)
 const PAPER := Color(0.98, 0.99, 0.96, 1.0)
 const MUTED := Color(0.78, 0.84, 0.80, 1.0)
@@ -22,15 +21,10 @@ var _background: ColorRect
 var _art_motion: Node2D
 var _art_layer: TextureRect
 var _sunbeams: Node2D
-var _dust: CPUParticles2D
 var _title_lockup: VBoxContainer
 var _title_mark: Control
 var _prompt_label: Label
-var _transition_overlay: ColorRect
 var _has_clean_art := false
-var _using_baked_fallback := false
-var _elapsed := 0.0
-var _mouse_parallax := Vector2.ZERO
 var _transitioning := false
 var _exit_confirmation: Control
 
@@ -43,9 +37,10 @@ func _ready() -> void:
 	resized.connect(_layout_screen)
 	get_viewport().size_changed.connect(_layout_screen)
 	_layout_screen()
-	_start_sunbeam_pulses()
-	_start_prompt_pulse()
-	set_process(true)
+	# Hold on the key art; only the shared short entrance and scene handoff move,
+	# and the shared reduced-motion setting skips those transitions.
+	MenuStyle.fade_in(self)
+	set_process(false)
 	grab_focus()
 
 
@@ -73,27 +68,19 @@ func _build_stage() -> void:
 		_art_motion.add_child(_art_layer)
 
 	_build_sunbeams()
-	_build_dust_particles()
 	_build_lower_vignette()
 	_build_title_lockup()
 	_build_bottom_prompt()
-	_build_transition_overlay()
 
-	# The legacy fallback may contain its own rasterized lettering. Do not stack
-	# the custom vector title on top of any baked-in brand mark.
-	_title_lockup.visible = not _using_baked_fallback
+	# The clean key art contains no baked-in lettering. Keep the vector lockup
+	# visible even when the gradient is serving as the artwork fallback.
+	_title_lockup.visible = true
 
 
 func _load_key_art() -> Texture2D:
 	var clean_texture := _load_texture(CLEAN_KEY_ART)
-	if clean_texture != null:
-		_has_clean_art = true
-		return clean_texture
-	var fallback_texture := _load_texture(FALLBACK_KEY_ART)
-	if fallback_texture != null:
-		_using_baked_fallback = true
-		return fallback_texture
-	return null
+	_has_clean_art = clean_texture != null
+	return clean_texture
 
 
 func _load_texture(path: String) -> Texture2D:
@@ -203,52 +190,6 @@ func _add_beam_polygon(parent: Node2D, polygon_name: String,
 	parent.add_child(polygon)
 
 
-func _build_dust_particles() -> void:
-	_dust = CPUParticles2D.new()
-	_dust.name = "SunlitDust"
-	_dust.amount = 28
-	_dust.lifetime = 8.0
-	_dust.preprocess = 4.0
-	_dust.emitting = true
-	_dust.one_shot = false
-	_dust.local_coords = true
-	_dust.texture = _make_dust_texture()
-	_dust.color = GOLD_DUST
-	_dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	_dust.emission_rect_extents = Vector2(420.0, 260.0)
-	_dust.direction = Vector2(1.0, -0.12)
-	_dust.spread = 65.0
-	_dust.gravity = Vector2(0.0, -1.5)
-	_dust.initial_velocity_min = 5.0
-	_dust.initial_velocity_max = 15.0
-	_dust.angular_velocity_min = -8.0
-	_dust.angular_velocity_max = 8.0
-	_dust.damping_min = 0.2
-	_dust.damping_max = 0.7
-	_dust.scale_amount_min = 1.5
-	_dust.scale_amount_max = 3.5
-	_dust.z_index = 3
-	add_child(_dust)
-
-
-func _make_dust_texture() -> Texture2D:
-	var gradient := Gradient.new()
-	gradient.offsets = PackedFloat32Array([0.0, 0.45, 1.0])
-	gradient.colors = PackedColorArray([
-		Color(1.0, 1.0, 1.0, 1.0),
-		Color(1.0, 1.0, 1.0, 0.42),
-		Color(1.0, 1.0, 1.0, 0.0),
-	])
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.width = 8
-	texture.height = 8
-	texture.fill = GradientTexture2D.FILL_RADIAL
-	texture.fill_from = Vector2(0.5, 0.5)
-	texture.fill_to = Vector2(1.0, 0.5)
-	return texture
-
-
 func _build_lower_vignette() -> void:
 	var gradient := Gradient.new()
 	gradient.offsets = PackedFloat32Array([0.0, 0.38, 1.0])
@@ -345,7 +286,6 @@ func _build_bottom_prompt() -> void:
 
 	_prompt_label = _make_title_label("BeginShiftPrompt", "PRESS ENTER TO BEGIN SHIFT", 15,
 		PAPER, true)
-	_prompt_label.modulate.a = 0.60
 	stack.add_child(_prompt_label)
 	stack.add_child(_build_keycap_row())
 	var disclaimer := _make_title_label("EducationalDisclaimer",
@@ -395,76 +335,17 @@ func _make_keycap(key_text: String, action_text: String) -> HBoxContainer:
 	return pair
 
 
-func _build_transition_overlay() -> void:
-	_transition_overlay = ColorRect.new()
-	_transition_overlay.name = "EmeraldCrossfade"
-	_transition_overlay.color = Color(EMERALD_INK.r, EMERALD_INK.g, EMERALD_INK.b, 0.0)
-	_transition_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_transition_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_transition_overlay.z_index = 20
-	add_child(_transition_overlay)
-
-
-func _start_sunbeam_pulses() -> void:
-	for index in _sunbeams.get_child_count():
-		var beam := _sunbeams.get_child(index) as Node2D
-		var half_cycle := 2.25 + float(index) * 0.5
-		_animate_sunbeam(beam, half_cycle, float(index) * 0.73)
-
-
-func _animate_sunbeam(beam: Node2D, half_cycle: float, phase_delay: float) -> void:
-	if phase_delay > 0.0:
-		await get_tree().create_timer(phase_delay).timeout
-	if not is_instance_valid(beam):
-		return
-	var tween := create_tween().set_loops()
-	tween.tween_property(beam, "modulate:a", 1.375, half_cycle) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(beam, "modulate:a", 0.5, half_cycle) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-
-
-func _start_prompt_pulse() -> void:
-	var tween := create_tween().set_loops()
-	tween.tween_property(_prompt_label, "modulate:a", 1.0, 1.1) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_property(_prompt_label, "modulate:a", 0.60, 1.1) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-
-
 func _layout_screen() -> void:
 	if is_instance_valid(_art_motion) and is_instance_valid(_art_layer):
 		_art_motion.position = size * 0.5
-		_art_motion.scale = Vector2.ONE * _breathing_scale()
+		# A fixed overscan keeps the full-bleed image clean at the viewport edges
+		# without breathing, parallax or a live camera transform.
+		_art_motion.scale = Vector2.ONE * 1.045
 		_art_layer.position = -size * 0.5 - Vector2.ONE * ART_OVERSCAN
 		_art_layer.size = size + Vector2.ONE * ART_OVERSCAN * 2.0
 	if is_instance_valid(_sunbeams):
 		_sunbeams.scale = Vector2(size.x / REFERENCE_RAY_SIZE.x,
 			size.y / REFERENCE_RAY_SIZE.y)
-	if is_instance_valid(_dust):
-		_dust.position = Vector2(size.x * 0.29, size.y * 0.48)
-		_dust.emission_rect_extents = Vector2(size.x * 0.33, size.y * 0.34)
-
-
-func _process(delta: float) -> void:
-	_elapsed += delta
-	if is_instance_valid(_art_motion) and is_instance_valid(_art_layer):
-		var mouse_position := get_local_mouse_position()
-		var target := Vector2.ZERO
-		if size.x > 0.0 and size.y > 0.0:
-			var normalized := Vector2(
-				clampf((mouse_position.x / size.x - 0.5) * 2.0, -1.0, 1.0),
-				clampf((mouse_position.y / size.y - 0.5) * 2.0, -1.0, 1.0))
-			target = -normalized * 10.0
-		_mouse_parallax = _mouse_parallax.lerp(target, 1.0 - exp(-delta * 2.4))
-		var drift := Vector2(sin(_elapsed * 0.45) * 6.0,
-			cos(_elapsed * 0.35) * 4.0)
-		_art_motion.position = size * 0.5 + drift + _mouse_parallax
-		_art_motion.scale = Vector2.ONE * _breathing_scale()
-
-
-func _breathing_scale() -> float:
-	return 1.045 + sin(_elapsed * 0.20) * 0.01
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -508,25 +389,17 @@ func _begin_transition() -> void:
 		return
 	_transitioning = true
 	_play_ui_click()
-	var tween := create_tween()
-	tween.tween_property(_transition_overlay, "color:a", 1.0, 0.35) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.tween_callback(_change_to_main_menu)
+	_change_to_main_menu()
 
 
 func _change_to_main_menu() -> void:
 	if not ResourceLoader.exists(TOP_LEVEL_MENU_SCENE):
 		push_error("LiveTitleScreen: top-level menu scene is missing: %s" % TOP_LEVEL_MENU_SCENE)
 		_transitioning = false
-		var recovery := create_tween()
-		recovery.tween_property(_transition_overlay, "color:a", 0.0, 0.2)
 		return
-	var result := get_tree().change_scene_to_file(TOP_LEVEL_MENU_SCENE)
-	if result != OK:
-		push_error("LiveTitleScreen: could not open the top-level menu (%s)." % error_string(result))
+	var opened: bool = await MenuStyle.transition_to(get_tree(), TOP_LEVEL_MENU_SCENE)
+	if not opened and is_instance_valid(self):
 		_transitioning = false
-		var recovery := create_tween()
-		recovery.tween_property(_transition_overlay, "color:a", 0.0, 0.2)
 
 
 func _play_ui_click() -> void:

@@ -194,6 +194,7 @@ func _initialize() -> void:
 func _run_tests() -> void:
 	test_every_ui_scene_instantiates()
 	await test_live_title_screen_contract()
+	await test_live_title_reduced_motion()
 	await test_interactive_controls_have_actions_and_game_scale_targets()
 	test_opening_flow_has_cinematic_backdrop()
 	await test_stable_backdrop_and_reference_rows()
@@ -215,8 +216,10 @@ func _run_tests() -> void:
 	await test_career_setup_live_selection_sync()
 	await test_character_select_command_hub_layout()
 	await test_career_contract_wizard_steps()
+	await test_new_game_shell_responsive_layout()
 	test_consolidated_setup_interaction()
 	test_settings_categories_toggle()
+	await test_settings_compact_layout()
 	await test_fullscreen_is_the_first_launch_default()
 	test_graphics_quality_scales_with_display_resolution()
 	test_hud_contract()
@@ -304,9 +307,9 @@ func test_live_title_screen_contract() -> void:
 		and key_art.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		and key_art.size.x > title.size.x and key_art.size.y > title.size.y,
 		"live title screen clips an overscanned, full-bleed clean key-art layer")
-	_check(art_motion != null and art_motion.scale.x >= 1.035 and art_motion.scale.x <= 1.055
+	_check(art_motion != null and is_equal_approx(art_motion.scale.x, 1.045)
 		and is_equal_approx(art_motion.scale.x, art_motion.scale.y),
-		"key-art camera scale gently breathes above its edge-cover threshold")
+		"key-art overscan stays at a stable, edge-covering scale")
 	var sunbeams := title.find_child("Sunbeams", true, false) as Node2D
 	var beam_groups := sunbeams.get_children() if sunbeams != null else []
 	var additive_shafts := beam_groups.size() == 3
@@ -321,13 +324,9 @@ func test_live_title_screen_contract() -> void:
 			if material == null or material.blend_mode != CanvasItemMaterial.BLEND_MODE_ADD:
 				additive_shafts = false
 	_check(additive_shafts,
-		"three softly feathered additive Polygon2D sunbeams pulse independently")
-	var dust := title.find_child("SunlitDust", true, false) as CPUParticles2D
-	_check(dust != null and dust.amount == 28 and is_equal_approx(dust.lifetime, 8.0)
-		and is_equal_approx(dust.preprocess, 4.0)
-		and is_equal_approx(dust.scale_amount_min, 1.5)
-		and is_equal_approx(dust.scale_amount_max, 3.5),
-		"golden-hour motes use the lightweight 28-particle CPU system")
+		"three softly feathered additive Polygon2D sunbeams hold a quiet static pose")
+	_check(not title.is_processing() and title.find_child("SunlitDust", true, false) == null,
+		"the title stage avoids continuous camera, particle and prompt-pulse processing")
 	var mark := title.find_child("PPSTitleMark", true, false) as Control
 	var tagline := title.find_child("PracticeTagline", true, false) as Label
 	var subtitle := title.find_child("CommunitySubtitle", true, false) as Label
@@ -351,12 +350,45 @@ func test_live_title_screen_contract() -> void:
 		and vignette != null and vignette.mouse_filter == Control.MOUSE_FILTER_IGNORE,
 		"bottom prompt shows Enter, Space, gamepad-A, click, Esc and the disclaimer over a click-through vignette")
 	_check(title.has_method("_begin_transition") and title.has_method("_change_to_main_menu"),
-		"title screen exposes guarded crossfade and menu-transition handlers")
+		"title screen exposes guarded start and menu-transition handlers")
 	var title_script_source := FileAccess.get_file_as_string(
 		"res://scripts/ui/live_title_screen.gd")
 	_check('const TOP_LEVEL_MENU_SCENE := "res://scenes/ui/splash.tscn"' in title_script_source,
-		"title-screen Enter/click transition opens the top-level data-cases menu")
+		"title-screen Enter/click transition opens the top-level menu")
+	_check("MenuStyle.transition_to(get_tree(), TOP_LEVEL_MENU_SCENE)" in title_script_source
+		and "set_loops()" not in title_script_source,
+		"title uses the shared branded scene transition without looping UI animation")
 	title.free()
+
+
+func test_live_title_reduced_motion() -> void:
+	var previous_motion := UiSettings.reduced_motion()
+	UiSettings.set_reduced_motion(true)
+	var packed := load(LIVE_TITLE_SCENE) as PackedScene
+	if packed == null:
+		_check(false, "reduced-motion title scene loads")
+		UiSettings.set_reduced_motion(previous_motion)
+		return
+	var title := packed.instantiate() as Control
+	root.add_child(title)
+	await process_frame
+	var art_motion := title.find_child("KeyArtMotion", true, false) as Node2D
+	var prompt := title.find_child("BeginShiftPrompt", true, false) as Label
+	var sunbeams := title.find_child("Sunbeams", true, false) as Node2D
+	var first_beam := sunbeams.get_child(0) as Node2D if sunbeams != null \
+		and sunbeams.get_child_count() > 0 else null
+	var initial_position := art_motion.position if art_motion != null else Vector2.ZERO
+	var initial_scale := art_motion.scale if art_motion != null else Vector2.ZERO
+	var initial_beam_alpha := first_beam.modulate.a if first_beam != null else -1.0
+	await create_timer(0.22).timeout
+	_check(not title.is_processing() and prompt != null and is_equal_approx(prompt.modulate.a, 1.0)
+		and art_motion != null and art_motion.position.is_equal_approx(initial_position)
+		and art_motion.scale.is_equal_approx(initial_scale)
+		and first_beam != null and is_equal_approx(first_beam.modulate.a, initial_beam_alpha)
+		and title.find_child("SunlitDust", true, false) == null,
+		"reduced motion keeps title art, prompt and shafts still and omits particle motion")
+	title.free()
+	UiSettings.set_reduced_motion(previous_motion)
 
 
 func test_opening_flow_has_cinematic_backdrop() -> void:
@@ -667,7 +699,7 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 		["Play", "01", "ENTER PHARMACY", "CONTINUE A SAVED SHIFT OR SET UP A NEW ONE"],
 		["Tutorial", "02", "LEARNING MODES", "CHOOSE A CASE AND CHALLENGE INLINE"],
 		["Progress", "03", "FORMULARY & CLINICAL DATA", "MEDICINES • MONOGRAPHS • INTERACTIONS"],
-		["Settings", "04", "CAMERA & SETTINGS", "DISPLAY • CONTROLS • ACCESSIBILITY"],
+		["Settings", "04", "SYSTEM SETTINGS", "SOUND • DISPLAY • CAMERA • CONTROLS"],
 		["Credits", "05", "CREDITS", "CONTRIBUTORS & ACKNOWLEDGEMENTS"],
 		["ExitGame", "06", "QUIT", "LEAVE THE PRACTICE"],
 	]
@@ -2815,6 +2847,46 @@ func test_career_contract_wizard_steps() -> void:
 	root.content_scale_factor = original_factor
 
 
+func test_new_game_shell_responsive_layout() -> void:
+	var mode := (load("res://scenes/ui/new_game_mode.tscn") as PackedScene).instantiate() as Control
+	root.add_child(mode)
+	var chrome := mode.find_child("CareerWizardChrome", true, false) as Control
+	var page_panel := chrome.get_node("WizardPagePanel") as Control if chrome != null else null
+	var dossier := chrome.get_node("CareerContractDossier") as Control if chrome != null else null
+	var column := mode.get_node("Column") as Control
+	var career := mode.get_node("Column/Career") as Control
+	var career_name := mode.get_node("Column/CareerName") as Control
+	var layout_valid := chrome != null and page_panel != null and dossier != null
+	mode.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	for viewport_width in [1280.0, 960.0, 840.0]:
+		mode.size = Vector2(viewport_width, 720.0)
+		chrome.call("_layout")
+		mode.call("_layout_column")
+		await process_frame
+		var page_rect := page_panel.get_global_rect()
+		var column_rect := column.get_global_rect()
+		var dossier_rect := dossier.get_global_rect()
+		var screen_rect := Rect2(Vector2.ZERO, Vector2(viewport_width, 720.0))
+		var surfaces_fit := screen_rect.encloses(page_rect)
+		if dossier.visible:
+			surfaces_fit = (surfaces_fit and screen_rect.encloses(dossier_rect)
+				and page_rect.end.x <= dossier_rect.position.x)
+		var page_contains_controls := true
+		for child in column.get_children():
+			var child_rect := (child as Control).get_global_rect()
+			page_contains_controls = page_contains_controls and page_rect.encloses(child_rect)
+			if dossier.visible:
+				page_contains_controls = page_contains_controls and not child_rect.intersects(dossier_rect)
+		layout_valid = (layout_valid and surfaces_fit and page_contains_controls
+			and page_rect.encloses(career.get_global_rect())
+			and page_rect.encloses(career_name.get_global_rect())
+			and (not dossier.visible or not column_rect.intersects(dossier_rect)))
+	_check(layout_valid,
+		"the Career entry column fits its page and stays clear of the dossier at wide, medium and compact sizes")
+	mode.free()
+	await process_frame
+
+
 func test_consolidated_setup_interaction() -> void:
 	var screen := _make_character_select_test_screen()
 	var progression := screen.get("_career_progression") as Object
@@ -3019,6 +3091,13 @@ func test_settings_categories_toggle() -> void:
 		"graphics quality selection applies at runtime")
 	graphics_quality.call("set_tier", initial_tier)
 	_check(settings.get_node(
+		"SafeArea/Column/Tabs/SoundTab").text == "SOUND & AUDIO"
+		and settings.get_node("SafeArea/Column/Tabs/DisplayTab").text == "DISPLAY & GRAPHICS"
+		and settings.get_node("SafeArea/Column/Tabs/CameraTab").text == "CAMERA & GAMEPLAY"
+		and settings.get_node("SafeArea/Column/Tabs/ControlsTab").text == "CONTROLS & ACCESSIBILITY"
+		and settings.find_child("InspectorCanvas", true, false) != null,
+		"full-size settings name their four system preference categories explicitly")
+	_check(settings.get_node(
 		"SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow/WindowOption") is OptionButton,
 		"display settings expose window mode")
 	_check(settings.get_node(
@@ -3031,6 +3110,38 @@ func test_settings_categories_toggle() -> void:
 	_check(player_settings.get_node_or_null("Panel/Margin/VBox/FovRow/FovSlider") is HSlider,
 		"gameplay camera settings expose field of view")
 	player_settings.free()
+
+
+func test_settings_compact_layout() -> void:
+	var settings := (load("res://scenes/ui/settings_menu.tscn") as PackedScene).instantiate() as Control
+	root.add_child(settings)
+	settings.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	var scroll := settings.get_node("SafeArea/Column/Scroll") as ScrollContainer
+	var inspector := settings.get_node("SafeArea/Column/Inspector") as Control
+	var sound_tab := settings.get_node("SafeArea/Column/Tabs/SoundTab") as Button
+	var controls_tab := settings.get_node("SafeArea/Column/Tabs/ControlsTab") as Button
+	var hint := settings.get_node("SafeArea/Column/Footer/KeyHints/HintText") as Label
+	for viewport in [Vector2(1280.0, 720.0), Vector2(800.0, 600.0), Vector2(480.0, 800.0)]:
+		settings.size = viewport
+		settings.call("_setup_layout")
+		await process_frame
+		var scroll_rect := scroll.get_global_rect()
+		var inspector_rect := inspector.get_global_rect()
+		var footer_rect: Rect2 = (settings.get_node("SafeArea/Column/Footer") as Control).get_global_rect()
+		_check((not bool(settings.get("_compact_layout")) and inspector.visible
+			and scroll.anchor_right < 1.0 and scroll_rect.end.x <= inspector_rect.position.x)
+			or (bool(settings.get("_compact_layout")) and not inspector.visible
+			and is_equal_approx(scroll.anchor_right, 1.0)
+			and scroll_rect.size.x > 300.0),
+			"settings layout adapts safely to %d×%d" % [int(viewport.x), int(viewport.y)])
+		_check(footer_rect.position.y >= 0.0 and footer_rect.end.y <= viewport.y
+			and hint.get_parent().visible == (viewport.x >= 600.0 or not bool(settings.get("_compact_layout"))),
+			"settings footer stays inside the viewport and trims keypad hints only when narrow")
+	_check(sound_tab.text == "SOUND" and controls_tab.text == "CONTROLS"
+		and controls_tab.focus_mode == Control.FOCUS_ALL,
+		"compact settings use short category labels while preserving keyboard navigation")
+	settings.free()
+	await process_frame
 
 
 func test_hud_contract() -> void:
