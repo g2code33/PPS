@@ -75,15 +75,15 @@ person so the player can immediately see and orient the full 3D character.
 
 | Setting | Value |
 |---|---|
-| FOV | 75° vertical |
+| FOV | 65° vertical by default; configurable from 55° to 80° |
 | Near / far | 0.05 / 60 m |
 | Eye height | 1.62 m |
 | Pitch range | −85° … +80° |
 
-75° is at the top of the comfortable band for a 16:9 display and is the usual
-compromise for a small interior: wide enough to see a counter edge and a door
-together, not so wide that the shelving visibly stretches toward the corners.
-The asymmetry in pitch is deliberate — people look down at a counter far more
+The 65° default is a conservative starting view for a small interior, limiting
+edge distortion while keeping the counter and nearby doorway legible. The
+settings menu allows a personal range of 55°–80°; the persisted value applies
+to both camera perspectives. The asymmetry in pitch is deliberate — people look down at a counter far more
 often than they look straight up at a 3.2 m ceiling, and the clamp stops short of
 the poles so yaw never gimbal-flips.
 
@@ -95,7 +95,7 @@ is a very visible bug for a two-line fix.
 
 | Setting | Value |
 |---|---|
-| FOV | 72° vertical |
+| FOV | 65° vertical by default; configurable from 55° to 80° |
 | Pivot height | 1.50 m (just below the eyes) |
 | Shoulder offset | 0.42 m; **C** swaps sides smoothly |
 | Boom length | 2.80 m default, 0.90–4.20 m in 0.30 m mouse-wheel steps |

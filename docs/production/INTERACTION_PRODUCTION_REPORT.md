@@ -141,7 +141,7 @@ possess is worse than one with no comment at all.
 | `tools/player/check_gdscript_refs.py` | **PASS** — 0 errors, 18 scripts |
 | `tools/player/validate_player_rig.py` | **PASS** — 0 errors, 0 warnings |
 | `tools/environment/verify_environment.py` | **PASS** — 0 errors, 0 warnings |
-| `tools/validate_assets.py` | **PASS** — 0 errors, 220 warnings (carried) |
+| `tools/validate_assets.py` | **Historical 2026-12-06 run:** PASS — 0 errors, 220 warnings; current baseline is 0 errors, 289 warnings (2026-12-20; see Milestone C/B audit) |
 | `gdlint` | clean on all 20 project `.gd` files |
 
 Negative testing — six mutations, all caught: property typo, missing part, wrong

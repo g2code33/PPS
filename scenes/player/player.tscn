@@ -61,8 +61,8 @@ deadzone = 0.2
 
 [node name="CameraRig" type="Node3D" parent="Body"]
 script = ExtResource("4_rig")
-fov_first_person = 75
-fov_third_person = 72
+fov_first_person = 65
+fov_third_person = 65
 near_plane = 0.05
 far_plane = 60
 pitch_min_deg = -85
@@ -84,7 +84,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.62, 0)
 
 [node name="Camera3D" type="Camera3D" parent="Body/CameraRig/PitchPivot"]
 current = true
-fov = 75
+fov = 65
 near = 0.05
 far = 60
 

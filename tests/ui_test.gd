@@ -3,9 +3,14 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/ui_test.gd
 
 const SPLASH_SCENE := "res://scenes/ui/splash.tscn"
+const LIVE_TITLE_SCENE := "res://scenes/ui/live_title_screen.tscn"
+const TitleMarkScript := preload("res://scripts/ui/pps_title_mark.gd")
 const GraphicsQualityScript := preload("res://scripts/graphics/graphics_quality.gd")
 const FormularyDatabaseScript := preload("res://scripts/data/formulary_database.gd")
+const PharmacistCharacterCatalog := preload("res://scripts/profile/pharmacist_character_catalog.gd")
+const ProfileIdentity := preload("res://scripts/profile/profile_identity.gd")
 const SCENES := [
+	LIVE_TITLE_SCENE,
 	SPLASH_SCENE,
 	"res://scenes/ui/main_menu.tscn",
 	"res://scenes/ui/play_menu.tscn",
@@ -29,10 +34,157 @@ const SCENES := [
 ]
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
+const LearningRecordPopoverScript := preload("res://scripts/ui/learning_record_popover.gd")
+const CareerHeroCardScript := preload("res://scripts/ui/career_hero_card.gd")
+const AnalyticsViewScript := preload("res://scripts/ui/tab_analytics_view.gd")
+const ShiftsViewScript := preload("res://scripts/ui/tab_shifts_view.gd")
+const ShiftPayoutRulesScript := preload("res://scripts/gameplay/shift_payout.gd")
+const EncounterContextScript := preload("res://scripts/gameplay/encounter_context.gd")
+const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
+const UI_SELECTOR_TEST_SAVE := "user://pps_ui_character_select_test.json"
+const InventoryCommandCenterScript := preload("res://scripts/ui/inventory_command_center.gd")
+
+
+class LearningRecordFixture extends Node:
+	var profile: Dictionary = {}
+	var shift_history: Array[Dictionary] = []
+
+	func get_profile() -> Dictionary:
+		return profile.duplicate(true)
+
+	func get_shift_history() -> Array[Dictionary]:
+		return shift_history.duplicate(true)
+
+
+class ProfileStoreFixture extends Node:
+	const Identity := preload("res://scripts/profile/profile_identity.gd")
+	const CharacterCatalog := preload("res://scripts/profile/pharmacist_character_catalog.gd")
+
+	var profile: Dictionary = {}
+	var identity_writes := 0
+
+	func get_profile() -> Dictionary:
+		return profile.duplicate(true)
+
+	func update_profile_identity(pharmacist_name: String, character_id: String) -> int:
+		profile["pharmacist_name"] = Identity.normalize_pharmacist_name(pharmacist_name)
+		profile["selected_character_id"] = CharacterCatalog.resolve_character_id(character_id)
+		identity_writes += 1
+		return OK
+
+
+class AnalyticsSaveFixture extends Node:
+	signal profile_updated(profile: Dictionary)
+
+	var profile: Dictionary = {}
+	var shift_history: Array[Dictionary] = []
+
+	func get_profile() -> Dictionary:
+		return profile.duplicate(true)
+
+	func get_shift_history() -> Array[Dictionary]:
+		return shift_history.duplicate(true)
+
+	func replace_data(next_profile: Dictionary, next_history: Array[Dictionary]) -> void:
+		profile = next_profile.duplicate(true)
+		shift_history = next_history.duplicate(true)
+		profile_updated.emit(get_profile())
+
+
+class AnalyticsCareerFixture extends RefCounted:
+	signal state_changed(state: Dictionary)
+
+	var state: Dictionary = {}
+	var ranks: Array[Dictionary] = []
+
+	func _init() -> void:
+		state = {
+			"clinical_xp": 0,
+			"rank_id": "pharmacy_student",
+			"safety_rating": 0.0,
+			"safety_attempts": 0,
+			"accuracy_attempts": 0,
+			"accuracy_total": 0.0,
+			"critical_errors": 0,
+			"red_flag_cases": 0,
+			"red_flags_caught": 0,
+			"competencies": {},
+		}
+		ranks = [
+			{"rank_id": "pharmacy_student", "label": "Pharmacy Student", "minimum_xp": 0},
+			{"rank_id": "clinical_clerkship_student", "label": "Pre-Registration Intern", "minimum_xp": 1000},
+			{"rank_id": "pre_registration_intern", "label": "Registered Pharmacist", "minimum_xp": 3000},
+			{"rank_id": "registered_community_pharmacist", "label": "Senior Community Pharmacist", "minimum_xp": 6000},
+		]
+
+	func snapshot() -> Dictionary:
+		return state.duplicate(true)
+
+	func rank_definitions() -> Array[Dictionary]:
+		return ranks.duplicate(true)
+
+	func replace_state(next_state: Dictionary) -> void:
+		state = next_state.duplicate(true)
+		state_changed.emit(snapshot())
+
+
+class ShiftsSaveFixture extends Node:
+	signal profile_updated(profile: Dictionary)
+
+	var profile: Dictionary = {"shift_day": 7, "shifts_completed": 3}
+	var shift_history: Array[Dictionary] = [
+		{"rotation_id": "case_codeine_review", "accuracy": 92.0, "case_log": []},
+	]
+
+	func get_profile() -> Dictionary:
+		return profile.duplicate(true)
+
+	func get_shift_history() -> Array[Dictionary]:
+		return shift_history.duplicate(true)
+
+
+class ShiftsCareerFixture extends RefCounted:
+	signal state_changed(state: Dictionary)
+
+	func can_access(scenario_id: String, sandbox_override: bool = false) -> bool:
+		if sandbox_override:
+			return true
+		return scenario_id in [
+			"lern_headache_guided_foundation",
+			"lern_diarrhoea_independent_foundation",
+		]
+
+	func access_requirement(scenario_id: String) -> String:
+		return "LOCKED · requires Pre-Registration Intern" if not can_access(scenario_id) else "AVAILABLE"
+
+	func current_rank_definition() -> Dictionary:
+		return {"rank_id": "pharmacy_student", "label": "Pharmacy Student"}
+
+	func snapshot() -> Dictionary:
+		return {"rank_id": "pharmacy_student", "clinical_xp": 0}
+
+
+class InventoryCareerFixture extends RefCounted:
+	var total_xp := 0
+	var award_ids: Array[String] = []
+
+	func award_bonus_xp(amount: int, source: String = "bonus", award_id: String = "") -> Dictionary:
+		if not award_id.is_empty() and award_ids.has(award_id):
+			return {"ok": true, "duplicate": true, "xp_gained": 0, "total_xp": total_xp}
+		if amount <= 0:
+			return {"ok": false, "xp_gained": 0}
+		total_xp += amount
+		if not award_id.is_empty():
+			award_ids.append(award_id)
+		return {"ok": true, "duplicate": false, "xp_gained": amount,
+			"total_xp": total_xp, "source": source}
 
 
 var _checks: int = 0
 var _failures: int = 0
+var _hero_launch_ids: Array[String] = []
+var _analytics_launch_count := 0
 
 
 func _initialize() -> void:
@@ -41,13 +193,19 @@ func _initialize() -> void:
 
 func _run_tests() -> void:
 	test_every_ui_scene_instantiates()
+	await test_live_title_screen_contract()
+	await test_live_title_reduced_motion()
 	await test_interactive_controls_have_actions_and_game_scale_targets()
 	test_opening_flow_has_cinematic_backdrop()
 	await test_stable_backdrop_and_reference_rows()
 	await test_splash_transition_guard_and_reduced_motion()
 	await test_splash_data_backed_menu_panels()
-	test_game_first_menu_copy_and_backdrop_asset()
+	await test_game_first_menu_copy_and_backdrop_asset()
 	await test_main_menu_dashboard_and_tab_controls()
+	await test_main_menu_shifts_workspace()
+	await test_main_menu_inventory_workspace()
+	await test_main_menu_analytics_workspace()
+	await test_main_menu_credits_overlay()
 	await test_main_menu_learning_panel_responsive_layout()
 	await test_menu_lists_clear_the_controls_hint()
 	await test_secondary_controls_keep_their_own_width()
@@ -55,8 +213,13 @@ func _run_tests() -> void:
 	await test_career_name_field_accepts_enter()
 	test_play_menu_contract()
 	test_character_selection_contract()
+	await test_career_setup_live_selection_sync()
+	await test_character_select_command_hub_layout()
+	await test_career_contract_wizard_steps()
+	await test_new_game_shell_responsive_layout()
 	test_consolidated_setup_interaction()
 	test_settings_categories_toggle()
+	await test_settings_compact_layout()
 	await test_fullscreen_is_the_first_launch_default()
 	test_graphics_quality_scales_with_display_resolution()
 	test_hud_contract()
@@ -77,9 +240,12 @@ func _run_tests() -> void:
 	test_dialogue_is_spoken_in_two_voices_and_stops_with_the_card()
 	test_music_starts_with_the_first_screen()
 	test_play_scene_starts_the_pharmacist_behind_the_counter()
+	await test_selected_pharmacist_spawns_in_gameplay()
 	test_escape_is_owned_by_one_node_in_play()
 	test_mouse_capture_follows_the_engine_state()
-	test_pause_menu_opens_without_router()
+	await test_pause_menu_opens_without_router()
+	test_exit_routes_use_confirm_action_modal()
+	await test_confirmation_modal_is_cancel_first_and_reusable()
 	test_results_screen_renders_schema1_assessment()
 	await test_progression_scenario_gating_and_results_delta()
 	test_disclaimers_present()
@@ -97,6 +263,14 @@ func _check(condition: bool, description: String) -> void:
 		push_error("TEST %s FAIL" % description)
 
 
+func _record_hero_launch(card_id: String) -> void:
+	_hero_launch_ids.append(card_id)
+
+
+func _record_analytics_launch() -> void:
+	_analytics_launch_count += 1
+
+
 func test_every_ui_scene_instantiates() -> void:
 	for path in SCENES:
 		var packed := load(path) as PackedScene
@@ -110,6 +284,138 @@ func test_every_ui_scene_instantiates() -> void:
 		root.add_child(instance)
 		_check(is_instance_valid(instance), "scene instantiates: %s" % path)
 		instance.free()
+
+
+func test_live_title_screen_contract() -> void:
+	_check(str(ProjectSettings.get_setting("application/run/main_scene", "")) == LIVE_TITLE_SCENE,
+		"live title screen is registered as the application boot scene")
+	var packed := load(LIVE_TITLE_SCENE) as PackedScene
+	if packed == null:
+		_check(false, "live title screen scene loads for contract checks")
+		return
+	var title := packed.instantiate() as Control
+	if title == null:
+		_check(false, "live title screen root instantiates as a Control")
+		return
+	root.add_child(title)
+	await process_frame
+	await process_frame
+	var key_art := title.find_child("KeyArt", true, false) as TextureRect
+	var art_motion := title.find_child("KeyArtMotion", true, false) as Node2D
+	_check(title.clip_contents and key_art != null and key_art.texture != null
+		and bool(title.get("_has_clean_art"))
+		and key_art.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		and key_art.size.x > title.size.x and key_art.size.y > title.size.y,
+		"live title screen clips an overscanned, full-bleed clean key-art layer")
+	_check(art_motion != null and is_equal_approx(art_motion.scale.x, 1.045)
+		and is_equal_approx(art_motion.scale.x, art_motion.scale.y),
+		"key-art overscan stays at a stable, edge-covering scale")
+	var sunbeams := title.find_child("Sunbeams", true, false) as Node2D
+	var beam_groups := sunbeams.get_children() if sunbeams != null else []
+	var additive_shafts := beam_groups.size() == 3
+	for beam_value in beam_groups:
+		var beam := beam_value as Node2D
+		if beam == null or beam.get_child_count() != 3:
+			additive_shafts = false
+			continue
+		for shaft_value in beam.get_children():
+			var shaft := shaft_value as Polygon2D
+			var material := shaft.material as CanvasItemMaterial if shaft != null else null
+			if material == null or material.blend_mode != CanvasItemMaterial.BLEND_MODE_ADD:
+				additive_shafts = false
+	_check(additive_shafts,
+		"three softly feathered additive Polygon2D sunbeams hold a quiet static pose")
+	_check(not title.is_processing() and title.find_child("SunlitDust", true, false) == null,
+		"the title stage avoids continuous camera, particle and prompt-pulse processing")
+	var mark := title.find_child("PPSTitleMark", true, false) as Control
+	var tagline := title.find_child("PracticeTagline", true, false) as Label
+	var subtitle := title.find_child("CommunitySubtitle", true, false) as Label
+	_check(mark != null and mark.visible and mark.custom_minimum_size == Vector2(540.0, 108.0)
+		and tagline != null and tagline.text == "THE PRACTICE"
+		and tagline.get_theme_color("font_color") == ThemeFactory.FFXVI_GOLD
+		and subtitle != null and subtitle.text == "GHANAIAN COMMUNITY PHARMACY SIMULATION",
+		"wide-tracked ivory PPS wordmark, gold THE PRACTICE line and Ghana pharmacy subtitle render under clean art")
+	var prompt := title.find_child("BeginShiftPrompt", true, false) as Label
+	var disclaimer := title.find_child("EducationalDisclaimer", true, false) as Label
+	var vignette := title.find_child("LowerThirdVignette", true, false) as TextureRect
+	var keycaps := title.find_child("StartAndQuitKeycaps", true, false) as HBoxContainer
+	var keycap_hint_text := ""
+	if keycaps != null:
+		for label_value in keycaps.find_children("*", "Label", true, false):
+			keycap_hint_text += " " + (label_value as Label).text
+	_check(prompt != null and prompt.text == "SELECT A COMMAND"
+		and keycaps != null and keycap_hint_text.contains("↑ / ↓")
+		and keycap_hint_text.contains("NAVIGATE") and keycap_hint_text.contains("ENTER")
+		and keycap_hint_text.contains("SELECT") and keycap_hint_text.contains("ESC")
+		and keycap_hint_text.contains("QUIT")
+		and disclaimer != null and disclaimer.text.contains("not accredited training")
+		and vignette != null and vignette.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		"bottom hint explains command navigation, selection and quit with the educational disclaimer")
+	var command_list := title.find_child("TitleCommandList", true, false) as VBoxContainer
+	var command_titles: Array[String] = []
+	if command_list != null:
+		for command_value in command_list.get_children():
+			var command_button := command_value as Button
+			var command_title := command_button.find_child("CommandTitle", true, false) as Label
+			command_titles.append(command_title.text if command_title != null else "")
+	var active_command := command_list.get_child(0) as Button if command_list != null \
+		and command_list.get_child_count() > 0 else null
+	var command_frame := active_command.find_child("FFXVISelectionFrame", true, false) \
+		as Control if active_command != null else null
+	var command_flare := command_frame.find_child("SelectionFlare", true, false) \
+		as TextureRect if command_frame != null else null
+	var command_style := active_command.get_theme_stylebox("normal") as StyleBoxFlat \
+		if active_command != null else null
+	_check(command_titles == ["CONTINUE", "NEW GAME", "LOAD CAREER", "SETTINGS", "QUIT"]
+		and active_command != null and active_command.has_focus()
+		and command_frame != null and bool(command_frame.get("frame_only"))
+		and command_flare != null and command_flare.texture is GradientTexture2D
+		and command_style != null and is_zero_approx(command_style.bg_color.a)
+		and command_style.border_width_left == 0,
+		"title command stack includes Load Career and marks the focused action with a gradient flare, diamond and clear row")
+	_check(title.has_method("_begin_transition") and title.has_method("_change_to_main_menu"),
+		"title screen exposes guarded start and menu-transition handlers")
+	var title_script_source := FileAccess.get_file_as_string(
+		"res://scripts/ui/live_title_screen.gd")
+	_check('const TOP_LEVEL_MENU_SCENE := "res://scenes/ui/splash.tscn"' in title_script_source,
+		"title-screen Continue transitions to the established top-level menu")
+	_check('const LOAD_CAREER_SCENE := "res://scenes/ui/main_menu.tscn"' in title_script_source
+		and '"LoadCareer":\n\t\t\t_route_to_scene(LOAD_CAREER_SCENE)' in title_script_source,
+		"Load Career opens the existing active-career duty desk route")
+	_check("MenuStyle.transition_to(get_tree(), TOP_LEVEL_MENU_SCENE)" in title_script_source
+		and "set_loops()" not in title_script_source,
+		"title uses the shared branded scene transition without looping UI animation")
+	title.free()
+
+
+func test_live_title_reduced_motion() -> void:
+	var previous_motion := UiSettings.reduced_motion()
+	UiSettings.set_reduced_motion(true)
+	var packed := load(LIVE_TITLE_SCENE) as PackedScene
+	if packed == null:
+		_check(false, "reduced-motion title scene loads")
+		UiSettings.set_reduced_motion(previous_motion)
+		return
+	var title := packed.instantiate() as Control
+	root.add_child(title)
+	await process_frame
+	var art_motion := title.find_child("KeyArtMotion", true, false) as Node2D
+	var prompt := title.find_child("BeginShiftPrompt", true, false) as Label
+	var sunbeams := title.find_child("Sunbeams", true, false) as Node2D
+	var first_beam := sunbeams.get_child(0) as Node2D if sunbeams != null \
+		and sunbeams.get_child_count() > 0 else null
+	var initial_position := art_motion.position if art_motion != null else Vector2.ZERO
+	var initial_scale := art_motion.scale if art_motion != null else Vector2.ZERO
+	var initial_beam_alpha := first_beam.modulate.a if first_beam != null else -1.0
+	await create_timer(0.22).timeout
+	_check(not title.is_processing() and prompt != null and is_equal_approx(prompt.modulate.a, 1.0)
+		and art_motion != null and art_motion.position.is_equal_approx(initial_position)
+		and art_motion.scale.is_equal_approx(initial_scale)
+		and first_beam != null and is_equal_approx(first_beam.modulate.a, initial_beam_alpha)
+		and title.find_child("SunlitDust", true, false) == null,
+		"reduced motion keeps title art, prompt and shafts still and omits particle motion")
+	title.free()
+	UiSettings.set_reduced_motion(previous_motion)
 
 
 func test_opening_flow_has_cinematic_backdrop() -> void:
@@ -197,11 +503,12 @@ func test_splash_transition_guard_and_reduced_motion() -> void:
 	var splash := (load(SPLASH_SCENE) as PackedScene).instantiate()
 	root.add_child(splash)
 	await process_frame
-	var logo := splash.get_node("Column/Logo") as TextureRect
+	var logo := splash.get_node("Column/Logo") as Control
 	var splash_source := FileAccess.get_file_as_string(SPLASH_SCENE)
-	_check(logo != null and logo.texture != null
-		and "PPS_OFFICIAL_LOGO_PRIMARY.png" in splash_source,
-		"splash shows the official PPS game logo")
+	_check(logo != null and logo.get_script() == TitleMarkScript
+		and "pps_title_mark.gd" in splash_source
+		and not ("PPS_OFFICIAL_LOGO_PRIMARY.png" in splash_source),
+		"splash uses the lightweight PPS wordmark instead of the old crest logo")
 	_check(not ("res://icon.svg" in splash_source),
 		"splash no longer references the retired placeholder icon")
 	var brand_panel := splash.get_node_or_null("BrandPanel")
@@ -223,12 +530,47 @@ func test_splash_transition_guard_and_reduced_motion() -> void:
 			nav_copy_valid = false
 	_check(nav_copy_valid,
 		"splash exposes six title-and-micro-subtitle navigation actions")
+	var splash_primary := splash.get_node("Column/Continue") as Button
+	var splash_pill := splash_primary.get_node("PPSNavigationPill") as Panel
+	var splash_pill_style := splash_pill.get_theme_stylebox("panel") as StyleBoxFlat
+	var splash_frame := splash_primary.get_node("FFXVISelectionFrame") as Control
+	var splash_content := splash_primary.get_node("Content") as Control
+	var splash_normal := splash_primary.get_theme_stylebox("normal") as StyleBoxFlat
+	var splash_focus := splash_primary.get_theme_stylebox("focus") as StyleBoxFlat
+	var splash_number := splash_primary.get_node("Content/Number") as Label
+	var splash_title := splash_primary.get_node("Content/Copy/Title") as Label
+	_check(splash_pill_style != null
+		and splash_pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD)
+		and splash_pill.offset_right - splash_pill.offset_left == 4.0
+		and splash_pill.offset_bottom - splash_pill.offset_top == 34.0
+		and is_zero_approx(splash_pill.self_modulate.a)
+		and splash_frame != null and bool(splash_frame.get("frame_only"))
+		and bool(splash_frame.get("cursor_visible"))
+		and splash_content != null and splash_content.offset_left >= 32.0
+		and splash_normal != null and splash_focus != null
+		and is_zero_approx(splash_normal.bg_color.a)
+		and splash_focus.border_width_left == 0 and splash_focus.border_width_bottom == 0
+		and splash_number.get_theme_color("font_shadow_color").is_equal_approx(MenuStyle.NAV_TEXT_SHADOW)
+		and splash_title.get_theme_color("font_shadow_color").is_equal_approx(MenuStyle.NAV_TEXT_SHADOW),
+		"splash uses an active-only frame/diamond, reserves cursor space, and hides the legacy pill")
 	_check(splash.get_node_or_null("CareerStatusPill") is PanelContainer
 		and splash.get_node_or_null("FeatureCards") is HBoxContainer,
 		"splash builds the career pill and bottom-right feature cards")
+	var splash_profile_button := splash.find_child("ProfileCardToggle", true, false) as Button
+	var splash_profile_name := splash.find_child("ProfileName", true, false) as Label
+	var splash_portrait := splash.find_child("ProfileAvatar", true, false) as TextureRect
+	var splash_popover := splash.get_node_or_null("ProfilePopover") as ProfilePopover
+	_check(splash_profile_button != null and splash_profile_button.custom_minimum_size.x >= 44.0
+		and splash_profile_name != null and splash_profile_name.text.begins_with("DR. ")
+		and splash_portrait != null and splash_portrait.texture != null
+		and splash_popover != null,
+		"the top-level menu profile card also binds identity, portrait and the reusable editor")
 	var left_vignette := FileAccess.get_file_as_string("res://scenes/ui/cinematic_backdrop.tscn")
-	_check("left_fade" in left_vignette and "smoothstep" in left_vignette,
-		"splash backdrop keeps the lightweight left gradient vignette")
+	var splash_grade := splash.get_node_or_null("CinematicBackdrop/Grade") as ColorRect
+	_check("left_fade" in left_vignette and "smoothstep" in left_vignette
+		and "mix(0.015, 0.88" in left_vignette
+		and splash_grade != null and splash_grade.visible,
+		"shared backdrop grade remains on splash while the main-menu navigation disables it")
 	var project_source := FileAccess.get_file_as_string("res://project.godot")
 	_check("res://assets/ui/PPS_OFFICIAL_LOGO_SECONDARY.png" in project_source,
 		"project icon is the official PPS game logo")
@@ -236,8 +578,9 @@ func test_splash_transition_guard_and_reduced_motion() -> void:
 	_check(continue_button.text == "ENTER SHIFT",
 		"splash labels the primary action ENTER SHIFT")
 	var splash_script_source := FileAccess.get_file_as_string("res://scripts/ui/splash.gd")
-	_check("res://scenes/gameplay/pharmacy_play.tscn" in splash_script_source,
-		"ENTER SHIFT targets the production pharmacy gameplay scene")
+	_check('const DUTY_DESK_SCENE := "res://scenes/ui/main_menu.tscn"' in splash_script_source
+		and "MenuStyle.transition_to(get_tree(), DUTY_DESK_SCENE)" in splash_script_source,
+		"ENTER SHIFT routes to the pre-shift duty desk")
 	_check(root.gui_get_focus_owner() == continue_button,
 		"splash auto-focuses ENTER SHIFT after entering the scene tree")
 	_check(bool(splash.call("_try_start_transition")),
@@ -277,8 +620,22 @@ func test_splash_data_backed_menu_panels() -> void:
 	_check(scenario_buttons.size() == scenarios.size(),
 		"scenario overlay builds one selectable card per data record")
 	var selected_scenario := str(splash.get("_scenario_selected_id"))
-	_check(not selected_scenario.is_empty(),
-		"scenario overlay preselects an accessible real case")
+	var accessible_scenarios: Array[String] = []
+	for scenario_value in scenarios:
+		if scenario_value is Dictionary:
+			var scenario_id := str((scenario_value as Dictionary).get("scenario_id", ""))
+			if bool(splash.call("_scenario_accessible", scenario_id)):
+				accessible_scenarios.append(scenario_id)
+	if accessible_scenarios.is_empty():
+		var scenario_status := splash.get("_scenario_status") as Label
+		var scenario_start := splash.get("_scenario_start_button") as Button
+		_check(selected_scenario.is_empty() and scenario_start != null and scenario_start.disabled
+			and scenario_status != null
+			and scenario_status.text == "NO CASES ARE CURRENTLY AVAILABLE AT THIS RANK.",
+			"scenario overlay fails closed while all real cases await clinical review/assignment")
+	else:
+		_check(selected_scenario in accessible_scenarios,
+			"scenario overlay preselects an accessible real case")
 	splash.call("_close_modal", "scenario")
 	await process_frame
 
@@ -294,14 +651,32 @@ func test_splash_data_backed_menu_panels() -> void:
 
 	splash.call("_open_career_panel")
 	await process_frame
-	var career_stats := splash.find_child("CareerStats", true, false) as GridContainer
-	_check(career_stats != null and career_stats.get_child_count() == 6,
-		"career panel displays saved rank, XP, safety, accuracy and encounter stats")
+	var career_overlay := splash.get_node_or_null("CareerCompetenciesOverlay") as Control
+	var rank_cards := career_overlay.get_node_or_null("CareerFrame/CareerMargin/CareerContent/CareerBody/RankLadderPanel/RankLadderContent/RankScroll/RankCards") as VBoxContainer \
+		if career_overlay != null else null
+	var kpi_row := career_overlay.get_node_or_null("CareerFrame/CareerMargin/CareerContent/CareerBody/PerformanceColumn/KpiRow") as HBoxContainer \
+		if career_overlay != null else null
+	var competency_grid := career_overlay.get_node_or_null("CareerFrame/CareerMargin/CareerContent/CareerBody/PerformanceColumn/CompetencyGrid") as GridContainer \
+		if career_overlay != null else null
+	_check(career_overlay != null and rank_cards != null and rank_cards.get_child_count() == 4,
+		"career overlay presents all four selectable progression tiers")
+	_check(kpi_row != null and kpi_row.get_child_count() == 3
+		and career_overlay.find_child("Ring", true, false) != null,
+		"career overlay renders clinical XP, safety and accuracy as radial KPI cards")
+	_check(competency_grid != null and competency_grid.get_child_count() == 4,
+		"career overlay provides four mastery-guided clinical competency cards")
 	var career_snapshot: Dictionary = splash.get("_career_snapshot")
 	_check(career_snapshot.has("clinical_xp") and career_snapshot.has("safety_attempts")
 		and career_snapshot.has("accuracy_attempts"),
-		"career panel reads its persisted progression and optional accuracy fields")
-	splash.call("_close_modal", "career")
+		"career overlay reads persisted progression and optional accuracy fields")
+	if career_overlay != null:
+		var escape_event := InputEventAction.new()
+		escape_event.action = "ui_cancel"
+		escape_event.pressed = true
+		splash.call("_unhandled_input", escape_event)
+		await create_timer(0.2).timeout
+	_check(splash.get_node_or_null("CareerCompetenciesOverlay") == null,
+		"Escape closes the full-screen career overlay and returns to the menu")
 	splash.free()
 	await process_frame
 
@@ -309,44 +684,132 @@ func test_splash_data_backed_menu_panels() -> void:
 func test_game_first_menu_copy_and_backdrop_asset() -> void:
 	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(menu)
-	var logo := menu.get_node("BrandLogo") as TextureRect
-	_check(FileAccess.file_exists("res://assets/ui/PPS_OFFICIAL_LOGO_PRIMARY.png")
-		and "PPS_OFFICIAL_LOGO_PRIMARY.png" in FileAccess.get_file_as_string(
-			"res://scenes/ui/main_menu.tscn"),
-		"main menu uses the official PPS game logo")
+	menu.size = Vector2(1280.0, 720.0)
+	await process_frame
+	menu.call("_layout_menu")
+	var logo := menu.get_node("BrandLogo") as Control
+	var main_menu_source := FileAccess.get_file_as_string("res://scenes/ui/main_menu.tscn")
+	var brand_subtitle := menu.get_node("BrandSubtitle") as Label
+	var wordmark_source := FileAccess.get_file_as_string("res://scripts/ui/pps_title_mark.gd")
+	_check(logo != null and logo.get_script() == TitleMarkScript
+		and "pps_title_mark.gd" in main_menu_source
+		and not ("PPS_OFFICIAL_LOGO_PRIMARY.png" in main_menu_source)
+		and "WORDMARK := \"P   P   S\"" in wordmark_source
+		and brand_subtitle != null and brand_subtitle.text == "THE PRACTICE"
+		and brand_subtitle.get_theme_color("font_color") == ThemeFactory.FFXVI_GOLD,
+		"duty desk uses a wide-tracked ivory PPS wordmark and gold THE PRACTICE header")
+	var left_rail := menu.get_node("MenuGlass") as Control
+	_check(is_equal_approx(left_rail.size.x, 390.0)
+		and menu.find_child("ContextHelper", true, false) == null
+		and menu.find_child("ContextTitle", true, false) == null,
+		"390 px left rail leaves the 3D pharmacy center completely unobstructed")
 	var backdrop := menu.get_node("CinematicBackdrop/Pharmacy") as TextureRect
 	var backdrop_scene := FileAccess.get_file_as_string("res://scenes/ui/cinematic_backdrop.tscn")
 	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop_cinematic.jpg")
 		and "pps_menu_backdrop_cinematic.jpg" in backdrop_scene,
 		"cinematic backdrop references the checked-in pharmacy artwork")
 	_check(backdrop != null, "main menu contains the cinematic pharmacy image layer")
+	var backdrop_grade := menu.get_node("CinematicBackdrop/Grade") as ColorRect
+	var menu_glass := menu.get_node("MenuGlass") as Panel
+	var glass_style := menu_glass.get_theme_stylebox("panel") as StyleBoxFlat
+	_check(backdrop_grade != null and not backdrop_grade.visible
+		and menu_glass != null and not menu_glass.visible
+		and glass_style != null and is_zero_approx(glass_style.bg_color.a),
+		"left navigation leaves the wooden door and glass window natural, with no vignette or panel")
+
 	var play_button := menu.get_node("MenuColumn/Play") as Button
 	var rest := play_button.get_theme_stylebox("normal") as StyleBoxFlat
+	var hover := play_button.get_theme_stylebox("hover") as StyleBoxFlat
 	var selected := play_button.get_theme_stylebox("focus") as StyleBoxFlat
+	var pill := play_button.get_node("PPSNavigationPill") as Panel
+	var frame := play_button.get_node("FFXVISelectionFrame") as Control
 	_check(play_button.custom_minimum_size.y >= 44.0
-		and rest != null and selected != null
-		and selected.border_color.is_equal_approx(MenuStyle.GOLD),
-		"actions keep a visible gold selection keyline and a 44 px+ target")
-	# A solid gold face belongs to no button: a permanently lit first row competes
-	# with the moving selection and leaves two highlights on screen at once.
-	_check(rest != null and selected != null
-		and not rest.bg_color.is_equal_approx(MenuStyle.GOLD)
-		and not selected.bg_color.is_equal_approx(MenuStyle.GOLD),
-		"no action is filled solid gold, resting or selected")
-	var shared_rest := true
-	for child in menu.get_node("MenuColumn").get_children():
-		if child is Button:
-			var box := (child as Button).get_theme_stylebox("normal") as StyleBoxFlat
-			if box == null or rest == null or not box.bg_color.is_equal_approx(
-					rest.bg_color):
-				shared_rest = false
-	_check(shared_rest,
-		"every main-menu action rests on the same dark fill")
+		and rest != null and hover != null and selected != null
+		and is_zero_approx(rest.bg_color.a) and is_zero_approx(hover.bg_color.a)
+		and is_zero_approx(selected.bg_color.a)
+		and rest.border_width_left == 0 and rest.border_width_top == 0
+		and rest.border_width_right == 0 and rest.border_width_bottom == 0
+		and hover.border_width_left == 0 and hover.border_width_top == 0
+		and hover.border_width_right == 0 and hover.border_width_bottom == 0
+		and selected.border_width_left == 0 and selected.border_width_top == 0
+		and selected.border_width_right == 0 and selected.border_width_bottom == 0
+		and frame != null and bool(frame.get("frame_only"))
+		and bool(frame.get("cursor_visible")) and pill != null
+		and is_zero_approx(pill.self_modulate.a),
+		"focused navigation uses a clear button surface with only a gold hairline frame and diamond cursor")
+	var nav_specs := [
+		["Play", "01", "ENTER PHARMACY", "CONTINUE A SAVED SHIFT OR SET UP A NEW ONE"],
+		["Tutorial", "02", "LEARNING MODES", "CHOOSE A CASE AND CHALLENGE INLINE"],
+		["Progress", "03", "FORMULARY & CLINICAL DATA", "MEDICINES • MONOGRAPHS • INTERACTIONS"],
+		["Settings", "04", "SYSTEM SETTINGS", "SOUND • DISPLAY • CAMERA • CONTROLS"],
+		["Credits", "05", "CREDITS", "CONTRIBUTORS & ACKNOWLEDGEMENTS"],
+		["ExitGame", "06", "QUIT", "LEAVE THE PRACTICE"],
+	]
+	var nav_rows_valid := true
+	for spec in nav_specs:
+		var row_button := menu.get_node("MenuColumn/" + str(spec[0])) as Button
+		var number := row_button.get_node("ActionContent/ActionNumber") as Label
+		var title := row_button.get_node("ActionContent/ActionCopy/ActionTitle") as Label
+		var subtitle := row_button.get_node("ActionContent/ActionCopy/ActionSubtitle") as Label
+		var chevron := row_button.find_child("ActionArrow", true, false) as Label
+		var normal_style := row_button.get_theme_stylebox("normal") as StyleBoxFlat
+		var hover_style := row_button.get_theme_stylebox("hover") as StyleBoxFlat
+		var focus_style := row_button.get_theme_stylebox("focus") as StyleBoxFlat
+		var row_pill := row_button.get_node("PPSNavigationPill") as Panel
+		var row_pill_style := row_pill.get_theme_stylebox("panel") as StyleBoxFlat
+		var row_frame := row_button.get_node("FFXVISelectionFrame") as Control
+		var labels_shadowed := true
+		for label in [number, title, subtitle, chevron]:
+			if not label.get_theme_color("font_shadow_color").is_equal_approx(
+					MenuStyle.NAV_TEXT_SHADOW):
+				labels_shadowed = false
+		nav_rows_valid = nav_rows_valid and number.text == str(spec[1]) \
+			and title.text == str(spec[2]) and subtitle.text == str(spec[3]) \
+			and title.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART \
+			and title.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING \
+			and row_frame != null and bool(row_frame.get("frame_only")) \
+			and chevron.text == ">" \
+			and (row_button.tooltip_text == "" if row_button.name == "Credits" else true) \
+			and number.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD \
+				if row_button.has_focus() else MenuStyle.NAV_EMERALD) \
+			and title.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD \
+				if row_button.has_focus() else MenuStyle.NAV_PAPER) \
+			and subtitle.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_MUTED) \
+			and chevron.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD \
+				if row_button.has_focus() else MenuStyle.NAV_MUTED) \
+			and normal_style != null and is_zero_approx(normal_style.bg_color.a) \
+			and hover_style != null and focus_style != null \
+			and hover_style.border_width_bottom == 0 and focus_style.border_width_bottom == 0 \
+			and row_pill_style != null and row_pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD) \
+			and labels_shadowed
+	_check(nav_rows_valid,
+		"all six complete titles remain untrimmed in transparent rows with active-only gold frame and diamond")
+	_check(rest != null and selected != null and is_zero_approx(rest.bg_color.a)
+		and is_zero_approx(selected.bg_color.a),
+		"navigation rows never draw a filled button background")
 	var tutorial := menu.get_node("MenuColumn/Tutorial") as Button
 	tutorial.grab_focus()
-	_check(root.gui_get_focus_owner() == tutorial,
-		"the selection moves off PLAY when another action takes focus")
-	var expected := ["PLAY", "TUTORIAL", "PROGRESS", "SETTINGS", "CREDITS", "EXIT GAME"]
+	await create_timer(0.22).timeout
+	var tutorial_number := tutorial.get_node("ActionContent/ActionNumber") as Label
+	var tutorial_title := tutorial.get_node("ActionContent/ActionCopy/ActionTitle") as Label
+	var tutorial_arrow := tutorial.find_child("ActionArrow", true, false) as Label
+	var tutorial_focus := tutorial.get_theme_stylebox("focus") as StyleBoxFlat
+	var tutorial_pill := tutorial.get_node("PPSNavigationPill") as Panel
+	var tutorial_pill_style := tutorial_pill.get_theme_stylebox("panel") as StyleBoxFlat
+	var tutorial_frame := tutorial.get_node("FFXVISelectionFrame") as Control
+	var arrow_base_right := float(tutorial_arrow.get_meta("pps_reference_arrow_base_right"))
+	_check(root.gui_get_focus_owner() == tutorial
+		and tutorial_number.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD)
+		and tutorial_title.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD)
+		and tutorial_arrow.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD)
+		and is_equal_approx(tutorial_arrow.offset_right, arrow_base_right + 4.0)
+		and is_equal_approx(tutorial_pill.modulate.a, 1.0)
+		and is_zero_approx(pill.modulate.a)
+		and tutorial_pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD)
+		and tutorial_frame != null and bool(tutorial_frame.get("frame_only"))
+		and tutorial_focus.border_width_bottom == 0,
+		"hover/focus moves the gold title and chevron while the active row gets a hairline frame and diamond")
+	var expected := ["PLAY", "TUTORIAL", "PROGRESS", "SETTINGS", "CREDITS", "QUIT"]
 	var actual: Array[String] = []
 	for child in menu.get_node("MenuColumn").get_children():
 		if child is Button:
@@ -365,12 +828,22 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 		and 'const SHIFT_SCENE_PATH := "res://scenes/gameplay/pharmacy_play.tscn"' in menu_script
 		and ResourceLoader.exists("res://scenes/gameplay/pharmacy_play.tscn"),
 		"the root-level START SHIFT action targets the production 3D pharmacy scene")
+	var enter_pharmacy_title := menu.get_node(
+		"MenuColumn/Play/ActionContent/ActionCopy/ActionTitle") as Label
+	_check(enter_pharmacy_title != null and enter_pharmacy_title.text == "ENTER PHARMACY"
+		and "func _on_play_pressed() -> void:\n\t_clear_rotation_launch_configuration()\n\t_pending_launch_sandbox_override = false\n\t_pending_route_to_selected_pharmacy = true\n\t_go(SHIFT_SCENE_PATH)" in menu_script,
+		"the duty desk ENTER PHARMACY action launches the saved pharmacy without stale career or rotation setup")
+	_check('const TOP_LEVEL_MENU := "res://scenes/ui/splash.tscn"' in menu_script,
+		"the duty desk defines the top-level menu as its Escape return destination")
 	menu.free()
 
 
 func test_main_menu_dashboard_and_tab_controls() -> void:
 	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(menu)
+	menu.size = Vector2(1280.0, 720.0)
+	await process_frame
+	menu.call("_layout_menu")
 	await process_frame
 
 	var tabs := menu.get_node("TopBar/Tabs") as HBoxContainer
@@ -378,23 +851,491 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		and (tabs.get_child(0) as Button).text == "HOME"
 		and (tabs.get_child(3) as Button).text == "ANALYTICS",
 		"the main-menu dashboard exposes its four named section tabs")
+	var ribbon_plate := menu.get_node("TopBar/RibbonPlate") as Panel
+	var ribbon_style := ribbon_plate.get_theme_stylebox("panel") as StyleBoxFlat
+	var home_tab := tabs.get_child(0) as Button
+	var home_normal := home_tab.get_theme_stylebox("normal") as StyleBoxFlat
+	var home_hover := home_tab.get_theme_stylebox("hover") as StyleBoxFlat
+	var home_underline := home_tab.get_node("FFXVIActiveUnderline") as Control
+	_check(ribbon_style != null and is_zero_approx(ribbon_style.bg_color.a)
+		and ribbon_style.border_width_left == 0
+		and home_normal != null and home_hover != null
+		and is_zero_approx(home_normal.bg_color.a) and is_zero_approx(home_hover.bg_color.a)
+		and home_normal.border_width_left == 0 and home_hover.border_width_left == 0
+		and home_underline != null and bool(home_underline.get("underline_only"))
+		and bool(home_underline.get("selected")),
+		"top tabs have no ribbon/button fill or border; only the active 1 px underline remains")
 	_check(menu.get_node("ProfileButton") is Button
 		and menu.get_node("ControlsHint/Disclaimer") is Label
 		and menu.get_node("ControlsHint/KeyPrompts") is HBoxContainer,
 		"the dashboard provides a profile action, disclaimer and key prompts")
+	var profile_button := menu.get_node("ProfileButton") as Button
+	var profile_title := menu.get_node("ProfileButton/ProfileContent/Identity/ProfileTitle") as Label
+	var profile_portrait := menu.get_node("ProfileButton/ProfileContent/Avatar/Portrait") as TextureRect
+	var profile_popover := menu.get_node("ProfilePopover") as ProfilePopover
+	_check(profile_title != null and profile_title.text.begins_with("DR. ")
+		and profile_portrait != null and profile_portrait.texture != null
+		and profile_popover != null and profile_popover.custom_minimum_size.x == 340.0,
+		"profile card binds the saved identity, Ghanaian pharmacist portrait and 340 px editor")
+	var avatar_choices := profile_popover.find_child("AvatarChoices", true, false) as HBoxContainer
+	var first_avatar := avatar_choices.get_child(0).get_child(0) as Button \
+		if avatar_choices != null and not avatar_choices.get_children().is_empty() else null
+	_check(profile_popover.find_child("PharmacistNameEdit", true, false) is LineEdit
+		and avatar_choices != null and avatar_choices.get_child_count() == PharmacistCharacterCatalog.characters().size()
+		and first_avatar != null and first_avatar.custom_minimum_size == Vector2(64, 64)
+		and first_avatar.get_signal_connection_list("pressed").size() > 0
+		and profile_popover.find_child("ViewCompetencies", true, false) is Button,
+		"profile popover exposes identity editing, clickable 64 px portrait choices and competency navigation")
+	profile_button.pressed.emit()
+	await process_frame
+	_check(profile_popover.visible and profile_popover.modulate.a > 0.0,
+		"profile card opens its animated profile popover")
+	var name_edit := profile_popover.find_child("PharmacistNameEdit", true, false) as LineEdit
+	var save_manager := root.get_node_or_null("SaveManager")
+	var saved_profile_before: Dictionary = save_manager.call("get_profile") if save_manager != null else {}
+	var saved_name_before := str(saved_profile_before.get("pharmacist_name", "Pharmacist"))
+	var saved_character_before := str(saved_profile_before.get("selected_character_id",
+		"PPS_CHAR_PHARMACIST"))
+	if name_edit != null and save_manager != null:
+		name_edit.text = "Dr. Ama Serwaa"
+		profile_popover.call("_on_name_text_changed", name_edit.text)
+		_check(profile_title.text == "DR. AMA SERWAA",
+			"editing the pharmacist name updates the profile card immediately")
+		await create_timer(0.55).timeout
+		var saved_identity: Dictionary = save_manager.call("get_profile")
+		_check(str(saved_identity.get("pharmacist_name", "")) == "Ama Serwaa"
+			and str(saved_identity.get("selected_character_id", "")) == saved_character_before,
+			"debounced identity editing persists the normalized name and avatar")
+		save_manager.call("update_profile_identity", saved_name_before, saved_character_before)
+		await process_frame
+	profile_popover.call("close_popover")
+	await create_timer(0.2).timeout
+	profile_button.pressed.emit()
+	await create_timer(0.2).timeout
+	profile_button.pressed.emit()
+	await create_timer(0.2).timeout
+	_check(not profile_popover.visible,
+		"clicking the profile card again toggles the popover closed")
+	profile_button.pressed.emit()
+	await create_timer(0.2).timeout
+	var escape_event := InputEventAction.new()
+	escape_event.action = "ui_cancel"
+	escape_event.pressed = true
+	menu.call("_unhandled_input", escape_event)
+	await create_timer(0.2).timeout
+	_check(not profile_popover.visible,
+		"Escape dismisses the open profile popover")
+	profile_button.pressed.emit()
+	await create_timer(0.2).timeout
+	var outside_click := InputEventMouseButton.new()
+	outside_click.button_index = MOUSE_BUTTON_LEFT
+	outside_click.pressed = true
+	outside_click.position = Vector2(50.0, 650.0)
+	menu.call("_input", outside_click)
+	await create_timer(0.2).timeout
+	_check(not profile_popover.visible,
+		"an outside click dismisses the profile popover")
+	var footer_disclaimer := menu.get_node("ControlsHint/Disclaimer") as Label
+	var credits_link := menu.get_node_or_null("ControlsHint/CreditsLink") as Button
+	_check(footer_disclaimer != null and credits_link == null
+		and not footer_disclaimer.text.contains("CREDITS"),
+		"the overlapping footer Credits link is removed while the disclaimer remains")
+	var key_prompts := menu.get_node("ControlsHint/KeyPrompts") as HBoxContainer
+	var prompt_copy_parts: Array[String] = []
+	for prompt_value in key_prompts.get_children():
+		var prompt_group := prompt_value as Control
+		var key_label := prompt_group.get_node_or_null("Keycap/KeyLabel") as Label
+		var action_label := prompt_group.get_node_or_null("ActionLabel") as Label
+		if key_label != null and action_label != null:
+			prompt_copy_parts.append("%s %s" % [key_label.text, action_label.text])
+	var prompt_copy := " • ".join(prompt_copy_parts)
+	_check(prompt_copy == "[ENTER] SELECT • [Q/E] SWITCH TABS • [↑↓] NAVIGATE • [ESC] EXIT",
+		"the aligned footer exposes the exact requested keyboard prompt copy")
 
-	var bento := menu.get_node("BentoRow") as HBoxContainer
-	var card_names := ["Card_CareerShift", "Card_NewPractice", "Card_Progress"]
+	menu.size = Vector2(1280.0, 720.0)
+	menu.call("_layout_menu")
+	await process_frame
+	var bento := menu.get_node("BentoRow") as VBoxContainer
+	var lower_bento := bento.get_node("SecondaryBentoRow") as HBoxContainer
+	var card_names := ["Card_NewPractice", "Card_Progress", "Card_DailyChallenge"]
 	var cards_interactive := true
 	for card_name in card_names:
-		var card := bento.get_node(card_name) as Button
+		var card := lower_bento.get_node(card_name) as Button
 		if card == null or card.focus_mode == Control.FOCUS_NONE \
 				or card.custom_minimum_size.y < 44.0 \
 				or card.get_signal_connection_list("pressed").is_empty() \
 				or card.get_signal_connection_list("card_clicked").is_empty():
 			cards_interactive = false
 	_check(cards_interactive,
-		"Bento cards are keyboard-focusable buttons with connected actions")
+		"the Learning Record and Today's Goal Bento buttons retain keyboard actions")
+	var career_bento_card := bento.get_node("CareerHeroCard") as Button
+	var learning_card := lower_bento.get_node("Card_Progress") as Button
+	var goal_card := lower_bento.get_node("Card_DailyChallenge") as Button
+	var hero_rect := career_bento_card.get_global_rect()
+	var lower_row_rect := lower_bento.get_global_rect()
+	var learning_rect := learning_card.get_global_rect()
+	var goal_rect := goal_card.get_global_rect()
+	var footer_rect := (menu.get_node("ControlsHint") as Control).get_global_rect()
+	_check(career_bento_card.visible and learning_card.visible and goal_card.visible
+		and not hero_rect.intersects(lower_row_rect)
+		and not learning_rect.intersects(goal_rect)
+		and lower_row_rect.end.y <= footer_rect.position.y,
+		"the three dashboard cards occupy distinct bottom lanes with clearance above the footer")
+	var learning_description := learning_card.get_node("Body/Subtitle") as Label
+	var learning_title := learning_card.get_node("Body/Title") as Label
+	var learning_heading := learning_card.get_node("Body/TagRow/Tag") as Label
+	var learning_shifts := learning_card.find_child("LearningRecordShiftsValue", true, false) as Label
+	var goal_heading := goal_card.get_node("Body/TagRow/Tag") as Label
+	var goal_xp := goal_card.find_child("DailyGoalXpLabel", true, false) as Label
+	var goal_progress := goal_card.find_child("DailyGoalProgress", true, false) as ProgressBar
+	var menu_save_manager := root.get_node_or_null("SaveManager")
+	var menu_profile: Dictionary = menu_save_manager.call("get_profile") \
+		if menu_save_manager != null else {}
+	var hero_content := career_bento_card.get_node("CareerHeroContent") as VBoxContainer
+	var hero_style := career_bento_card.get_theme_stylebox("normal") as StyleBoxFlat
+	var hero_status := career_bento_card.find_child("CareerShiftStatusLabel", true, false) as Label
+	var hero_dot := career_bento_card.find_child("CareerShiftStatusDot", true, false) as Label
+	var hero_day := career_bento_card.find_child("CareerShiftDayLabel", true, false) as Label
+	var hero_day_badge := career_bento_card.find_child("CareerShiftDayBadge", true, false) as PanelContainer
+	var hero_title := career_bento_card.find_child("CareerHeroTitle", true, false) as Label
+	var hero_subtitle := career_bento_card.find_child("CareerHeroSubtitle", true, false) as Label
+	var hero_cta := career_bento_card.find_child("LaunchCTA", true, false) as Button
+	var hero_cta_plate := career_bento_card.find_child("LaunchCTAPlate", true, false) as PanelContainer
+	var hero_cta_label := career_bento_card.find_child("LaunchLabel", true, false) as Label
+	var hero_key_label := career_bento_card.find_child("EnterKeyLabel", true, false) as Label
+	var hero_chevron := career_bento_card.find_child("LaunchChevron", true, false) as Label
+	var hero_art := career_bento_card.find_child("HeroArtworkLayer", true, false) as Control
+	var normal_style := hero_cta_plate.get_theme_stylebox("panel") as StyleBoxFlat \
+		if hero_cta_plate != null else null
+	career_bento_card.call("update_career_progress", 1, 0, false)
+	var start_shift_copy_ok := hero_title.text == "Start Shift Rotation" \
+		and hero_day.text == "DAY 01 • 0 SHIFTS"
+	menu.call("_on_profile_updated", menu_profile)
+	_check(career_bento_card.get_script() == CareerHeroCardScript
+		and career_bento_card.custom_minimum_size == Vector2(360.0, 166.0)
+		and career_bento_card.tooltip_text.is_empty()
+		and career_bento_card.clip_contents and hero_content != null
+		and hero_content.clip_contents and hero_content.get_theme_constant("separation") == 8
+		and hero_style != null and hero_style.bg_color == Color(0.04, 0.09, 0.07, 0.94)
+		and hero_style.border_width_left == 2 and hero_style.border_color == Color(0.88, 0.73, 0.26, 0.75)
+		and hero_style.corner_radius_top_left == 12
+		and hero_art != null and hero_art.mouse_filter == Control.MOUSE_FILTER_IGNORE
+		and hero_day_badge != null
+		and career_bento_card.get_global_rect().encloses(hero_day_badge.get_global_rect())
+		and career_bento_card.get_global_rect().end.y <= lower_bento.get_global_rect().position.y,
+		"CareerHeroCard is a clipped 360×166 gold-emerald panel above the lower Bento row")
+	_check(start_shift_copy_ok and hero_status != null and hero_status.text == "CAREER SHIFT"
+		and hero_status.get_theme_font_size("font_size") == 11
+		and hero_status.get_theme_color("font_color") == Color("#21B873")
+		and hero_status.get_theme_constant("font_spacing") == 1
+		and hero_status.get_theme_font("font") is FontVariation
+		and hero_dot != null and hero_dot.text == "●"
+		and hero_day != null and hero_day.text == "DAY %02d • %d SHIFTS" % [
+			maxi(1, int(menu_profile.get("shift_day", 1))),
+			maxi(0, int(menu_profile.get("shifts_completed", 0)))
+		]
+		and hero_day.get_theme_font_size("font_size") == 10
+		and hero_day.get_theme_color("font_color") == Color("#E0BA42")
+		and hero_title != null and hero_title.text in ["Continue Practice", "Start Shift Rotation"]
+		and hero_title.get_theme_font_size("font_size") == 21
+		and hero_title.get_theme_color("font_color") == Color("#F3F6F1")
+		and hero_subtitle != null and hero_subtitle.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART
+		and hero_subtitle.get_theme_font_size("font_size") == 12
+		and hero_subtitle.get_theme_color("font_color") == Color("#A9B8AF"),
+		"the hero header, live day-shift pill, progress title and wrapping subtitle are bound")
+	_check(hero_cta != null and hero_cta.custom_minimum_size.y == 38.0
+		and hero_cta.size.y == 38.0
+		and career_bento_card.get_global_rect().encloses(hero_cta.get_global_rect())
+		and hero_cta.tooltip_text.is_empty() and hero_cta_plate != null
+		and normal_style != null and normal_style.bg_color == Color(0.11, 0.58, 0.37, 0.95)
+		and normal_style.border_width_left == 1 and normal_style.corner_radius_top_left == 8
+		and hero_cta_label != null and hero_cta_label.text == "ENTER PHARMACY FLOOR"
+		and hero_cta_label.get_theme_font_size("font_size") == 12
+		and hero_cta_label.get_theme_color("font_color") == Color("#F3F6F1")
+		and hero_key_label != null and hero_key_label.text == "[ENTER]"
+		and hero_chevron != null and hero_chevron.text == ">"
+		and career_bento_card.find_child("LaunchPlayIcon", true, false) is Control,
+		"the embedded 38 px CTA keeps its play icon, ENTER keycap and animated chevron")
+	var hero_script_text := FileAccess.get_file_as_string("res://scripts/ui/career_hero_card.gd")
+	var hero_audio_manager := root.get_node_or_null("AudioManager")
+	_check(hero_audio_manager != null and hero_audio_manager.has_method("play_ui")
+		and hero_script_text.contains("/root/AudioManager")
+		and hero_script_text.contains("audio_manager.call(\"play_ui\", cue)")
+		and hero_script_text.contains("_play_ui(\"ui_hover\")")
+		and hero_script_text.contains("_play_ui(\"ui_click\")")
+		and hero_script_text.contains("Vector2.ONE * (1.028 if active else 1.0), 0.15")
+		and hero_script_text.contains("Color(0.13, 0.72, 0.45, 0.08)")
+		and hero_script_text.contains("HERO_EMERALD.lerp(HERO_GOLD")
+		and hero_script_text.contains("position:x")
+		and hero_script_text.contains("set_loops()")
+		and hero_script_text.contains("GradientTexture2D.new()"),
+		"hover/focus uses the requested tween and audio while lightweight vector artwork stays available")
+	var previous_hero_motion := UiSettings.reduced_motion()
+	UiSettings.set_reduced_motion(false)
+	career_bento_card.call("_set_active", false)
+	career_bento_card.call("_set_active", true)
+	await create_timer(0.17).timeout
+	var active_hero_style := career_bento_card.get_theme_stylebox("normal") as StyleBoxFlat
+	var active_cta_style := hero_cta_plate.get_theme_stylebox("panel") as StyleBoxFlat
+	_check(career_bento_card.scale.is_equal_approx(Vector2(1.028, 1.028))
+		and active_hero_style != null and is_equal_approx(active_hero_style.border_color.a, 1.0)
+		and active_cta_style != null and normal_style != null
+		and active_cta_style.border_color != normal_style.border_color,
+		"hover/focus scales the hero to 1.028 and brightens the gold-emerald frame")
+	career_bento_card.call("_set_active", false)
+	await create_timer(0.17).timeout
+	UiSettings.set_reduced_motion(previous_hero_motion)
+	var shift_scene_path := "res://scenes/gameplay/pharmacy_play.tscn"
+	_hero_launch_ids.clear()
+	career_bento_card.connect("card_clicked", _record_hero_launch)
+	menu.set("_transitioning", true)
+	hero_cta.pressed.emit()
+	career_bento_card.pressed.emit()
+	menu.set("_transitioning", false)
+	career_bento_card.disconnect("card_clicked", _record_hero_launch)
+	var hero_menu_script := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
+	_check(_hero_launch_ids == ["career_shift", "career_shift"]
+		and ResourceLoader.exists(shift_scene_path)
+		and 'const SHIFT_SCENE_PATH := "res://scenes/gameplay/pharmacy_play.tscn"' in hero_menu_script
+		and "_go(SHIFT_SCENE_PATH, false)" in hero_menu_script,
+		"CTA and card activation both route through the canonical pharmacy shift scene")
+	_check(career_bento_card.tooltip_text.is_empty() and learning_card.tooltip_text.is_empty()
+		and goal_card.tooltip_text.is_empty()
+		and learning_title.text == "Practice & Shift History"
+		and learning_description.text == "%d cases reviewed • Audit past prescriptions" \
+			% int(menu_profile.get("total_prescriptions_verified", 0))
+		and not learning_description.text.contains("Educational simulation only"),
+		"the career, Learning Record and Today's Goal cards suppress native tooltips while telemetry stays live")
+	_check(learning_heading.text == "LEARNING RECORD"
+		and learning_heading.get_theme_font_size("font_size") == 11
+		and learning_heading.get_theme_color("font_color") == ThemeFactory.COL_EMERALD
+		and learning_title.get_theme_font_size("font_size") == 18
+		and learning_shifts.text == "%d SHIFTS" % int(menu_profile.get("shifts_completed", 0)),
+		"Learning Record has its tracked emerald header, crisp title and live metallic shift badge")
+	var goal_progress_fill := goal_progress.get_theme_stylebox("fill") as StyleBoxFlat
+	_check(goal_heading.get_theme_font_size("font_size") == 11
+		and goal_heading.get_theme_color("font_color") == ThemeFactory.COL_EMERALD
+		and goal_xp.get_theme_font_size("font_size") == 11
+		and goal_xp.get_theme_color("font_color") == ThemeFactory.COL_GOLD
+		and goal_progress.custom_minimum_size.y == 6.0
+		and goal_progress_fill != null and goal_progress_fill.bg_color == ThemeFactory.COL_GOLD,
+		"Today's Goal uses the 11 px emerald heading, gold XP pill and 6 px gold progress bar")
+	var goals_popover := menu.get_node("DailyGoalsPopover") as DailyGoalsPopover
+	_check(goals_popover.custom_minimum_size == Vector2(370.0, 350.0)
+		and goals_popover.find_child("StartShiftForGoal", true, false) is Button
+		and (goals_popover.find_child("StartShiftForGoal", true, false) as Button).text
+			== "START SHIFT FOR GOAL  >"
+		and goals_popover.find_child("GoalIcon", true, false) != null
+		and str(goals_popover.find_child("GoalIcon", true, false).get("icon_type")) == "rx_check",
+		"daily goals popover has the requested width, vector rows and shift CTA")
+	var menu_script := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
+	_check('const SHIFT_SCENE_PATH := "res://scenes/gameplay/pharmacy_play.tscn"' in menu_script
+		and "_go(SHIFT_SCENE_PATH)" in menu_script
+		and goals_popover.get_signal_connection_list("start_shift_requested").size() == 1,
+		"the daily-goal CTA is wired to the production pharmacy shift scene")
+	menu.size = Vector2(1280.0, 720.0)
+	menu.call("_layout_menu")
+	await process_frame
+	var goal_card_rest_y := goal_card.position.y
+	goal_card.pressed.emit()
+	await create_timer(0.19).timeout
+	var goal_card_style := goal_card.get_theme_stylebox("normal") as StyleBoxFlat
+	_check(goals_popover.is_open()
+		and goals_popover.get_global_rect().end.y <= goal_card.get_global_rect().position.y
+		and goal_card_style != null and goal_card_style.border_width_left == 2
+		and goal_card_style.shadow_size >= 1
+		and goal_card.position.y <= goal_card_rest_y - 2.5,
+		"Today's Goal opens above its card with a luminous 2 px border and a 3 px lift")
+	var goal_escape := InputEventAction.new()
+	goal_escape.action = "ui_cancel"
+	goal_escape.pressed = true
+	menu.call("_unhandled_input", goal_escape)
+	await create_timer(0.19).timeout
+	_check(not goals_popover.is_open(), "Escape dismisses the daily goals popover")
+	goal_card.pressed.emit()
+	await create_timer(0.19).timeout
+	var goal_outside_click := InputEventMouseButton.new()
+	goal_outside_click.button_index = MOUSE_BUTTON_LEFT
+	goal_outside_click.pressed = true
+	goal_outside_click.position = Vector2(50.0, 650.0)
+	menu.call("_input", goal_outside_click)
+	await create_timer(0.19).timeout
+	_check(not goals_popover.is_open(), "an outside click dismisses the daily goals popover")
+
+	var learning_popover := menu.get_node("LearningRecordPopover") as PanelContainer
+	var learning_telemetry := learning_popover.find_child("LearningRecordTelemetry", true, false) as HBoxContainer
+	var cases_caption := learning_telemetry.find_child("MetricCaption", true, false) as Label
+	var catches_tile := learning_popover.find_child("CatchesMetricTile", true, false) as PanelContainer
+	var catches_caption := catches_tile.find_child("MetricCaption", true, false) as Label \
+		if catches_tile != null else null
+	var grade_tile := learning_popover.find_child("BestGradeMetricTile", true, false) as PanelContainer
+	var grade_caption := grade_tile.find_child("MetricCaption", true, false) as Label \
+		if grade_tile != null else null
+	var full_analytics_button := learning_popover.find_child("OpenFullAnalytics", true, false) as Button
+	var stored_shift_history: Array = menu_save_manager.call("get_shift_history") \
+		if menu_save_manager != null else []
+	_check(learning_popover is PanelContainer
+		and learning_popover.custom_minimum_size.x == 380.0
+		and learning_popover.find_child("ClipboardHeaderIcon", true, false) != null
+		and (learning_popover.find_child("LearningRecordPopoverTitle", true, false) as Label).text
+			== "PRACTICE & SHIFT LOG"
+		and learning_popover.find_child("RecentRotationsLabel", true, false) is Label,
+		"Learning Record opens a 380 px PanelContainer with vector clipboard and rotation header")
+	_check(learning_telemetry != null and learning_telemetry.get_child_count() == 3
+		and cases_caption != null and cases_caption.text == "CASES"
+		and catches_caption != null and catches_caption.text == "CATCHES"
+		and grade_caption != null and grade_caption.text == "BEST GRADE"
+		and full_analytics_button != null
+		and full_analytics_button.text == "OPEN FULL ANALYTICS  >"
+		and full_analytics_button.custom_minimum_size.y >= 44.0,
+		"performance tiles show CASES, CATCHES, BEST GRADE and the full analytics action")
+	if stored_shift_history.is_empty():
+		_check(learning_popover.find_child("LearningRecordEmptyState", true, false) is PanelContainer
+			and learning_popover.find_child("EmptyStateClipboardEmblem", true, false) != null
+			and (learning_popover.find_child("EmptyStateTitle", true, false) as Label).text
+				== "No Shifts Logged Yet"
+			and (learning_popover.find_child("EmptyStateGuidance", true, false) as Label).autowrap_mode
+				== TextServer.AUTOWRAP_WORD_SMART,
+			"empty shift history renders the vector clipboard emblem and centered guidance")
+	else:
+		var shift_rows := learning_popover.find_child("RecentShiftRows", true, false) as VBoxContainer
+		_check(shift_rows != null and shift_rows.get_child_count() <= 3
+			and shift_rows.get_child(0).find_child("ClinicalGradeBadge", true, false) is PanelContainer
+			and shift_rows.get_child(0).find_child("ShiftSubDetail", true, false) is Label
+			and shift_rows.get_child(0).find_child("ShiftXPPill", true, false) is PanelContainer,
+			"recent shift history renders up to three compact graded rotation rows")
+
+	var learning_fixture := LearningRecordFixture.new()
+	learning_fixture.profile = {
+		"shift_day": 5,
+		"shifts_completed": 4,
+		"total_prescriptions_verified": 26,
+		"total_clinical_catches": 7,
+	}
+	var fixture_history: Array[Dictionary] = [
+		{"shift_day": 1, "shift_title": "SHIFT COMPLETE • OSU", "accuracy": 88.0,
+			"completed": 4, "total": 5, "safety_percent": 75.0, "xp_earned": 100, "case_log": []},
+		{"shift_day": 2, "shift_title": "SHIFT COMPLETE • KUMASI", "accuracy": 91.0,
+			"completed": 5, "total": 5, "safety_percent": 89.7, "xp_earned": 200, "case_log": []},
+		{"shift_day": 3, "shift_title": "SHIFT COMPLETE • TAMALE", "accuracy": 80.0,
+			"completed": 3, "total": 5, "safety_percent": 91.2, "xp_earned": 250, "case_log": []},
+		{"shift_day": 4, "shift_title": "SHIFT COMPLETE • CAPE COAST", "accuracy": 99.0,
+			"completed": 5, "total": 5, "safety_percent": 98.6, "xp_earned": 350, "case_log": []},
+	]
+	learning_fixture.shift_history = fixture_history
+	learning_popover.configure(learning_fixture)
+	learning_popover.refresh_record()
+	menu.call("_on_profile_updated", learning_fixture.profile)
+	_check(hero_day.text == "DAY 05 • 4 SHIFTS"
+		and hero_title.text == "Continue Practice",
+		"profile updates immediately refresh the hero pill and saved-career action copy")
+	var fixture_cases := learning_popover.find_child("CasesMetricTile", true, false) \
+		.find_child("MetricValue", true, false) as Label
+	var fixture_catches := learning_popover.find_child("CatchesMetricTile", true, false) \
+		.find_child("MetricValue", true, false) as Label
+	var fixture_grade := learning_popover.find_child("BestGradeMetricTile", true, false) \
+		.find_child("MetricValue", true, false) as Label
+	var fixture_rows := learning_popover.find_child("RecentShiftRows", true, false) as VBoxContainer
+	var newest_fixture_row := fixture_rows.get_child(0) as Control if fixture_rows != null \
+		and fixture_rows.get_child_count() == 3 else null
+	var newest_fixture_title := newest_fixture_row.find_child("ShiftTitle", true, false) as Label \
+		if newest_fixture_row != null else null
+	var newest_fixture_detail := newest_fixture_row.find_child("ShiftSubDetail", true, false) as Label \
+		if newest_fixture_row != null else null
+	var newest_fixture_xp := newest_fixture_row.find_child("ShiftXP", true, false) as Label \
+		if newest_fixture_row != null else null
+	_check(learning_shifts.text == "4 SHIFTS"
+		and learning_description.text == "26 cases reviewed • Audit past prescriptions"
+		and fixture_cases != null and fixture_cases.text == "26"
+		and fixture_catches != null and fixture_catches.text == "7"
+		and fixture_grade != null and fixture_grade.text == "S"
+		and fixture_rows != null and fixture_rows.get_child_count() == 3
+		and newest_fixture_title != null and newest_fixture_title.text.begins_with("Shift 04")
+		and newest_fixture_detail != null and newest_fixture_detail.text == "5/5 Verified • 99% Safety"
+		and newest_fixture_xp != null and newest_fixture_xp.text == "+350 XP",
+		"Learning Record refreshes verified-case, catch, best-grade and newest-shift telemetry")
+	learning_card.pressed.emit()
+	await create_timer(0.19).timeout
+	var history_popover_rect := learning_popover.get_global_rect()
+	var history_rows_rect := fixture_rows.get_global_rect()
+	var analytics_rect := full_analytics_button.get_global_rect()
+	var history_rows_fit := fixture_rows.get_child_count() == 3
+	for row_value in fixture_rows.get_children():
+		var row_rect := (row_value as Control).get_global_rect()
+		if row_rect.size.y < 50.0 or row_rect.position.y < history_rows_rect.position.y \
+				or row_rect.end.y > analytics_rect.position.y:
+			history_rows_fit = false
+	_check(learning_popover.is_open()
+		and is_equal_approx(history_popover_rect.size.x, 380.0)
+		and is_equal_approx(history_popover_rect.size.y, 360.0)
+		and history_rows_rect.position.y >= history_popover_rect.position.y
+		and history_rows_fit and history_rows_rect.end.y <= analytics_rect.position.y,
+		"recent-history rows fit between the telemetry and Analytics action inside the anchored panel")
+	menu.call("_close_learning_record_popover", true)
+	learning_popover.configure(menu_save_manager)
+	learning_popover.refresh_record()
+	menu.call("_on_profile_updated", menu_profile)
+	learning_fixture.free()
+
+	goal_card.pressed.emit()
+	await create_timer(0.19).timeout
+	var learning_card_rest_y := learning_card.position.y
+	learning_card.pressed.emit()
+	await create_timer(0.19).timeout
+	var learning_card_style := learning_card.get_theme_stylebox("normal") as StyleBoxFlat
+	var pointer_x := float(learning_popover.get("_pointer_x"))
+	var pointer_expected := learning_card.get_global_rect().get_center().x \
+		- learning_popover.position.x
+	_check(learning_popover.is_open() and not goals_popover.is_open()
+		and not profile_popover.is_open()
+		and absf(learning_popover.get_global_rect().end.y
+			- learning_card.get_global_rect().position.y) <= 4.0
+		and is_equal_approx(pointer_x, pointer_expected)
+		and learning_card_style != null and learning_card_style.border_width_left == 2
+		and learning_card_style.shadow_size >= 1
+		and learning_card.position.y <= learning_card_rest_y - 2.5,
+		"Learning Record anchors above its card with a centered pointer, luminous border and lift")
+	learning_card.call("_refresh_motion", true)
+	await create_timer(0.17).timeout
+	_check(learning_card.scale.is_equal_approx(Vector2(1.02, 1.02)),
+		"Learning Record hover motion reaches 1.02 with its 0.14-second Tween")
+	var learning_escape := InputEventAction.new()
+	learning_escape.action = "ui_cancel"
+	learning_escape.pressed = true
+	menu.call("_unhandled_input", learning_escape)
+	await create_timer(0.19).timeout
+	_check(not learning_popover.is_open(), "Escape dismisses the Learning Record popover")
+	learning_card.pressed.emit()
+	await create_timer(0.19).timeout
+	var learning_outside_click := InputEventMouseButton.new()
+	learning_outside_click.button_index = MOUSE_BUTTON_LEFT
+	learning_outside_click.pressed = true
+	learning_outside_click.position = Vector2(50.0, 650.0)
+	menu.call("_input", learning_outside_click)
+	await create_timer(0.19).timeout
+	_check(not learning_popover.is_open(), "outside click dismisses the Learning Record popover")
+	learning_card.pressed.emit()
+	await create_timer(0.19).timeout
+	full_analytics_button.pressed.emit()
+	await create_timer(0.19).timeout
+	_check(not learning_popover.is_open() and menu.get("_selected_tab") == 3
+		and (tabs.get_child(3) as Button).button_pressed,
+		"OPEN FULL ANALYTICS closes the popover and selects the ANALYTICS tab")
+	menu.call("_select_tab", 0)
+	await create_timer(0.19).timeout
+	profile_button.pressed.emit()
+	await create_timer(0.19).timeout
+	learning_card.pressed.emit()
+	await create_timer(0.19).timeout
+	_check(learning_popover.is_open() and not profile_popover.is_open()
+		and not goals_popover.is_open(),
+		"opening Learning Record immediately dismisses the ProfilePopover")
+	learning_card.pressed.emit()
+	await create_timer(0.19).timeout
+	_check(not learning_popover.is_open() and not profile_popover.is_open()
+		and not goals_popover.is_open(),
+		"clicking Learning Record again toggles its popover closed")
+	menu.call("_select_tab", 0)
 
 	var has_q := false
 	var has_e := false
@@ -440,21 +1381,825 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		and not (menu.get_node("SectionNotice") as Control).visible,
 		"cycling back to Home clears the contextual tab notice")
 	menu.call("_select_tab", 2)
-	_check((menu.get_node("SectionNotice") as Control).visible
-		and "active pharmacy shift" in (menu.get_node("SectionNotice/Message") as Label).text,
-		"the Inventory tab explains where its in-game feature lives")
+	var inventory_view := menu.get_node("TabInventoryView") as Control
+	_check(menu.get("_selected_tab") == 2 and inventory_view.visible
+		and not (menu.get_node("SectionNotice") as Control).visible
+		and not (menu.get_node("MenuColumn") as Control).visible
+		and not (menu.get_node("BentoRow") as Control).visible,
+		"the Inventory tab opens its dedicated full-page workspace")
+	menu.call("_select_tab", 0)
 
 	menu.size = Vector2(960.0, 540.0)
 	menu.call("_layout_menu")
 	await process_frame
 	var medium_card := menu.get_node("BentoRow") as Control
 	var footer := menu.get_node("ControlsHint") as Control
-	var career_card := menu.get_node("BentoRow/Card_CareerShift") as Control
-	_check(medium_card.visible
-		and not (menu.get_node("BentoRow/Card_NewPractice") as Control).visible
+	var career_card := menu.get_node("BentoRow/CareerHeroCard") as Control
+	var medium_secondary := menu.get_node("BentoRow/SecondaryBentoRow") as Control
+	_check(medium_card.visible and not medium_secondary.visible
+		and career_card.custom_minimum_size == Vector2(360.0, 166.0)
 		and career_card.get_global_rect().end.y <= footer.get_global_rect().position.y,
-		"the medium layout collapses to one feature card above the footer")
+		"the medium layout keeps the standalone hero above the footer and hides lower cards")
 	menu.free()
+
+
+func _visible_inventory_ids(view: Control) -> Array[String]:
+	var result: Array[String] = []
+	var values: Array = view.call("_filtered_items") as Array
+	for value in values:
+		var item: Dictionary = value as Dictionary
+		result.append(str(item.get("medicine_id", "")))
+	return result
+
+
+func _inventory_text_layout_safe(node: Node) -> bool:
+	if node is Label:
+		var label := node as Label
+		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			if label.custom_minimum_size.x <= 0.0 \
+					or label.size_flags_horizontal != Control.SIZE_EXPAND_FILL:
+				return false
+		if (label.name.ends_with("Cell") or label.name.begins_with("Metric")
+				or label.name.begins_with("Bay")) \
+				and label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			return false
+	for child in node.get_children():
+		if not _inventory_text_layout_safe(child):
+			return false
+	return true
+
+
+func test_main_menu_shifts_workspace() -> void:
+	var config_path := "user://pps_encounter.cfg"
+	var had_config := FileAccess.file_exists(config_path)
+	var previous_config := FileAccess.get_file_as_string(config_path) if had_config else ""
+	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	menu.size = Vector2(1280.0, 720.0)
+	await process_frame
+	menu.call("_layout_menu")
+	await process_frame
+	var save_fixture := ShiftsSaveFixture.new()
+	root.add_child(save_fixture)
+	var career_fixture := ShiftsCareerFixture.new()
+	var shifts := menu.get_node("TabShiftsView") as Control
+	shifts.call("configure_data", save_fixture, career_fixture)
+	var tabs := menu.get_node("TopBar/Tabs") as HBoxContainer
+	var home_navigation := menu.get_node("MenuColumn") as Control
+	var bento := menu.get_node("BentoRow") as Control
+	var shifts_tab := tabs.get_child(1) as Button
+	_check(not shifts.visible and shifts.get_script() == ShiftsViewScript
+		and (shifts.call("get_rotation_catalog") as Array).size() == 6,
+		"SHIFTS starts hidden and loads six source-linked rotations from the data deck")
+	var catalog: Array = shifts.call("get_rotation_catalog")
+	var first_rotation: Dictionary = catalog[0] as Dictionary
+	_check(str(first_rotation.get("kind", "")) == "career_day"
+		and str(first_rotation.get("rotation_id", "")) == "career_day_outpatient"
+		and (first_rotation.get("patient_records", []) as Array).size() == 5
+		and not str(first_rotation.get("clinical_scenario_id", "")).is_empty(),
+		"the active Career Day rotation is first and resolves its real patient and clinical records")
+	shifts_tab.pressed.emit()
+	_check(menu.get("_selected_tab") == 1 and shifts.visible
+		and shifts.modulate.a <= 0.01 and not home_navigation.visible
+		and not bento.visible and not (menu.get_node("SectionNotice") as Control).visible,
+		"clicking SHIFTS hides HOME navigation and Bento cards as its workspace fades in")
+	await create_timer(0.24).timeout
+	var scrim := shifts.get_node("ShiftsScrim") as ColorRect
+	var ribbon := shifts.get_node("DispatchRibbon") as Control
+	var catalog_panel := shifts.get_node("RotationCatalogPanel") as Control
+	var briefing_panel := shifts.get_node("TacticalBriefingPanel") as Control
+	var rotation_rows := shifts.find_child("RotationRows", true, false) as VBoxContainer
+	_check(is_equal_approx(shifts.modulate.a, 1.0)
+		and scrim.color.is_equal_approx(Color(0.02, 0.04, 0.03, 0.88))
+		and scrim.get_global_rect().size.is_equal_approx(menu.size)
+		and ribbon.size.y == 62.0 and rotation_rows.get_child_count() == 6,
+		"SHIFTS fades over a full-page dark scrim with its dispatch ribbon and six-row catalog")
+	var column_ratio := catalog_panel.size.x / maxf(1.0, catalog_panel.size.x + briefing_panel.size.x)
+	var gauge := shifts.find_child("FourAxisFocusGauge", true, false) as Control
+	var selected_title := shifts.find_child("BriefingTitle", true, false) as Label
+	var review_badge := shifts.find_child("ContentReviewBadge", true, false) as Label
+	var catalog_style := catalog_panel.get("theme_override_styles/panel") as StyleBoxFlat
+	var briefing_style := briefing_panel.get("theme_override_styles/panel") as StyleBoxFlat
+	_check(column_ratio >= 0.59 and column_ratio <= 0.61 and gauge != null
+		and catalog_style != null and briefing_style != null
+		and catalog_style.corner_radius_top_left == 10 and briefing_style.corner_radius_top_left == 10
+		and selected_title.text == str(first_rotation.get("title", ""))
+		and review_badge.visible and review_badge.text == "CONTENT UNDER REVIEW",
+		"the briefing keeps the 60/40 split, a four-axis gauge and the source review status")
+	var career_launch_configuration: Dictionary = shifts.call("build_launch_configuration")
+	var career_patient_ids: Array = career_launch_configuration.get(
+		"rotation_patient_scenario_ids", []) as Array
+	_check(career_launch_configuration.get("rotation_id", "") == "career_day_outpatient"
+		and career_launch_configuration.get("scenario_id", "") == "lern_headache_guided_foundation"
+		and career_patient_ids.size() == 5
+		and not bool(career_launch_configuration.get("sandbox_override", true)),
+		"Career Day launch carries its selected learning case and five existing patient records")
+	var launch_connections := shifts.get_signal_connection_list("launch_shift_requested")
+	var launch_routed := false
+	for connection_value in launch_connections:
+		var connection: Dictionary = connection_value
+		var callback: Callable = connection.get("callable", Callable())
+		if callback.get_object() == menu and callback.get_method() == "_on_shifts_launch_requested":
+			launch_routed = true
+	_check(launch_routed and "_go(SHIFT_SCENE_PATH)" in FileAccess.get_file_as_string(
+			"res://scripts/ui/main_menu.gd"),
+		"the launch CTA is routed through the menu's existing click-cued production scene transition")
+
+	var clinical_filter := shifts.find_child("Filter_clinical_challenge", true, false) as Button
+	clinical_filter.pressed.emit()
+	await process_frame
+	var rows_after_filter := shifts.find_child("RotationRows", true, false) as VBoxContainer
+	_check(rows_after_filter.get_child_count() == 5,
+		"the clinical-case filter retains every real learning/clinical rotation")
+	shifts.call("select_rotation", "case_chest_pain_emergency")
+	await process_frame
+	var locked_launch := shifts.find_child("LaunchRotation", true, false) as Button
+	var gate_badge := shifts.find_child("RankGateBadgeText", true, false) as Label
+	var gate_detail := shifts.find_child("RankGateDetail", true, false) as Label
+	_check(gate_badge.text == "LOCKED" and gate_detail.text.contains("Pre-Registration Intern")
+		and locked_launch.disabled,
+		"an advanced rotation respects CareerProgression gating without sandbox override")
+	shifts.call("set_sandbox_override", true)
+	var sandbox_badge := shifts.find_child("SandboxBadge", true, false) as PanelContainer
+	var sandbox_badge_text := shifts.find_child("SandboxBadgeText", true, false) as Label
+	var sandbox_style := sandbox_badge.get("theme_override_styles/panel") as StyleBoxFlat
+	gate_badge = shifts.find_child("RankGateBadgeText", true, false) as Label
+	_check(sandbox_badge.visible and sandbox_badge_text.text == "SANDBOX · ACTIVE"
+		and sandbox_style != null
+		and sandbox_style.border_color.is_equal_approx(Color(ThemeFactory.COL_GOLD.r,
+			ThemeFactory.COL_GOLD.g, ThemeFactory.COL_GOLD.b, 0.72))
+		and sandbox_style.border_width_left == 1 and sandbox_style.corner_radius_top_left == 10
+		and not locked_launch.disabled
+		and gate_badge.text == "SANDBOX",
+		"sandbox bypass unlocks gated cases and displays the framed gold override badge")
+
+	shifts.call("set_duty_modifier", "after_hours")
+	var payout_value := shifts.find_child("PayoutValue", true, false) as Label
+	var station_source := FileAccess.get_file_as_string(
+		"res://scripts/gameplay/prescription_station_controller.gd")
+	_check(payout_value.text == "375 CR"
+		and ShiftPayoutRulesScript.calculate_payout(250, 1.5) == 375
+		and ShiftPayoutRulesScript.calculate_payout(250, 9.0) == 500
+		and "ShiftPayoutRules.calculate_payout(base_credits, _shift_multiplier)" in station_source,
+		"the duty modifier dynamically projects and applies capped credits at shift completion")
+	shifts.call("select_rotation", "case_codeine_review")
+	var grade_seal := shifts.find_child("RotationGradeSeal", true, false)
+	var grade_caption := shifts.find_child("GradeCaption", true, false) as Label
+	_check(str(grade_seal.get("grade")) == "A" and grade_caption.text == "BEST RECORDED",
+		"the briefing derives its best-grade medallion from saved rotation history")
+	shifts.call("set_pre_duty_option", "review_allergies", false)
+	var launch_configuration: Dictionary = shifts.call("build_launch_configuration")
+	_check(launch_configuration.get("scenario_id", "") == "lern_cough_codeine_guided_intermediate"
+		and launch_configuration.get("rotation_id", "") == "case_codeine_review"
+		and launch_configuration.get("shift_modifier", "") == "after_hours"
+		and is_equal_approx(float(launch_configuration.get("projected_multiplier", 0.0)), 1.5)
+		and bool(launch_configuration.get("sandbox_override", false))
+		and not bool((launch_configuration.get("pre_duty_options", {}) as Dictionary).get(
+			"review_allergies", true)),
+		"launch configuration persists the selected scenario, modifier, sandbox and pre-duty options")
+	var menu_script := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
+	var stale_career_config := ConfigFile.new()
+	stale_career_config.load(config_path)
+	stale_career_config.set_value("encounter", "career_shift", true)
+	stale_career_config.set_value("encounter", "blind_shift", true)
+	stale_career_config.set_value("encounter", "patient_queue_count", 5)
+	stale_career_config.save(config_path)
+	var persisted := bool(menu.call("_persist_shifts_configuration", launch_configuration))
+	var encounter_config := ConfigFile.new()
+	var loaded_config := encounter_config.load(config_path) == OK
+	var saved_pre_duty: Variant = encounter_config.get_value("encounter", "pre_duty_options", {})
+	var saved_patient_ids: Variant = encounter_config.get_value(
+		"encounter", "rotation_patient_scenario_ids", PackedStringArray())
+	_check(persisted and loaded_config
+		and encounter_config.get_value("encounter", "scenario_id", "") == "lern_cough_codeine_guided_intermediate"
+		and encounter_config.get_value("encounter", "rotation_id", "") == "case_codeine_review"
+		and encounter_config.get_value("encounter", "shift_modifier", "") == "after_hours"
+		and is_equal_approx(float(encounter_config.get_value("encounter", "projected_multiplier", 0.0)), 1.5)
+		and bool(encounter_config.get_value("encounter", "sandbox_override", false))
+		and saved_pre_duty is Dictionary and not bool((saved_pre_duty as Dictionary).get("review_allergies", true))
+		and saved_patient_ids is PackedStringArray
+		and not bool(encounter_config.get_value("encounter", "career_shift", false))
+		and not bool(encounter_config.get_value("encounter", "blind_shift", false))
+		and int(encounter_config.get_value("encounter", "patient_queue_count", 0)) == 0
+		and "ui_click" in menu_script,
+		"rotation launch overwrites stale career-shift flags while round-tripping its selected case")
+	var loaded_encounter := EncounterContextScript.load_selected()
+	_check(loaded_encounter.is_valid()
+		and loaded_encounter.scenario_id == "lern_cough_codeine_guided_intermediate"
+		and loaded_encounter.dialogue_scenario_id == "scn_cough_adult"
+		and "ShiftPayoutRules.calculate_payout" in station_source
+		and '"pre_duty_options": _pre_duty_options.duplicate(true)' in station_source,
+		"the gameplay encounter context consumes the chosen learning case and station summary retains setup metadata")
+
+	for node_value in shifts.find_children("*", "Label", true, false):
+		var label := node_value as Label
+		if label.name in ["BriefingTitle", "SandboxBadgeText", "RankGateBadgeText", "GradeCaption",
+				"RotationTitle", "GateText", "PayoutHeading", "PayoutValue", "PayoutDetail"]:
+			_check(label.autowrap_mode == TextServer.AUTOWRAP_OFF
+				or label.custom_minimum_size.x > 0.0,
+				"SHIFTS badge/header typography stays horizontal: " + label.name)
+
+	menu.call("_select_tab", 0)
+	var next_tab := InputEventAction.new()
+	next_tab.action = "tab_next"
+	next_tab.pressed = true
+	menu.call("_unhandled_input", next_tab)
+	await create_timer(0.24).timeout
+	_check(menu.get("_selected_tab") == 1 and shifts.visible
+		and not home_navigation.visible and not bento.visible,
+		"Q/E tab cycling also opens the full-page SHIFTS workspace")
+	menu.size = Vector2(854.0, 480.0)
+	menu.call("_layout_menu")
+	await process_frame
+	var compact_footer := menu.get_node("ControlsHint") as Control
+	_check(catalog_panel.get_global_rect().end.y <= compact_footer.get_global_rect().position.y - 11.0
+		and briefing_panel.get_global_rect().end.y <= compact_footer.get_global_rect().position.y - 11.0
+		and catalog_panel.size.x > 0.0 and briefing_panel.size.x > 0.0,
+		"compact 854×480 SHIFTS columns stay inside the footer-safe layout bounds")
+	menu.free()
+	save_fixture.free()
+	await process_frame
+	if had_config:
+		var restore := FileAccess.open(config_path, FileAccess.WRITE)
+		if restore != null:
+			restore.store_string(previous_config)
+			restore.close()
+	else:
+		var user_dir := DirAccess.open("user://")
+		if user_dir != null and FileAccess.file_exists(config_path):
+			user_dir.remove("pps_encounter.cfg")
+	await process_frame
+
+
+func test_main_menu_inventory_workspace() -> void:
+	var previous_motion := UiSettings.reduced_motion()
+	UiSettings.set_reduced_motion(false)
+	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
+	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	menu.size = Vector2(1280.0, 720.0)
+	root.add_child(menu)
+	await process_frame
+	menu.call("_layout_menu")
+	await process_frame
+
+	var inventory := menu.get_node("TabInventoryView") as Control
+	var navigation := menu.get_node("MenuColumn") as Control
+	var bento := menu.get_node("BentoRow") as Control
+	var lower_bento := menu.get_node("BentoRow/SecondaryBentoRow") as Control
+	var tabs := menu.get_node("TopBar/Tabs") as HBoxContainer
+	var career := InventoryCareerFixture.new()
+	inventory.call("configure_career_progression", career)
+	_check(inventory.get_script() == InventoryCommandCenterScript
+		and not inventory.visible and navigation.visible and bento.visible and lower_bento.visible,
+		"HOME starts with transparent navigation and the full Bento dashboard beside the hidden Inventory view")
+
+	var inventory_tab := tabs.get_child(2) as Button
+	inventory_tab.pressed.emit()
+	_check(menu.get("_selected_tab") == 2 and inventory.visible
+		and inventory.modulate.a <= 0.01 and not navigation.visible
+		and not bento.visible and not lower_bento.visible,
+		"clicking INVENTORY hides HOME surfaces and begins the 0.18-second workspace fade")
+	await create_timer(0.22).timeout
+	var scrim := inventory.get_node("InventoryScrim") as ColorRect
+	var telemetry := inventory.find_child("TelemetryGrid", true, false) as GridContainer
+	var lower := inventory.find_child("LowerZone", true, false) as Control
+	var catalog := inventory.find_child("CatalogPanel", true, false) as Control
+	var inspector := inventory.find_child("InspectorPanel", true, false) as Control
+	var scrim_matches := scrim.color.is_equal_approx(Color(0.02, 0.04, 0.03, 0.88)) \
+		and scrim.size.is_equal_approx(menu.size)
+	var equal_kpis := telemetry.get_child_count() == 4
+	var kpi_width := (telemetry.get_child(0) as Control).size.x if equal_kpis else 0.0
+	for card_value in telemetry.get_children():
+		if absf((card_value as Control).size.x - kpi_width) > 1.0:
+			equal_kpis = false
+	var split_ratio := catalog.size.x / maxf(1.0, lower.size.x)
+	_check(scrim_matches and is_equal_approx(inventory.modulate.a, 1.0)
+		and equal_kpis and inspector.size.x > 0.0
+		and split_ratio >= 0.60 and split_ratio <= 0.64,
+		"Inventory settles over the obsidian-emerald scrim with four equal telemetry cards and a 62/38 catalog-inspector split")
+	var reference_card := inventory.find_child("MetricCard_REFERENCES", true, false) as Control
+	var reference_heading := reference_card.find_child("MetricHeading", true, false) as Label
+	var reference_detail := reference_card.find_child("MetricDetail", true, false) as Label
+	_check(reference_heading.text == "STG / NHIS SOURCE MENTIONS"
+		and reference_detail.text.ends_with("SOURCE MENTIONS ONLY")
+		and not reference_heading.text.contains("COVERAGE"),
+		"STG/NHIS telemetry labels source mentions only and does not imply verified clinical coverage")
+	var catalog_card := inventory.find_child("MetricCard_FORMULATIONS", true, false) as Control
+	var catalog_heading := catalog_card.find_child("MetricHeading", true, false) as Label \
+		if catalog_card != null else null
+	_check(catalog_heading != null and catalog_heading.text == "CATALOG / SHELF"
+		and not catalog_heading.text.contains("VERIFIED"),
+		"Inventory KPI describes catalog and shelf counts without claiming verification")
+
+	var bay_a := inventory.find_child("Bay_ANTIBIOTICS", true, false) as Button
+	var bay_b := inventory.find_child("Bay_CARDIOVASCULAR", true, false) as Button
+	var bay_c := inventory.find_child("Bay_ANALGESICS_GI", true, false) as Button
+	var cold_chain := inventory.find_child("Bay_COLD_CHAIN", true, false) as Button
+	var controlled_vault := inventory.find_child("Bay_CONTROLLED_VAULT", true, false) as Button
+	bay_a.pressed.emit()
+	var ids := _visible_inventory_ids(inventory)
+	_check(str(inventory.get("_active_bay")) == "ANTIBIOTICS"
+		and ids.has("amoxicillin") and ids.has("azithromycin")
+		and not ids.has("lisinopril"),
+		"Bay A filters the catalog to the existing antibiotic formulary entries")
+	bay_b.pressed.emit()
+	ids = _visible_inventory_ids(inventory)
+	_check(str(inventory.get("_active_bay")) == "CARDIOVASCULAR"
+		and ids.has("lisinopril") and ids.has("warfarin")
+		and not ids.has("amoxicillin"),
+		"Bay B filters the catalog to cardiovascular references")
+	bay_c.pressed.emit()
+	ids = _visible_inventory_ids(inventory)
+	_check(str(inventory.get("_active_bay")) == "ANALGESICS_GI"
+		and ids.has("paracetamol_500_tablet")
+		and ids.has("oral_rehydration_salts_sachet")
+		and ids.has("ibuprofen"),
+		"Bay C filters analgesic and gastrointestinal stock/formulary records")
+	cold_chain.pressed.emit()
+	_check(str(inventory.get("_active_bay")) == "COLD_CHAIN"
+		and _visible_inventory_ids(inventory).is_empty(),
+		"the cold-chain bay filters cleanly to an empty-state when no cold-chain stock is seeded")
+	controlled_vault.pressed.emit()
+	_check(str(inventory.get("_active_bay")) == "CONTROLLED_VAULT"
+		and _visible_inventory_ids(inventory).is_empty(),
+		"the controlled vault does not invent medicines when the schedule data is empty")
+
+	bay_c.pressed.emit()
+	inventory.call("_on_search_text_changed", "ibuprofen")
+	ids = _visible_inventory_ids(inventory)
+	_check(ids.size() == 1 and ids[0] == "ibuprofen",
+		"catalog search narrows the selected bay by medicine identity")
+	inventory.call("_on_search_text_changed", "")
+	var paracetamol_row := inventory.find_child("MedicineRow_paracetamol_500_tablet", true, false) as Button
+	paracetamol_row.pressed.emit()
+	var selected_bay := inventory.find_child("Bay_ANALGESICS_GI", true, false) as Button
+	var selected_bay_style := selected_bay.get_theme_stylebox("normal") as StyleBoxFlat
+	var selected_bay_edge_is_gold := selected_bay_style != null \
+		and is_equal_approx(selected_bay_style.border_color.r, ThemeFactory.COL_GOLD.r) \
+		and is_equal_approx(selected_bay_style.border_color.g, ThemeFactory.COL_GOLD.g) \
+		and is_equal_approx(selected_bay_style.border_color.b, ThemeFactory.COL_GOLD.b) \
+		and selected_bay_style.border_color.a >= 0.7
+	_check(inventory.get("_selected_medicine_id") == "paracetamol_500_tablet"
+		and inventory.get("_active_bay") == "ANALGESICS_GI"
+		and (inventory.find_child("SelectedMedicineName", true, false) as Label).text == "Paracetamol"
+		and selected_bay_edge_is_gold,
+		"selecting a row selects its bay and updates the identity inspector")
+	var safety_callout := inventory.find_child("SafetyCalloutText", true, false) as Label
+	_check(safety_callout != null
+		and safety_callout.text.begins_with("SOURCE CHECKED • DRAFT")
+		and not safety_callout.text.contains("2026-12-06"),
+		"Inventory inspector shows source-checked data as draft and hides its pending check date")
+	inventory.call("_on_filter_pressed", "LOW")
+	ids = _visible_inventory_ids(inventory)
+	_check(str(inventory.get("_active_filter")) == "LOW"
+		and ids.has("oral_rehydration_salts_sachet")
+		and not ids.has("paracetamol_500_tablet"),
+		"LOW filters use the live ledger-derived reorder flags")
+	inventory.call("_on_filter_pressed", "ALL")
+	paracetamol_row = inventory.find_child("MedicineRow_paracetamol_500_tablet", true, false) as Button
+	paracetamol_row.pressed.emit()
+
+	var monograph_button := inventory.find_child("OpenMonographButton", true, false) as Button
+	monograph_button.pressed.emit()
+	await process_frame
+	var overlay := menu.get_node_or_null("FormularyOverlay")
+	var formulary_matches := FormularyDatabaseScript.search_drugs("Paracetamol")
+	var overlay_drug_is_match := false
+	if overlay != null:
+		for value in formulary_matches:
+			if str((value as Dictionary).get("id", "")) == str(overlay.get("_selected_drug_id")):
+				overlay_drug_is_match = true
+	_check(overlay != null and bool(overlay.call("is_open"))
+		and str(overlay.get("_search_query")) == "Paracetamol"
+		and overlay_drug_is_match,
+		"the inspector routes the selected medicine into the existing Formulary search and opens its matching monograph")
+	if overlay != null:
+		overlay.call("close_formulary")
+	await process_frame
+
+	var inventory_service := inventory.get_node("InventoryService")
+	var ors_row := inventory.find_child("MedicineRow_oral_rehydration_salts_sachet", true, false) as Button
+	ors_row.pressed.emit()
+	var readiness_card := inventory.find_child("MetricCard_READINESS", true, false) as Control
+	var readiness_value := readiness_card.find_child("MetricValue", true, false) as Label
+	var readiness_before := readiness_value.text
+	var stock_bar := inventory.find_child("StockReadinessBar", true, false) as ProgressBar
+	var stock_bar_before := stock_bar.value
+	var ors_before := int(inventory_service.call("total_for", "oral_rehydration_salts_sachet"))
+	var replenishment := inventory.find_child("PrimaryInventoryAction", true, false) as Button
+	_check(replenishment.text == "REPLENISH +15" and not replenishment.disabled,
+		"a low but in-date selected lot exposes the +15 replenishment action")
+	replenishment.pressed.emit()
+	_check(int(inventory_service.call("total_for", "oral_rehydration_salts_sachet")) == ors_before + 15
+		and readiness_value.text != readiness_before,
+		"receiving 15 units updates the ledger and live shelf-readiness KPI")
+	await create_timer(0.30).timeout
+	var replenishment_toast := inventory.find_child("InventoryToast", true, false) as Control
+	_check(stock_bar.value > stock_bar_before and replenishment_toast.visible
+		and (replenishment_toast.find_child("ToastMessage", true, false) as Label).text.contains("+15 UNITS"),
+		"replenishment animates the stock bar and confirms the receipt with a toast")
+
+	inventory.call("_on_bay_pressed", "ALL")
+	inventory.call("_on_search_text_changed", "demonstration syrup")
+	var syrup_row := inventory.find_child("MedicineRow_demo_placeholder_syrup", true, false) as Button
+	_check(syrup_row != null and not syrup_row.disabled
+		and str(inventory.get("_selected_medicine_id")) == "demo_placeholder_syrup",
+		"search reaches the seeded expired demonstration lot without exposing clinical prose")
+	var expiry_kpi := inventory.find_child("MetricCard_ALERTS", true, false).find_child(
+		"MetricValue", true, false) as Label
+	var old_batch_id := "BAT_demo_placeholder_syrup_001"
+	var old_batch_number := str(((inventory_service.get("batches") as Dictionary)
+		.get(old_batch_id, {}) as Dictionary).get("batch_number", ""))
+	var alerted_action := inventory.find_child("PrimaryInventoryAction", true, false) as Button
+	_check(alerted_action.text == "QUARANTINE + REPLACE"
+		and expiry_kpi.text == "01",
+		"the expired seed lot is surfaced as an actionable batch alert")
+	alerted_action.pressed.emit()
+	var replacement_batch: Dictionary = {}
+	for batch_value in (inventory_service.get("batches") as Dictionary).values():
+		var batch: Dictionary = batch_value as Dictionary
+		if str(batch.get("batch_number", "")) == "LOT-26N":
+			replacement_batch = batch
+	var replacement_id := str(replacement_batch.get("batch_id", ""))
+	var quarantine_movement := false
+	for movement_value in inventory_service.get("movements") as Array:
+		var movement: Dictionary = movement_value as Dictionary
+		if str(movement.get("batch_id", "")) == old_batch_id \
+				and str(movement.get("reason", "")) == "quarantined":
+			quarantine_movement = true
+	var quarantine_toast := inventory.find_child("InventoryToast", true, false) as Control
+	var quarantine_message := (quarantine_toast.find_child("ToastMessage", true, false) as Label).text
+	_check(int(inventory_service.call("quantity_of", old_batch_id)) == 0
+		and quarantine_movement and replacement_id != ""
+		and str(replacement_batch.get("expiry", "")) == "2029-06"
+		and int(inventory_service.call("quantity_of", replacement_id)) == 15,
+		"quarantine is audited and registers the requested LOT-26N replacement through InventoryService")
+	_check(career.total_xp == 25 and career.award_ids.size() == 1
+		and old_batch_number in quarantine_message
+		and quarantine_message.contains("LOT-26N") and quarantine_message.contains("+25 XP")
+		and expiry_kpi.text == "00",
+		"successful lot replacement awards exactly 25 career XP, clears the expiry KPI and confirms the toast")
+
+	var home_tab := tabs.get_child(0) as Button
+	home_tab.pressed.emit()
+	await create_timer(0.22).timeout
+	var play_style := (menu.get_node("MenuColumn/Play") as Button).get_theme_stylebox("normal") as StyleBoxFlat
+	_check(menu.get("_selected_tab") == 0 and not inventory.visible
+		and navigation.visible and bento.visible and lower_bento.visible
+		and play_style != null and is_zero_approx(play_style.bg_color.a),
+		"returning HOME restores the transparent left navigation and Bento cards")
+	var e_key := InputEventKey.new()
+	e_key.keycode = KEY_E
+	e_key.physical_keycode = KEY_E
+	e_key.pressed = true
+	menu.call("_unhandled_input", e_key)
+	menu.call("_unhandled_input", e_key)
+	_check(menu.get("_selected_tab") == 2 and inventory.visible and not navigation.visible,
+		"Q/E tab navigation reaches the Inventory workspace from HOME")
+	await create_timer(0.22).timeout
+	var q_key := InputEventKey.new()
+	q_key.keycode = KEY_Q
+	q_key.physical_keycode = KEY_Q
+	q_key.pressed = true
+	menu.call("_unhandled_input", q_key)
+	menu.call("_unhandled_input", q_key)
+	await create_timer(0.22).timeout
+	_check(menu.get("_selected_tab") == 0 and not inventory.visible and navigation.visible
+		and play_style != null and is_zero_approx(play_style.bg_color.a),
+		"Q/E navigation back to HOME removes the scrim without shading its nav rail")
+
+	menu.size = Vector2(854.0, 480.0)
+	menu.call("_layout_menu")
+	var responsive_tab := tabs.get_child(2) as Button
+	responsive_tab.pressed.emit()
+	await create_timer(0.22).timeout
+	var workspace_scroll := inventory.find_child("WorkspaceScroll", true, false) as ScrollContainer
+	var lower_zone := inventory.find_child("LowerZone", true, false) as Control
+	var expected_inventory_width: float = menu.size.x - 2.0 * clampf(
+		minf(menu.size.x * 0.035, menu.size.y * 0.055), 18.0, 46.0)
+	_check(workspace_scroll.vertical_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO
+		and lower_zone.custom_minimum_size.y >= 632.0
+		and absf(lower_zone.size.x - expected_inventory_width) <= 1.0
+		and _inventory_text_layout_safe(inventory),
+		"854×480 collapses the split into a scrollable stack and keeps pills/table text horizontal")
+	inventory.call("_on_search_text_changed", "")
+	inventory.call("_on_filter_pressed", "ALL")
+	bay_a = inventory.find_child("Bay_ANTIBIOTICS", true, false) as Button
+	bay_a.pressed.emit()
+	_check(str(inventory.get("_active_bay")) == "ANTIBIOTICS"
+		and _visible_inventory_ids(inventory).has("amoxicillin"),
+		"responsive Inventory keeps the interactive bay filters available")
+	var q_compact := InputEventKey.new()
+	q_compact.keycode = KEY_Q
+	q_compact.physical_keycode = KEY_Q
+	q_compact.pressed = true
+	menu.call("_unhandled_input", q_compact)
+	await create_timer(0.22).timeout
+	menu.free()
+	await process_frame
+	UiSettings.set_reduced_motion(previous_motion)
+
+
+func test_main_menu_analytics_workspace() -> void:
+	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	menu.size = Vector2(1280.0, 720.0)
+	await process_frame
+	menu.call("_layout_menu")
+	await process_frame
+
+	var analytics := menu.get_node("TabAnalyticsView") as Control
+	var navigation := menu.get_node("MenuColumn") as Control
+	var bento := menu.get_node("BentoRow") as Control
+	var lower_bento := menu.get_node("BentoRow/SecondaryBentoRow") as Control
+	var tabs := menu.get_node("TopBar/Tabs") as HBoxContainer
+	_check(menu.get("_selected_tab") == 0 and not analytics.visible
+		and navigation.visible and bento.visible and lower_bento.visible,
+		"HOME starts with the left navigation and Bento dashboard visible")
+
+	var analytics_tab := tabs.get_child(3) as Button
+	analytics_tab.pressed.emit()
+	_check(menu.get("_selected_tab") == 3 and analytics.visible
+		and analytics.modulate.a <= 0.01,
+		"clicking ANALYTICS hides HOME content and starts the workspace fade-in")
+	await create_timer(0.22).timeout
+	var scrim := analytics.get_node("AnalyticsScrim") as ColorRect
+	var rank_ribbon := analytics.get_node("RankRibbon") as Control
+	var kpi_row := analytics.get_node("KpiRow") as HBoxContainer
+	var lower_zone := analytics.get_node("LowerZone") as HBoxContainer
+	_check(not navigation.visible and not bento.visible and not lower_bento.visible
+		and is_equal_approx(analytics.modulate.a, 1.0)
+		and scrim.color.is_equal_approx(Color(0.02, 0.04, 0.03, 0.88))
+		and scrim.get_global_rect().size.is_equal_approx(menu.size),
+		"ANALYTICS fades in over the exact full-page 0.88 scrim and hides both Bento rows")
+	var kpi_width := (kpi_row.get_child(0) as Control).size.x
+	var kpis_equal_width := true
+	for card_value in kpi_row.get_children():
+		if absf((card_value as Control).size.x - kpi_width) > 1.0:
+			kpis_equal_width = false
+	_check(is_equal_approx(rank_ribbon.size.y, 54.0) and kpi_row.get_child_count() == 4
+		and kpis_equal_width and lower_zone.size.y > 0.0,
+		"Analytics lays out the 54 px rank ribbon, four equal KPI cards and lower workspace")
+	var lower_width := lower_zone.size.x
+	var left_width := (analytics.get_node("LowerZone/LeftColumnScroll") as Control).size.x
+	var audit_width := (analytics.get_node("LowerZone/ShiftAuditLog") as Control).size.x
+	var trend_panel := analytics.get_node(
+		"LowerZone/LeftColumnScroll/AnalyticsLeftColumn/TrendPanel") as Control
+	var left_ratio := left_width / maxf(1.0, lower_width)
+	_check(left_ratio >= 0.58 and left_ratio <= 0.66
+		and audit_width > 0.0 and trend_panel.custom_minimum_size.y == 126.0,
+		"lower Analytics columns keep the 62/38 split and the 126 px trend panel")
+	var launch_connections := analytics.get_signal_connection_list("launch_shift_requested")
+	var launch_is_routed := false
+	for connection_value in launch_connections:
+		var connection: Dictionary = connection_value
+		var callback: Callable = connection.get("callable", Callable())
+		if callback.get_object() == menu and callback.get_method() == "_on_shift_scene_pressed":
+			launch_is_routed = true
+	_check(launch_is_routed
+		and "func _on_shift_scene_pressed() -> void:\n\t_clear_rotation_launch_configuration()\n\t_pending_launch_sandbox_override = false\n\t_pending_route_to_selected_pharmacy = true\n\t_go(SHIFT_SCENE_PATH)" in FileAccess.get_file_as_string(
+			"res://scripts/ui/main_menu.gd"),
+		"the first-shift Analytics CTA routes through the existing production pharmacy launch")
+
+	var next_tab := InputEventAction.new()
+	next_tab.action = "tab_next"
+	next_tab.pressed = true
+	menu.call("_unhandled_input", next_tab)
+	await create_timer(0.22).timeout
+	var home_style := (menu.get_node("MenuColumn/Play") as Button).get_theme_stylebox("normal") as StyleBoxFlat
+	_check(menu.get("_selected_tab") == 0 and not analytics.visible
+		and navigation.visible and bento.visible and lower_bento.visible
+		and home_style != null and is_zero_approx(home_style.bg_color.a),
+		"Q/E tab cycling back to HOME restores its transparent navigation and Bento cards")
+
+	menu.size = Vector2(854.0, 480.0)
+	menu.call("_layout_menu")
+	menu.call("_select_tab", 3)
+	await create_timer(0.22).timeout
+	var compact_rank := analytics.get_node("RankRibbon") as Control
+	var compact_kpis := analytics.get_node("KpiRow") as Control
+	var compact_lower := analytics.get_node("LowerZone") as Control
+	var compact_audit := analytics.get_node("LowerZone/ShiftAuditLog") as Control
+	_check(compact_rank.get_global_rect().end.y <= 420.1
+		and compact_kpis.get_global_rect().end.y <= 420.1
+		and compact_lower.get_global_rect().end.y <= 420.1
+		and compact_audit.get_global_rect().end.y <= 420.1,
+		"compact 854×480 Analytics remains inside the footer-safe workspace bounds")
+	menu.free()
+	await process_frame
+
+	var data_view := AnalyticsViewScript.new() as Control
+	data_view.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	data_view.size = Vector2(1280.0, 720.0)
+	root.add_child(data_view)
+	var save_fixture := AnalyticsSaveFixture.new()
+	root.add_child(save_fixture)
+	var career_fixture := AnalyticsCareerFixture.new()
+	save_fixture.replace_data({
+		"shifts_completed": 0,
+		"total_prescriptions_verified": 0,
+		"total_clinical_catches": 0,
+	}, [])
+	data_view.call("configure_data", save_fixture, career_fixture)
+	data_view.call("configure_layout", Vector2(1280.0, 720.0), 86.0, 660.0, 40.0)
+	_analytics_launch_count = 0
+	data_view.connect("launch_shift_requested", Callable(self, "_record_analytics_launch"))
+	var empty_state := data_view.find_child("HistoryEmptyState", true, false) as Control
+	var launch_button := data_view.find_child("LaunchFirstShift", true, false) as Button
+	_check(empty_state.visible and launch_button.visible
+		and launch_button.text == "LAUNCH FIRST SHIFT  >"
+		and launch_button.custom_minimum_size.y >= 44.0,
+		"an empty audit log shows its clipboard state and accessible first-shift CTA")
+	launch_button.pressed.emit()
+	_check(_analytics_launch_count == 1,
+		"the empty-audit CTA emits a single gameplay launch request")
+
+	var fixture_profile := {
+		"shifts_completed": 2,
+		"total_prescriptions_verified": 18,
+		"total_clinical_catches": 3,
+	}
+	var fixture_history: Array[Dictionary] = [
+		{
+			"shift_day": 1,
+			"shift_title": "Opening Rotation",
+			"accuracy": 96.0,
+			"safety_percent": 94.0,
+			"catches": 2,
+			"xp_earned": 150,
+			"case_log": [],
+		},
+		{
+			"shift_day": 2,
+			"shift_title": "Dispensing Rotation",
+			"accuracy": 83.0,
+			"safety_percent": 88.0,
+			"catches": 1,
+			"xp_earned": 225,
+			"case_log": [{"status": "ERROR"}],
+		},
+	]
+	var fixture_career := {
+		"clinical_xp": 1250,
+		"rank_id": "clinical_clerkship_student",
+		"safety_rating": 92.4,
+		"safety_attempts": 10,
+		"accuracy_attempts": 5,
+		"accuracy_total": 450.0,
+		"critical_errors": 1,
+		"red_flag_cases": 4,
+		"red_flags_caught": 3,
+		"competencies": {
+			"prescription_audit": 3,
+			"interactions": 2,
+			"formulary_alignment": 1,
+			"communication": 4,
+		},
+	}
+	save_fixture.replace_data(fixture_profile, fixture_history)
+	career_fixture.replace_state(fixture_career)
+	await process_frame
+	var second_rank_tier := data_view.get_node(
+		"RankRibbon/RankRibbonContent/CareerRankTiers/RankTier02") as Control
+	var rank_title := second_rank_tier.find_child("RankTitle", true, false) as Label
+	var promotion_copy := data_view.find_child("PromotionProgressLabel", true, false) as Label
+	var safety_value := data_view.get_node(
+		"KpiRow/KpiCard_Safety/KpiBody/KpiCopy/KpiValue") as Label
+	var accuracy_value := data_view.get_node(
+		"KpiRow/KpiCard_Accuracy/KpiBody/KpiCopy/KpiValue") as Label
+	var catches_value := data_view.get_node(
+		"KpiRow/KpiCard_Catches/KpiBody/KpiCopy/KpiValue") as Label
+	_check(rank_title.text.to_upper().contains("PRE-REGISTRATION INTERN")
+		and promotion_copy.text == "250 / 2,000 XP · 1,750 XP REMAINING"
+		and safety_value.text == "92% SAFETY"
+		and accuracy_value.text == "90% ACCURACY"
+		and catches_value.text == "3 TRAPS CAUGHT",
+		"rank, promotion progress and four clinical KPI values reflect saved career data")
+	var competency_grid := data_view.find_child("CompetencyGrid", true, false) as GridContainer
+	var competency_card := competency_grid.get_node("CompetencyCard_01") as Button
+	var mastery_label := competency_card.find_child("CompetencyLevel", true, false) as Label
+	var coaching_label := data_view.find_child("CoachingAdvice", true, false) as Label
+	_check(competency_grid.columns == 2 and competency_grid.get_child_count() == 4
+		and mastery_label.text == "LEVEL 3"
+		and coaching_label.text.contains("Check the patient, prescriber, dose"),
+		"four interactive 2×2 competency cards show real mastery and targeted coaching")
+	var formulary_competency := competency_grid.get_node("CompetencyCard_03") as Button
+	formulary_competency.pressed.emit()
+	_check(coaching_label.text.contains("Ghana STG and NHIS formulary guidance")
+		and ((formulary_competency.get_theme_stylebox("normal") as StyleBoxFlat).border_width_left == 2),
+		"selecting the formulary competency updates its coaching strip and selected-card styling")
+	var trend_graph := data_view.find_child("TrendGraph", true, false) as Control
+	var history_rows := data_view.find_child("HistoryRows", true, false) as VBoxContainer
+	var history_empty := data_view.find_child("HistoryEmptyState", true, false) as Control
+	_check(trend_graph.get("has_history") and (trend_graph.get("safety_values") as Array).size() == 2
+		and history_rows.get_child_count() == 2 and not history_empty.visible,
+		"recent saved rotations populate both safety/accuracy curves and audit cards")
+	var sa_filter := data_view.find_child("Filter_Sa", true, false) as Button
+	var review_filter := data_view.find_child("Filter_Review", true, false) as Button
+	sa_filter.pressed.emit()
+	_check(history_rows.get_child_count() == 1
+		and ((history_rows.get_child(0) as Control).find_child("GradeValue", true, false) as Label).text == "S",
+		"the S/A audit filter retains only high-grade rotations")
+	review_filter.pressed.emit()
+	_check(history_rows.get_child_count() == 1
+		and ((history_rows.get_child(0) as Control).find_child("GradeValue", true, false) as Label).text == "B",
+		"the review filter retains shifts below the A-grade safety threshold")
+	var all_filter := data_view.find_child("Filter_All", true, false) as Button
+	all_filter.pressed.emit()
+	var updated_profile := fixture_profile.duplicate(true)
+	updated_profile["total_clinical_catches"] = 4
+	updated_profile["total_prescriptions_verified"] = 21
+	save_fixture.replace_data(updated_profile, fixture_history)
+	var updated_career := fixture_career.duplicate(true)
+	updated_career["clinical_xp"] = 1700
+	career_fixture.replace_state(updated_career)
+	_check(catches_value.text == "4 TRAPS CAUGHT"
+		and promotion_copy.text == "700 / 2,000 XP · 1,300 XP REMAINING",
+		"profile and career signals refresh the Analytics workspace without reopening it")
+	data_view.free()
+	save_fixture.free()
+	await process_frame
+
+
+func test_main_menu_credits_overlay() -> void:
+	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	menu.size = Vector2(1280.0, 720.0)
+	await process_frame
+	var credits_button := menu.get_node("MenuColumn/Credits") as Button
+	credits_button.grab_focus()
+	credits_button.pressed.emit()
+	await process_frame
+	await process_frame
+
+	var scrim := menu.get_node_or_null("CreditsScrim") as ColorRect
+	var overlay := menu.get_node_or_null("CreditsOverlay") as PanelContainer
+	var panel_style := overlay.get_theme_stylebox("panel") as StyleBoxFlat \
+		if overlay != null else null
+	var title := overlay.find_child("CreditsTitle", true, false) as Label \
+		if overlay != null else null
+	var close_button := overlay.find_child("CloseButton", true, false) as Button \
+		if overlay != null else null
+	var headings: Array[String] = []
+	if overlay != null:
+		for heading_value in overlay.find_children("Heading", "Label", true, false):
+			headings.append((heading_value as Label).text)
+	_check(scrim != null and scrim.color.is_equal_approx(Color(0.02, 0.04, 0.03, 0.82))
+		and overlay is PanelContainer and panel_style != null
+		and panel_style.corner_radius_top_left == 10
+		and is_equal_approx(overlay.size.x, 520.0)
+		and Vector2(overlay.position.x + overlay.size.x * 0.5,
+			overlay.position.y + overlay.size.y * 0.5).is_equal_approx(menu.size * 0.5),
+		"Credits opens in a centered 520 px glass panel above the specified translucent scrim")
+	_check(title != null and title.text == "CREDITS & ACKNOWLEDGEMENTS"
+		and close_button != null and close_button.text == "[ESC] CLOSE"
+		and headings.has("PROJECT & CLINICAL DESIGN")
+		and headings.has("ENGINEERING & 3D ENVIRONMENT")
+		and headings.has("EDUCATIONAL NOTICE"),
+		"Credits modal includes the requested header, close prompt and three attribution sections")
+	_check(close_button != null and root.gui_get_focus_owner() == close_button,
+		"opening Credits focuses its keyboard-accessible CLOSE button")
+
+	var escape := InputEventAction.new()
+	escape.action = "ui_cancel"
+	escape.pressed = true
+	menu.call("_unhandled_input", escape)
+	await create_timer(0.2).timeout
+	_check(menu.get_node_or_null("CreditsOverlay") == null
+		and root.gui_get_focus_owner() == credits_button,
+		"Escape dismisses Credits with its Tween and restores focus to 05 CREDITS")
+
+	credits_button.pressed.emit()
+	await process_frame
+	var outside_scrim := menu.get_node_or_null("CreditsScrim") as ColorRect
+	var outside_click := InputEventMouseButton.new()
+	outside_click.button_index = MOUSE_BUTTON_LEFT
+	outside_click.pressed = true
+	outside_click.position = Vector2(8.0, 8.0)
+	var outside_click_wired := outside_scrim != null \
+		and outside_scrim.mouse_filter == Control.MOUSE_FILTER_STOP
+	menu.call("_on_credits_scrim_input", outside_click)
+	await create_timer(0.2).timeout
+	_check(outside_click_wired and menu.get_node_or_null("CreditsOverlay") == null
+		and root.gui_get_focus_owner() == credits_button,
+		"clicking outside the glass panel dismisses Credits and restores menu focus")
+
+	credits_button.pressed.emit()
+	await process_frame
+	var close_again := menu.find_child("CloseButton", true, false) as Button
+	var close_button_wired := close_again != null \
+		and not close_again.get_signal_connection_list("pressed").is_empty()
+	if close_again != null:
+		close_again.pressed.emit()
+	await create_timer(0.2).timeout
+	_check(close_button_wired and menu.get_node_or_null("CreditsOverlay") == null
+		and root.gui_get_focus_owner() == credits_button,
+		"the modal CLOSE control dismisses Credits and restores menu focus")
+	menu.free()
+	await process_frame
 
 
 func test_main_menu_learning_panel_responsive_layout() -> void:
@@ -525,8 +2270,8 @@ func test_main_menu_learning_panel_responsive_layout() -> void:
 				int(viewport_size.x), int(viewport_size.y)])
 		_check(not (menu.get_node("FormularyButton") as Control).visible
 			and not (menu.get_node("ShiftSceneButton") as Control).visible
-			and not (menu.get_node("MenuColumn/Credits") as Control).visible,
-			"legacy quick actions stay hidden at %d×%d" % [
+			and (menu.get_node("MenuColumn/Credits") as Control).visible,
+			"only legacy quick actions stay hidden and Credits remains in the rail at %d×%d" % [
 				int(viewport_size.x), int(viewport_size.y)])
 
 		var cancel := InputEventAction.new()
@@ -550,9 +2295,8 @@ func test_main_menu_learning_panel_responsive_layout() -> void:
 
 
 func test_menu_lists_clear_the_controls_hint() -> void:
-	# The PLAY list used to overrun its column and draw the availability line on
-	# top of the BACK row, and the whole block ran into the controls hint. Assert
-	# real geometry rather than trusting the offsets in the scene file.
+	# Assert the actual list and footer geometry. The experience view now uses a
+	# right-side dossier; there is no long availability sentence under the rows.
 	for entry in [["res://scenes/ui/main_menu.tscn", "MenuColumn", "ControlsHint"],
 			["res://scenes/ui/play_menu.tscn", "Column", "ControlsHint"],
 			["res://scenes/ui/new_game_mode.tscn", "Column", "ControlsHint"],
@@ -571,43 +2315,132 @@ func test_menu_lists_clear_the_controls_hint() -> void:
 		_check(last_bottom <= hint_top,
 			"%s keeps its content clear of the controls hint" % entry[0])
 		if entry[0].ends_with("play_menu.tscn"):
-			var footer := scene.get_node("Availability") as Control
-			var footer_rect := footer.get_global_rect()
-			_check(footer_rect.position.y >= last_bottom
-				and footer_rect.position.y + footer_rect.size.y <= hint_top,
-				"PLAY menu footer line sits between the list and the controls hint")
+			var dossier := scene.get_node("ModeDossier") as PanelContainer
+			var dossier_rect := dossier.get_global_rect()
+			_check(not scene.has_node("Availability")
+				and is_equal_approx(dossier_rect.size.x, 460.0)
+				and dossier_rect.position.y + dossier_rect.size.y <= hint_top,
+				"experience dossier is 460 px wide, clears the controls prompt and replaces the old footer")
 		scene.free()
 
 
 func test_play_menu_contract() -> void:
 	var play := (load("res://scenes/ui/play_menu.tscn") as PackedScene).instantiate()
 	root.add_child(play)
+	await process_frame
 	var expected := ["CONTINUE", "NEW GAME", "MULTIPLAYER", "PPS ARENA", "ONLINE", "BACK"]
 	var actual: Array[String] = []
 	for child in play.get_node("Column").get_children():
 		if child is Button:
 			actual.append((child as Button).text)
-	_check(actual == expected, "PLAY menu exposes the required options and BACK control")
+	_check(actual == expected, "experience menu exposes the five numbered modes and BACK control")
+	var mode_specs := [
+		["Continue", "01", "CONTINUE", "RESUME YOUR ACTIVE CAREER"],
+		["NewGame", "02", "NEW GAME", "START A NEW SIX-TIER CAREER"],
+		["Multiplayer", "03", "MULTIPLAYER", "PRACTISE TOGETHER IN SHARED SHIFTS"],
+		["PpsArena", "04", "PPS ARENA", "ENTER CLINICAL CHALLENGES"],
+		["Online", "05", "ONLINE", "CONNECT TO THE PRACTICE COMMUNITY"],
+	]
 	var reference_rows := true
-	for child in play.get_node("Column").get_children():
-		if child is Button:
-			var row_style := (child as Button).get_theme_stylebox("normal") as StyleBoxFlat
-			if row_style == null or row_style.bg_color.a != 0.0:
-				reference_rows = false
-	_check(reference_rows, "PLAY rows use the reference transparent treatment")
-	_check(play.get_node("Column/NewGame").has_focus(),
-		"PLAY menu focuses NEW GAME when no saved practice is available")
+	for spec in mode_specs:
+		var row := play.get_node("Column/" + str(spec[0])) as Button
+		var normal := row.get_theme_stylebox("normal") as StyleBoxFlat
+		var hover := row.get_theme_stylebox("hover") as StyleBoxFlat
+		var focus := row.get_theme_stylebox("focus") as StyleBoxFlat
+		var number := row.get_node("NavigationContent/Index") as Label
+		var title := row.get_node("NavigationContent/Copy/Title") as Label
+		var subtitle := row.get_node("NavigationContent/Copy/Subtitle") as Label
+		var chevron := row.find_child("Chevron", true, false) as Label
+		var pill := row.get_node("PPSNavigationPill") as Panel
+		var pill_style := pill.get_theme_stylebox("panel") as StyleBoxFlat
+		var selection_frame := row.get_node("FFXVISelectionFrame") as Control
+		var row_content := row.get_node("NavigationContent") as Control
+		reference_rows = reference_rows and normal != null and hover != null and focus != null \
+			and is_zero_approx(normal.bg_color.a) and is_zero_approx(hover.bg_color.a) \
+			and is_zero_approx(focus.bg_color.a) \
+			and normal.border_width_left == 0 and normal.border_width_bottom == 0 \
+			and hover.border_width_left == 0 and hover.border_width_bottom == 0 \
+			and focus.border_width_left == 0 and focus.border_width_bottom == 0 \
+			and number.text == str(spec[1]) and title.text == str(spec[2]) \
+			and subtitle.text == str(spec[3]) and chevron.text == ">" \
+			and pill_style != null and pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD) \
+			and pill.offset_right - pill.offset_left == 4.0 \
+			and pill.offset_bottom - pill.offset_top == 34.0 \
+			and is_zero_approx(pill.self_modulate.a) \
+			and selection_frame != null and bool(selection_frame.get("frame_only")) \
+			and row_content != null and row_content.offset_left >= 32.0
+	_check(reference_rows,
+		"experience rows keep clear surfaces, reserve the diamond cursor, and suppress the legacy pill")
+	var continue_button := play.get_node("Column/Continue") as Button
+	var new_game_button := play.get_node("Column/NewGame") as Button
+	var expected_focus := continue_button if not continue_button.disabled else new_game_button
+	_check(expected_focus.has_focus(),
+		"experience menu focuses Continue when a saved career exists, otherwise New Game")
 	var unavailable_focusable := 0
 	for name in ["Multiplayer", "PpsArena", "Online"]:
 		var row := play.get_node("Column/" + name) as Button
 		if not row.disabled or row.focus_mode != Control.FOCUS_NONE:
 			unavailable_focusable += 1
-	_check(play.get_node("Column/Multiplayer").disabled
-		and play.get_node("Column/PpsArena").disabled
-		and play.get_node("Column/Online").disabled,
-		"unavailable network entries are visible but not falsely interactive")
 	_check(unavailable_focusable == 0,
-		"unavailable entries are skipped by keyboard navigation instead of taking the selection")
+		"unavailable mode previews stay visible but leave keyboard activation order")
+	var brand_mark := play.get_node("BrandMark") as Control
+	var brand_subtitle := play.get_node("BrandSubtitle") as Label
+	var career_status := play.get_node("Column/CareerStatus") as Label
+	var play_source := FileAccess.get_file_as_string("res://scripts/ui/play_menu.gd")
+	var scene_source := FileAccess.get_file_as_string("res://scenes/ui/play_menu.tscn")
+	_check(brand_mark.get_script() == TitleMarkScript
+		and brand_subtitle.text == "P P S   •   THE PRACTICE"
+		and career_status.text.contains("CLINICAL XP")
+		and "PPS_OFFICIAL_LOGO_SECONDARY.png" not in scene_source
+		and not play.has_node("Availability") and not play.has_node("Column/Rule")
+		and (play.get_node("ControlsHint") as Label).text ==
+			"[ENTER] SELECT • [↑↓] NAVIGATE • [ESC] BACK",
+		"experience header is minimalist, career status is live, and the collision-prone footer is gone")
+	var dossier := play.get_node("ModeDossier") as PanelContainer
+	var dossier_style := dossier.get_theme_stylebox("panel") as StyleBoxFlat
+	var dossier_cta := play.get_node("ModeDossier/DossierContent/DossierCTA") as Button
+	_check(dossier_style != null and dossier_style.corner_radius_top_left == 5
+		and is_equal_approx(dossier.size.x, 460.0) and dossier_cta != null,
+		"bottom-right mode dossier is a rounded 460 px glass panel with a dedicated CTA")
+
+	play.call("_set_active_mode", "new_game", false)
+	await process_frame
+	var dossier_body := play.get_node("ModeDossier/DossierContent/DossierBody") as VBoxContainer
+	var dossier_status := play.get_node("ModeDossier/DossierContent/DossierStatus") as Label
+	var tier_row_count := 0
+	var tier_rows_fit := true
+	for tier_row in dossier_body.get_children():
+		if tier_row.name.begins_with("DifficultyCareer_"):
+			tier_row_count += 1
+			var row_rect := (tier_row as Control).get_global_rect()
+			var body_top := dossier_body.get_global_rect().position.y
+			var status_top := dossier_status.get_global_rect().position.y
+			var row_is_outside := row_rect.position.y < body_top or row_rect.end.y > status_top
+			if row_is_outside:
+				tier_rows_fit = false
+	_check(tier_row_count == 6 and tier_rows_fit
+		and dossier_cta.text.contains("CREATE NEW CAREER")
+		and "independent" in (play.get_node("ModeDossier/DossierContent/DossierDescription") as Label).text.to_lower(),
+		"NEW GAME dossier fits six independent tier careers above its creation CTA")
+	play.call("_set_active_mode", "continue", false)
+	var continue_dossier := play.get_node("ModeDossier/DossierContent/DossierBody")
+	_check(continue_dossier.find_child("CareerProgress", true, false) is ProgressBar
+		and continue_dossier.find_child("NextRankCaption", true, false) is Label,
+		"CONTINUE dossier shows live career telemetry, progression and rank progress")
+	for mode_id in ["multiplayer", "pps_arena", "online"]:
+		play.call("_set_active_mode", mode_id, false)
+		var status := play.get_node("ModeDossier/DossierContent/DossierStatus") as Label
+		_check(status.text == "LOCKED • IN DEVELOPMENT" and dossier_cta.disabled,
+			"%s dossier is visibly locked and unavailable" % mode_id)
+	var selector_path := "res://scenes/ui/character_select.tscn"
+	_check('const GAMEPLAY_SCENE := "res://scenes/gameplay/pharmacy_play.tscn"' in play_source
+		and "_go(GAMEPLAY_SCENE)" in play_source
+		and 'const NEW_GAME := "res://scenes/ui/new_game_mode.tscn"' in play_source
+		and "_go(NEW_GAME)" in play_source
+		and "character_select.tscn" in FileAccess.get_file_as_string(
+			"res://scripts/ui/save_slot_create.gd")
+		and ResourceLoader.exists(selector_path),
+		"Continue launches the production pharmacy scene and New Game reaches the six-tier/four-pharmacy selector flow")
 	play.free()
 
 
@@ -650,30 +2483,139 @@ func test_career_name_field_accepts_enter() -> void:
 	scene.free()
 
 
-func test_character_selection_contract() -> void:
-	var screen := (load("res://scenes/ui/character_select.tscn") as PackedScene).instantiate()
+func _make_character_select_test_screen() -> Control:
+	_remove_character_select_test_save()
+	var packed := load("res://scenes/ui/character_select.tscn") as PackedScene
+	var screen := packed.instantiate() as Control
+	screen.set("_career_progression", CareerProgressionScript.new(UI_SELECTOR_TEST_SAVE))
 	root.add_child(screen)
+	return screen
+
+
+func _remove_character_select_test_save() -> void:
+	for path in [UI_SELECTOR_TEST_SAVE, UI_SELECTOR_TEST_SAVE + ".tmp"]:
+		var absolute := ProjectSettings.globalize_path(path)
+		if FileAccess.file_exists(absolute):
+			DirAccess.remove_absolute(absolute)
+
+
+func test_character_selection_contract() -> void:
+	var screen := _make_character_select_test_screen()
 	var character_asset := "res://production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb"
 	_check(FileAccess.file_exists(character_asset),
-		"character selection references an available pharmacist character asset")
-	var grid := screen.get_node("SetupGrid") as GridContainer
-	_check(grid.get_child_count() == 4,
-		"one setup screen contains pharmacist, practice, challenge and encounter sections")
-	for card in [["PharmacistCard", "PHARMACIST"], ["PracticeCard", "PRACTICE"],
-			["ChallengeCard", "CHALLENGE"], ["EncounterCard", "ENCOUNTER"]]:
-		var title := screen.get_node("SetupGrid/%s/Body/Header/Title" % card[0]) as Label
-		_check(title != null and title.text == card[1] and title.is_visible_in_tree(),
-			"setup section is visible and labeled: %s" % card[1])
-	_check(screen.get_node("StartShift").text == "START SHIFT",
-		"consolidated setup provides one clear Start Shift action")
-	_check(screen.get_node("Back").text == "BACK",
-		"consolidated setup provides a reversible back action")
-	_check(screen.get_node_or_null("PreviewFrame/Preview/Viewport/PreviewWorld/Model") != null,
-		"consolidated setup renders the approved pharmacist as a live 3D preview")
-	var encounters := screen.get_node(
-		"SetupGrid/EncounterCard/Body/EncounterOption") as OptionButton
-	_check(encounters != null and encounters.item_count == 6,
-		"encounter selector is populated from all six scenario files")
+		"profile catalog references an available Ghanaian pharmacist character asset")
+	var grid := screen.find_child("SetupGrid", true, false) as GridContainer
+	_check(grid != null and grid.get_child_count() == 4,
+		"Build Your Shift presents four command-hub cards in a 2x2 grid")
+	var expected_cards := [
+		["IdentityCard", "PHARMACIST IDENTITY"],
+		["DifficultyCard", "CLINICAL DIFFICULTY"],
+		["FacilityCard", "DISPENSARY FACILITY"],
+		["DispatchCard", "SHIFT DISPATCH BRIEFING"],
+	]
+	for card_spec in expected_cards:
+		var card := screen.find_child(str(card_spec[0]), true, false)
+		var title := card.find_child("CardTitle", true, false) as Label if card != null else null
+		_check(title != null and title.text == str(card_spec[1]) and title.is_visible_in_tree(),
+			"command-hub card is visible and labeled: %s" % str(card_spec[1]))
+	var title_label := screen.find_child("Title", true, false) as Label
+	var eyebrow := screen.find_child("Eyebrow", true, false) as Label
+	var wordmark := screen.find_child("PPSWordmark", true, false) as Label
+	var layout_root := screen.find_child("LayoutRoot", true, false) as Control
+	var wizard_chrome := screen.find_child("CareerWizardChrome", true, false) as Control
+	_check(title_label != null and title_label.text == "BUILD YOUR SHIFT"
+		and title_label.get_theme_color("font_color") == Color.WHITE
+		and eyebrow != null and eyebrow.text == "NEW GAME  •  FINAL SHIFT CONFIGURATION"
+		and wordmark != null and wordmark.text == "PPS"
+		and layout_root != null and is_equal_approx(layout_root.modulate.a, 1.0)
+		and wizard_chrome != null and not wizard_chrome.visible
+		and screen.find_child("Rule", true, false) == null
+		and screen.find_child("TitleUnderline", true, false) == null
+		and screen.find_child("BrandLogo", true, false) == null,
+		"flagship header is clean and the live command hub—not the legacy wizard—is the visible setup surface")
+	var start := screen.find_child("StartShift", true, false) as Button
+	_check(start != null and "START SHIFT" in start.text and "+750 XP" in start.text
+		and "BASE XP" not in start.text and start.custom_minimum_size.y >= 52.0,
+		"flagship launch CTA shows the selected tier's projected five-patient XP payout")
+	var footer := screen.find_child("Footer", true, false) as HBoxContainer
+	var footer_keys := ""
+	if footer != null:
+		for label_value in footer.find_children("*", "Label", true, false):
+			footer_keys += " " + (label_value as Label).text
+	_check(screen.find_child("Back", true, false) is Button
+		and footer_keys.contains("[ARROWS]  NAVIGATE")
+		and footer_keys.contains("[ENTER]  START SHIFT")
+		and footer_keys.contains("[ESC]  BACK"),
+		"command hub provides a reversible back action and footer keyboard keycaps")
+	var preview_viewport := screen.find_child("PreviewViewport", true, false) as SubViewport
+	_check(screen.find_child("PreviewWorld", true, false) != null
+		and screen.find_child("Model", true, false) != null
+		and screen.find_child("StageArtwork", true, false) != null
+		and preview_viewport != null
+		and preview_viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS,
+		"right showcase keeps the selected pharmacist live in its 3D stage above custom pedestal artwork")
+	var selected_character_id := str(screen.get("_character_id"))
+	var preview_model := screen.find_child("Model", true, false) as Node3D
+	var header_avatar := screen.find_child("ProfileAvatar", true, false) as TextureRect
+	var preview_name := screen.find_child("PreviewName", true, false) as Label
+	var display_name := ProfileIdentity.display_pharmacist_name(str(screen.get("_profile_name")))
+	_check(preview_model != null
+		and preview_model.scene_file_path == PharmacistCharacterCatalog.model_path_for_id(
+			selected_character_id)
+		and header_avatar != null and header_avatar.texture != null
+		and preview_name != null and preview_name.text == display_name
+		and not preview_name.text.begins_with("DR. DR."),
+		"saved identity, header portrait, DR.-normalized plaque and 3D model all use the selected character")
+	var tier_buttons := screen.find_child("TierButtons", true, false) as HBoxContainer
+	_check(tier_buttons != null and tier_buttons.get_child_count() == 6,
+		"clinical difficulty selector is data-backed and exposes all six tier profiles")
+	var visible_tier_labels: Array[String] = []
+	if tier_buttons != null:
+		for tier_button_value in tier_buttons.get_children():
+			if tier_button_value is Button:
+				visible_tier_labels.append((tier_button_value as Button).text)
+	_check(visible_tier_labels == ["OBSERVER", "STUDENT", "INTERN", "PHARMACIST",
+		"SPECIALIST", "CONSULTANT"],
+		"the six-tier selector retains every full difficulty name, including CONSULTANT")
+	var facility_names: Array[String] = []
+	var facility_rows := screen.find_child("FacilityRows", true, false) as VBoxContainer
+	if facility_rows != null:
+		for row in facility_rows.get_children():
+			var facility_name := row.find_child("FacilityName", true, false) as Label
+			if facility_name != null:
+				facility_names.append(facility_name.text)
+	_check(facility_names == ["DADMUM PHARMACY", "KRONUM COMMUNITY PHARMACY",
+		"ADOM PHARMACY", "J & J PHARMACY"],
+		"facility selector preserves the required Dadmum to Kronum to Adom to J & J order")
+	_check(screen.find_child("SandboxOverride", true, false) == null,
+		"career setup omits the retired sandbox/practice toggle")
+	var menu_launch_source := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
+	var session_launch_source := FileAccess.get_file_as_string("res://scripts/gameplay/play_session.gd")
+	_check("sandbox_override = sandbox_override and OS.is_debug_build()" in menu_launch_source
+		and "and OS.is_debug_build()" in session_launch_source,
+		"release career launch and runtime sanitize persisted sandbox flags before gameplay")
+	var option_buttons := screen.find_children("*", "OptionButton", true, false)
+	_check(option_buttons.is_empty()
+		and screen.find_child("BlindQueueSummary", true, false) != null
+		and "BLIND UNSCRIPTED PATIENT QUEUE • 5 PATIENTS" in
+			(screen.find_child("BlindQueueSummary", true, false) as Label).text,
+		"spoiler-free dispatch uses the blind five-patient queue with no encounter dropdown")
+	var visible_copy := ""
+	for node in screen.find_children("*", "Label", true, false):
+		var visible_label := node as Label
+		if visible_label.is_visible_in_tree():
+			visible_copy += " " + visible_label.text.to_upper()
+	_check("THE MORNING HEADACHE" not in visible_copy
+		and "NO CAREER CREDIT" not in visible_copy
+		and "PRACTICE / SANDBOX" not in visible_copy,
+		"visible setup copy hides case spoilers, sandbox language and retired no-credit copy")
+	var header_status := screen.find_child("CareerStatusText", true, false) as Label
+	var status_pill := screen.find_child("CareerStatusPill", true, false) as PanelContainer
+	_check(header_status != null and "CAREER MODE" in header_status.text
+		and header_status.autowrap_mode == TextServer.AUTOWRAP_OFF
+		and not header_status.clip_text and header_status.size.x >= header_status.get_minimum_size().x
+		and status_pill != null and wordmark != null,
+		"Career/Locum status pill is one-line and un-clipped beside the clean PPS wordmark")
 	var backdrop_script := FileAccess.get_file_as_string(
 		"res://scripts/ui/cinematic_backdrop.gd")
 	var backdrop_scene := FileAccess.get_file_as_string(
@@ -686,51 +2628,394 @@ func test_character_selection_contract() -> void:
 	var setup_script := FileAccess.get_file_as_string("res://scripts/ui/character_select.gd")
 	_check("character_select.tscn" in FileAccess.get_file_as_string(
 			"res://scripts/ui/save_slot_create.gd")
-		and "character_id" in setup_script
-		and "res://scenes/gameplay/pharmacy_play.tscn" in setup_script
+		and "pharmacy_scene_path" in setup_script
+		and "start_or_continue_tier" in setup_script
+		and "await MENU_STYLE.transition_to(get_tree(), scene_path)" in setup_script
 		and "learning_mode.tscn" not in setup_script
 		and "level_select.tscn" not in setup_script
 		and "scenario_select.tscn" not in setup_script,
-		"Career slot flow opens gameplay directly from the consolidated setup")
+		"Career slot flow persists tier and facility context, then routes directly to that pharmacy's entry scene")
 	_check("Guided Learning" in FileAccess.get_file_as_string("res://scenes/ui/help.tscn")
 		and "Foundation, Intermediate and Advanced" in FileAccess.get_file_as_string(
 			"res://scenes/ui/help.tscn"),
 		"tutorial retains the explanations removed from the setup menu")
 	screen.free()
+	_remove_character_select_test_save()
+
+
+func test_career_setup_live_selection_sync() -> void:
+	var screen := _make_character_select_test_screen()
+	await process_frame
+	var profile_store := ProfileStoreFixture.new()
+	root.add_child(profile_store)
+	screen.set("_save_manager", profile_store)
+	screen.call("_on_name_changed", "Dr. Ama")
+	await process_frame
+	var name_edit := screen.find_child("PharmacistName", true, false) as LineEdit
+	var preview_name := screen.find_child("PreviewName", true, false) as Label
+	var header_avatar := screen.find_child("ProfileAvatar", true, false) as TextureRect
+	var preview_model := screen.get("_preview_model") as Node3D
+	var selected_character := str(screen.get("_character_id"))
+	_check(name_edit != null and name_edit.text == "Ama"
+		and preview_name != null and preview_name.text == ProfileIdentity.display_pharmacist_name("Ama")
+		and profile_store.identity_writes > 0
+		and str(profile_store.profile.get("pharmacist_name", "")) == "Ama"
+		and str(profile_store.profile.get("selected_character_id", "")) == selected_character
+		and header_avatar != null and header_avatar.texture != null
+		and preview_model != null and preview_model.scene_file_path
+			== PharmacistCharacterCatalog.model_path_for_id(selected_character),
+		"normalized pharmacist identity, saved profile, portrait and live 3D model stay synchronized")
+	if preview_model != null:
+		var rotation_before := preview_model.rotation.y
+		screen.call("_on_rotate_pressed")
+		var rotate_tween := screen.get("_rotate_tween") as Tween
+		var rotation_live := not is_equal_approx(preview_model.rotation.y, rotation_before) \
+			if UiSettings.reduced_motion() else is_instance_valid(rotate_tween) and rotate_tween.is_running()
+		_check(rotation_live, "showcase ROTATE control updates the live pharmacist model")
+
+	screen.call("_on_tier_pressed", "intern")
+	await process_frame
+	var career := screen.get("_career_progression") as Object
+	var intern_state: Dictionary = career.call("get_tier_save_state", "intern")
+	var preview_meta := screen.find_child("PreviewMeta", true, false) as Label
+	var projected_xp := screen.find_child("ProjectedXP", true, false) as Label
+	var launch := screen.find_child("StartShift", true, false) as Button
+	_check(str(career.call("get_active_difficulty")) == "intern"
+		and preview_meta != null and preview_meta.text == "DADMUM PHARMACY  •  INTERN"
+		and projected_xp != null and projected_xp.text == "+862 XP"
+		and launch != null and "+862 XP" in launch.text
+		and int(intern_state.get("current_pharmacy_index", -1)) == 0
+		and not bool(intern_state.get("has_started", true)),
+		"tier, facility plaque, projected ranked XP, launch CTA and saved career context update together")
+	var focus_lines := screen.find_child("DispatchCard", true, false).find_children(
+		"FocusBar", "Control", true, false)
+	_check(focus_lines.size() == 4,
+		"ranked dispatch telemetry retains four clinical focus meters")
+
+	screen.free()
+	profile_store.free()
+	await process_frame
+	_remove_character_select_test_save()
+
+
+func test_character_select_command_hub_layout() -> void:
+	var original_size := root.size
+	var original_scale := root.content_scale_factor
+	root.size = Vector2i(1280, 720)
+	root.content_scale_factor = 1.0
+	var screen := _make_character_select_test_screen()
+	await process_frame
+	await process_frame
+	var viewport_rect := Rect2(Vector2.ZERO, Vector2(1280.0, 720.0))
+	var layout := screen.find_child("LayoutRoot", true, false) as VBoxContainer
+	var main := screen.find_child("MainZones", true, false) as HBoxContainer
+	var left := screen.find_child("ConfigurationZone", true, false) as VBoxContainer
+	var right := screen.find_child("ShowcaseZone", true, false) as VBoxContainer
+	var grid := screen.find_child("SetupGrid", true, false) as GridContainer
+	var all_zones_fit := layout != null and main != null and left != null and right != null and grid != null
+	for node_name in ["IdentityCard", "DifficultyCard", "FacilityCard", "DispatchCard", "PreviewFrame", "StartShift"]:
+		var control := screen.find_child(node_name, true, false) as Control
+		if control == null or not viewport_rect.encloses(control.get_global_rect()):
+			all_zones_fit = false
+	_check(all_zones_fit
+		and left.size.x > right.size.x
+		and not screen.find_child("SetupGrid", true, false).get_child(0).get_global_rect().intersects(
+			screen.find_child("SetupGrid", true, false).get_child(1).get_global_rect()),
+		"1280×720 command hub keeps its 64/36 columns and 2×2 cards inside the viewport")
+	var status := screen.find_child("CareerStatusText", true, false) as Label
+	var title := screen.find_child("Title", true, false) as Label
+	var status_font := status.get_theme_font("font") if status != null else null
+	var status_text_width := status_font.get_string_size(status.text, HORIZONTAL_ALIGNMENT_LEFT,
+		-1, status.get_theme_font_size("font_size")).x if status != null and status_font != null else INF
+	_check(status != null and status.size.x >= status.get_minimum_size().x
+		and status_text_width <= status.size.x + 0.5
+		and title != null and title.size.x >= title.get_minimum_size().x
+		and _horizontal_label_guardrail_passes(screen),
+		"command-hub headings and badge typography remain one-line without clipping")
+	var tier_buttons := screen.find_child("TierButtons", true, false) as HBoxContainer
+	var tier_text_fits := tier_buttons != null and tier_buttons.get_child_count() == 6
+	if tier_buttons != null:
+		for tier_button_value in tier_buttons.get_children():
+			var tier_button := tier_button_value as Button
+			var style := tier_button.get_theme_stylebox("normal") as StyleBox
+			var font := tier_button.get_theme_font("font")
+			if style == null or font == null:
+				tier_text_fits = false
+				continue
+			var content_width := tier_button.size.x \
+				- style.get_content_margin(SIDE_LEFT) - style.get_content_margin(SIDE_RIGHT)
+			var text_width := font.get_string_size(tier_button.text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1, tier_button.get_theme_font_size("font_size")).x
+			if text_width > content_width + 0.5:
+				tier_text_fits = false
+	_check(tier_text_fits,
+		"all six difficulty labels fit their horizontal selectors without clipped text")
+	var setup_source := FileAccess.get_file_as_string("res://scripts/ui/character_select.gd")
+	_check(screen.find_child("PracticeDiamond", true, false) == null
+		and "icon_guided.svg" not in setup_source
+		and "TitleUnderline" not in setup_source,
+		"rebuilt setup screen contains no floating practice diamond or decorative title underline")
+	screen.free()
+	_remove_character_select_test_save()
+	root.size = original_size
+	root.content_scale_factor = original_scale
+
+
+func test_career_contract_wizard_steps() -> void:
+	var original_size := root.size
+	var original_factor := root.content_scale_factor
+	root.size = Vector2i(1280, 720)
+	root.content_scale_factor = 1.0
+	var wizard := root.get_node("CareerWizard")
+	var previous_state: Dictionary = wizard.call("contract_snapshot")
+	wizard.call("begin_new_career", "career")
+
+	var mode := (load("res://scenes/ui/new_game_mode.tscn") as PackedScene).instantiate() as Control
+	root.add_child(mode)
+	await process_frame
+	await process_frame
+	var mode_chrome := mode.get_node("CareerWizardChrome") as Control
+	var mode_ribbon := mode_chrome.get_node("CareerProgressRibbon") as Control
+	var mode_dossier := mode_chrome.get_node("CareerContractDossier") as PanelContainer
+	var mode_nodes := mode_ribbon.get_node("StepNodes") as HBoxContainer
+	var step_counter := mode_chrome.find_child("StepCounter", true, false) as Label
+	var locum_button := mode.get_node("Column/Locum") as Button
+	_check(mode_ribbon.get("active_step") == 1 and mode_nodes.get_child_count() == 5
+		and step_counter != null and step_counter.text == "STEP 01  /  05"
+		and (mode.find_child("Title", true, false) as Label).text == "CHOOSE MODE & NAME YOUR SLOT"
+		and locum_button.disabled,
+		"NEW CAREER combines mode and named-slot creation as step 01/05 with five connected progress nodes")
+	var wizard_wordmark := mode.find_child("PPSWordmark", true, false) as Label
+	var wizard_brand := mode.find_child("PPSBrandPractice", true, false) as Label
+	_check(wizard_wordmark != null and wizard_wordmark.text == "P   P   S"
+		and wizard_brand != null and wizard_brand.text == "THE PRACTICE"
+		and wizard_brand.get_theme_color("font_color") == Color("#E0BA42")
+		and (mode.find_child("BrandSubtitle", true, false) as Label).text
+			== "GHANAIAN COMMUNITY PHARMACY SIMULATION"
+		and mode_dossier.size.x == 460.0 and not mode.has_node("BrandLogo")
+		and not mode.has_node("Column/Rule"),
+		"mode screen uses the clean PPS header, a fixed-width live dossier and no legacy crest or gold rule")
+	_check((mode_dossier.find_child("ModeValue", true, false) as Label).text == "CAREER MODE"
+		and (mode_dossier.find_child("InsightStep", true, false) as Label).text == "STEP 01 INSIGHT",
+		"step 01 starts with a live career-mode dossier and contextual guidance")
+	var mode_name_field := mode.get_node("Column/CareerName") as LineEdit
+	mode_name_field.text = "Community Care"
+	mode.call("_on_career_name_changed", mode_name_field.text)
+	_check(mode_name_field.text == "Community Care"
+		and (mode_dossier.find_child("ModeDetail", true, false) as Label).text
+			== "SLOT · COMMUNITY CARE",
+		"step 01 keeps the typed slot name in the dossier before save")
+	var wizard_viewport := Rect2(Vector2.ZERO, Vector2(1280.0, 720.0))
+	var mode_page_rect := (mode_chrome.get_node("WizardPagePanel") as Control).get_global_rect()
+	var mode_dossier_rect := mode_dossier.get_global_rect()
+	_check(wizard_viewport.encloses(mode_page_rect) and wizard_viewport.encloses(mode_dossier_rect)
+		and not mode_page_rect.intersects(mode_dossier_rect)
+		and mode.find_child("Rule", true, false) == null,
+		"step 01 page and 460 px dossier fit without overlap at 1280×720")
+	mode.free()
+	await process_frame
+
+	# The old slot-only route remains available for compatibility, but is now
+	# labeled as another presentation of the consolidated first step.
+	var slot := (load("res://scenes/ui/save_slot_create.tscn") as PackedScene).instantiate() as Control
+	root.add_child(slot)
+	await process_frame
+	await process_frame
+	var slot_chrome := slot.get_node("CareerWizardChrome") as Control
+	var slot_ribbon := slot_chrome.get_node("CareerProgressRibbon") as Control
+	var slot_dossier := slot_chrome.get_node("CareerContractDossier") as PanelContainer
+	var quick_names := slot.get_node("Column/QuickNameBento/PresetContent/QuickNameOptions") as HBoxContainer
+	var slot_field := slot.get_node("Column/CareerName") as LineEdit
+	_check(slot_ribbon.get("active_step") == 1 and quick_names.get_child_count() == 3
+		and slot_dossier.size.x == 460.0
+		and (slot_dossier.find_child("ModeDetail", true, false) as Label).text
+			== "SLOT · COMMUNITY CARE"
+		and (slot_dossier.find_child("InsightStep", true, false) as Label).text == "STEP 01 INSIGHT",
+		"legacy slot-only route stays on step 01/05 and updates its persistent dossier live")
+	_check(not slot_field.get_signal_connection_list("text_submitted").is_empty()
+		and (slot.find_child("Eyebrow", true, false) as Label).text == "NEW CAREER  ·  01 / 05",
+		"compatibility slot form keeps ENTER wired and displays the consolidated step count")
+	var slot_page_rect := (slot_chrome.get_node("WizardPagePanel") as Control).get_global_rect()
+	var slot_dossier_rect := slot_dossier.get_global_rect()
+	_check(wizard_viewport.encloses(slot_page_rect) and wizard_viewport.encloses(slot_dossier_rect)
+		and not slot_page_rect.intersects(slot_dossier_rect)
+		and slot.find_child("Rule", true, false) == null,
+		"step 01 compatibility form and 460 px dossier fit without overlap at 1280×720")
+	slot.free()
+	await process_frame
+
+	wizard.call("set_slot", "wizard_contract_test", "Community Care")
+	wizard.call("set_profile", "Ama", "PPS_CHAR_PHARMACIST")
+	var screen := _make_character_select_test_screen()
+	await process_frame
+	await process_frame
+	var chrome := screen.get_node("CareerWizardChrome") as Control
+	var progress := chrome.get_node("CareerProgressRibbon") as Control
+	var dossier := chrome.get_node("CareerContractDossier") as PanelContainer
+	var profile_portrait := dossier.find_child("PharmacistPortrait", true, false) as TextureRect
+	_check(screen.get("_wizard_step") == 2 and progress.get("active_step") == 2
+		and chrome.visible and profile_portrait != null and profile_portrait.texture != null
+		and (dossier.find_child("PharmacistValue", true, false) as Label).text == "DR. AMA"
+		and (dossier.find_child("ModeDetail", true, false) as Label).text == "SLOT · COMMUNITY CARE",
+		"step 02 binds the selected pharmacist portrait and career slot into the live dossier")
+	var panel_rect: Rect2 = chrome.get_node("WizardPagePanel").get_global_rect()
+	var dossier_rect: Rect2 = dossier.get_global_rect()
+	_check(is_equal_approx(dossier_rect.size.x, 460.0)
+		and wizard_viewport.encloses(panel_rect) and wizard_viewport.encloses(dossier_rect)
+		and not panel_rect.intersects(dossier_rect)
+		and screen.find_child("Rule", true, false) == null,
+		"1280×720 career pages and 460 px dossier fit in the viewport without yellow rules")
+
+	screen.call("_set_wizard_step", 3, false)
+	await process_frame
+	var tier_choices := screen.find_child("WizardTierChoices", true, false) as GridContainer
+	var intern_choice := screen.find_child("WizardTier_intern", true, false) as Button
+	_check(progress.get("active_step") == 3 and tier_choices.get_child_count() == 6
+		and (dossier.find_child("InsightStep", true, false) as Label).text == "STEP 03 INSIGHT",
+		"step 03 exposes all six clinical tiers and updates the dossier guidance")
+	screen.call("_on_tier_pressed", "intern")
+	await process_frame
+	var tier_pill := intern_choice.find_child("SelectionPill", true, false) as Control
+	_check((dossier.find_child("DifficultyValue", true, false) as Label).text == "INTERN"
+		and (dossier.find_child("DifficultyDetail", true, false) as Label).text == "1.1× XP MULTIPLIER"
+		and tier_pill != null and is_equal_approx(tier_pill.size.x, 4.0)
+		and is_equal_approx(tier_pill.size.y, 34.0),
+		"tier selection updates difficulty and XP telemetry while retaining the exact 4×34 gold selection pill")
+
+	screen.call("_set_wizard_step", 4, false)
+	await process_frame
+	var facility_choices := screen.find_child("WizardFacilityChoices", true, false) as GridContainer
+	_check(progress.get("active_step") == 4 and facility_choices.get_child_count() == 4
+		and (dossier.find_child("InsightStep", true, false) as Label).text == "STEP 04 INSIGHT",
+		"step 04 exposes all four ordered pharmacies with a facility-specific dossier insight")
+	screen.call("_on_wizard_facility_selected", "dadmum_pharmacy")
+	await process_frame
+	_check((dossier.find_child("FacilityValue", true, false) as Label).text == "DADMUM PHARMACY"
+		and (dossier.find_child("InsightStep", true, false) as Label).text == "STEP 04 INSIGHT",
+		"step 04 selection immediately updates the live facility tile and guidance")
+
+	screen.call("_set_wizard_step", 5, false)
+	await process_frame
+	var launch := screen.find_child("WizardStartShift", true, false) as Button
+	var scene_copy := screen.find_child("ReviewScenePath", true, false) as Label
+	_check(progress.get("active_step") == 5 and launch != null and not launch.disabled
+		and scene_copy != null and "res://scenes/gameplay/pharmacy_play.tscn" in scene_copy.text
+		and (dossier.find_child("InsightStep", true, false) as Label).text == "STEP 05 INSIGHT",
+		"step 05 reviews the production pharmacy destination and enables the career-shift launch")
+	var wizard_bounds := Rect2(Vector2.ZERO, Vector2(1280.0, 720.0))
+	for page_step in range(2, 6):
+		screen.call("_set_wizard_step", page_step, false)
+		await process_frame
+		var page_rect := (chrome.get_node("WizardPagePanel") as Control).get_global_rect()
+		var live_dossier_rect := dossier.get_global_rect()
+		_check(wizard_bounds.encloses(page_rect) and wizard_bounds.encloses(live_dossier_rect)
+			and not page_rect.intersects(live_dossier_rect)
+			and screen.find_child("Rule", true, false) == null,
+			"wizard step %02d keeps both surfaces inside the viewport with no yellow rule" % page_step)
+	screen.free()
+	await process_frame
+	wizard.call("complete_setup")
+	var direct_screen := _make_character_select_test_screen()
+	await process_frame
+	var direct_chrome := direct_screen.find_child("CareerWizardChrome", true, false) as Control
+	_check(bool(wizard.get("active")) and not bool(wizard.get("wizard_open"))
+		and direct_chrome != null and not direct_chrome.visible
+		and int(direct_screen.get("_wizard_step")) == 5,
+		"completed setup keeps the career slot but leaves Continue/results callers on the direct-to-shift hub")
+	direct_screen.free()
+	await process_frame
+	_remove_character_select_test_save()
+	for key in previous_state:
+		wizard.set(str(key), previous_state[key])
+	root.size = original_size
+	root.content_scale_factor = original_factor
+
+
+func test_new_game_shell_responsive_layout() -> void:
+	var mode := (load("res://scenes/ui/new_game_mode.tscn") as PackedScene).instantiate() as Control
+	root.add_child(mode)
+	var chrome := mode.find_child("CareerWizardChrome", true, false) as Control
+	var page_panel := chrome.get_node("WizardPagePanel") as Control if chrome != null else null
+	var dossier := chrome.get_node("CareerContractDossier") as Control if chrome != null else null
+	var column := mode.get_node("Column") as Control
+	var career := mode.get_node("Column/Career") as Control
+	var career_name := mode.get_node("Column/CareerName") as Control
+	var layout_valid := chrome != null and page_panel != null and dossier != null
+	mode.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	for viewport_width in [1280.0, 960.0, 840.0]:
+		mode.size = Vector2(viewport_width, 720.0)
+		chrome.call("_layout")
+		mode.call("_layout_column")
+		await process_frame
+		var page_rect := page_panel.get_global_rect()
+		var column_rect := column.get_global_rect()
+		var dossier_rect := dossier.get_global_rect()
+		var screen_rect := Rect2(Vector2.ZERO, Vector2(viewport_width, 720.0))
+		var surfaces_fit := screen_rect.encloses(page_rect)
+		if dossier.visible:
+			surfaces_fit = (surfaces_fit and screen_rect.encloses(dossier_rect)
+				and page_rect.end.x <= dossier_rect.position.x)
+		var page_contains_controls := true
+		for child in column.get_children():
+			var child_rect := (child as Control).get_global_rect()
+			page_contains_controls = page_contains_controls and page_rect.encloses(child_rect)
+			if dossier.visible:
+				page_contains_controls = page_contains_controls and not child_rect.intersects(dossier_rect)
+		layout_valid = (layout_valid and surfaces_fit and page_contains_controls
+			and page_rect.encloses(career.get_global_rect())
+			and page_rect.encloses(career_name.get_global_rect())
+			and (not dossier.visible or not column_rect.intersects(dossier_rect)))
+	_check(layout_valid,
+		"the Career entry column fits its page and stays clear of the dossier at wide, medium and compact sizes")
+	mode.free()
+	await process_frame
 
 
 func test_consolidated_setup_interaction() -> void:
-	var screen := (load("res://scenes/ui/character_select.tscn") as PackedScene).instantiate()
-	root.add_child(screen)
-	# The four loadout combinations include advanced cases, so exercise these
-	# synchronization checks through the intentional sandbox override.
+	var screen := _make_character_select_test_screen()
+	var progression := screen.get("_career_progression") as Object
+	screen.call("_on_sandbox_toggled", false)
+	screen.call("_on_tier_pressed", "intern")
+	for _shift in range(3):
+		progression.call("complete_shift", "dadmum_pharmacy", "intern")
+	screen.call("_refresh_all")
+	var kronum := screen.find_child("Facility_02", true, false) as Button
+	_check(kronum != null and not kronum.disabled,
+		"Dadmum progress on INTERN unlocks the Kronum facility row")
+	screen.call("_on_pharmacy_pressed", 1)
+	var intern_facility_state: Dictionary = progression.call("get_tier_save_state", "intern")
+	var live_facility_meta := screen.find_child("PreviewMeta", true, false) as Label
+	_check(str(screen.get("_selected_facility_id")) == "kronum_pharmacy"
+		and live_facility_meta != null and "KRONUM COMMUNITY PHARMACY" in live_facility_meta.text
+		and int(intern_facility_state.get("current_pharmacy_index", -1)) == 1,
+		"selected Kronum immediately persists to career progress and the live preview plaque")
+	screen.call("_on_tier_pressed", "student")
+	var selected_facility := str(screen.get("_selected_facility_id"))
+	_check(selected_facility == "dadmum_pharmacy",
+		"switching down to a locked lower-tier profile selects its highest unlocked facility")
 	screen.call("_on_sandbox_toggled", true)
-	var encounters := screen.get_node(
-		"SetupGrid/EncounterCard/Body/EncounterOption") as OptionButton
-	encounters.select(0)
-	encounters.emit_signal("item_selected", 0)
-	_check(screen.get("_mode") == "independent" and screen.get("_level") == "advanced"
-		and screen.get("_selected_scenario_id") == "lern_chest_pain_independent_advanced",
-		"choosing an encounter synchronizes its practice and challenge")
-	var guided := screen.get_node(
-		"SetupGrid/PracticeCard/Body/PracticeOptions/Guided") as Button
-	guided.emit_signal("pressed")
-	_check(screen.get("_mode") == "guided" and screen.get("_level") == "advanced"
-		and screen.get("_selected_scenario_id") == "lern_severe_child_guided_advanced",
-		"changing practice chooses the matching encounter")
-	var foundation := screen.get_node(
-		"SetupGrid/ChallengeCard/Body/ChallengeOptions/Foundation") as Button
-	foundation.emit_signal("pressed")
-	_check(screen.get("_mode") == "guided" and screen.get("_level") == "foundation"
-		and screen.get("_selected_scenario_id") == "lern_headache_guided_foundation",
-		"changing challenge chooses the matching encounter")
-	var independent := screen.get_node(
-		"SetupGrid/PracticeCard/Body/PracticeOptions/Independent") as Button
-	independent.emit_signal("pressed")
-	_check(screen.get("_mode") == "independent" and screen.get("_level") == "foundation"
-		and screen.get("_selected_scenario_id") == "lern_diarrhoea_independent_foundation",
-		"all four setup choices remain usable together")
+	var sandbox_button := screen.find_child("SandboxOverride", true, false) as Button
+	var sandbox_status: Array = progression.call(
+		"get_pharmacy_progression_status", str(screen.get("_active_tier_id")))
+	var all_facilities_open := sandbox_status.size() == 4
+	for status in sandbox_status:
+		if not bool(status.get("unlocked", false)):
+			all_facilities_open = false
+	_check(bool(progression.call("is_sandbox_override_active")) == OS.is_debug_build()
+		and sandbox_button == null and all_facilities_open == OS.is_debug_build(),
+		"internal debug overrides still exercise all facility gates without exposing a Career Setup toggle")
+	if OS.is_debug_build():
+		_check(str(screen.get("_selected_facility_id")) == "jj_pharmacy"
+			and not (screen.find_child("Facility_04", true, false) as Button).disabled,
+			"one debug toggle selects and exposes J & J for environment inspection")
+	else:
+		_check(str(screen.get("_selected_facility_id")) == "dadmum_pharmacy",
+			"release builds cannot use the sandbox to bypass facility progression")
+	screen.call("_on_sandbox_toggled", false)
+	_check(not bool(progression.call("is_sandbox_override_active")),
+		"turning sandbox off restores normal CareerProgression gate checks")
 	screen.free()
+	_remove_character_select_test_save()
 
 
 func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
@@ -766,7 +3051,10 @@ func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
 				# must not stop on a row the player cannot enter.
 				if not button.disabled and button.focus_mode == Control.FOCUS_NONE:
 					disconnected.append("%s:%s (not keyboard-focusable)" % [path, node.name])
-				if button.get_combined_minimum_size().y < 44.0:
+				var compact_hero_cta: bool = path == "res://scenes/ui/main_menu.tscn" \
+					and node.name == "LaunchCTA" \
+					and is_equal_approx(button.custom_minimum_size.y, 38.0)
+				if button.get_combined_minimum_size().y < 44.0 and not compact_hero_cta:
 					undersized.append("%s:%s" % [path, node.name])
 				for state in ["normal", "hover", "pressed", "focus", "disabled"]:
 					if button.get_theme_stylebox(state) == null:
@@ -776,7 +3064,8 @@ func test_interactive_controls_have_actions_and_game_scale_targets() -> void:
 		"all %d interactive controls are connected and keyboard-focusable: %s"
 			% [total, ", ".join(disconnected)])
 	_check(undersized.is_empty(),
-		"all button targets meet the 44 px minimum: %s" % ", ".join(undersized))
+		"button targets meet 44 px except CareerHeroCard's specified 38 px CTA: %s"
+			% ", ".join(undersized))
 	_check(missing_button_states.is_empty(),
 		"all buttons define every visual state: %s" % ", ".join(missing_button_states))
 
@@ -886,6 +3175,29 @@ func test_settings_categories_toggle() -> void:
 		"graphics quality selection applies at runtime")
 	graphics_quality.call("set_tier", initial_tier)
 	_check(settings.get_node(
+		"SafeArea/Column/Tabs/SoundTab").text == "SOUND & AUDIO"
+		and settings.get_node("SafeArea/Column/Tabs/DisplayTab").text == "DISPLAY & GRAPHICS"
+		and settings.get_node("SafeArea/Column/Tabs/CameraTab").text == "CAMERA & GAMEPLAY"
+		and settings.get_node("SafeArea/Column/Tabs/ControlsTab").text == "CONTROLS & ACCESSIBILITY"
+		and settings.find_child("InspectorCanvas", true, false) != null,
+		"full-size settings name their four system preference categories explicitly")
+	var settings_sound_tab := settings.get_node("SafeArea/Column/Tabs/SoundTab") as Button
+	var settings_tab_style := settings_sound_tab.get_theme_stylebox("normal") as StyleBoxFlat
+	var settings_hover_style := settings_sound_tab.get_theme_stylebox("hover") as StyleBoxFlat
+	var settings_underline := settings_sound_tab.get_node("FFXVIActiveUnderline") as Control
+	var settings_card_style := (settings.get_node(
+		"SafeArea/Column/Scroll/Body/AudioCard") as PanelContainer).get_theme_stylebox("panel") as StyleBoxFlat
+	var settings_row_inset := settings.get_node(
+		"SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow/BentoInsetLeft") as Control
+	_check(settings_tab_style != null and settings_hover_style != null
+		and is_zero_approx(settings_tab_style.bg_color.a)
+		and is_zero_approx(settings_hover_style.bg_color.a)
+		and settings_underline != null and bool(settings_underline.get("underline_only"))
+		and settings_card_style != null and settings_card_style.border_width_left == 1
+		and settings_card_style.corner_radius_top_left == 5
+		and settings_row_inset != null and settings_row_inset.custom_minimum_size.x >= 17.0,
+		"System settings use borderless tabs, one active hairline, compact cards, and cursor clearance")
+	_check(settings.get_node(
 		"SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow/WindowOption") is OptionButton,
 		"display settings expose window mode")
 	_check(settings.get_node(
@@ -898,6 +3210,38 @@ func test_settings_categories_toggle() -> void:
 	_check(player_settings.get_node_or_null("Panel/Margin/VBox/FovRow/FovSlider") is HSlider,
 		"gameplay camera settings expose field of view")
 	player_settings.free()
+
+
+func test_settings_compact_layout() -> void:
+	var settings := (load("res://scenes/ui/settings_menu.tscn") as PackedScene).instantiate() as Control
+	root.add_child(settings)
+	settings.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	var scroll := settings.get_node("SafeArea/Column/Scroll") as ScrollContainer
+	var inspector := settings.get_node("SafeArea/Column/Inspector") as Control
+	var sound_tab := settings.get_node("SafeArea/Column/Tabs/SoundTab") as Button
+	var controls_tab := settings.get_node("SafeArea/Column/Tabs/ControlsTab") as Button
+	var hint := settings.get_node("SafeArea/Column/Footer/KeyHints/HintText") as Label
+	for viewport in [Vector2(1280.0, 720.0), Vector2(800.0, 600.0), Vector2(480.0, 800.0)]:
+		settings.size = viewport
+		settings.call("_setup_layout")
+		await process_frame
+		var scroll_rect := scroll.get_global_rect()
+		var inspector_rect := inspector.get_global_rect()
+		var footer_rect: Rect2 = (settings.get_node("SafeArea/Column/Footer") as Control).get_global_rect()
+		_check((not bool(settings.get("_compact_layout")) and inspector.visible
+			and scroll.anchor_right < 1.0 and scroll_rect.end.x <= inspector_rect.position.x)
+			or (bool(settings.get("_compact_layout")) and not inspector.visible
+			and is_equal_approx(scroll.anchor_right, 1.0)
+			and scroll_rect.size.x > 300.0),
+			"settings layout adapts safely to %d×%d" % [int(viewport.x), int(viewport.y)])
+		_check(footer_rect.position.y >= 0.0 and footer_rect.end.y <= viewport.y
+			and hint.get_parent().visible == (viewport.x >= 600.0 or not bool(settings.get("_compact_layout"))),
+			"settings footer stays inside the viewport and trims keypad hints only when narrow")
+	_check(sound_tab.text == "SOUND" and controls_tab.text == "CONTROLS"
+		and controls_tab.focus_mode == Control.FOCUS_ALL,
+		"compact settings use short category labels while preserving keyboard navigation")
+	settings.free()
+	await process_frame
 
 
 func test_hud_contract() -> void:
@@ -999,7 +3343,7 @@ func test_shift_hud_contract() -> void:
 
 func test_formulary_database() -> void:
 	var drugs: Array[Dictionary] = FormularyDatabaseScript.get_all_drugs()
-	_check(drugs.size() >= 10, "FormularyDatabase includes ten or more core medicines")
+	_check(drugs.size() >= 13, "FormularyDatabase includes core medicines and data-backed Ghana records")
 	var required_fields := [
 		"id", "generic_name", "brand_names", "drug_class", "dosage_forms",
 		"standard_adult_dose", "max_daily_dose", "contraindications",
@@ -1010,21 +3354,33 @@ func test_formulary_database() -> void:
 		for field in required_fields:
 			if not drug.has(field):
 				schema_valid = false
-		_check(schema_valid, "every formulary entry carries the complete reference schema")
+	_check(schema_valid, "every formulary entry carries the complete reference schema")
 	var brand_search: Array[Dictionary] = FormularyDatabaseScript.search_drugs("Nurofen")
 	var class_search: Array[Dictionary] = FormularyDatabaseScript.search_drugs("ACE", "CARDIOVASCULAR")
 	var filtered_antibiotics: Array[Dictionary] = FormularyDatabaseScript.search_drugs("", "ANTIBIOTICS")
+	var ors_search: Array[Dictionary] = FormularyDatabaseScript.search_drugs("oral rehydration", "REHYDRATION")
 	_check(brand_search.size() == 1 and brand_search[0]["id"] == "ibuprofen",
 		"formulary search matches brand names")
 	_check(class_search.size() == 1 and class_search[0]["id"] == "lisinopril"
-		and filtered_antibiotics.size() >= 2,
-		"formulary search supports class and therapeutic category filters")
+		and filtered_antibiotics.size() >= 2 and ors_search.size() == 1,
+		"formulary search supports class, category, and rehydration filters")
 	var warfarin_pair := FormularyDatabaseScript.check_pair_interaction("warfarin", "ibuprofen")
 	var reverse_pair := FormularyDatabaseScript.check_pair_interaction("ibuprofen", "warfarin")
 	_check(warfarin_pair["severity"] == "MAJOR"
 		and reverse_pair["severity"] == "MAJOR"
 		and "bleeding" in str(warfarin_pair["summary"]).to_lower(),
 		"interaction checker detects major warfarin–ibuprofen bleeding risk symmetrically")
+	var amoxicillin_methotrexate := FormularyDatabaseScript.check_pair_interaction(
+		"amoxicillin", "methotrexate")
+	_check(amoxicillin_methotrexate["severity"] == "MODERATE"
+		and "renal clearance" in str(amoxicillin_methotrexate["summary"]).to_lower(),
+		"Amoxicillin + Methotrexate pair remains searchable and severity-rated")
+	var paracetamol := FormularyDatabaseScript.get_drug_by_id("paracetamol_500_tablet")
+	var ors := FormularyDatabaseScript.get_drug_by_id("oral_rehydration_salts_sachet")
+	_check(paracetamol.get("source_record_id", "") == "paracetamol_500_tablet"
+		and ors.get("source_record_id", "") == "oral_rehydration_salts_sachet"
+		and "No dose rule" in str(paracetamol.get("standard_adult_dose", "")),
+		"paracetamol and ORS entries use in-repository records without inventing a fixed dose")
 	var defensive_copy: Dictionary = drugs[0]
 	defensive_copy["generic_name"] = "MUTATED"
 	_check(FormularyDatabaseScript.get_drug_by_id("amoxicillin")["generic_name"] == "Amoxicillin",
@@ -1039,6 +3395,13 @@ func test_formulary_overlay_modes_and_pause() -> void:
 	await process_frame
 	var search := overlay.find_child("SearchField", true, false) as LineEdit
 	var rows := overlay.find_child("DrugRows", true, false) as VBoxContainer
+	var count_badge := overlay.find_child("DrugCountBadge", true, false) as Control
+	var count_label := count_badge.find_child("BadgeLabel", true, false) as Label \
+		if count_badge != null else null
+	var tabs := overlay.find_child("ModeTabs", true, false) as HBoxContainer
+	var hero := overlay.find_child("SelectedDrugHero", true, false) as Control
+	var dosing_grid := overlay.find_child("DosingGrid", true, false) as GridContainer
+	var detail_row := overlay.find_child("SafetyInteractionsCounseling", true, false) as HBoxContainer
 	var formulary_action_has_f := false
 	if InputMap.has_action("toggle_formulary"):
 		for event in InputMap.action_get_events("toggle_formulary"):
@@ -1050,12 +3413,77 @@ func test_formulary_overlay_modes_and_pause() -> void:
 	_check(overlay.call("is_open") and search != null
 		and root.gui_get_focus_owner() == search,
 		"standalone formulary opens and focuses its live search")
+	_check(overlay.find_child("HubTitle", true, false) != null
+		and (overlay.find_child("HubTitle", true, false) as Label).text == "PPS PHARMACY HUB"
+		and tabs != null and (overlay.get("_mode_buttons") as Array).size() == 4,
+		"top strip shows PPS Pharmacy Hub and four selectable tabs")
+	_check(hero != null and dosing_grid != null and dosing_grid.get_child_count() == 3
+		and detail_row != null and detail_row.get_child_count() == 3,
+		"selected medicine renders the three-row Bento hero, three dosing KPIs, and safety trio")
+	var medicine_status := overlay.find_child("BrandNames", true, false) as Label
+	_check(medicine_status != null
+		and medicine_status.text.ends_with("DRAFT • PENDING REVIEW"),
+		"unlinked formulary entries default to a pending draft status")
+	var paracetamol_entry := FormularyDatabaseScript.get_drug_by_id("paracetamol_500_tablet")
+	_check(str(overlay.call("_medicine_review_status", paracetamol_entry))
+		== "SOURCE CHECKED • DRAFT",
+		"source-checked medicine data is shown as a draft awaiting clinical review")
+	var pending_with_reviewer := {
+		"status": "source_checked", "needs_review": true,
+		"reviewed_by": "Test Pharmacist", "date_checked": "2026-12-06",
+	}
+	_check(str(overlay.call("_format_medicine_review_status", pending_with_reviewer))
+		== "SOURCE CHECKED • DRAFT",
+		"pending-review records hide reviewer and check-date metadata")
+	var draft_with_metadata := {
+		"status": "draft", "needs_review": true,
+		"reviewed_by": "Test Pharmacist", "date_checked": "2026-12-06",
+	}
+	_check(str(overlay.call("_format_medicine_review_status", draft_with_metadata))
+		== "DRAFT • PENDING REVIEW",
+		"draft records without a source check stay pending and hide reviewer metadata")
+	var reviewed_without_reviewer := {
+		"status": "clinically_reviewed", "needs_review": false,
+		"reviewed_by": null, "date_checked": "2026-12-06",
+	}
+	_check(str(overlay.call("_format_medicine_review_status", reviewed_without_reviewer))
+		== "REVIEW STATUS NOT RECORDED",
+		"check dates are hidden when a non-pending record has no named reviewer")
+	var reviewed_record := {
+		"status": "clinically_reviewed", "needs_review": false,
+		"reviewed_by": "Test Pharmacist", "date_checked": "2026-12-06",
+	}
+	_check(str(overlay.call("_format_medicine_review_status", reviewed_record))
+		== "CLINICALLY REVIEWED BY Test Pharmacist • 2026-12-06",
+		"reviewer and date appear only for a non-pending, named review")
+	var index_pane := overlay.find_child("DrugIndexPane", true, false) as Control
+	var detail_pane := overlay.find_child("MonographPane", true, false) as Control
+	_check(index_pane != null and detail_pane != null
+		and is_equal_approx(index_pane.size_flags_stretch_ratio, 0.32)
+		and is_equal_approx(detail_pane.size_flags_stretch_ratio, 0.68),
+		"formulary dashboard uses the 32 percent and 68 percent pane split")
+	var class_badge := overlay.find_child("DrugClassBadge", true, false) as Control
+	var class_text := class_badge.find_child("BadgeLabel", true, false) as Label \
+		if class_badge != null else null
+	_check(class_text != null and class_text.autowrap_mode == TextServer.AUTOWRAP_OFF,
+		"drug-class labels never squeeze into letter-by-letter vertical wrapping")
+	_check(_horizontal_label_guardrail_passes(overlay),
+		"every wrapped label inside every HBox expands with a positive minimum width")
+	_check(overlay.find_child("STGReferenceTag", true, false) != null
+		and overlay.find_child("NHISReferenceTag", true, false) != null,
+		"selected-medicine hero carries Ghana STG index and NHIS 2025 reference tags")
+	var career_stats := overlay.find_child("CareerLiveStats", true, false) as Control
+	_check(career_stats != null and career_stats.visible,
+		"top strip displays saved career rank and available live career statistics")
+
 	search.text = "Nurofen"
 	search.emit_signal("text_changed", "Nurofen")
 	await process_frame
 	_check(rows.get_child_count() == 1 and rows.get_child(0).name == "DrugRow_ibuprofen"
 		and overlay.get("_selected_drug_id") == "ibuprofen",
 		"formulary search filters brand names live and selects the match")
+	_check(count_label != null and count_label.text == "01 RESULTS",
+		"medicine results badge reflects the live filtered search count")
 	_check(overlay.find_child("CommonSideEffects", true, false) != null
 		and overlay.find_child("Patient Counseling Points", true, false) != null,
 		"monographs display common effects and patient counseling callouts")
@@ -1064,6 +3492,8 @@ func test_formulary_overlay_modes_and_pause() -> void:
 	overlay.call("_on_category_pressed", "ANTIBIOTICS")
 	_check(rows.get_child_count() == 2,
 		"quick category pills filter the monograph list")
+	_check(count_label != null and count_label.text == "02 RESULTS",
+		"medicine results badge updates to the selected category count")
 	var down_key := InputEventKey.new()
 	down_key.keycode = KEY_DOWN
 	down_key.physical_keycode = KEY_DOWN
@@ -1071,6 +3501,8 @@ func test_formulary_overlay_modes_and_pause() -> void:
 	overlay.call("_input", down_key)
 	_check(overlay.get("_selected_drug_id") == "azithromycin",
 		"arrow keys select a drug while search retains focus")
+	_check(_horizontal_label_guardrail_passes(overlay),
+		"horizontal typography guardrail survives live search and category rerender")
 
 	var checker_tab := overlay.find_child("InteractionCheckerTab", true, false) as Button
 	checker_tab.emit_signal("pressed")
@@ -1087,12 +3519,31 @@ func test_formulary_overlay_modes_and_pause() -> void:
 		"interaction alert includes the mechanism summary and management guidance")
 	overlay.call("_on_clear_regimen_pressed")
 	overlay.call("_add_regimen_drug", "amoxicillin")
+	overlay.call("_add_regimen_drug", "methotrexate")
+	var amoxicillin_pair := overlay.find_child("Alert_amoxicillin_methotrexate", true, false) as Control
+	var pair_badge := amoxicillin_pair.find_child("BadgeLabel", true, false) as Label \
+		if amoxicillin_pair != null else null
+	_check(pair_badge != null and pair_badge.text == "MODERATE"
+		and "renal clearance" in str(amoxicillin_pair.find_child("MechanismSummary", true, false).get("text")).to_lower(),
+		"interaction checker renders the existing Amoxicillin + Methotrexate moderate alert")
+	overlay.call("_on_clear_regimen_pressed")
+	for drug_id in ["amoxicillin", "methotrexate", "warfarin", "ibuprofen"]:
+		overlay.call("_add_regimen_drug", drug_id)
 	overlay.call("_add_regimen_drug", "salbutamol")
-	var none_alert := overlay.find_child("Alert_amoxicillin_salbutamol", true, false) as Control
-	var none_badge := none_alert.find_child("BadgeLabel", true, false) as Label \
-		if none_alert != null else null
-	_check(none_badge != null and none_badge.text == "NONE DETECTED",
-		"unlisted medicine pairs are labelled NONE DETECTED, not as proven safe")
+	_check((overlay.get("_regimen_ids") as Array).size() == 4
+		and overlay.find_child("Alert_warfarin_ibuprofen", true, false) != null,
+		"checker evaluates four distinct medicines and rejects a fifth")
+	overlay.call("_on_clear_regimen_pressed")
+	overlay.call("_add_regimen_drug", "amoxicillin")
+	overlay.call("_add_regimen_drug", "salbutamol")
+	var no_pair_alert := overlay.find_child("Alert_amoxicillin_salbutamol", true, false) as Control
+	var safe_badge := no_pair_alert.find_child("BadgeLabel", true, false) as Label \
+		if no_pair_alert != null else null
+	var qualification := no_pair_alert.find_child("SafeQualification", true, false) as Label \
+		if no_pair_alert != null else null
+	_check(safe_badge != null and safe_badge.text == "SAFE*"
+		and qualification != null and "not a clinical safety determination" in qualification.text.to_lower(),
+		"unlisted pairs receive a qualified SAFE* status, never an unqualified safety claim")
 
 	search.release_focus()
 	var q_key := InputEventKey.new()
@@ -1105,8 +3556,20 @@ func test_formulary_overlay_modes_and_pause() -> void:
 	e_key.physical_keycode = KEY_E
 	e_key.pressed = true
 	overlay.call("_input", e_key)
-	_check(overlay.get("_mode_index") == 1,
-		"Q and E switch formulary modes from the keyboard")
+	_check(overlay.get("_tab_index") == 1 and overlay.get("_mode_index") == 1,
+		"Q and E switch the four formulary tabs from the keyboard")
+	overlay.call("_set_tab", 2)
+	await process_frame
+	_check((overlay.find_child("GhanaGuidance", true, false) as Control).visible
+		and overlay.find_child("STGTopicList", true, false) != null
+		and overlay.find_child("NHISCoverageCaution", true, false) != null,
+		"Ghana STG and NHIS tab renders repository-backed references and scope limits")
+	overlay.call("_set_tab", 3)
+	_check(overlay.get("_tab_index") == 3
+		and (overlay.find_child("DrugMonographs", true, false) as Control).visible,
+		"Counselling tab keeps the selected medicine and focuses its counselling card")
+	_check(_horizontal_label_guardrail_passes(overlay),
+		"horizontal typography guardrail also holds in checker and Ghana guidance views")
 	overlay.call("close_formulary")
 	_check(not overlay.call("is_open"), "formulary exposes a clean close action")
 	overlay.free()
@@ -1126,6 +3589,20 @@ func test_formulary_overlay_modes_and_pause() -> void:
 	_check(not root.get_tree().paused and not paused_overlay.call("is_open"),
 		"Escape closes the formulary and restores the previous pause state")
 	paused_overlay.free()
+
+
+func _horizontal_label_guardrail_passes(node: Node, inside_hbox: bool = false) -> bool:
+	var in_horizontal_row := inside_hbox or node is HBoxContainer
+	if node is Label and in_horizontal_row:
+		var label := node as Label
+		if label.autowrap_mode != TextServer.AUTOWRAP_OFF:
+			var expands := (label.size_flags_horizontal & Control.SIZE_EXPAND) != 0
+			if not expands or label.custom_minimum_size.x <= 0.0:
+				return false
+	for child in node.get_children():
+		if not _horizontal_label_guardrail_passes(child, in_horizontal_row):
+			return false
+	return true
 
 
 func test_main_menu_formulary_button() -> void:
@@ -1180,6 +3657,8 @@ func test_play_scene_uses_compatible_shift_hud() -> void:
 	var play := FileAccess.get_file_as_string("res://scenes/gameplay/pharmacy_play.tscn")
 	var shift_script := FileAccess.get_file_as_string("res://scripts/ui/shift_hud.gd")
 	var station_script := FileAccess.get_file_as_string("res://scripts/gameplay/prescription_station_controller.gd")
+	var save_script := FileAccess.get_file_as_string("res://scripts/autoload/save_manager.gd")
+	var progression_script := FileAccess.get_file_as_string("res://scripts/progression/career_progression.gd")
 	var medication_script := FileAccess.get_file_as_string("res://scripts/gameplay/interactable_medication.gd")
 	var session := FileAccess.get_file_as_string("res://scripts/gameplay/play_session.gd")
 	_check('path="res://scenes/ui/shift_hud.tscn" id="11_hud"' in play
@@ -1192,6 +3671,19 @@ func test_play_scene_uses_compatible_shift_hud() -> void:
 		and "class_name PrescriptionStationController" in station_script
 		and "class_name InteractableMedication" in medication_script,
 		"the production 3D pharmacy scene wires the modular prescription station")
+	_check('func increment_daily_goal(goal_id: String, amount: int = 1) -> Dictionary' in save_script
+		and 'func award_bonus_xp(amount: int, source: String = "bonus", award_id: String = "") -> Dictionary' in progression_script,
+		"SaveManager increments persisted objectives and CareerProgression owns bonus Clinical XP")
+	_check('_increment_daily_goal("verify_rx")' in station_script
+		and '_increment_daily_goal("catch_traps")' in station_script
+		and '_increment_daily_goal("high_safety_shift")' in station_script
+		and '_is_allergy_or_interaction_trap(active_case)' in station_script,
+		"valid dispensings, allergy/interaction flags and shift completion update the matching goals")
+	_check('func _shift_safety_percent() -> float:' in station_script
+		and 'safety_percent >= 90.0' in station_script
+		and '"safety_percent": _shift_safety_percent()' in station_script
+		and 'func _show_daily_goal_toast(' in station_script,
+		"high-safety goal uses a separate case-level metric and sends a ShiftHUD toast")
 	_check('signal dispense_submitted(rx_id: String, checklist_state: Dictionary)' in shift_script
 		and 'signal issue_flagged(rx_id: String)' in shift_script
 		and 'func open_formulary_for_drug(drug_id: String)' in shift_script,
@@ -1541,6 +4033,34 @@ func test_play_scene_starts_the_pharmacist_behind_the_counter() -> void:
 		"camera reset is bound to R and no longer collides with shoulder swap")
 
 
+func test_selected_pharmacist_spawns_in_gameplay() -> void:
+	var player_scene := load("res://scenes/player/player.tscn") as PackedScene
+	if player_scene == null:
+		_check(false, "the playable pharmacist scene loads")
+		return
+	var player := player_scene.instantiate() as Node3D
+	root.add_child(player)
+	await process_frame
+	var save_manager := root.get_node_or_null("SaveManager")
+	var profile: Dictionary = save_manager.call("get_profile") if save_manager != null else {}
+	var selected_id := PharmacistCharacterCatalog.resolve_character_id(
+		str(profile.get("selected_character_id", PharmacistCharacterCatalog.default_character_id())))
+	var model := player.get_node_or_null("Body/Visual/ModelSlot/Model") as Node3D
+	var visual := player.get_node_or_null("Body/Visual")
+	var model_animations := model.find_children("*", "AnimationPlayer", true, false) if model != null else []
+	var model_animation := model_animations[0] as AnimationPlayer \
+		if not model_animations.is_empty() else null
+	var bound_animation := visual.get("_anim") as AnimationPlayer if visual != null else null
+	var expected_model_path := PharmacistCharacterCatalog.model_path_for_id(selected_id)
+	_check(model != null and str(model.get_meta("character_id", "")) == selected_id
+		and model.scene_file_path == expected_model_path
+		and model_animation != null and bound_animation == model_animation
+		and bound_animation.is_playing(),
+		"the saved pharmacist model spawns with its own AnimationPlayer bound and idle")
+	player.free()
+	await process_frame
+
+
 func test_escape_is_owned_by_one_node_in_play() -> void:
 	var session := FileAccess.get_file_as_string("res://scripts/gameplay/play_session.gd")
 	var settings := FileAccess.get_file_as_string("res://scripts/ui/player_settings.gd")
@@ -1586,7 +4106,34 @@ func test_pause_menu_opens_without_router() -> void:
 	var packed: PackedScene = load("res://scenes/ui/pause_menu.tscn")
 	var menu := packed.instantiate()
 	root.add_child(menu)
+	await process_frame
 	menu.set("_kit", null)
+	var panel := menu.get_node("Panel") as PanelContainer
+	var navigation := menu.get_node("Panel/Margin/Bento/VBox") as VBoxContainer
+	var telemetry := menu.get_node("Panel/Margin/Bento/ShiftTelemetry") as PanelContainer
+	_check(is_equal_approx(panel.size.x, 820.0) and is_equal_approx(panel.size.y, 588.0),
+		"pause menu uses the centered 820 × 588 px desktop footprint")
+	var resume := navigation.get_node("Resume") as Button
+	var pill := resume.get_node("PPSNavigationPill") as Control
+	var selection_frame := resume.get_node("FFXVISelectionFrame") as Control
+	var row_content := resume.get_node("NavigationContent") as Control
+	var panel_style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	var telemetry_style := telemetry.get_theme_stylebox("panel") as StyleBoxFlat
+	_check(is_equal_approx(pill.offset_right - pill.offset_left, 4.0)
+			and is_equal_approx(pill.offset_bottom - pill.offset_top, 34.0)
+			and is_zero_approx(pill.self_modulate.a)
+			and selection_frame != null and bool(selection_frame.get("frame_only"))
+			and row_content != null and row_content.offset_left >= 32.0,
+		"pause rows reserve cursor space for the active-only diamond and suppress the legacy pill")
+	var row_style := resume.get_theme_stylebox("normal") as StyleBoxFlat
+	_check(row_style != null and row_style.border_width_top == 0
+			and row_style.border_width_bottom == 0
+			and panel_style != null and panel_style.corner_radius_top_left == 5
+			and panel_style.shadow_size == 0
+			and telemetry_style != null and telemetry_style.corner_radius_top_left == 5,
+		"pause uses borderless navigation, compact glass panels, and no heavy modal shadow")
+	_check(telemetry.get_node("TelemetryMargin/TelemetryContent/QuickControls") != null,
+		"pause menu includes its live shift telemetry and quick-controls column")
 	# No bind() call: standalone preview path must not crash.
 	menu.open()
 	_check(menu.get_node("Panel").visible, "pause menu opens without a router")
@@ -1595,6 +4142,52 @@ func test_pause_menu_opens_without_router() -> void:
 	_check(not menu.get_node("Panel").visible, "pause menu closes")
 	_check(not menu.get_node("Scrim").visible, "pause scrim closes with its panel")
 	menu.free()
+
+
+func test_exit_routes_use_confirm_action_modal() -> void:
+	var guarded_sources := {
+		"live title screen": "res://scripts/ui/live_title_screen.gd",
+		"top-level menu": "res://scripts/ui/splash.gd",
+		"duty desk": "res://scripts/ui/main_menu.gd",
+		"ShiftHUD": "res://scripts/ui/shift_hud.gd",
+		"shift summary": "res://scripts/ui/shift_summary_overlay.gd",
+		"results screen": "res://scripts/ui/results_screen.gd",
+		"pause menu": "res://scripts/ui/pause_menu.gd",
+	}
+	for surface_name in guarded_sources:
+		var source := FileAccess.get_file_as_string(str(guarded_sources[surface_name]))
+		_check('ConfirmActionModalScript.present' in source,
+			"%s routes exit/return actions through ConfirmActionModal" % surface_name)
+	var duty_desk := FileAccess.get_file_as_string(str(guarded_sources["duty desk"]))
+	_check("_request_return_to_top_level()" in duty_desk
+			and "_close_learning_record_popover()" in duty_desk
+			and "_close_daily_goals_popover()" in duty_desk,
+		"duty-desk Escape dismisses existing popovers before reaching root confirmation")
+
+
+func test_confirmation_modal_is_cancel_first_and_reusable() -> void:
+	var modal_script := load("res://scripts/ui/confirm_action_modal.gd") as Script
+	var modal: Control = modal_script.call("present", root,
+		"RETURN TO MAIN MENU?", "Leave the active shift?",
+		"UNSAVED · SHIFT PROGRESS MAY BE LOST", "gold", "RETURN TO MENU", "gold")
+	await process_frame
+	var cancel := modal.get_node("DialogPanel/DialogContent/Actions/CancelAction") as Button
+	var confirm := modal.get_node("DialogPanel/DialogContent/Actions/ConfirmAction") as Button
+	_check(modal.call("is_open") and modal.visible,
+		"reusable action confirmation opens as a blocking modal")
+	_check(cancel != null and cancel.has_focus() and cancel.text.contains("CANCEL"),
+		"confirmation modal opens with CANCEL focused to prevent accidental acceptance")
+	_check(confirm != null and confirm.text == "RETURN TO MENU",
+		"confirmation modal uses the caller's action label")
+	_check(modal.get_node("DialogPanel/DialogContent/SaveStatusPill/StatusText").text.contains("UNSAVED"),
+		"confirmation modal presents the save/status warning pill")
+	_check(modal.get_node("DialogPanel/DialogContent/Header/ExitShieldEmblem") != null
+			and modal.get_node("GoldCoralEmeraldTopAccent") != null,
+		"confirmation modal includes its vector emblem and three-tone accent")
+	modal.call("_on_cancel_pressed")
+	await create_timer(0.20).timeout
+	_check(not is_instance_valid(modal) or not modal.call("is_open"),
+		"confirmation modal can be cancelled without accepting")
 
 
 func test_results_screen_renders_schema1_assessment() -> void:
@@ -1629,21 +4222,24 @@ func test_results_screen_renders_schema1_assessment() -> void:
 
 
 func test_progression_scenario_gating_and_results_delta() -> void:
-	var selector := (load("res://scenes/ui/character_select.tscn") as PackedScene).instantiate()
-	root.add_child(selector)
+	var selector := _make_character_select_test_screen()
 	await process_frame
-	var option: OptionButton = selector.get_node("SetupGrid/EncounterCard/Body/EncounterOption")
-	var saw_locked := false
-	for i in range(option.item_count):
-		if option.is_item_disabled(i) and "LOCKED" in option.get_item_text(i): saw_locked = true
-	_check(saw_locked, "character setup marks gated scenarios locked")
+	var career := selector.get("_career_progression") as Object
+	var kronum_button := selector.find_child("Facility_02", true, false) as Button
+	_check(kronum_button != null and kronum_button.disabled
+		and (selector.find_child("Facility_04", true, false) as Button).disabled,
+		"career setup closes gated pharmacy rows before qualifying shifts")
 	selector.call("_on_sandbox_toggled", true)
-	option = selector.get_node("SetupGrid/EncounterCard/Body/EncounterOption")
 	var sandbox_open := true
-	for i in range(option.item_count):
-		if option.is_item_disabled(i): sandbox_open = false
-	_check(sandbox_open, "sandbox override makes locked scenarios selectable")
+	for index in range(1, 5):
+		var facility_button := selector.find_child("Facility_%02d" % index, true, false) as Button
+		if facility_button == null or facility_button.disabled:
+			sandbox_open = false
+	_check(sandbox_open == OS.is_debug_build()
+		and bool(career.call("is_sandbox_override_active")) == OS.is_debug_build(),
+		"debug sandbox opens all four pharmacy rows without bypassing release guards")
 	selector.free()
+	_remove_character_select_test_save()
 
 	var screen := (load("res://scenes/ui/results_screen.tscn") as PackedScene).instantiate()
 	root.add_child(screen)
@@ -1685,7 +4281,9 @@ func test_live_ui_scale_layout() -> void:
 		var menu_view := Rect2(Vector2.ZERO, menu.size)
 		var menu_inside := true
 		for path in ["MenuGlass", "BrandLogo", "MenuColumn", "ControlsHint",
-				"TopBar", "ProfileButton", "BentoRow", "ShiftSceneButton", "FormularyButton", "ControlsHint/KeyPrompts"]:
+				"TopBar", "ProfileButton", "BentoRow", "BentoRow/CareerHeroCard",
+				"BentoRow/SecondaryBentoRow", "ShiftSceneButton", "FormularyButton",
+				"ControlsHint/KeyPrompts"]:
 			var control := menu.get_node(path) as Control
 			if control.is_visible_in_tree() and not menu_view.encloses(control.get_global_rect()):
 				menu_inside = false

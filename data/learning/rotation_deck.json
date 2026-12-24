@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "description": "Presentation and launch routing for the full-page clinical shift rotation desk. focus_axes are illustrative UI emphasis weights only, not a clinical risk score or verified guideline coverage.",
+  "payout_model": {
+    "base_station_cases": 5,
+    "credits_per_resolved_case": 50,
+    "modifier_applies_to": "credits_only"
+  },
+  "duty_modifiers": [
+    {"modifier_id": "standard", "label": "STANDARD", "multiplier": 1.0, "caption": "Routine pharmacy shift"},
+    {"modifier_id": "peak_demand", "label": "PEAK DEMAND", "multiplier": 1.25, "caption": "Higher-volume duty"},
+    {"modifier_id": "after_hours", "label": "AFTER HOURS", "multiplier": 1.5, "caption": "Extended-hours duty"},
+    {"modifier_id": "surge_response", "label": "SURGE RESPONSE", "multiplier": 2.0, "caption": "Top-tier credit multiplier"}
+  ],
+  "pre_duty_options": [
+    {"option_id": "review_allergies", "label": "Allergy check"},
+    {"option_id": "check_stock", "label": "Stock check"},
+    {"option_id": "handoff_brief", "label": "Handoff note"}
+  ],
+  "rotations": [
+    {
+      "rotation_id": "career_day_outpatient",
+      "scenario_id": "lern_headache_guided_foundation",
+      "kind": "career_day",
+      "patient_count": 5,
+      "patient_scenario_ids": [
+        "scn_headache_adult",
+        "scn_cough_adult",
+        "scn_ors_carer",
+        "scn_antibiotic_request_adult",
+        "scn_incomplete_rx_adult"
+      ],
+      "focus_axes": {
+        "allergy_screening": 0.42,
+        "drug_interactions": 0.48,
+        "dosing_accuracy": 0.63,
+        "patient_counseling": 0.88
+      }
+    },
+    {
+      "rotation_id": "case_diarrhoea_ors",
+      "scenario_id": "lern_diarrhoea_independent_foundation",
+      "kind": "clinical_challenge",
+      "patient_count": 1,
+      "focus_axes": {
+        "allergy_screening": 0.28,
+        "drug_interactions": 0.34,
+        "dosing_accuracy": 0.52,
+        "patient_counseling": 0.92
+      }
+    },
+    {
+      "rotation_id": "case_codeine_review",
+      "scenario_id": "lern_cough_codeine_guided_intermediate",
+      "kind": "clinical_challenge",
+      "patient_count": 1,
+      "focus_axes": {
+        "allergy_screening": 0.38,
+        "drug_interactions": 0.72,
+        "dosing_accuracy": 0.90,
+        "patient_counseling": 0.67
+      }
+    },
+    {
+      "rotation_id": "case_hypertension_review",
+      "scenario_id": "lern_hypertension_independent_intermediate",
+      "kind": "clinical_challenge",
+      "patient_count": 1,
+      "focus_axes": {
+        "allergy_screening": 0.27,
+        "drug_interactions": 0.75,
+        "dosing_accuracy": 0.79,
+        "patient_counseling": 0.72
+      }
+    },
+    {
+      "rotation_id": "case_chest_pain_emergency",
+      "scenario_id": "lern_chest_pain_independent_advanced",
+      "kind": "clinical_challenge",
+      "patient_count": 1,
+      "focus_axes": {
+        "allergy_screening": 0.30,
+        "drug_interactions": 0.51,
+        "dosing_accuracy": 0.36,
+        "patient_counseling": 0.64
+      }
+    },
+    {
+      "rotation_id": "case_severe_child",
+      "scenario_id": "lern_severe_child_guided_advanced",
+      "kind": "clinical_challenge",
+      "patient_count": 1,
+      "focus_axes": {
+        "allergy_screening": 0.64,
+        "drug_interactions": 0.46,
+        "dosing_accuracy": 0.88,
+        "patient_counseling": 0.77
+      }
+    }
+  ]
+}

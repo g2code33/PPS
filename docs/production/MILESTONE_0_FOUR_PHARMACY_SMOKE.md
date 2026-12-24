@@ -1,8 +1,8 @@
 # Milestone 0 four-pharmacy runtime smoke evidence
 
-**Run date:** 2026-12-19
-**Repository baseline:** `13fb84a` plus this test artifact
-**Command:** `godot --headless --path . --script tests/four_pharmacy_runtime_smoke_test.gd`
+**Run date:** 2026-12-19  
+**Repository baseline:** `13fb84a` plus this test artifact  
+**Command:** `godot --headless --path . --script tests/four_pharmacy_runtime_smoke_test.gd`  
 **Result:** `FOUR PHARMACY RUNTIME SMOKE: 41 checks, 0 failures`
 
 The test loaded and instantiated these exact repository scenes sequentially:

@@ -61,6 +61,7 @@ update it in the same change that alters the thing it describes.
 | [`production/FURNITURE_PRODUCTION_REPORT.md`](production/FURNITURE_PRODUCTION_REPORT.md) | **The furniture collection: all 27 assets, dimensions, placement, validation, limitations** |
 | [`production/PRODUCT_PRODUCTION_REPORT.md`](production/PRODUCT_PRODUCTION_REPORT.md) | **Medicines, packaging and clinical equipment: all 32 assets, sizing decisions, blank-label policy, validation** |
 | [`production/ENVIRONMENT_PRODUCTION_REPORT.md`](production/ENVIRONMENT_PRODUCTION_REPORT.md) | **The assembled room: completeness, import status, performance findings, navigation readiness, outstanding work** |
+| [`production/FOUR_PHARMACY_PRODUCTION_LINEUP_STANDARDIZATION_2026-12-20.md`](production/FOUR_PHARMACY_PRODUCTION_LINEUP_STANDARDIZATION_2026-12-20.md) | **Shared four-pharmacy entry contract, J & J promoted entry, static anchors/collision changes, licensing and runtime gaps** |
 | [`production/PLAYER_PRODUCTION_REPORT.md`](production/PLAYER_PRODUCTION_REPORT.md) | **PROMPT 10 report: player system, four asset-export defects found and fixed, negative-test evidence, unverified claims** |
 | [`production/INTERACTION_PRODUCTION_REPORT.md`](production/INTERACTION_PRODUCTION_REPORT.md) | **PROMPT 11 report: 26 interactive objects, six negative tests, two real bugs found by validating** |
 | [`production/MEDICINE_PRODUCTION_REPORT.md`](production/MEDICINE_PRODUCTION_REPORT.md) | **PROMPT 12 report: medicine records, ledger-based stock, verification gate, five negative tests** |
@@ -90,7 +91,8 @@ update it in the same change that alters the thing it describes.
 | --- | --- |
 | `tools/ui/validate_ui.py` | P17: scene structure, resource refs, connection targets, audio-register bytes/duration, disclaimers, 44 px button floor |
 | `tools/audio/generate_audio.py` | P17: synthesises the 26 original WAVs; writes `AUDIO_REGISTER.json` |
-| `tools/validate_assets.py` | Enforces `ASSET_STANDARD.md` §8.1 on every `.glb`; cross-checks the register |
+| `tools/validate_assets.py` | Enforces `ASSET_STANDARD.md` §8.1 on every `.glb`; cross-checks the register. Accepts `.` as an optional project-root argument |
+| `tools/environment/validate_pharmacy_contract.py` | Static text-level checks for the four pharmacy entry IDs, resource paths, spawn markers and preserved J & J candidate compatibility; not a Godot parser |
 | `tools/floorplan/generate_floorplan.py` | Generates the floor-plan SVGs and **validates** zone/furniture/corridor geometry |
 | `tools/floorplan/plan_data.py` | Single source of truth for every coordinate in the design docs |
 | `tools/assets/asset_inventory_data.py` | Single source of truth for the 106-asset inventory |

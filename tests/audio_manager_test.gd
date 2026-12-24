@@ -3,7 +3,7 @@ extends SceneTree
 ## and pooled UI/spatial playback. Run with an isolated HOME directory.
 
 const EXPECTED_CUES := [
-	"ui_hover", "ui_click", "ui_tab", "ui_open", "ui_close", "ui_back", "rx_stamp",
+	"ui_hover", "ui_click", "ui_confirm", "ui_tab", "ui_open", "ui_close", "ui_back", "rx_stamp",
 	"clinical_success", "clinical_error", "level_up", "dialogue_blip",
 	"bottle_pickup", "bottle_place", "footstep", "counter_bell",
 	"pharmacy_ambience",
@@ -73,14 +73,17 @@ func _run() -> void:
 		"SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow/MasterSlider") as HSlider
 	var sfx_slider := settings_scene.get_node(
 		"SafeArea/Column/Scroll/Body/AudioCard/VBox/SfxRow/SfxSlider") as HSlider
+	var ambience_slider := settings_scene.get_node(
+		"SafeArea/Column/Scroll/Body/AudioCard/VBox/AmbienceRow/AmbienceSlider") as HSlider
 	master_slider.value = 42.0
 	sfx_slider.value = 31.0
+	ambience_slider.value = 57.0
 	await process_frame
 	_check("Settings sliders immediately drive AudioManager buses through SaveManager",
 		_is_bus_at_linear("Master", 0.42)
 			and _is_bus_at_linear("UI", 0.31)
 			and _is_bus_at_linear("SFX3D", 0.31)
-			and _is_bus_at_linear("Ambience", 0.31))
+			and _is_bus_at_linear("Ambience", 0.57))
 	settings_scene.queue_free()
 	await process_frame
 	save_manager.call("update_settings", saved_settings)
@@ -88,7 +91,8 @@ func _run() -> void:
 	_check("restoring saved settings restores the same bus mix",
 		_is_bus_at_linear("Master", float(saved_settings.get("master_volume", 1.0)))
 			and _is_bus_at_linear("UI", float(saved_settings.get("sfx_volume", 0.80)))
-			and _is_bus_at_linear("SFX3D", float(saved_settings.get("sfx_volume", 0.80))))
+			and _is_bus_at_linear("SFX3D", float(saved_settings.get("sfx_volume", 0.80)))
+			and _is_bus_at_linear("Ambience", float(saved_settings.get("ambience_volume", 0.45))))
 
 	audio_manager.call("play_ui", "ui_click")
 	var ui_players: Array = audio_manager.get("_ui_players") as Array

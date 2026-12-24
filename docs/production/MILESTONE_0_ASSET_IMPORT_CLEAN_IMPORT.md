@@ -1,8 +1,8 @@
 # Milestone 0 asset-import clean verification
 
-**Repository:** `g2code33/PPS`
-**Verified source revision before this change:** `9b8e133`
-**Verification environment:** disposable copy of the repository, with `.godot` and all generated `.import` metadata removed
+**Repository:** `g2code33/PPS`  
+**Verified source revision before this change:** `9b8e133`  
+**Verification environment:** disposable copy of the repository, with `.godot` and all generated `.import` metadata removed  
 **Godot command:** `godot --headless --import --path .`
 
 ## Root cause and repair

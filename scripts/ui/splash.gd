@@ -2,7 +2,7 @@ extends Control
 ## Canonical PPS title menu. The pharmacy image remains full-bleed; all menu
 ## chrome is lightweight Control/StyleBoxFlat UI for GL Compatibility hardware.
 
-const SHIFT_SCENE := "res://scenes/gameplay/pharmacy_play.tscn"
+const DUTY_DESK_SCENE := "res://scenes/ui/main_menu.tscn"
 const SCENARIO_SELECT_SCENE := "res://scenes/ui/character_select.tscn"
 const NEW_GAME_SCENE := "res://scenes/ui/new_game_mode.tscn"
 const SETTINGS_SCENE := "res://scenes/ui/settings_menu.tscn"
@@ -13,10 +13,16 @@ const CAREER_RANKS_PATH := "res://data/progression/career_ranks.json"
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
 const FormularyDatabase := preload("res://scripts/data/formulary_database.gd")
 const FormularyOverlayScene := preload("res://scenes/ui/formulary_overlay.tscn")
 const FormularyOverlayScript := preload("res://scripts/ui/formulary_overlay.gd")
+const ProfilePopoverScene := preload("res://scenes/ui/profile_popover.tscn")
+const CareerOverlayScene := preload("res://scenes/ui/career_competencies_overlay.tscn")
+const ProfileIdentity := preload("res://scripts/profile/profile_identity.gd")
+const PharmacistCharacterCatalog := preload("res://scripts/profile/pharmacist_character_catalog.gd")
+const ConfirmActionModalScript := preload("res://scripts/ui/confirm_action_modal.gd")
 
 const EMERALD := Color(0.25, 0.82, 0.61, 1.0)
 const GOLD := Color(0.96, 0.76, 0.30, 1.0)
@@ -27,7 +33,7 @@ const CLEAR := Color(0.0, 0.0, 0.0, 0.0)
 
 const NAV_ACTIONS := [
 	{"node": "Continue", "number": "01", "title": "ENTER SHIFT",
-		"subtitle": "START A LIVE PHARMACY SHIFT"},
+		"subtitle": "PREPARE YOUR SHIFT AT THE DUTY DESK"},
 	{"node": "ScenarioSelect", "number": "02", "title": "SCENARIO SELECT",
 		"subtitle": "CHOOSE A CASE AND PRACTICE MODE"},
 	{"node": "Formulary", "number": "03", "title": "FORMULARY",
@@ -41,7 +47,7 @@ const NAV_ACTIONS := [
 ]
 
 @onready var _column: VBoxContainer = $Column
-@onready var _logo: TextureRect = $Column/Logo
+@onready var _logo: Control = $Column/Logo
 @onready var _brand_subtitle: Label = $Column/BrandSubtitle
 @onready var _menu_title: Label = $Column/MenuTitle
 @onready var _rule: ColorRect = $Column/Rule
@@ -53,6 +59,7 @@ const NAV_ACTIONS := [
 @onready var _audio_kit: Node = $AudioKit
 
 var _transitioning := false
+var _exit_confirmation: Control
 var _navigation_buttons: Array[Button] = []
 var _navigation_visuals: Dictionary = {}
 var _hovered_nav_name := ""
@@ -64,27 +71,34 @@ var _scenario_records: Array[Dictionary] = []
 var _formulary_drugs: Array[Dictionary] = []
 
 var _career_pill: PanelContainer
+var _career_card_toggle: Button
+var _career_profile_portrait: TextureRect
+var _career_profile_name: Label
 var _career_rank_label: Label
 var _career_xp_label: Label
+var _career_xp_progress: ProgressBar
 var _career_safety_label: Label
 var _career_accuracy_label: Label
+var _profile_popover: ProfilePopover
+var _career_overlay: CareerCompetenciesOverlay
+var _save_manager: Node
+var _focus_before_profile: Control
 var _feature_cards: HBoxContainer
 var _feature_values: Dictionary = {}
 
 var _scenario_layer: CanvasLayer
-var _career_layer: CanvasLayer
 var _scenario_grid: GridContainer
 var _scenario_status: Label
 var _scenario_start_button: Button
 var _scenario_buttons: Dictionary = {}
 var _scenario_selected_id := ""
-var _career_body: VBoxContainer
-var _career_done_button: Button
 var _formulary_overlay: CanvasLayer
 var _focus_before_overlay: Control
 
 
 func _ready() -> void:
+	_build_title_arcs()
+	_save_manager = get_node_or_null("/root/SaveManager")
 	UiSettings.apply_ui_scale(get_tree())
 	FormularyOverlayScript.ensure_toggle_action()
 	_load_career_data()
@@ -95,6 +109,8 @@ func _ready() -> void:
 	_build_feature_cards()
 	_build_footer_keycaps()
 	_connect_navigation()
+	if _save_manager != null and _save_manager.has_signal("profile_updated"):
+		_save_manager.profile_updated.connect(_on_profile_updated)
 	resized.connect(_layout_menu)
 	get_viewport().size_changed.connect(_layout_menu)
 	_layout_menu()
@@ -103,13 +119,43 @@ func _ready() -> void:
 	MenuStyle.fade_in(self)
 
 
+func _build_title_arcs() -> void:
+	var arcs := ThemeFactory.FFXVIArcBackdrop.new() as Control
+	arcs.name = "FFXVIArcBackdrop"
+	arcs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	arcs.overlay_color = Color(0.0, 0.0, 0.0, 0.0)
+	arcs.curve_color = Color(0.90, 0.92, 0.88, 0.06)
+	arcs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(arcs)
+	var backdrop := get_node_or_null("CinematicBackdrop") as Control
+	if backdrop != null:
+		move_child(arcs, backdrop.get_index() + 1)
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventMouseButton or not (event as InputEventMouseButton).pressed \
+			or (event as InputEventMouseButton).button_index != MOUSE_BUTTON_LEFT:
+		return
+	if not is_instance_valid(_profile_popover) or not _profile_popover.is_open():
+		return
+	var click_position := (event as InputEventMouseButton).position
+	if _profile_popover.get_global_rect().has_point(click_position) \
+			or _career_pill.get_global_rect().has_point(click_position):
+		return
+	_profile_popover.close_popover()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		if is_instance_valid(_scenario_layer):
+		if is_instance_valid(_profile_popover) and _profile_popover.is_open():
+			_profile_popover.close_popover()
+			_career_card_toggle.call_deferred("grab_focus")
+			get_viewport().set_input_as_handled()
+		elif is_instance_valid(_scenario_layer):
 			_close_modal("scenario")
 			get_viewport().set_input_as_handled()
-		elif is_instance_valid(_career_layer):
-			_close_modal("career")
+		elif is_instance_valid(_career_overlay):
+			_career_overlay.close_overlay()
 			get_viewport().set_input_as_handled()
 		elif is_instance_valid(_formulary_overlay) \
 				and bool(_formulary_overlay.call("is_open")):
@@ -118,7 +164,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("toggle_formulary") \
 			and not is_instance_valid(_scenario_layer) \
-			and not is_instance_valid(_career_layer):
+			and not is_instance_valid(_career_overlay):
 		_on_formulary_pressed()
 		get_viewport().set_input_as_handled()
 
@@ -139,8 +185,8 @@ func _build_navigation_rows() -> void:
 		for state in ["font_color", "font_hover_color", "font_pressed_color",
 				"font_focus_color", "font_disabled_color"]:
 			button.add_theme_color_override(state, CLEAR)
-		_apply_navigation_button_style(button)
 		_build_navigation_row(button, action)
+		MenuStyle.style_reference_row(button)
 		button.focus_entered.connect(_on_nav_focus_entered.bind(button))
 		button.focus_exited.connect(_on_nav_focus_exited.bind(button))
 		button.mouse_entered.connect(_on_nav_mouse_entered.bind(button))
@@ -149,17 +195,21 @@ func _build_navigation_rows() -> void:
 		call_deferred("_sync_nav_pivot", button)
 		_navigation_visuals[button.name] = {
 			"button": button,
-			"accent": button.get_node("Content/Accent"),
 			"number": button.get_node("Content/Number"),
 			"title": button.get_node("Content/Copy/Title"),
 			"subtitle": button.get_node("Content/Copy/Subtitle"),
-			"arrow": button.get_node("Content/Arrow"),
+			"arrow": button.find_child("Arrow", true, false),
 		}
 
 
 func _build_navigation_row(button: Button, action: Dictionary) -> void:
 	if button.get_node_or_null("Content") != null:
 		return
+	var selection_frame := ThemeFactory.FFXVISelectableRow.new() as Control
+	selection_frame.name = "FFXVISelectionFrame"
+	button.add_child(selection_frame)
+	button.move_child(selection_frame, 0)
+	selection_frame.call("bind_to", button)
 	var content := HBoxContainer.new()
 	content.name = "Content"
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -170,14 +220,6 @@ func _build_navigation_row(button: Button, action: Dictionary) -> void:
 	content.add_theme_constant_override("separation", 12)
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.add_child(content)
-
-	var accent := ColorRect.new()
-	accent.name = "Accent"
-	accent.custom_minimum_size = Vector2(3, 0)
-	accent.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	accent.color = CLEAR
-	accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(accent)
 
 	var number := Label.new()
 	number.name = "Number"
@@ -223,36 +265,6 @@ func _build_navigation_row(button: Button, action: Dictionary) -> void:
 	content.add_child(arrow)
 
 
-func _apply_navigation_button_style(button: Button) -> void:
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0.008, 0.022, 0.018, 0.03)
-	normal.set_border_width_all(0)
-	normal.set_corner_radius_all(4)
-	normal.content_margin_left = 8.0
-	normal.content_margin_right = 8.0
-	normal.content_margin_top = 4.0
-	normal.content_margin_bottom = 4.0
-
-	var hover := normal.duplicate() as StyleBoxFlat
-	hover.bg_color = Color(0.018, 0.055, 0.043, 0.50)
-	hover.border_width_left = 2
-	hover.border_color = EMERALD
-	var focus := normal.duplicate() as StyleBoxFlat
-	focus.bg_color = Color(0.018, 0.055, 0.043, 0.62)
-	focus.border_width_left = 2
-	focus.border_color = GOLD
-	var pressed := focus.duplicate() as StyleBoxFlat
-	pressed.bg_color = Color(0.025, 0.075, 0.055, 0.74)
-	var disabled := normal.duplicate() as StyleBoxFlat
-	disabled.bg_color = Color(0.015, 0.025, 0.021, 0.12)
-
-	button.add_theme_stylebox_override("normal", normal)
-	button.add_theme_stylebox_override("hover", hover)
-	button.add_theme_stylebox_override("focus", focus)
-	button.add_theme_stylebox_override("pressed", pressed)
-	button.add_theme_stylebox_override("disabled", disabled)
-
-
 func _connect_navigation() -> void:
 	for button in _navigation_buttons:
 		if button == _continue_button:
@@ -272,7 +284,21 @@ func _on_navigation_pressed(action_name: String) -> void:
 		"Controls":
 			_transition_to(SETTINGS_SCENE)
 		"Quit":
-			get_tree().quit()
+			_request_quit_to_desktop()
+
+
+func _request_quit_to_desktop() -> void:
+	if is_instance_valid(_exit_confirmation) and _exit_confirmation.has_method("is_open") \
+			and bool(_exit_confirmation.call("is_open")):
+		return
+	_exit_confirmation = ConfirmActionModalScript.present(self,
+		"QUIT TO DESKTOP?", "Leave PPS — The Practice and close the application?",
+		"UNSAVED · SESSION PROGRESS MAY BE LOST", "gold", "QUIT TO DESKTOP", "coral",
+		Callable(self, "_confirm_quit_to_desktop"))
+
+
+func _confirm_quit_to_desktop() -> void:
+	get_tree().quit()
 
 
 func _on_nav_focus_entered(button: Button) -> void:
@@ -298,25 +324,23 @@ func _on_nav_mouse_exited(button: Button) -> void:
 func _refresh_nav_button(button: Button) -> void:
 	if not is_instance_valid(button) or not _navigation_visuals.has(button.name):
 		return
-	var visual: Dictionary = _navigation_visuals[button.name]
 	var focused := button.has_focus()
 	var hovered := _hovered_nav_name == button.name
 	var active := focused or hovered
-	var accent := visual.accent as ColorRect
-	var number := visual.number as Label
-	var title := visual.title as Label
-	var subtitle := visual.subtitle as Label
-	var arrow := visual.arrow as Label
-	if accent != null:
-		accent.color = GOLD if focused else EMERALD if hovered else CLEAR
+	var visual: Dictionary = _navigation_visuals.get(button.name, {}) as Dictionary
+	var number := visual.get("number") as Label
+	var title := visual.get("title") as Label
+	var subtitle := visual.get("subtitle") as Label
+	var arrow := visual.get("arrow") as Label
 	if number != null:
-		number.add_theme_color_override("font_color", GOLD if focused else EMERALD)
+		number.add_theme_color_override("font_color", GOLD if active else EMERALD)
 	if title != null:
-		title.add_theme_color_override("font_color", GOLD if focused else PAPER if not hovered else EMERALD)
+		title.add_theme_color_override("font_color", GOLD if active else PAPER)
 	if subtitle != null:
 		subtitle.add_theme_color_override("font_color", PAPER if active else MUTED)
 	if arrow != null:
-		arrow.add_theme_color_override("font_color", GOLD if focused else EMERALD if hovered else GOLD.darkened(0.2))
+		arrow.add_theme_color_override("font_color", GOLD if active else MUTED)
+	MenuStyle.refresh_reference_row(button)
 	var tween := _nav_tweens.get(button.get_instance_id()) as Tween
 	if tween != null and tween.is_running():
 		tween.kill()
@@ -351,36 +375,122 @@ func _build_career_status_pill() -> void:
 
 	var row := HBoxContainer.new()
 	row.name = "PillContent"
-	row.add_theme_constant_override("separation", 13)
+	row.add_theme_constant_override("separation", 10)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_career_pill.add_child(row)
 
-	var rank_block := VBoxContainer.new()
-	rank_block.name = "RankBlock"
-	rank_block.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	rank_block.alignment = BoxContainer.ALIGNMENT_CENTER
-	rank_block.add_theme_constant_override("separation", 1)
-	rank_block.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(rank_block)
+	var identity := HBoxContainer.new()
+	identity.name = "ProfileIdentity"
+	identity.custom_minimum_size.x = 166.0
+	identity.add_theme_constant_override("separation", 8)
+	identity.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(identity)
+	var avatar_frame := PanelContainer.new()
+	avatar_frame.name = "ProfileAvatarFrame"
+	avatar_frame.custom_minimum_size = Vector2(38, 38)
+	avatar_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	avatar_frame.add_theme_stylebox_override("panel", _avatar_frame_style())
+	identity.add_child(avatar_frame)
+	_career_profile_portrait = TextureRect.new()
+	_career_profile_portrait.name = "ProfileAvatar"
+	_career_profile_portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_career_profile_portrait.offset_left = 2.0
+	_career_profile_portrait.offset_top = 2.0
+	_career_profile_portrait.offset_right = -2.0
+	_career_profile_portrait.offset_bottom = -2.0
+	_career_profile_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_career_profile_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_career_profile_portrait.clip_contents = true
+	_career_profile_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	avatar_frame.add_child(_career_profile_portrait)
 
-	var heading := Label.new()
-	heading.text = "CAREER STATUS"
-	heading.add_theme_font_size_override("font_size", 8)
-	heading.add_theme_color_override("font_color", GOLD)
-	heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rank_block.add_child(heading)
+	var identity_copy := VBoxContainer.new()
+	identity_copy.name = "IdentityCopy"
+	identity_copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity_copy.alignment = BoxContainer.ALIGNMENT_CENTER
+	identity_copy.add_theme_constant_override("separation", 1)
+	identity_copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	identity.add_child(identity_copy)
+	var profile_heading := Label.new()
+	profile_heading.text = "CAREER PROFILE"
+	profile_heading.add_theme_font_size_override("font_size", 8)
+	profile_heading.add_theme_color_override("font_color", GOLD)
+	profile_heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	identity_copy.add_child(profile_heading)
+	_career_profile_name = Label.new()
+	_career_profile_name.name = "ProfileName"
+	_career_profile_name.add_theme_font_size_override("font_size", 10)
+	_career_profile_name.add_theme_color_override("font_color", PAPER)
+	_career_profile_name.clip_text = true
+	_career_profile_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	identity_copy.add_child(_career_profile_name)
 	_career_rank_label = Label.new()
 	_career_rank_label.name = "Rank"
-	_career_rank_label.add_theme_font_size_override("font_size", 12)
-	_career_rank_label.add_theme_color_override("font_color", PAPER)
-	_career_rank_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_career_rank_label.add_theme_font_size_override("font_size", 8)
+	_career_rank_label.add_theme_color_override("font_color", MUTED)
+	_career_rank_label.clip_text = true
 	_career_rank_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	rank_block.add_child(_career_rank_label)
+	identity_copy.add_child(_career_rank_label)
 
-	_career_xp_label = _add_pill_stat(row, "CLINICAL XP")
+	var xp_block := VBoxContainer.new()
+	xp_block.name = "ClinicalXPBlock"
+	xp_block.custom_minimum_size.x = 96.0
+	xp_block.alignment = BoxContainer.ALIGNMENT_CENTER
+	xp_block.add_theme_constant_override("separation", 3)
+	xp_block.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(xp_block)
+	var xp_heading := Label.new()
+	xp_heading.text = "CLINICAL XP"
+	xp_heading.add_theme_font_size_override("font_size", 8)
+	xp_heading.add_theme_color_override("font_color", MUTED)
+	xp_heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	xp_block.add_child(xp_heading)
+	_career_xp_label = Label.new()
+	_career_xp_label.name = "ClinicalXP"
+	_career_xp_label.add_theme_font_size_override("font_size", 10)
+	_career_xp_label.add_theme_color_override("font_color", PAPER)
+	_career_xp_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	xp_block.add_child(_career_xp_label)
+	_career_xp_progress = ProgressBar.new()
+	_career_xp_progress.name = "ClinicalXPProgress"
+	_career_xp_progress.custom_minimum_size.y = 4.0
+	_career_xp_progress.min_value = 0.0
+	_career_xp_progress.max_value = 1000.0
+	_career_xp_progress.show_percentage = false
+	_career_xp_progress.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_career_xp_progress.add_theme_stylebox_override("background", _progress_style(false))
+	_career_xp_progress.add_theme_stylebox_override("fill", _progress_style(true))
+	xp_block.add_child(_career_xp_progress)
+
 	_career_safety_label = _add_pill_stat(row, "SAFETY")
 	_career_accuracy_label = _add_pill_stat(row, "ACCURACY")
 	_update_career_status_pill()
+
+	_career_card_toggle = Button.new()
+	_career_card_toggle.name = "ProfileCardToggle"
+	_career_card_toggle.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_career_card_toggle.text = ""
+	_career_card_toggle.custom_minimum_size = Vector2(44, 44)
+	_career_card_toggle.tooltip_text = ""
+	_career_card_toggle.focus_mode = Control.FOCUS_ALL
+	_career_card_toggle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_career_card_toggle.add_theme_stylebox_override("normal", _transparent_button_style(false))
+	_career_card_toggle.add_theme_stylebox_override("hover", _transparent_button_style(true))
+	_career_card_toggle.add_theme_stylebox_override("focus", _transparent_button_style(true))
+	_career_card_toggle.add_theme_stylebox_override("pressed", _transparent_button_style(true))
+	_career_card_toggle.pressed.connect(_on_profile_card_pressed)
+	_career_card_toggle.focus_entered.connect(_on_profile_card_focus)
+	_career_pill.add_child(_career_card_toggle)
+
+	var popover := ProfilePopoverScene.instantiate() as ProfilePopover
+	_profile_popover = popover
+	_profile_popover.name = "ProfilePopover"
+	_profile_popover.configure(_save_manager, _career_progression)
+	_profile_popover.z_index = 30
+	_profile_popover.identity_preview_changed.connect(_on_profile_identity_preview)
+	_profile_popover.competencies_requested.connect(_open_career_overlay)
+	_profile_popover.close_requested.connect(_close_profile_popover)
+	add_child(_profile_popover)
 
 
 func _add_pill_stat(parent: HBoxContainer, title_text: String) -> Label:
@@ -409,14 +519,32 @@ func _update_career_status_pill() -> void:
 	var snapshot: Variant = _career_progression.call("snapshot")
 	if snapshot is Dictionary:
 		_career_snapshot = snapshot
+	var rank_id := str(_career_snapshot.get("rank_id", "pharmacy_student"))
+	var rank := _rank_title(rank_id).to_upper()
+	var xp := maxi(0, int(_career_snapshot.get("clinical_xp", 0)))
+	var next_rank: Dictionary = _career_progression.call("next_rank_definition")
+	var threshold := maxi(xp, int(next_rank.get("minimum_xp", xp)))
 	if is_instance_valid(_career_rank_label):
-		_career_rank_label.text = _rank_title(str(_career_snapshot.get("rank_id", "pharmacy_student"))).to_upper()
+		_career_rank_label.text = rank
 	if is_instance_valid(_career_xp_label):
-		_career_xp_label.text = str(maxi(0, int(_career_snapshot.get("clinical_xp", 0))))
+		_career_xp_label.text = "%s XP · MAX" % _format_integer(xp) if next_rank.is_empty() \
+			else "%s / %s" % [_format_integer(xp), _format_integer(threshold)]
+	if is_instance_valid(_career_xp_progress):
+		_career_xp_progress.max_value = maxf(1.0, float(threshold))
+		_career_xp_progress.value = clampf(float(xp), 0.0, _career_xp_progress.max_value)
+	var profile: Dictionary = _save_manager.call("get_profile") if _save_manager != null \
+		and _save_manager.has_method("get_profile") else {}
+	if is_instance_valid(_career_profile_name):
+		_career_profile_name.text = ProfileIdentity.display_pharmacist_name(
+			str(profile.get("pharmacist_name", ProfileIdentity.DEFAULT_PHARMACIST_NAME)))
+	var character_id := PharmacistCharacterCatalog.resolve_character_id(
+		str(profile.get("selected_character_id", PharmacistCharacterCatalog.default_character_id())))
+	var portrait := PharmacistCharacterCatalog.portrait_texture_for_id(character_id)
+	if portrait != null and is_instance_valid(_career_profile_portrait):
+		_career_profile_portrait.texture = portrait
 	var safety_attempts := maxi(0, int(_career_snapshot.get("safety_attempts", 0)))
-	var safety_text := "—"
-	if safety_attempts > 0:
-		safety_text = "%d%%" % roundi(float(_career_snapshot.get("safety_rating", 0.0)))
+	var safety_text := "—" if safety_attempts == 0 else "%d%%" % roundi(
+		float(_career_snapshot.get("safety_rating", 0.0)))
 	if is_instance_valid(_career_safety_label):
 		_career_safety_label.text = safety_text
 	var accuracy_attempts := maxi(0, int(_career_snapshot.get("accuracy_attempts", 0)))
@@ -426,7 +554,120 @@ func _update_career_status_pill() -> void:
 		accuracy_text = "%d%%" % roundi(average)
 	if is_instance_valid(_career_accuracy_label):
 		_career_accuracy_label.text = accuracy_text
+	if is_instance_valid(_career_card_toggle):
+		_career_card_toggle.tooltip_text = ""
+	if is_instance_valid(_profile_popover):
+		_profile_popover.refresh_profile()
 	_update_feature_card_values()
+
+
+func _format_integer(value: int) -> String:
+	var digits := str(maxi(0, value))
+	var result := ""
+	while digits.length() > 3:
+		result = "," + digits.substr(digits.length() - 3) + result
+		digits = digits.substr(0, digits.length() - 3)
+	return digits + result
+
+
+func _on_profile_updated(_profile: Dictionary) -> void:
+	_update_career_status_pill()
+
+
+func _on_profile_card_pressed() -> void:
+	if is_instance_valid(_career_overlay) or not is_instance_valid(_profile_popover):
+		return
+	_play_ui_sound("ui_click")
+	if _profile_popover.is_open():
+		_profile_popover.close_popover()
+		return
+	_focus_before_profile = get_viewport().gui_get_focus_owner() as Control
+	_position_profile_popover()
+	_profile_popover.open_popover()
+
+
+func _on_profile_card_focus() -> void:
+	_play_ui_sound("ui_hover")
+
+
+func _on_profile_identity_preview(display_name: String, character_id: String) -> void:
+	if is_instance_valid(_career_profile_name):
+		_career_profile_name.text = display_name
+	var portrait := PharmacistCharacterCatalog.portrait_texture_for_id(character_id)
+	if portrait != null and is_instance_valid(_career_profile_portrait):
+		_career_profile_portrait.texture = portrait
+
+
+func _position_profile_popover() -> void:
+	if not is_instance_valid(_profile_popover) or not is_instance_valid(_career_pill):
+		return
+	var viewport_size := get_viewport_rect().size
+	var popover_size := _profile_popover.custom_minimum_size
+	var card_rect := _career_pill.get_global_rect()
+	var left := clampf(card_rect.end.x - popover_size.x, 10.0,
+		maxf(10.0, viewport_size.x - popover_size.x - 10.0))
+	var top := card_rect.end.y + 8.0
+	top = minf(top, maxf(10.0, viewport_size.y - popover_size.y - 10.0))
+	_profile_popover.set_open_position(Vector2(left, top))
+
+
+func _close_profile_popover() -> void:
+	if is_instance_valid(_profile_popover):
+		_profile_popover.close_popover()
+
+
+func _open_career_overlay() -> void:
+	if is_instance_valid(_career_overlay):
+		return
+	if is_instance_valid(_profile_popover):
+		_profile_popover.close_popover()
+	_focus_before_profile = get_viewport().gui_get_focus_owner() as Control
+	_career_overlay = CareerOverlayScene.instantiate() as CareerCompetenciesOverlay
+	_career_overlay.name = "CareerCompetenciesOverlay"
+	_career_overlay.configure(_save_manager, _career_progression)
+	_career_overlay.closed.connect(_on_career_overlay_closed)
+	add_child(_career_overlay)
+	_play_ui_sound("ui_panel_open")
+
+
+func _on_career_overlay_closed() -> void:
+	_career_overlay = null
+	if is_instance_valid(_career_card_toggle):
+		_career_card_toggle.call_deferred("grab_focus")
+
+
+func _progress_style(filled: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = GOLD if filled else Color(1.0, 1.0, 1.0, 0.12)
+	style.set_border_width_all(0)
+	style.set_corner_radius_all(2)
+	return style
+
+
+func _avatar_frame_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.01, 0.03, 0.02, 1.0)
+	style.border_color = GOLD
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(6)
+	style.content_margin_left = 0.0
+	style.content_margin_right = 0.0
+	style.content_margin_top = 0.0
+	style.content_margin_bottom = 0.0
+	return style
+
+
+func _transparent_button_style(active: bool) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	style.border_color = GOLD if active else Color(0.0, 0.0, 0.0, 0.0)
+	style.set_border_width_all(1 if active else 0)
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 0.0
+	style.content_margin_right = 0.0
+	style.content_margin_top = 0.0
+	style.content_margin_bottom = 0.0
+	return style
 
 
 func _load_career_data() -> void:
@@ -591,8 +832,11 @@ func _layout_menu() -> void:
 	_column.offset_right = 0.0
 	_column.offset_bottom = 0.0
 	_column.add_theme_constant_override("separation", maxi(3, roundi(4.0 * ui_scale)))
-	_logo.custom_minimum_size = Vector2(280.0 * ui_scale, 184.0 * ui_scale)
+	_logo.custom_minimum_size = Vector2(300.0 * ui_scale, 74.0 * ui_scale)
 	_logo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_brand_subtitle.custom_minimum_size.x = 300.0 * ui_scale
+	_brand_subtitle.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_brand_subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_brand_subtitle.add_theme_font_size_override("font_size", maxi(8, roundi(10.0 * ui_scale)))
 	_menu_title.add_theme_font_size_override("font_size", maxi(9, roundi(12.0 * ui_scale)))
 	_rule.custom_minimum_size = Vector2(54.0 * ui_scale, 2.0)
@@ -615,7 +859,12 @@ func _layout_menu() -> void:
 		_career_pill.offset_top = 0.0
 		_career_pill.offset_right = 0.0
 		_career_pill.offset_bottom = 0.0
-		_career_pill.visible = width >= 680.0
+		_career_pill.visible = width >= 680.0 and height >= 600.0
+		if is_instance_valid(_profile_popover):
+			if _career_pill.visible:
+				_position_profile_popover()
+			else:
+				_profile_popover.close_popover()
 	if is_instance_valid(_feature_cards):
 		_feature_cards.anchor_left = 0.50 if compact else 0.54
 		_feature_cards.anchor_top = 0.775
@@ -632,8 +881,6 @@ func _layout_menu() -> void:
 		_legal.add_theme_font_size_override("font_size", maxi(8, roundi(9.0 * ui_scale)))
 	if is_instance_valid(_scenario_grid):
 		_scenario_grid.columns = 3 if width >= 1480.0 else 2
-	if is_instance_valid(_career_body):
-		_career_body.queue_sort()
 
 
 func _refresh_all_visuals() -> void:
@@ -903,153 +1150,7 @@ func _truncate_text(value: String, maximum: int) -> String:
 
 
 func _open_career_panel() -> void:
-	if is_instance_valid(_career_layer):
-		return
-	_load_career_data()
-	_focus_before_overlay = get_viewport().gui_get_focus_owner() as Control
-	var shell := _create_modal_shell("career", "CAREER & COMPETENCIES",
-		"Saved practice progression and clinical competency record on this device.")
-	_career_layer = shell.layer as CanvasLayer
-	var body := shell.body as VBoxContainer
-	_career_body = body
-	var scroll := ScrollContainer.new()
-	scroll.name = "CareerScroll"
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	body.add_child(scroll)
-	var content := VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 14)
-	scroll.add_child(content)
-
-	var stats := GridContainer.new()
-	stats.name = "CareerStats"
-	stats.columns = 3 if get_viewport_rect().size.x >= 1200.0 else 2
-	stats.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	stats.add_theme_constant_override("h_separation", 10)
-	stats.add_theme_constant_override("v_separation", 10)
-	content.add_child(stats)
-	_add_career_stat(stats, "CURRENT RANK",
-		_rank_title(str(_career_snapshot.get("rank_id", "pharmacy_student"))), "Career progression")
-	_add_career_stat(stats, "CLINICAL XP",
-		str(maxi(0, int(_career_snapshot.get("clinical_xp", 0)))), "Saved total XP")
-	var safety_attempts := maxi(0, int(_career_snapshot.get("safety_attempts", 0)))
-	var safety_value := "—"
-	if safety_attempts > 0:
-		safety_value = "%d%%" % roundi(float(_career_snapshot.get("safety_rating", 0.0)))
-	_add_career_stat(stats, "SAFETY RATING", safety_value,
-		"No completed safety attempts" if safety_attempts == 0 else "%d recorded attempts" % safety_attempts)
-	var accuracy_attempts := maxi(0, int(_career_snapshot.get("accuracy_attempts", 0)))
-	var accuracy_value := "—"
-	if accuracy_attempts > 0:
-		accuracy_value = "%d%%" % roundi(float(_career_snapshot.get("accuracy_total", 0.0)) / float(accuracy_attempts))
-	_add_career_stat(stats, "DISPENSING ACCURACY", accuracy_value,
-		"Not recorded yet" if accuracy_attempts == 0 else "%d accuracy records" % accuracy_attempts)
-	var encounters: Array = _career_snapshot.get("encounters", [])
-	_add_career_stat(stats, "COMPLETED CASES", str(encounters.size()), "Career encounters")
-	_add_career_stat(stats, "SAFE STREAK", str(maxi(0, int(_career_snapshot.get("safe_streak", 0)))),
-		"Consecutive safe encounters")
-
-	var competencies_heading := Label.new()
-	competencies_heading.text = "COMPETENCY MASTERY"
-	competencies_heading.add_theme_font_size_override("font_size", 13)
-	competencies_heading.add_theme_color_override("font_color", GOLD)
-	content.add_child(competencies_heading)
-	var competencies: Dictionary = _career_snapshot.get("competencies", {})
-	if competencies.is_empty():
-		var empty := Label.new()
-		empty.text = "No competencies recorded yet. Complete a learning case to start building this profile."
-		empty.add_theme_font_size_override("font_size", 12)
-		empty.add_theme_color_override("font_color", MUTED)
-		empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		content.add_child(empty)
-	else:
-		var competency_grid := GridContainer.new()
-		competency_grid.columns = 3 if get_viewport_rect().size.x >= 1200.0 else 2
-		competency_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		competency_grid.add_theme_constant_override("h_separation", 8)
-		competency_grid.add_theme_constant_override("v_separation", 8)
-		content.add_child(competency_grid)
-		var tags: Array = competencies.keys()
-		tags.sort()
-		for tag in tags:
-			_add_competency_card(competency_grid, str(tag), int(competencies[tag]))
-
-	var status := shell.status as Label
-	status.text = "SAVED LOCALLY · EDUCATIONAL RECORD ONLY"
-	_career_done_button = shell.action as Button
-	_career_done_button.text = "DONE"
-	_career_done_button.pressed.connect(_on_career_done_pressed)
-	_update_career_status_pill()
-	_play_ui_sound("ui_panel_open")
-	_career_done_button.call_deferred("grab_focus")
-
-
-func _add_career_stat(parent: GridContainer, title_text: String, value_text: String,
-		caption_text: String) -> void:
-	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(170, 88)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_stylebox_override("panel", _surface_style(EMERALD, 0.86))
-	parent.add_child(card)
-	var content := VBoxContainer.new()
-	content.alignment = BoxContainer.ALIGNMENT_CENTER
-	content.add_theme_constant_override("separation", 3)
-	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(content)
-	var title := Label.new()
-	title.text = title_text
-	title.add_theme_font_size_override("font_size", 9)
-	title.add_theme_color_override("font_color", EMERALD)
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(title)
-	var value := Label.new()
-	value.text = value_text
-	value.add_theme_font_size_override("font_size", 20)
-	value.add_theme_color_override("font_color", PAPER)
-	value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	value.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(value)
-	var caption := Label.new()
-	caption.text = caption_text
-	caption.add_theme_font_size_override("font_size", 9)
-	caption.add_theme_color_override("font_color", MUTED)
-	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(caption)
-
-
-func _add_competency_card(parent: GridContainer, tag: String, level: int) -> void:
-	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(210, 60)
-	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_stylebox_override("panel", _surface_style(GOLD, 0.80))
-	parent.add_child(card)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_child(row)
-	var name_label := Label.new()
-	name_label.text = tag.replace("_", " ").to_upper()
-	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	name_label.add_theme_font_size_override("font_size", 10)
-	name_label.add_theme_color_override("font_color", PAPER)
-	name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(name_label)
-	var level_label := Label.new()
-	level_label.text = "LV %d / 4" % clampi(level, 0, 4)
-	level_label.add_theme_font_size_override("font_size", 10)
-	level_label.add_theme_color_override("font_color", GOLD)
-	level_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(level_label)
-
-
-func _on_career_done_pressed() -> void:
-	_close_modal("career")
+	_open_career_overlay()
 
 
 func _create_modal_shell(modal_name: String, title_text: String,
@@ -1244,12 +1345,6 @@ func _close_modal(modal_name: String, restore_focus: bool = true) -> void:
 			_scenario_status = null
 			_scenario_start_button = null
 			_scenario_buttons.clear()
-		"career":
-			if is_instance_valid(_career_layer):
-				_career_layer.queue_free()
-			_career_layer = null
-			_career_body = null
-			_career_done_button = null
 	if restore_focus and is_instance_valid(_focus_before_overlay):
 		_focus_before_overlay.call_deferred("grab_focus")
 	elif restore_focus and is_instance_valid(_continue_button):
@@ -1318,7 +1413,7 @@ func _continue() -> void:
 	if not _try_start_transition():
 		return
 	_play_ui_sound("ui_confirm")
-	await MenuStyle.transition_to(get_tree(), SHIFT_SCENE)
+	await MenuStyle.transition_to(get_tree(), DUTY_DESK_SCENE)
 
 
 func _on_continue_pressed() -> void:

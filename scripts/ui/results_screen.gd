@@ -12,7 +12,9 @@ signal closed()
 
 const SETUP := "res://scenes/ui/character_select.tscn"
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
+const ConfirmActionModalScript := preload("res://scripts/ui/confirm_action_modal.gd")
 var _assessment: Dictionary = {}
+var _confirmation: Control
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _scrim: ColorRect = $Scrim
@@ -176,4 +178,14 @@ func _on_again_pressed() -> void:
 
 
 func _on_return_pressed() -> void:
+	if is_instance_valid(_confirmation) and _confirmation.has_method("is_open") \
+			and bool(_confirmation.call("is_open")):
+		return
+	_confirmation = ConfirmActionModalScript.present(self,
+		"RETURN TO MAIN MENU?", "Leave this encounter and return to the duty desk?",
+		"WARNING · THIS RESULTS SCREEN WILL CLOSE", "gold", "RETURN TO MENU", "gold",
+		Callable(self, "_confirm_return_to_main_menu"))
+
+
+func _confirm_return_to_main_menu() -> void:
 	get_tree().change_scene_to_file(MAIN_MENU)

@@ -10,7 +10,8 @@ signal unlock_achieved(unlock_id: String)
 signal state_changed(state: Dictionary)
 
 const SCHEMA_VERSION := 3
-const SAVE_PATH := "user://pps_save.json"
+const SAVE_PATH := "user://pps_career_progression.json"
+const SHARED_LEGACY_SAVE_PATH := "user://pps_save.json"
 const LEGACY_SAVE_PATH := "user://saves/career_progress.json"
 const TIERS_PATH := "res://data/progression/difficulty_tiers.json"
 const PHARMACIES_PATH := "res://data/progression/pharmacies.json"
@@ -53,7 +54,7 @@ func _default_profile() -> Dictionary:
 		"safety_attempts": 0, "safety_total": 0.0, "accuracy_attempts": 0,
 		"accuracy_total": 0.0, "best_accuracy": 0.0, "red_flag_cases": 0,
 		"red_flags_caught": 0, "safe_streak": 0, "zero_harm_streak": 0,
-		"competencies": {}, "encounters": [], "unlocks": []}
+		"competencies": {}, "encounters": [], "unlocks": [], "bonus_awards": []}
 
 func _default_save() -> Dictionary:
 	var profiles := {}
@@ -113,6 +114,56 @@ func get_active_modifiers(pharmacy_id: String = "") -> Dictionary:
 		"encounter_tier_pool": tier.get("encounter_tier_pool", []).duplicate(),
 		"pharmacy_id": pharmacy_id, "difficulty_tier": get_active_difficulty()}
 
+func rank_definitions() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for rank in _ranks:
+		if rank is Dictionary:
+			result.append((rank as Dictionary).duplicate(true))
+	return result
+
+func current_rank_definition() -> Dictionary:
+	var rank_id := str(_state.get("rank_id", "pharmacy_student"))
+	for rank in _ranks:
+		if str(rank.get("rank_id", "")) == rank_id:
+			return (rank as Dictionary).duplicate(true)
+	return (_ranks[0] as Dictionary).duplicate(true) if not _ranks.is_empty() else {}
+
+func next_rank_definition() -> Dictionary:
+	if _ranks.is_empty():
+		return {}
+	var current_id := str(_state.get("rank_id", "pharmacy_student"))
+	var current_index := 0
+	for index in range(_ranks.size()):
+		if str(_ranks[index].get("rank_id", "")) == current_id:
+			current_index = index
+			break
+	var next_index := current_index + 1
+	return (_ranks[next_index] as Dictionary).duplicate(true) \
+		if next_index < _ranks.size() else {}
+
+func award_bonus_xp(amount: int, source: String = "bonus", award_id: String = "") -> Dictionary:
+	if amount <= 0:
+		return {"ok":false,"reason":"invalid_amount","xp_gained":0}
+	if is_sandbox_override_active():
+		return {"ok":true,"saved":true,"sandbox":true,"xp_gained":0,
+			"total_xp":int(_state.get("clinical_xp", 0)),"snapshot":snapshot()}
+	var award_ids: Array = _state.get("bonus_awards", [])
+	if not award_id.is_empty() and award_id in award_ids:
+		return {"ok":true,"saved":true,"duplicate":true,"xp_gained":0,
+			"total_xp":int(_state.get("clinical_xp", 0)),"snapshot":snapshot()}
+	_state["clinical_xp"] = maxi(0, int(_state.get("clinical_xp", 0))) + amount
+	if not award_id.is_empty():
+		award_ids.append(award_id)
+		_state["bonus_awards"] = award_ids
+	var promoted := _evaluate_promotion()
+	var saved := _save_state()
+	var total_xp := int(_state.get("clinical_xp", 0))
+	xp_gained.emit(amount, total_xp)
+	state_changed.emit(snapshot())
+	return {"ok":true,"saved":saved,"sandbox":false,"duplicate":false,
+		"source":source,"xp_gained":amount,"total_xp":total_xp,
+		"rank_promoted":promoted,"snapshot":snapshot()}
+
 func get_tier_save_state(tier_id: String) -> Dictionary:
 	if not _tier_by_id.has(tier_id): return {}
 	var profiles: Dictionary = _save_data.get("difficulty_profiles", {})
@@ -132,6 +183,35 @@ func start_or_continue_tier(tier_id: String, pharmacy_index: int = -1) -> Dictio
 	state_changed.emit(snapshot())
 	return {"ok":saved,"tier_id":tier_id,"state":get_tier_save_state(tier_id),
 		"pharmacy_index":int(_state.get("current_pharmacy_index",0))}
+
+## Saves the selected unlocked facility without marking a career as started.
+## Launch remains the only path that sets has_started and advances shift state.
+func select_pharmacy(pharmacy_id: String, tier_id: String = "") -> bool:
+	var target_tier := tier_id if not tier_id.is_empty() else get_active_difficulty()
+	if not _tier_by_id.has(target_tier):
+		return false
+	if target_tier != get_active_difficulty() and not set_active_difficulty(target_tier):
+		return false
+	var pharmacy_index := _pharmacy_index(pharmacy_id)
+	if pharmacy_index < 0:
+		return false
+	var statuses := get_pharmacy_progression_status(target_tier)
+	if pharmacy_index >= statuses.size():
+		return false
+	var status := statuses[pharmacy_index]
+	if not bool(status.get("unlocked", false)) \
+			or not bool(status.get("scene_available", false)) \
+			or not can_enter_pharmacy(pharmacy_id, target_tier):
+		return false
+	if int(_state.get("current_pharmacy_index", 0)) == pharmacy_index:
+		if FileAccess.file_exists(_save_path):
+			return true
+	else:
+		_state["current_pharmacy_index"] = pharmacy_index
+	var saved := _save_state()
+	if saved:
+		state_changed.emit(snapshot())
+	return saved
 
 func reset_difficulty_profile(tier_id: String) -> Dictionary:
 	if not _tier_by_id.has(tier_id): return {"ok":false,"reason":"unknown_tier"}
@@ -294,12 +374,19 @@ func get_blind_encounter_pool(pharmacy_id: String, difficulty_tier: String) -> A
 
 func can_access(scenario_id: String, sandbox_override: bool = false) -> bool:
 	if not _scenario_exists(scenario_id): return false
+	if sandbox_override and OS.is_debug_build(): return true
 	if is_sandbox_override_active(): return true
 	for pharmacy in _pharmacies:
 		if scenario_id in get_blind_encounter_pool(str(pharmacy.get("id", "")), get_active_difficulty()): return true
 	return false
 
-func access_requirement(_scenario_id: String) -> String:
+func access_requirement(scenario_id: String) -> String:
+	if not _scenario_exists(scenario_id):
+		return "LOCKED · the scenario record is unavailable"
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(
+		"res://data/learning/scenarios/%s.json" % scenario_id))
+	if parsed is Dictionary and bool((parsed as Dictionary).get("needs_review", false)):
+		return "LOCKED · clinical review and progression assignment are pending"
 	return "LOCKED · no canonical pharmacy/scenario assignment metadata is registered"
 
 func _scenario_exists(scenario_id: String) -> bool:
@@ -438,6 +525,18 @@ func load_state() -> bool:
 		if file != null and _load_new_schema(JSON.parse_string(file.get_as_text())):
 			_bind_active_profile()
 			return true
+	# Earlier builds stored CareerProgression's root document at the same path
+	# as SaveManager's profile. Migrate only a recognizable career schema and
+	# never overwrite the unrelated profile document when writing this service.
+	if _save_path == SAVE_PATH and FileAccess.file_exists(SHARED_LEGACY_SAVE_PATH):
+		var shared_file := FileAccess.open(SHARED_LEGACY_SAVE_PATH, FileAccess.READ)
+		if shared_file != null:
+			var shared_value: Variant = JSON.parse_string(shared_file.get_as_text())
+			shared_file.close()
+			if _load_new_schema(shared_value):
+				_bind_active_profile()
+				_save_state()
+				return true
 	# One-way compatibility migration from the prior v1 career profile.
 	if _save_path == SAVE_PATH and FileAccess.file_exists(LEGACY_SAVE_PATH):
 		var legacy_file := FileAccess.open(LEGACY_SAVE_PATH, FileAccess.READ)
@@ -456,18 +555,21 @@ func load_state() -> bool:
 
 func _is_profile_valid(profile: Dictionary) -> bool:
 	for key in ["shift_day", "current_pharmacy_index", "clinical_xp", "shifts_completed", "safety_attempts", "accuracy_attempts", "red_flag_cases", "red_flags_caught", "safe_streak", "zero_harm_streak"]:
-		if typeof(profile.get(key, null)) != TYPE_INT or int(profile[key]) < 0: return false
+		if not _is_nonnegative_integer(profile.get(key, null)): return false
 	for key in ["safety_rating", "safety_total", "accuracy_total", "best_accuracy"]:
 		if typeof(profile.get(key, null)) not in [TYPE_INT, TYPE_FLOAT] or not is_finite(float(profile[key])): return false
 	if float(profile.safety_rating) < 0.0 or float(profile.safety_rating) > 100.0 or float(profile.best_accuracy) < 0.0 or float(profile.best_accuracy) > 100.0: return false
 	if typeof(profile.get("has_started", null)) != TYPE_BOOL or typeof(profile.get("best_grade", null)) != TYPE_STRING or typeof(profile.get("shift_failed", null)) != TYPE_BOOL: return false
-	if typeof(profile.get("pharmacy_progress", null)) not in [TYPE_ARRAY, TYPE_DICTIONARY] or typeof(profile.get("competencies", null)) != TYPE_DICTIONARY or typeof(profile.get("encounters", null)) != TYPE_ARRAY or typeof(profile.get("unlocks", null)) != TYPE_ARRAY: return false
+	if typeof(profile.get("pharmacy_progress", null)) not in [TYPE_ARRAY, TYPE_DICTIONARY] or typeof(profile.get("competencies", null)) != TYPE_DICTIONARY or typeof(profile.get("encounters", null)) != TYPE_ARRAY or typeof(profile.get("unlocks", null)) != TYPE_ARRAY or typeof(profile.get("bonus_awards", [])) != TYPE_ARRAY: return false
+	for award_id in profile.get("bonus_awards", []):
+		if typeof(award_id) != TYPE_STRING or str(award_id).is_empty(): return false
 	var known_rank := false
 	for rank in _ranks:
 		if str(rank.get("rank_id", "")) == str(profile.get("rank_id", "")): known_rank = true
 	if not known_rank: return false
 	for tag in profile.competencies:
-		if tag not in COMPETENCY_TAGS or typeof(profile.competencies[tag]) != TYPE_INT or int(profile.competencies[tag]) < 0 or int(profile.competencies[tag]) > 4: return false
+		if tag not in COMPETENCY_TAGS or not _is_nonnegative_integer(profile.competencies[tag]) \
+				or int(profile.competencies[tag]) > 4: return false
 	for unlock_id in profile.unlocks:
 		if typeof(unlock_id) != TYPE_STRING: return false
 	return true
@@ -490,6 +592,14 @@ func _load_new_schema(value: Variant) -> bool:
 			for key in clean:
 				if stored.has(key): clean[key] = stored[key]
 		if not _is_profile_valid(clean): clean = _default_profile()
+		for key in ["shift_day", "current_pharmacy_index", "clinical_xp", "shifts_completed",
+				"safety_attempts", "accuracy_attempts", "red_flag_cases", "red_flags_caught",
+				"safe_streak", "zero_harm_streak"]:
+			clean[key] = int(clean.get(key, 0))
+		var normalized_competencies: Dictionary = {}
+		for tag in clean.get("competencies", {}):
+			normalized_competencies[str(tag)] = int(clean["competencies"][tag])
+		clean["competencies"] = normalized_competencies
 		clean["pharmacy_progress"] = _normalize_pharmacy_progress(clean.get("pharmacy_progress", []), source_order)
 		clean["pharmacy_progress_order"] = _pharmacy_id_order()
 		clean["shift_day"] = maxi(1, int(clean.get("shift_day", 1)))

@@ -11,7 +11,15 @@ const TEAL := Color(0.176471, 0.831373, 0.749020, 1.0)
 const BORDER := Color(0.65, 0.75, 0.82, 0.32)
 const PAPER := Color(0.96, 0.97, 0.98, 1.0)
 const MUTED := Color(0.72, 0.78, 0.82, 1.0)
+const NAV_GOLD := Color("#E0BA42")
+const NAV_EMERALD := Color("#21B873")
+const NAV_PAPER := Color("#F5F7F3")
+const NAV_MUTED := Color("#A8B5AF")
+const NAV_TEXT_SHADOW := Color(0.0, 0.0, 0.0, 0.78)
+const NAV_PILL_NAME := "PPSNavigationPill"
+const NAV_REFERENCE_TWEEN_DURATION := 0.12
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 const TRANSITION_LOGO := preload("res://assets/ui/PPS_OFFICIAL_LOGO_PRIMARY.png")
 
 
@@ -223,34 +231,249 @@ static func style_panel(panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel", style)
 
 
-## Reference-style menu rows have no card fill. The gold keyline and label
-## travel with focus instead of leaving a permanent highlighted button.
+## Shared treatment for left-side navigation lists. Label composition stays
+## owned by each screen; this helper supplies the FFXVI frame, keyboard focus
+## feedback, chevron motion and legacy-compatible pill metadata.
 static func style_reference_row(button: Button) -> void:
+	if button == null:
+		return
 	_reset_button_transform(button)
-	var transparent := StyleBoxFlat.new()
-	transparent.bg_color = Color(0, 0, 0, 0)
-	transparent.set_border_width_all(0)
-	transparent.content_margin_left = 10
-	transparent.content_margin_right = 10
-	transparent.content_margin_top = 8
-	transparent.content_margin_bottom = 8
-	var hover := transparent.duplicate()
-	hover.border_color = Color(GOLD.r, GOLD.g, GOLD.b, 0.70)
-	hover.border_width_bottom = 1
-	var focus := transparent.duplicate()
-	focus.border_color = GOLD
-	focus.border_width_bottom = 1
-	button.add_theme_stylebox_override("normal", transparent)
-	button.add_theme_stylebox_override("hover", hover)
-	button.add_theme_stylebox_override("pressed", focus)
-	button.add_theme_stylebox_override("focus", focus)
-	button.add_theme_stylebox_override("disabled", transparent)
+	var resting := StyleBoxFlat.new()
+	resting.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	resting.set_border_width_all(0)
+	resting.set_corner_radius_all(0)
+	resting.content_margin_left = 32.0
+	resting.content_margin_right = 8.0
+	resting.content_margin_top = 4.0
+	resting.content_margin_bottom = 4.0
+	for state_name in ["normal", "hover", "pressed", "focus", "disabled"]:
+		button.add_theme_stylebox_override(state_name, resting.duplicate(true))
 	button.add_theme_color_override("font_color", PAPER)
-	button.add_theme_color_override("font_hover_color", GOLD)
-	button.add_theme_color_override("font_focus_color", GOLD)
-	button.add_theme_color_override("font_disabled_color", Color(MUTED.r, MUTED.g, MUTED.b, 0.90))
-	button.add_theme_color_override("font_outline_color", Color(INK.r, INK.g, INK.b, 0.85))
-	button.add_theme_constant_override("outline_size", 1)
+	button.add_theme_color_override("font_hover_color", NAV_GOLD)
+	button.add_theme_color_override("font_pressed_color", NAV_GOLD)
+	button.add_theme_color_override("font_focus_color", NAV_GOLD)
+	button.add_theme_color_override("font_disabled_color", MUTED)
+	button.add_theme_color_override("font_outline_color", Color(INK.r, INK.g, INK.b, 0.0))
+	button.add_theme_constant_override("outline_size", 0)
+	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 44.0)
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_ensure_ffxvi_selection_frame(button)
+	_ensure_navigation_content_clearance(button)
+	_ensure_navigation_chevron(button)
+	_ensure_navigation_pill(button)
+	if not button.has_meta("pps_reference_row_wired"):
+		button.set_meta("pps_reference_row_wired", true)
+		button.focus_entered.connect(func() -> void:
+			refresh_reference_row(button)
+		)
+		button.focus_exited.connect(func() -> void:
+			refresh_reference_row(button)
+		)
+		button.mouse_entered.connect(func() -> void:
+			button.set_meta("pps_reference_row_hovered", true)
+			if not button.disabled and button.focus_mode != Control.FOCUS_NONE:
+				button.grab_focus()
+			refresh_reference_row(button)
+		)
+		button.mouse_exited.connect(func() -> void:
+			button.set_meta("pps_reference_row_hovered", false)
+			refresh_reference_row(button)
+		)
+		button.resized.connect(func() -> void:
+			_layout_navigation_pill(button)
+			refresh_reference_row(button)
+		)
+	refresh_reference_row(button)
+
+
+static func refresh_reference_row(button: Button) -> void:
+	if button == null or not is_instance_valid(button):
+		return
+	var hovered := bool(button.get_meta("pps_reference_row_hovered", false))
+	var active := button.has_focus() or hovered
+	var index := _navigation_label(button, ["ActionNumber", "Number", "Index"])
+	var title := _navigation_label(button, ["ActionTitle", "Title"])
+	var subtitle := _navigation_label(button, ["ActionSubtitle", "Subtitle"])
+	var chevron := _navigation_label(button, ["ActionArrow", "Arrow", "Chevron"])
+	if index != null:
+		index.add_theme_color_override("font_color", NAV_GOLD if active else NAV_EMERALD)
+	if title != null:
+		title.add_theme_color_override("font_color", NAV_GOLD if active else NAV_PAPER)
+	if subtitle != null:
+		subtitle.add_theme_color_override("font_color", NAV_MUTED)
+	if chevron != null:
+		chevron.add_theme_color_override("font_color", NAV_GOLD if active else NAV_MUTED)
+		_nudge_navigation_chevron(button, chevron, active)
+	for label_value in button.find_children("*", "Label", true, false):
+		var label := label_value as Label
+		label.add_theme_color_override("font_shadow_color", NAV_TEXT_SHADOW)
+		label.add_theme_constant_override("shadow_offset_x", 1)
+		label.add_theme_constant_override("shadow_offset_y", 1)
+	var pill := button.get_node_or_null(NAV_PILL_NAME) as Panel
+	if pill != null:
+		pill.visible = true
+		_animate_navigation_pill(pill, active)
+
+
+static func _ensure_ffxvi_selection_frame(button: Button) -> void:
+	var selection := button.get_node_or_null("FFXVISelectionFrame") as Control
+	if selection != null:
+		selection.set("frame_only", true)
+		selection.set("flare_visible", false)
+		return
+	selection = ThemeFactory.FFXVISelectableRow.new() as Control
+	selection.name = "FFXVISelectionFrame"
+	selection.frame_only = true
+	selection.flare_visible = false
+	button.add_child(selection)
+	button.move_child(selection, 0)
+	selection.call("bind_to", button)
+
+
+static func _ensure_navigation_content_clearance(button: Button) -> void:
+	for content_name in ["NavigationContent", "Content"]:
+		var content := button.get_node_or_null(str(content_name)) as Control
+		if content != null:
+			content.offset_left = maxf(content.offset_left, 32.0)
+			return
+
+
+static func _ensure_navigation_chevron(button: Button) -> void:
+	var chevron := _navigation_label(button, ["ActionArrow", "Arrow", "Chevron"])
+	if chevron == null:
+		return
+	var layer := button.get_node_or_null("PPSNavigationArrowLayer") as Control
+	if layer == null:
+		var content := chevron.get_parent() as Control
+		if content != null:
+			content.offset_right -= 24.0
+			content.remove_child(chevron)
+		layer = Control.new()
+		layer.name = "PPSNavigationArrowLayer"
+		layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.focus_mode = Control.FOCUS_NONE
+		layer.z_index = 3
+		button.add_child(layer)
+		if content != null:
+			layer.add_child(chevron)
+	var needs_initial_layout := not chevron.has_meta("pps_reference_arrow_base_left")
+	chevron.anchor_left = 1.0
+	chevron.anchor_right = 1.0
+	chevron.anchor_top = 0.5
+	chevron.anchor_bottom = 0.5
+	if needs_initial_layout:
+		chevron.offset_left = -26.0
+		chevron.offset_right = -8.0
+		chevron.offset_top = -17.0
+		chevron.offset_bottom = 17.0
+		chevron.set_meta("pps_reference_arrow_base_left", chevron.offset_left)
+		chevron.set_meta("pps_reference_arrow_base_right", chevron.offset_right)
+	chevron.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	chevron.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+
+static func _ensure_navigation_pill(button: Button) -> void:
+	var pill := button.get_node_or_null(NAV_PILL_NAME) as Panel
+	if pill == null:
+		pill = Panel.new()
+		pill.name = NAV_PILL_NAME
+		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		pill.focus_mode = Control.FOCUS_NONE
+		pill.z_index = 2
+		# Keep the legacy 4×34 node and its focus-state metadata for callers that
+		# inspect it, but suppress the old bar; the new diamond/flare is rendered
+		# by PPSUITheme.FFXVISelectableRow.
+		pill.self_modulate = Color(1.0, 1.0, 1.0, 0.0)
+		pill.modulate.a = 0.0
+		var style := StyleBoxFlat.new()
+		style.bg_color = NAV_GOLD
+		style.set_border_width_all(0)
+		style.set_corner_radius_all(2)
+		style.content_margin_left = 0.0
+		style.content_margin_right = 0.0
+		style.content_margin_top = 0.0
+		style.content_margin_bottom = 0.0
+		style.shadow_size = 0
+		pill.add_theme_stylebox_override("panel", style)
+		button.add_child(pill)
+	pill.visible = true
+	_layout_navigation_pill(button)
+
+
+static func _layout_navigation_pill(button: Button) -> void:
+	var pill := button.get_node_or_null(NAV_PILL_NAME) as Control
+	if pill == null:
+		return
+	pill.anchor_left = 0.0
+	pill.anchor_right = 0.0
+	pill.anchor_top = 0.5
+	pill.anchor_bottom = 0.5
+	pill.offset_left = 0.0
+	pill.offset_right = 4.0
+	pill.offset_top = -17.0
+	pill.offset_bottom = 17.0
+
+
+static func _navigation_label(button: Button, names: Array) -> Label:
+	for label_name in names:
+		var label := button.find_child(str(label_name), true, false) as Label
+		if label != null:
+			return label
+	return null
+
+
+static func _animate_navigation_pill(pill: Panel, active: bool) -> void:
+	var target_alpha := 1.0 if active else 0.0
+	const TARGET_META := "pps_reference_pill_target_alpha"
+	const TWEEN_META := "pps_reference_pill_tween"
+	if not pill.has_meta(TARGET_META):
+		pill.set_meta(TARGET_META, target_alpha)
+		pill.modulate.a = target_alpha
+		return
+	if is_equal_approx(float(pill.get_meta(TARGET_META)), target_alpha):
+		return
+	pill.set_meta(TARGET_META, target_alpha)
+	var previous_tween := pill.get_meta(TWEEN_META) as Tween if pill.has_meta(TWEEN_META) else null
+	if previous_tween != null and previous_tween.is_running():
+		previous_tween.kill()
+	if UiSettings.reduced_motion() or not pill.is_inside_tree():
+		pill.modulate.a = target_alpha
+		return
+	var tween := pill.create_tween()
+	pill.set_meta(TWEEN_META, tween)
+	tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(pill, "modulate:a", target_alpha, NAV_REFERENCE_TWEEN_DURATION)
+
+
+static func _nudge_navigation_chevron(_button: Button, chevron: Label, active: bool) -> void:
+	var base_left := float(chevron.get_meta("pps_reference_arrow_base_left", -26.0))
+	var base_right := float(chevron.get_meta("pps_reference_arrow_base_right", -8.0))
+	var nudge := 4.0 if active else 0.0
+	var target_left := base_left + nudge
+	var target_right := base_right + nudge
+	const ACTIVE_META := "pps_reference_arrow_active"
+	const TWEEN_META := "pps_reference_arrow_tween"
+	if not chevron.has_meta(ACTIVE_META):
+		chevron.set_meta(ACTIVE_META, active)
+		chevron.offset_left = target_left
+		chevron.offset_right = target_right
+		return
+	if bool(chevron.get_meta(ACTIVE_META)) == active:
+		return
+	chevron.set_meta(ACTIVE_META, active)
+	var previous_tween := chevron.get_meta(TWEEN_META) as Tween if chevron.has_meta(TWEEN_META) else null
+	if previous_tween != null and previous_tween.is_running():
+		previous_tween.kill()
+	if UiSettings.reduced_motion() or not chevron.is_inside_tree():
+		chevron.offset_left = target_left
+		chevron.offset_right = target_right
+		return
+	var tween := chevron.create_tween().set_parallel(true)
+	chevron.set_meta(TWEEN_META, tween)
+	tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(chevron, "offset_left", target_left, NAV_REFERENCE_TWEEN_DURATION)
+	tween.tween_property(chevron, "offset_right", target_right, NAV_REFERENCE_TWEEN_DURATION)
 
 
 static func style_button(button: Button, audio_kit: Node = null) -> void:

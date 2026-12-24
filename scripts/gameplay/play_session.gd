@@ -112,10 +112,14 @@ func _ready() -> void:
 	_career_progression = CareerProgressionScript.new()
 	var encounter_config := ConfigFile.new()
 	if encounter_config.load("user://pps_encounter.cfg") == OK:
-		_career_sandbox_override = bool(encounter_config.get_value("encounter", "sandbox_override", false))
+		_career_sandbox_override = bool(encounter_config.get_value("encounter", "sandbox_override", false)) \
+			and OS.is_debug_build()
 	_career_progression.call("set_sandbox_override", _career_sandbox_override)
-	if encounter_context != null and encounter_context.is_valid():
-		_career_progression.call("set_active_difficulty", _progression_tier_for_level(str(encounter_context.level)))
+	var context_tier := _progression_tier_for_context()
+	if encounter_context != null and (not encounter_context.difficulty_tier.is_empty()
+			or (encounter_context.is_valid() and not encounter_context.level.is_empty())):
+		if not bool(_career_progression.call("set_active_difficulty", context_tier)):
+			push_warning("PlaySession: selected difficulty tier could not be activated")
 	var active_pharmacy_id := str(encounter_context.pharmacy_id) if encounter_context != null else "dadmum_pharmacy"
 	var runtime_modifiers: Dictionary = _career_progression.call("get_active_modifiers", active_pharmacy_id)
 	hint_mode = str(runtime_modifiers.get("hint_mode", hint_mode))
@@ -125,6 +129,9 @@ func _ready() -> void:
 	encounter_tier_pool.assign(runtime_modifiers.get("encounter_tier_pool", []))
 	set_meta("runtime_modifiers", runtime_modifiers)
 	set_meta("encounter_tier_pool", encounter_tier_pool)
+	if encounter_context != null:
+		set_meta("career_shift", encounter_context.career_shift)
+		set_meta("active_pharmacy_scene_path", encounter_context.pharmacy_scene_path)
 	if encounter_context != null and encounter_context.is_valid():
 		set_meta("encounter_scenario_id", encounter_context.scenario_id)
 		set_meta("encounter_mode", encounter_context.mode)
@@ -132,9 +139,11 @@ func _ready() -> void:
 		set_meta("encounter_dialogue_id", encounter_context.dialogue_scenario_id)
 		set_meta("encounter_dispensing_request_id", encounter_context.dispensing_request_id)
 		encounter_context_loaded.emit(encounter_context)
-	else:
+	elif encounter_context == null or not encounter_context.career_shift:
 		push_warning("PlaySession: no valid selected learning scenario; using room defaults")
 	var station := get_node_or_null("PrescriptionStation")
+	if station != null and station.has_method("configure_career_progression"):
+		station.call("configure_career_progression", _career_progression)
 	_station_walkup_enabled = station != null \
 		and station.has_method("is_patient_walkup_enabled") \
 		and bool(station.call("is_patient_walkup_enabled"))
@@ -157,6 +166,7 @@ func _ready() -> void:
 		_patients.call("bind_input_router", _input_router)
 	else:
 		push_warning("PlaySession: player has no InputRouter; settings cannot bind")
+	_pause.call("bind_context", self, _hud, _career_progression, encounter_context)
 
 	var interaction: Node = _player.get_node_or_null("Body/InteractionSystem")
 	_interaction_system = interaction
@@ -189,6 +199,9 @@ func _ready() -> void:
 	if _pause.has_signal("settings_requested"):
 		_pause.connect("settings_requested",
 			Callable(self, "_on_pause_settings_requested"))
+	if _pause.has_signal("formulary_requested"):
+		_pause.connect("formulary_requested",
+			Callable(self, "_on_pause_formulary_requested"))
 	if _hud.has_signal("perspective_requested"):
 		_hud.connect("perspective_requested", Callable(self, "_on_perspective_requested"))
 	if _hud.has_signal("patient_prompt_requested"):
@@ -285,7 +298,7 @@ func submit_authoritative_assessment(assessment: Dictionary) -> Dictionary:
 		if assessment.has(key): normalized[key] = assessment[key]
 	if not normalized.has("dispensing_accuracy") and competency.get("dispensing_accuracy", null) != null:
 		normalized["dispensing_accuracy"] = competency.dispensing_accuracy
-	var progression_tier := _progression_tier_for_level(str(encounter_context.level))
+	var progression_tier := _progression_tier_for_context()
 	var result: Dictionary = _career_progression.call("record_encounter", normalized,
 		str(encounter_context.mode), progression_tier,
 		str(encounter_context.scenario_id), str(encounter_context.pharmacy_id), _career_sandbox_override)
@@ -554,6 +567,11 @@ func _on_pause_settings_requested() -> void:
 		_settings.call("open")
 
 
+func _on_pause_formulary_requested() -> void:
+	if _hud != null and _hud.has_method("open_formulary_from_pause"):
+		_hud.call("open_formulary_from_pause")
+
+
 ## Settings has its own Resume button, which closes the overlay without
 ## involving Escape. Leaving the player with no layer and no cursor capture is
 ## not acceptable, so both routes land on the pause menu.
@@ -573,6 +591,19 @@ func _route_escape() -> void:
 		_patients.call("dismiss")
 	else:
 		_pause.call("open")
+
+
+func _progression_tier_for_context() -> String:
+	if encounter_context == null:
+		return str(_career_progression.call("get_active_difficulty"))
+	var configured_tier: String = str(encounter_context.get("difficulty_tier")).strip_edges()
+	if not configured_tier.is_empty() and _career_progression.has_method("get_tier_definition"):
+		var definition: Variant = _career_progression.call("get_tier_definition", configured_tier)
+		if definition is Dictionary and not (definition as Dictionary).is_empty():
+			return configured_tier
+	if not encounter_context.level.is_empty():
+		return _progression_tier_for_level(encounter_context.level)
+	return str(_career_progression.call("get_active_difficulty"))
 
 
 func _progression_tier_for_level(level: String) -> String:

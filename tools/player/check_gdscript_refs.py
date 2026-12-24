@@ -40,7 +40,7 @@ def defined(script: Path) -> dict[str, set[str]]:
         # `static func` defines a method just as `func` does. Missing it meant
         # every static helper read as undefined to the call() checks below, so the
         # checker reported callers of working code.
-        "methods": set(re.findall(r"^(?:static\s+)?func\s+(\w+)", text, re.M)),
+        "methods": set(re.findall(r"^\s*(?:static\s+)?func\s+(\w+)", text, re.M)),
         # Two forms: `@export var x` on one line, and `@export` alone on the line
         # above `var x`. The previous pattern only matched the second form, so
         # every single-line `@export var` in the project was invisible to
@@ -107,7 +107,11 @@ EXTERNAL_PATHS = {
 def check_node_paths(apis: dict[str, dict]) -> None:
     for script in sorted(SCRIPTS.rglob("*.gd")):
         text = script.read_text()
-        paths = set(re.findall(r"\$([A-Za-z_][\w/]*)", text))
+        # `$comment` and similar strings (e.g. JSON Schema metadata keys) are
+        # not node lookups. Strip ordinary GDScript string literals before
+        # scanning so a quoted dollar sign cannot masquerade as a scene path.
+        code = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', "", text)
+        paths = set(re.findall(r"\$([A-Za-z_][\w/]*)", code))
         for p in paths:
             if p in EXTERNAL_PATHS:
                 continue

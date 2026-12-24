@@ -52,7 +52,7 @@ Everything below was **executed in this session**.
 | `tools/player/validate_player_rig.py` | **PASS** — 0 errors |
 | `tools/player/check_gdscript_refs.py` | **PASS** — 31 scripts, 0 errors |
 | `tools/architecture/check_assembly.py` | **PASS** — 0 errors |
-| `tools/validate_assets.py` | **PASS** — 0 errors, 220 warnings |
+| `tools/validate_assets.py` | **Historical 2026-12-06 run:** PASS — 0 errors, 220 warnings; current baseline is 0 errors, 289 warnings (2026-12-20; see `KNOWN_ISSUES.md`) |
 | `tools/environment/build_player_world.py` | ran clean; 42 collision boxes |
 | `gdlint` across `scripts/` + `tests/` | **36/36 clean** |
 

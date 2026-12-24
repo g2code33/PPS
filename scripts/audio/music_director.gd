@@ -92,7 +92,26 @@ var _music_volume_db: float = VOLUME_DB
 @export var enabled: bool = true
 
 
+func _exit_tree() -> void:
+	_wanted = false
+	_kill_fade()
+	if is_instance_valid(_music_player):
+		_music_player.stop()
+		_music_player.stream = null
+	_tracks.clear()
+	if _bus > 0 and _bus < AudioServer.bus_count \
+			and AudioServer.get_bus_name(_bus) == BUS_NAME:
+		AudioServer.remove_bus(_bus)
+	_bus = -1
+
+
 func _ready() -> void:
+	# Headless smoke/unit runs have no audience and some audio backends keep an
+	# OGG playback resource alive until the process exits. Keep those runs silent.
+	if DisplayServer.get_name() == "headless":
+		enabled = false
+	if not enabled:
+		return
 	# The bed outlives scene changes and must keep ticking while anything is
 	# paused, or a pause menu would silence the music by accident.
 	process_mode = Node.PROCESS_MODE_ALWAYS
