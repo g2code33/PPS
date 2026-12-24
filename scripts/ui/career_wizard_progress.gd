@@ -112,7 +112,7 @@ func _marker_style(step_number: int) -> StyleBoxFlat:
 		Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.20) if completed else Color(0.02, 0.055, 0.042, 0.94))
 	style.border_color = GOLD if active else (
 		Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.84) if completed else Color(0.46, 0.59, 0.51, 0.48))
-	style.set_border_width_all(1 if not active else 2)
+	style.set_border_width_all(1)
 	style.set_corner_radius_all(5)
 	style.content_margin_left = 0.0
 	style.content_margin_right = 0.0
@@ -120,8 +120,8 @@ func _marker_style(step_number: int) -> StyleBoxFlat:
 	style.content_margin_bottom = 0.0
 	style.anti_aliasing = true
 	if active:
-		style.shadow_color = Color(GOLD.r, GOLD.g, GOLD.b, 0.22)
-		style.shadow_size = 5
+		style.shadow_color = Color(GOLD.r, GOLD.g, GOLD.b, 0.0)
+		style.shadow_size = 0
 	return style
 
 

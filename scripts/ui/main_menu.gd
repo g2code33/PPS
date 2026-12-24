@@ -71,9 +71,6 @@ var _tab_group: ButtonGroup
 var _selected_tab := 0
 var _active_top_route := -1
 var _arc_backdrop: Control
-var _context_helper: PanelContainer
-var _context_title: Label
-var _context_copy: Label
 var _profile_button: Button
 var _profile_avatar: PanelContainer
 var _profile_portrait: TextureRect
@@ -296,7 +293,6 @@ func _build_dashboard() -> void:
 	_build_arc_backdrop()
 	_build_action_visuals()
 	_build_top_tabs()
-	_build_context_helper()
 	_build_profile()
 	_build_bento_cards()
 	_build_footer()
@@ -372,10 +368,9 @@ func _build_action_visuals() -> void:
 		title.name = "ActionTitle"
 		title.text = str(action[2])
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		title.custom_minimum_size.x = 160.0
-		title.autowrap_mode = TextServer.AUTOWRAP_OFF
-		title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		title.add_theme_font_size_override("font_size", 16)
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
+		title.add_theme_font_size_override("font_size", 14)
 		title.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_PRIMARY)
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		copy.add_child(title)
@@ -518,52 +513,19 @@ func _on_formulary_tab_pressed() -> void:
 
 func _update_top_tab_indicators() -> void:
 	for index in _tabs.size():
+		var selected := index == _selected_tab
 		var indicator := _tabs[index].get_node_or_null("FFXVIActiveUnderline")
 		if indicator != null:
-			indicator.call("set_selected", index == _selected_tab)
+			indicator.call("set_selected", selected)
+		_tabs[index].add_theme_color_override("font_color",
+			ThemeFactory.COL_GOLD if selected else ThemeFactory.COL_TEXT_MUTED)
 	for index in _route_tabs.size():
+		var selected := _active_top_route == index + 4
 		var indicator := _route_tabs[index].get_node_or_null("FFXVIActiveUnderline")
 		if indicator != null:
-			indicator.call("set_selected", _active_top_route == index + 4)
-
-
-func _build_context_helper() -> void:
-	_context_helper = PanelContainer.new()
-	_context_helper.name = "ContextHelper"
-	_context_helper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := ThemeFactory.create_selectable_row_style(false)
-	style.set_corner_radius_all(5)
-	style.bg_color = Color("#0B0D0C", 0.72)
-	style.border_color = Color(1.0, 1.0, 1.0, 0.08)
-	_context_helper.add_theme_stylebox_override("panel", style)
-	var content := VBoxContainer.new()
-	content.name = "ContextContent"
-	content.add_theme_constant_override("separation", 4)
-	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_context_helper.add_child(content)
-	var eyebrow := Label.new()
-	eyebrow.name = "ContextEyebrow"
-	eyebrow.text = "DUTY DESK  /  SELECTED COMMAND"
-	eyebrow.add_theme_font_size_override("font_size", 8)
-	eyebrow.add_theme_color_override("font_color", ThemeFactory.FFXVI_EMERALD)
-	eyebrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(eyebrow)
-	_context_title = Label.new()
-	_context_title.name = "ContextTitle"
-	_context_title.text = "ENTER PHARMACY"
-	_context_title.add_theme_font_size_override("font_size", 18)
-	_context_title.add_theme_color_override("font_color", ThemeFactory.FFXVI_IVORY)
-	_context_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(_context_title)
-	_context_copy = Label.new()
-	_context_copy.name = "ContextCopy"
-	_context_copy.text = "Continue a saved shift or prepare a new career."
-	_context_copy.add_theme_font_size_override("font_size", 9)
-	_context_copy.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-	_context_copy.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_context_copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(_context_copy)
-	add_child(_context_helper)
+			indicator.call("set_selected", selected)
+		_route_tabs[index].add_theme_color_override("font_color",
+			ThemeFactory.COL_GOLD if selected else ThemeFactory.COL_TEXT_MUTED)
 
 
 func _build_profile() -> void:
@@ -1332,7 +1294,8 @@ func _style_menu() -> void:
 	clear_glass.shadow_size = 0
 	clear_glass.shadow_color = Color(0, 0, 0, 0)
 	_menu_glass.add_theme_stylebox_override("panel", clear_glass)
-	_brand_subtitle.add_theme_color_override("font_color", ThemeFactory.COL_GOLD)
+	_brand_subtitle.add_theme_color_override("font_color", ThemeFactory.FFXVI_GOLD)
+	_brand_subtitle.add_theme_constant_override("font_spacing", 3)
 
 	for child in _menu_column.get_children():
 		if not child is Button:
@@ -1389,27 +1352,18 @@ func _refresh_action_visuals() -> void:
 		if context != null:
 			context.add_theme_color_override("font_color",
 				ThemeFactory.COL_GOLD if active else ThemeFactory.COL_EMERALD)
-	if is_instance_valid(_context_helper):
-		var focused := get_viewport().gui_get_focus_owner() as Button
-		var active_visual: Dictionary = _action_visuals.get(focused.name, {}) \
-			if focused != null and _action_visuals.has(focused.name) else {}
-		var title := active_visual.get("title") as Label
-		var subtitle := active_visual.get("subtitle") as Label
-		_context_title.text = title.text if title != null else "PHARMACY DUTY DESK"
-		_context_copy.text = subtitle.text if subtitle != null else \
-			"Choose a command to view its next step and clinical context."
-
 
 func _style_top_bar() -> void:
-	var panel := ThemeFactory.create_glass_panel(5)
-	panel.bg_color = Color("#0B0D0C", 0.78)
-	panel.border_color = Color(1.0, 1.0, 1.0, 0.08)
-	panel.set_corner_radius_all(5)
-	panel.content_margin_left = 5.0
-	panel.content_margin_right = 5.0
-	panel.content_margin_top = 3.0
-	panel.content_margin_bottom = 3.0
-	_ribbon_plate.add_theme_stylebox_override("panel", panel)
+	# Keep the established ribbon/control paths, but render no plate behind tabs.
+	var clear_panel := StyleBoxFlat.new()
+	clear_panel.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	clear_panel.set_border_width_all(0)
+	clear_panel.set_corner_radius_all(0)
+	clear_panel.content_margin_left = 0.0
+	clear_panel.content_margin_right = 0.0
+	clear_panel.content_margin_top = 0.0
+	clear_panel.content_margin_bottom = 0.0
+	_ribbon_plate.add_theme_stylebox_override("panel", clear_panel)
 
 	var resting := StyleBoxFlat.new()
 	resting.bg_color = Color(0.0, 0.0, 0.0, 0.0)
@@ -1419,15 +1373,9 @@ func _style_top_bar() -> void:
 	resting.content_margin_right = 4.0
 	resting.content_margin_top = 3.0
 	resting.content_margin_bottom = 3.0
-	var hovered := resting.duplicate(true) as StyleBoxFlat
-	hovered.bg_color = Color(ThemeFactory.FFXVI_EMERALD.r,
-		ThemeFactory.FFXVI_EMERALD.g, ThemeFactory.FFXVI_EMERALD.b, 0.06)
 	for tab in _tabs + _route_tabs:
-		tab.add_theme_stylebox_override("normal", resting.duplicate(true))
-		tab.add_theme_stylebox_override("hover", hovered.duplicate(true))
-		tab.add_theme_stylebox_override("pressed", resting.duplicate(true))
-		tab.add_theme_stylebox_override("focus", resting.duplicate(true))
-		tab.add_theme_stylebox_override("disabled", resting.duplicate(true))
+		for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+			tab.add_theme_stylebox_override(state, resting.duplicate(true))
 		tab.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 		tab.add_theme_color_override("font_hover_color", ThemeFactory.FFXVI_IVORY)
 		tab.add_theme_color_override("font_pressed_color", ThemeFactory.FFXVI_IVORY)
@@ -1656,7 +1604,7 @@ func _layout_menu() -> void:
 	_controls_hint.z_index = 20
 	_menu_column.z_index = 20
 	var margin := clampf(minf(screen.x * 0.035, screen.y * 0.055), 18.0, 46.0)
-	var left_width := minf(354.0, maxf(244.0, screen.x * 0.285))
+	var left_width := minf(390.0, maxf(244.0, screen.x * 0.315))
 	left_width = minf(left_width, maxf(220.0, screen.x - margin * 2.0))
 	var compact := screen.y < 620.0 or screen.x < 1080.0
 	var very_compact := screen.y < 480.0
@@ -1715,6 +1663,17 @@ func _layout_menu() -> void:
 		button.size_flags_horizontal = Control.SIZE_FILL
 		button.pivot_offset = Vector2(0.0, row_height * 0.5)
 		button.add_theme_font_size_override("font_size", 16 if compact else 18)
+		var action_visual: Dictionary = _action_visuals.get(button.name, {}) as Dictionary
+		var action_title := action_visual.get("title") as Label
+		var action_subtitle := action_visual.get("subtitle") as Label
+		var career_context := action_visual.get("context") as Label
+		if action_title != null:
+			action_title.add_theme_font_size_override("font_size",
+				11 if screen.x < 700.0 else (12 if compact else 14))
+		if action_subtitle != null:
+			action_subtitle.visible = screen.x >= 700.0
+		if career_context != null:
+			career_context.visible = screen.x >= 700.0
 
 	var right_edge := screen.x - margin
 	var content_left := margin + left_width + 18.0
@@ -1760,16 +1719,6 @@ func _layout_menu() -> void:
 			for tab in _tabs + _route_tabs:
 				tab.custom_minimum_size = Vector2(tab_width, 44.0)
 				tab.add_theme_font_size_override("font_size", 8 if compact else 9)
-	if is_instance_valid(_context_helper):
-		var helper_width := minf(440.0, content_width)
-		_context_helper.visible = not compact_learning_overlay and not full_workspace_active \
-			and not learning_open and helper_width >= 300.0
-		_context_helper.position = Vector2(content_left
-			+ maxf(0.0, (content_width - helper_width) * 0.5),
-			maxf(152.0, screen.y * 0.33))
-		_context_helper.size = Vector2(helper_width, 98.0)
-		_context_helper.z_index = 15
-
 	# Keep the old root-level quick actions connected for scene/API compatibility;
 	# the left rail and inline learning panel are the visible routes now.
 	_shift_scene_button.visible = false
@@ -1777,7 +1726,7 @@ func _layout_menu() -> void:
 	_shift_scene_button.custom_minimum_size = Vector2(180.0, 44.0)
 	_formulary_button.custom_minimum_size = Vector2(180.0, 44.0)
 
-	var wide_cards := screen.x >= 1120.0 and screen.y >= 620.0 and content_width >= 760.0
+	var wide_cards := screen.x >= 1120.0 and screen.y >= 620.0 and content_width >= 640.0
 	var single_card := not wide_cards and screen.x >= 900.0 and screen.y >= 540.0 \
 		and content_width >= 260.0
 	if wide_cards:

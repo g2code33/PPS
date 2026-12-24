@@ -90,13 +90,20 @@ func _build_arc_backdrop() -> void:
 
 
 func _build_brand_header() -> void:
-	_wordmark = _label("P   P   S  •  THE PRACTICE", 18, PAPER)
+	_wordmark = _label("P   P   S", 18, Color("#F2EFE9"))
 	_wordmark.name = "PPSWordmark"
 	_wordmark.position = Vector2(48.0, 22.0)
-	_wordmark.size = Vector2(480.0, 28.0)
+	_wordmark.size = Vector2(140.0, 28.0)
 	_wordmark.add_theme_font_size_override("font_size", 18)
-	_wordmark.add_theme_constant_override("letter_spacing", 1)
+	_wordmark.add_theme_constant_override("letter_spacing", 2)
 	add_child(_wordmark)
+
+	var practice := _label("THE PRACTICE", 9, GOLD)
+	practice.name = "PPSBrandPractice"
+	practice.position = Vector2(205.0, 28.0)
+	practice.size = Vector2(150.0, 18.0)
+	practice.add_theme_constant_override("letter_spacing", 2)
+	add_child(practice)
 
 	_subtitle = _label("GHANAIAN COMMUNITY PHARMACY SIMULATION", 8, MUTED)
 	_subtitle.name = "BrandSubtitle"
@@ -216,16 +223,16 @@ func _header_step_copy(step_number: int) -> String:
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color("#0B0D0C", 0.91)
-	style.border_color = Color(FFXVI_EMERALD.r, FFXVI_EMERALD.g, FFXVI_EMERALD.b, 0.38)
+	style.border_color = Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.38)
 	style.set_border_width_all(1)
-	style.border_width_top = 2
+	style.border_width_top = 1
 	style.set_corner_radius_all(5)
 	style.content_margin_left = 18.0
 	style.content_margin_right = 18.0
 	style.content_margin_top = 16.0
 	style.content_margin_bottom = 16.0
-	style.shadow_color = Color(0.0, 0.0, 0.0, 0.30)
-	style.shadow_size = 5
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.0)
+	style.shadow_size = 0
 	style.anti_aliasing = true
 	return style
 
