@@ -1,12 +1,14 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/main_menu.gd" id="1_menu"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
-[ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_kit"]
+[ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="3_audio"]
 [ext_resource type="Texture2D" path="res://assets/ui/PPS_OFFICIAL_LOGO_PRIMARY.png" id="4_logo"]
 [ext_resource type="PackedScene" path="res://scenes/ui/cinematic_backdrop.tscn" id="5_backdrop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/learning_modes_panel.tscn" id="6_learning"]
 
 [node name="MainMenu" type="Control"]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -14,93 +16,128 @@ theme = ExtResource("2_theme")
 script = ExtResource("1_menu")
 
 [node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.01, 0.025, 0.022, 1)
+color = Color(0.012, 0.025, 0.023, 1)
 mouse_filter = 2
 
 [node name="CinematicBackdrop" parent="." instance=ExtResource("5_backdrop")]
 
-[node name="AudioKit" type="Node" parent="."]
-script = ExtResource("3_kit")
+[node name="MenuGlass" type="Panel" parent="."]
+offset_left = 32.0
+offset_top = 24.0
+offset_right = 392.0
+offset_bottom = 640.0
+mouse_filter = 2
 
 [node name="BrandLogo" type="TextureRect" parent="."]
-anchors_preset = 0
-offset_left = 68.0
-offset_top = 34.0
-offset_right = 430.0
-offset_bottom = 282.0
+offset_left = 52.0
+offset_top = 42.0
+offset_right = 372.0
+offset_bottom = 160.0
 texture = ExtResource("4_logo")
 expand_mode = 1
 stretch_mode = 5
 mouse_filter = 2
 
+[node name="BrandSubtitle" type="Label" parent="."]
+offset_left = 66.0
+offset_top = 168.0
+offset_right = 420.0
+offset_bottom = 190.0
+theme_override_colors/font_color = Color(0.878431, 0.729412, 0.258824, 1)
+theme_override_font_sizes/font_size = 11
+text = "GHANA  ·  COMMUNITY PHARMACY PRACTICE"
+mouse_filter = 2
+
 [node name="MenuColumn" type="VBoxContainer" parent="."]
-anchors_preset = 0
-offset_left = 76.0
-offset_top = 304.0
-offset_right = 430.0
-offset_bottom = 690.0
-theme_override_constants/separation = 5
+offset_left = 56.0
+offset_top = 184.0
+offset_right = 368.0
+offset_bottom = 544.0
+theme_override_constants/separation = 6
 
 [node name="Play" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(360, 58)
+custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "PLAY"
 alignment = 0
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 20
+focus_mode = 2
 
 [node name="Tutorial" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(360, 52)
+custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "TUTORIAL"
 alignment = 0
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
+focus_mode = 2
 
 [node name="Progress" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(360, 52)
+custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "PROGRESS"
 alignment = 0
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
+focus_mode = 2
 
 [node name="Settings" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(360, 52)
+custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "SETTINGS"
 alignment = 0
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
+focus_mode = 2
 
 [node name="Credits" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(360, 52)
+custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "CREDITS"
 alignment = 0
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
+focus_mode = 2
 
 [node name="ExitGame" type="Button" parent="MenuColumn"]
-custom_minimum_size = Vector2(360, 52)
+custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
 text = "EXIT GAME"
 alignment = 0
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
+focus_mode = 2
 
-[node name="ControlsHint" type="Label" parent="."]
-anchors_preset = 12
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 76.0
-offset_top = -52.0
-offset_right = 510.0
-offset_bottom = -22.0
-theme_override_colors/font_color = Color(0.78, 0.84, 0.80, 1)
-theme_override_font_sizes/font_size = 12
-text = "SELECT    ENTER    BACK    ESC"
+[node name="LearningPanel" parent="." instance=ExtResource("6_learning")]
 
-[connection signal="pressed" from="MenuColumn/Play" to="." method="_on_play_pressed"]
-[connection signal="pressed" from="MenuColumn/Tutorial" to="." method="_on_tutorial_pressed"]
-[connection signal="pressed" from="MenuColumn/Progress" to="." method="_on_progress_pressed"]
-[connection signal="pressed" from="MenuColumn/Settings" to="." method="_on_settings_pressed"]
-[connection signal="pressed" from="MenuColumn/Credits" to="." method="_on_credits_pressed"]
-[connection signal="pressed" from="MenuColumn/ExitGame" to="." method="_on_exit_game_pressed"]
+[node name="ShiftSceneButton" type="Button" parent="."]
+offset_left = 1050.0
+offset_top = 100.0
+offset_right = 1230.0
+offset_bottom = 148.0
+custom_minimum_size = Vector2(180, 44)
+text = "START SHIFT"
+alignment = 1
+theme_override_font_sizes/font_size = 11
+focus_mode = 2
+
+[node name="FormularyButton" type="Button" parent="."]
+offset_left = 1050.0
+offset_top = 152.0
+offset_right = 1230.0
+offset_bottom = 200.0
+custom_minimum_size = Vector2(180, 44)
+text = "FORMULARY"
+alignment = 1
+theme_override_font_sizes/font_size = 11
+focus_mode = 2
+
+[node name="ControlsHint" type="HBoxContainer" parent="."]
+offset_left = 32.0
+offset_top = 672.0
+offset_right = 1248.0
+offset_bottom = 716.0
+theme_override_constants/separation = 12
+mouse_filter = 2
+
+[node name="AudioKit" type="Node" parent="."]
+script = ExtResource("3_audio")

@@ -1,16 +1,20 @@
 extends Node
-## AudioKit — the per-scene audio owner. No autoloads (ADR-004); every top-level
-## scene that wants sound carries one of these as a child node.
+## AudioKit — the per-scene audio owner. Deliberately not an autoload (ADR-004
+## keeps those for state that outlives a scene): every top-level scene that wants
+## sound carries one of these as a child node.
 ##
 ## What it does: guarantees the two extra buses exist (Ambience, SFX under
 ## Master), applies the persisted volume configuration from
-## user://pps_ui_settings.cfg, plays one-shot UI and object sounds, and loops
-## the room ambience (re-armed on finish, because the waves were baked with
-## faded edges — no import flags are required for looping).
+## user://pps_ui_settings.cfg, plays one-shot UI and object sounds, and fades the
+## room ambience in and out. The beds are 12 s seamless loops imported with
+## edit/loop_mode=1, so this never re-arms them on `finished`: the earlier version
+## faded both edges and restarted, which put a hole of silence in the room every
+## 12 s and was reported as a broken background sound.
 ##
-## What it deliberately does not do: no music (there is none yet, and the GDD
-## forbids music during consultations), no voice (subtitles are always present),
-## no spatialisation of UI sounds.
+## What it deliberately does not do: no music (the `Music` autoload owns it, and
+## the GDD forbids music during consultations), no voice (spoken dialogue is the
+## `Speech` autoload, ADR-015 — OS speech bypasses these buses entirely), no
+## spatialisation of UI sounds.
 ##
 ## Persistence matches player_settings.gd: a small ConfigFile in user://, keyed
 ## and versioned. Failing to load or save must never block play.
@@ -19,7 +23,18 @@ const CONFIG_PATH := "user://pps_ui_settings.cfg"
 const SCHEMA_VERSION := 1
 
 const BUS_AMBIENCE := "Ambience"
-const BUS_SFX := "SFX"
+const BUS_SFX := "SFX_World"
+const BUS_SFX_UI := "SFX_UI"
+const BUS_MUSIC := "Music"
+const BUS_VOICE := "Voice"
+
+## Bottom of a fade. Not -80: the bed should not be heard switching off.
+const SILENT_DB := -36.0
+## Long enough to feel like a room settling, short enough not to be an event.
+const AMBIENCE_FADE_SECONDS := 1.4
+## Default share of the ambience bus. The beds are quiet in absolute terms, but
+## 70 % of a noise floor is still a noise floor; 45 % sits under the room.
+const DEFAULT_AMBIENCE_PERCENT := 45.0
 
 ## key -> path. One table; adding a sound is one line.
 const STREAMS := {
@@ -93,7 +108,7 @@ func _exit_tree() -> void:
 
 ## Idempotent: safe to call from several scenes in one session.
 func ensure_buses() -> void:
-	for bus_name in [BUS_AMBIENCE, BUS_SFX]:
+	for bus_name in [BUS_AMBIENCE, BUS_SFX, BUS_SFX_UI, BUS_MUSIC, BUS_VOICE]:
 		if AudioServer.get_bus_index(bus_name) == -1:
 			AudioServer.add_bus(AudioServer.bus_count)
 			var idx := AudioServer.bus_count - 1
@@ -109,37 +124,75 @@ func bus_index(bus_name: String) -> int:
 ## the settings screen saves.
 func apply_config() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(CONFIG_PATH) != OK:
-		return
-	if int(cfg.get_value("meta", "schema_version", 1)) != SCHEMA_VERSION:
-		return
-	_set_bus("Master", float(cfg.get_value("audio", "master_percent", 100.0)))
-	_set_bus(BUS_AMBIENCE, float(cfg.get_value("audio", "ambience_percent", 70.0)))
-	_set_bus(BUS_SFX, float(cfg.get_value("audio", "sfx_percent", 80.0)))
-	var muted := bool(cfg.get_value("audio", "muted", false))
-	AudioServer.set_bus_mute(bus_index("Master"), muted)
-
-
-func set_volumes(master_percent: float, ambience_percent: float,
-		sfx_percent: float, muted: bool) -> void:
-	master_percent = clampf(master_percent, 0.0, 100.0)
-	ambience_percent = clampf(ambience_percent, 0.0, 100.0)
-	sfx_percent = clampf(sfx_percent, 0.0, 100.0)
+	var has_legacy_config := cfg.load(CONFIG_PATH) == OK \
+		and int(cfg.get_value("meta", "schema_version", 1)) == SCHEMA_VERSION
+	var master_percent := float(cfg.get_value("audio", "master_percent", 100.0)) \
+		if has_legacy_config else 100.0
+	var ambience_percent := float(cfg.get_value("audio", "ambience_percent", DEFAULT_AMBIENCE_PERCENT)) \
+		if has_legacy_config else DEFAULT_AMBIENCE_PERCENT
+	var sfx_percent := float(cfg.get_value("audio", "sfx_percent", 80.0)) \
+		if has_legacy_config else 80.0
+	var voice_percent := float(cfg.get_value("audio", "voice_percent", 80.0)) \
+		if has_legacy_config else 80.0
+	var music_percent := float(cfg.get_value("audio", "music_percent", 70.0)) \
+		if has_legacy_config else 70.0
+	var muted := bool(cfg.get_value("audio", "muted", false)) if has_legacy_config else false
 	_set_bus("Master", master_percent)
 	_set_bus(BUS_AMBIENCE, ambience_percent)
 	_set_bus(BUS_SFX, sfx_percent)
+	_set_bus(BUS_SFX_UI, sfx_percent)
+	_set_bus(BUS_VOICE, voice_percent)
+	var music := get_node_or_null("/root/Music")
+	if music != null:
+		music.call("set_volume", music_percent / 100.0)
+	# SaveManager is the canonical owner of Master and SFX preferences. Keep the
+	# legacy file as the migration source for Ambience, Voice, Music, and mute.
+	var save_manager := get_node_or_null("/root/SaveManager")
+	if save_manager != null and save_manager.has_method("get_settings"):
+		var persisted: Dictionary = save_manager.call("get_settings")
+		master_percent = clampf(float(persisted.get("master_volume", 1.0)) * 100.0, 0.0, 100.0)
+		sfx_percent = clampf(float(persisted.get("sfx_volume", 0.80)) * 100.0, 0.0, 100.0)
+		_set_bus("Master", master_percent)
+		_set_bus(BUS_SFX, sfx_percent)
+		_set_bus(BUS_SFX_UI, sfx_percent)
+	AudioServer.set_bus_mute(bus_index("Master"), muted)
+	# A muted Master silences music, effects and voices at once, which is
+	# indistinguishable from "the game has no sound". Say it instead of leaving the
+	# player to guess, and point at the one screen that undoes it.
+	var master_db := AudioServer.get_bus_volume_db(bus_index("Master"))
+	if muted or master_db < -60.0:
+		push_warning("AudioKit: Master is %s (%.1f dB) — every sound is inaudible "
+			% ["muted" if muted else "near zero", master_db]
+			+ "until it is raised in Settings.")
+
+func set_volumes(master_percent: float, ambience_percent: float,
+		sfx_percent: float, muted: bool, music_percent: float = -1.0) -> void:
+	master_percent = clampf(master_percent, 0.0, 100.0)
+	ambience_percent = clampf(ambience_percent, 0.0, 100.0)
+	sfx_percent = clampf(sfx_percent, 0.0, 100.0)
+	if music_percent < 0.0:
+		music_percent = float(saved_volumes().get("music_percent", 70.0))
+	else:
+		music_percent = clampf(music_percent, 0.0, 100.0)
+	_set_bus("Master", master_percent)
+	_set_bus(BUS_AMBIENCE, ambience_percent)
+	_set_bus(BUS_SFX, sfx_percent)
+	_set_bus(BUS_SFX_UI, sfx_percent)
+	var music := get_node_or_null("/root/Music")
+	if music != null:
+		music.call("set_volume", music_percent / 100.0)
 	AudioServer.set_bus_mute(bus_index("Master"), muted)
 	var cfg := ConfigFile.new()
 	cfg.set_value("meta", "schema_version", SCHEMA_VERSION)
 	cfg.set_value("audio", "master_percent", master_percent)
 	cfg.set_value("audio", "ambience_percent", ambience_percent)
 	cfg.set_value("audio", "sfx_percent", sfx_percent)
+	cfg.set_value("audio", "music_percent", music_percent)
 	cfg.set_value("audio", "muted", muted)
 	_preserve_display(cfg)
 	var err := cfg.save(CONFIG_PATH)
 	if err != OK:
 		push_warning("AudioKit: could not write %s (err %d)" % [CONFIG_PATH, err])
-
 
 ## Kept in lockstep with ui_settings.gd; both write the same file and each
 ## preserves the other's section.
@@ -150,22 +203,32 @@ func _preserve_display(cfg: ConfigFile) -> void:
 	var keys := _section_keys(existing, "display")
 	for key in keys:
 		cfg.set_value("display", key, existing.get_value("display", key))
+	for audio_key in ["voice_mode", "voice_percent"]:
+		if existing.has_section_key("audio", audio_key):
+			cfg.set_value("audio", audio_key, existing.get_value("audio", audio_key))
 
 
 func saved_volumes() -> Dictionary:
 	var cfg := ConfigFile.new()
 	if not _config_current(cfg):
-		return {"master_percent": 100.0, "ambience_percent": 70.0,
-		"sfx_percent": 80.0, "muted": false}
+		return {"master_percent": 100.0, "ambience_percent": DEFAULT_AMBIENCE_PERCENT,
+		"sfx_percent": 80.0, "music_percent": 70.0, "muted": false}
 	return {
 		"master_percent": float(cfg.get_value("audio", "master_percent", 100.0)),
-		"ambience_percent": float(cfg.get_value("audio", "ambience_percent", 70.0)),
+		"ambience_percent": float(cfg.get_value("audio", "ambience_percent", DEFAULT_AMBIENCE_PERCENT)),
 		"sfx_percent": float(cfg.get_value("audio", "sfx_percent", 80.0)),
+		"music_percent": float(cfg.get_value("audio", "music_percent", 70.0)),
 		"muted": bool(cfg.get_value("audio", "muted", false)),
 	}
 
 
 func play(key: String) -> void:
+	# One shared pool and routing policy for UI cues; legacy scene-owned effects
+	# continue through this kit until their world positions are supplied.
+	var manager := get_node_or_null("/root/AudioManager")
+	if key.begins_with("ui_") and manager != null:
+		manager.call("play_ui", key)
+		return
 	var path: String = STREAMS.get(key, "")
 	if path == "":
 		push_warning("AudioKit: unknown sound key '%s'" % key)
@@ -203,23 +266,29 @@ func start_ambience(key: String) -> void:
 	_ambience_player = AudioStreamPlayer.new()
 	_ambience_player.stream = stream
 	_ambience_player.bus = BUS_AMBIENCE
+	# The beds loop in the stream itself (`edit/loop_mode=1` in the .import files)
+	# and are written without edge fades, so the loop point is inaudible. The old
+	# arrangement — faded edges plus a re-arm on `finished` — dipped to silence
+	# once per loop, which is heard as pumping and is why the room tone was
+	# reported as bad.
+	_ambience_player.volume_db = SILENT_DB
 	add_child(_ambience_player)
-	_ambience_player.finished.connect(_on_ambience_finished)
 	_ambience_player.play()
+	var fade := create_tween()
+	fade.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	fade.tween_property(_ambience_player, "volume_db", 0.0, AMBIENCE_FADE_SECONDS)
 
 
 func stop_ambience() -> void:
-	if _ambience_player != null:
-		_ambience_player.stop()
-		_ambience_player.queue_free()
-		_ambience_player = null
-
-
-func _on_ambience_finished() -> void:
-	# The wave was baked with faded edges; re-arming gives a seamless-enough loop
-	# without touching import settings.
-	if _ambience_player != null:
-		_ambience_player.play()
+	if _ambience_player == null:
+		return
+	var player := _ambience_player
+	_ambience_player = null
+	# Fade before freeing: cutting a running noise bed dead is a click.
+	var fade := create_tween()
+	fade.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	fade.tween_property(player, "volume_db", SILENT_DB, AMBIENCE_FADE_SECONDS * 0.5)
+	fade.tween_callback(player.queue_free)
 
 
 func _set_bus(bus_name: String, percent: float) -> void:

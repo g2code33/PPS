@@ -3,22 +3,25 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dyexrlp7ogqn7"
-path.s3tc="res://.godot/imported/tampon-NORMAL.png-659d7e52acdd3dda80181660a3066000.s3tc.ctex"
+path.s3tc="res://.godot/imported/tampon-NORMAL.png-0839b28966a45904d7c8ce5a5816eaae.s3tc.ctex"
+path.etc2="res://.godot/imported/tampon-NORMAL.png-0839b28966a45904d7c8ce5a5816eaae.etc2.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
 
 [deps]
 
-source_file="res://medsPack/Textures/tampon-NORMAL.png"
-dest_files=["res://.godot/imported/tampon-NORMAL.png-659d7e52acdd3dda80181660a3066000.s3tc.ctex"]
+source_file="res://assets/medicine/medsPack/Textures/tampon-NORMAL.png"
+dest_files=["res://.godot/imported/tampon-NORMAL.png-0839b28966a45904d7c8ce5a5816eaae.s3tc.ctex", "res://.godot/imported/tampon-NORMAL.png-0839b28966a45904d7c8ce5a5816eaae.etc2.ctex"]
 
 [params]
 
 compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
+compress/uastc_level=0
+compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=1
 compress/channel_pack=0
@@ -26,6 +29,10 @@ mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=1
 roughness/src_normal="res://medsPack/Textures/tampon-NORMAL.png"
+process/channel_remap/red=0
+process/channel_remap/green=1
+process/channel_remap/blue=2
+process/channel_remap/alpha=3
 process/fix_alpha_border=true
 process/premult_alpha=false
 process/normal_map_invert_y=false

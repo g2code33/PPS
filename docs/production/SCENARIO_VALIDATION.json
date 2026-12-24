@@ -4,7 +4,7 @@
   "checks": {
     "scenario_files": 6,
     "danger_signs_total": 6,
-    "exported_characters": 2,
+    "exported_characters": 3,
     "scenarios": 6,
     "facts": 84,
     "intents": 84,

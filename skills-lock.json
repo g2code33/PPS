@@ -1,0 +1,33 @@
+{
+  "skills": {
+    "game-feel": {
+      "commit": "4a1a306d4edd3b7668012d3f5a2849246ed5be10",
+      "computedHash": "46e1d4adef01ae2b63aa69ca6faa41d1830da3088a04f6655eeb1bc29e6c7cb2",
+      "skillPath": "skills/disciplines/game-feel/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "game-ui-ux": {
+      "commit": "4a1a306d4edd3b7668012d3f5a2849246ed5be10",
+      "computedHash": "0fb4cfd34e6781c2c87e1756f2ddf6e6374d498edffb288cbb195fea04fee39f",
+      "skillPath": "skills/disciplines/game-ui-ux/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "godot-ui-control": {
+      "commit": "4a1a306d4edd3b7668012d3f5a2849246ed5be10",
+      "computedHash": "3c389606b5f71e0bf5c639c156a7a53fb1c3ce958eb30ed8939e656273192f01",
+      "skillPath": "skills/godot/godot-ui-control/SKILL.md",
+      "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "oil-ui": {
+      "commit": "456e6cf29db8a19c5d709aaedd8f11e5b03448c0",
+      "computedHash": "9450fe5aef486c7255934647c222da9c96c1d64da70eea919539ce8c6369c7da",
+      "skillPath": "SKILL.md",
+      "source": "oil-oil/oil-ui",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

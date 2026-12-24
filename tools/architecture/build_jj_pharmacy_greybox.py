@@ -285,6 +285,42 @@ node_chunks.append("\n".join([
     'shape = SubResource("D06SensorShape")',
 ]))
 
+# Prescription department redesign: a staff-side one-way sequence behind the public
+# counter. The stations are deliberately separate from the plan fixtures so the
+# Stage 1B geometry remains authoritative while the operational flow becomes playable.
+station_specs = [
+    ("RX_INTAKE", "Prescription intake", 6.55, 10.92, 0, "Receive and read the prescription before touching stock."),
+    ("RX_ASSESS", "Clinical and legal checks", 8.35, 10.92, 1, "Record patient information, validity and safety findings."),
+    ("RX_PICK", "Pick and prepare", 10.55, 10.92, 2, "Select stock, confirm quantity and prepare the label."),
+    ("RX_VERIFY", "Pharmacist final check", 12.25, 10.92, 3, "Check product, label and directions before handover."),
+    ("RX_HANDOVER", "Prescription handover", 13.95, 8.02, 4, "Counsel the patient and hand over only after final check."),
+]
+resources += [
+    '[sub_resource type="BoxMesh" id="RxStationMesh"]\nsize = Vector3(1.25, 0.12, 0.55)\nmaterial = SubResource("Mat_GreenLight")',
+    '[sub_resource type="BoxShape3D" id="RxStationShape"]\nsize = Vector3(1.35, 1.35, 0.75)',
+]
+for station_id, display, x, y, seq, hint in station_specs:
+    pos = world(x, y, 0.96)
+    node_chunks.append("\n".join([
+        f'[node name="{station_id}" type="Node3D" parent="." groups=["jj_prescription_station"]]',
+        f'position = {vec(pos)}',
+        'script = ExtResource("PrescriptionStation")',
+        f'interaction_id = "{station_id}"',
+        f'display_name = "{display}"',
+        f'station_id = "{station_id}"',
+        f'sequence_index = {seq}',
+        f'station_hint = {json.dumps(hint)}',
+        '[node name="WorkSurface" type="MeshInstance3D" parent="%s"]' % station_id,
+        'mesh = SubResource("RxStationMesh")',
+        'position = Vector3(0, 0.12, 0)',
+        '[node name="InteractArea" type="Area3D" parent="%s"]' % station_id,
+        'collision_layer = 4',
+        'collision_mask = 0',
+        '[node name="Shape" type="CollisionShape3D" parent="%s/InteractArea"]' % station_id,
+        'shape = SubResource("RxStationShape")',
+    ]))
+    add_label("Label_" + station_id, "%d  %s" % (seq + 1, display.upper()), (pos[0], 1.32, pos[2]), .075)
+
 # Explicit opening identity nodes let validators reference plan IDs independently
 # of the physical frame/gap implementation.
 for opening in P.OPENINGS:
@@ -315,6 +351,7 @@ resources += [
 header = [
     '[gd_scene load_steps=1 format=3]',
     '[ext_resource type="Script" path="res://scripts/candidates/jj_pharmacy_access_gate.gd" id="AccessGate"]',
+    '[ext_resource type="Script" path="res://scripts/candidates/jj_prescription_station.gd" id="PrescriptionStation"]',
 ]
 base_nodes = [
     '[node name="JJPharmacyStage2Environment" type="Node3D" groups=["jj_stage2_candidate"]]',
@@ -351,7 +388,7 @@ for sid,(x,y) in {
 
 # Correct load step count: root plus every ext/sub-resource declared.
 all_resources = [r for r in resources]
-load_steps = 1 + 1 + len(all_resources)  # one script ext_resource + sub_resources
+load_steps = 1 + 2 + len(all_resources)  # two script ext_resources + sub_resources
 header[0] = f'[gd_scene load_steps={load_steps} format=3]'
 scene = "\n\n".join(header + all_resources + base_nodes + node_chunks) + "\n"
 ENV_OUT.write_text(scene, encoding="utf-8")

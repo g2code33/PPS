@@ -14,9 +14,15 @@ extends CanvasLayer
 ## for user preferences in TECHNICAL_ARCHITECTURE §4.6. Autoloads stay empty
 ## (ADR-004): this is a scene node that the player scene owns.
 ##
-## Opened with Escape. While open, the mouse is released and look input is
-## suppressed; the game is not paused because there is nothing time-critical in
-## the room yet, and pausing would imply simulation that does not exist.
+## Opened from the pause menu (Escape opens that menu). While open, the mouse is
+## released and look input is suppressed; the game is not paused because there is
+## nothing time-critical in the room yet, and pausing would imply simulation that
+## does not exist. Escape closes it and steps back to the pause menu.
+
+## Emitted when the overlay is closed by any route (its Resume button or
+## the Escape router). The owner uses it to return the player to the pause
+## menu instead of a dark, cursor-trapped nothing.
+signal closed()
 
 const SETTINGS_PATH := "user://player_settings.cfg"
 
@@ -29,6 +35,7 @@ var _default_first_person: bool = false
 var _camera_fov: float = 72.0
 var _restore_look_enabled: bool = true
 var _restore_move_enabled: bool = true
+var _restore_gameplay_actions_enabled: bool = true
 var _restore_mouse_mode: int = Input.MOUSE_MODE_CAPTURED
 
 @onready var _panel: Control = $Panel
@@ -85,13 +92,10 @@ func bind(router: Node, camera_rig: Node = null) -> void:
 	_apply_camera_preferences()
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
-		if visible:
-			close()
-		else:
-			open()
-		get_viewport().set_input_as_handled()
+# Escape is deliberately not handled here. PlaySession owns the key for the whole
+# scene: it closes this overlay *and* reopens the pause menu behind it, which is the
+# step a local handler cannot take because it would have to mark the event handled
+# to stop the pause menu from also acting on it.
 
 
 func open() -> void:
@@ -100,9 +104,11 @@ func open() -> void:
 	if _input != null:
 		_restore_look_enabled = bool(_input.get("look_enabled"))
 		_restore_move_enabled = bool(_input.get("move_enabled"))
+		_restore_gameplay_actions_enabled = bool(_input.get("gameplay_actions_enabled"))
 		_restore_mouse_mode = Input.mouse_mode
 		_input.set("look_enabled", false)
 		_input.set("move_enabled", false)
+		_input.call("set_gameplay_actions_enabled", false)
 		_input.call("release_mouse")
 	_close.grab_focus()
 
@@ -113,12 +119,14 @@ func close() -> void:
 	if _input != null:
 		_input.set("look_enabled", _restore_look_enabled)
 		_input.set("move_enabled", _restore_move_enabled)
+		_input.call("set_gameplay_actions_enabled", _restore_gameplay_actions_enabled)
 		if _restore_mouse_mode == Input.MOUSE_MODE_CAPTURED:
 			_input.call("capture_mouse")
 		else:
 			_input.call("release_mouse")
 		_input.call("apply_settings", _current())
 	save_settings()
+	closed.emit()
 
 
 func _on_value_changed(_v: float) -> void:

@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://cn7hksxctsdnk"
-path="res://.godot/imported/Lorenna_Eyes2.obj-8886d50c6cfc047fdd63030af71f527b.mesh"
+path="res://.godot/imported/Lorenna_Eyes2.obj-e51d934f9f2136f75fda652c0f38c62c.mesh"
 
 [deps]
 
-files=["res://.godot/imported/Lorenna_Eyes2.obj-8886d50c6cfc047fdd63030af71f527b.mesh"]
+files=["res://.godot/imported/Lorenna_Eyes2.obj-e51d934f9f2136f75fda652c0f38c62c.mesh"]
 
-source_file="res://medsPack/Lorenna_Eyes2.obj"
-dest_files=["res://.godot/imported/Lorenna_Eyes2.obj-8886d50c6cfc047fdd63030af71f527b.mesh", "res://.godot/imported/Lorenna_Eyes2.obj-8886d50c6cfc047fdd63030af71f527b.mesh"]
+source_file="res://assets/medicine/medsPack/Lorenna_Eyes2.obj"
+dest_files=["res://.godot/imported/Lorenna_Eyes2.obj-e51d934f9f2136f75fda652c0f38c62c.mesh", "res://.godot/imported/Lorenna_Eyes2.obj-e51d934f9f2136f75fda652c0f38c62c.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

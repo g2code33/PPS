@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://b6ys801gikw55"
-path="res://.godot/imported/PrOxyen-PR.obj-381e78793e582c354fa57a384924a79e.mesh"
+path="res://.godot/imported/PrOxyen-PR.obj-b3daf2e10c9ca7242394e2b0009ff83d.mesh"
 
 [deps]
 
-files=["res://.godot/imported/PrOxyen-PR.obj-381e78793e582c354fa57a384924a79e.mesh"]
+files=["res://.godot/imported/PrOxyen-PR.obj-b3daf2e10c9ca7242394e2b0009ff83d.mesh"]
 
-source_file="res://medsPack/PrOxyen-PR.obj"
-dest_files=["res://.godot/imported/PrOxyen-PR.obj-381e78793e582c354fa57a384924a79e.mesh", "res://.godot/imported/PrOxyen-PR.obj-381e78793e582c354fa57a384924a79e.mesh"]
+source_file="res://assets/medicine/medsPack/PrOxyen-PR.obj"
+dest_files=["res://.godot/imported/PrOxyen-PR.obj-b3daf2e10c9ca7242394e2b0009ff83d.mesh", "res://.godot/imported/PrOxyen-PR.obj-b3daf2e10c9ca7242394e2b0009ff83d.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

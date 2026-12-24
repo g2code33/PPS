@@ -61,8 +61,9 @@ referral credited; WF-09 not_checked) — never through the actual UI.
    `SafeArea/Column/Header/Back`. Would have errored on every `_ready()` of those screens.
 3. **Six scenes connected `pressed` from `SafeArea/Column/Back`** — the same wrong path —
    so the Godot connection resolution itself would have failed at instantiation.
-   Fixed in `help/level_select/learning_mode/progress_screen/scenario_select/settings_menu.tscn`.
-   `tools/ui/validate_ui.py` was strengthened in the same change to check connection
+   Fixed in the menu scenes at the time (`help`, `progress_screen`, `settings_menu`, and
+   the former practice/challenge setup scenes). The later one-screen setup replaces those
+   deleted scenes. `tools/ui/validate_ui.py` was strengthened in the same change to check connection
    `from` nodes against the scene's node set so this class cannot recur silently.
 4. **`footstep_tracker.gd` called `is_on_floor` dynamically**, an engine method no project
    script defines; removed (jump is disabled in this map; the call was decoration).

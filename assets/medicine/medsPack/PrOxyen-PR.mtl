@@ -9,5 +9,5 @@ Ke 0.000000 0.000000 0.000000
 Ni 1.450000
 d 1.000000
 illum 2
-map_Kd C:/PrOxyen-PR.png
-map_Bump -bm 3.000000 C:/PrOxyen-PR-NORMAL.png
+map_Kd Textures/PrOxyen-PR.png
+map_Bump -bm 3.000000 Textures/PrOxyen-PR-NORMAL.png

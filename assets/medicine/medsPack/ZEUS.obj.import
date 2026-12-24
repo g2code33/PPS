@@ -4,19 +4,22 @@ importer="wavefront_obj"
 importer_version=1
 type="Mesh"
 uid="uid://dfti4ere00v52"
-path="res://.godot/imported/ZEUS.obj-2885288c59651231ebbc67b3a5584173.mesh"
+path="res://.godot/imported/ZEUS.obj-a49c112bc34749f37b2124d185fd850c.mesh"
 
 [deps]
 
-files=["res://.godot/imported/ZEUS.obj-2885288c59651231ebbc67b3a5584173.mesh"]
+files=["res://.godot/imported/ZEUS.obj-a49c112bc34749f37b2124d185fd850c.mesh"]
 
-source_file="res://medsPack/ZEUS.obj"
-dest_files=["res://.godot/imported/ZEUS.obj-2885288c59651231ebbc67b3a5584173.mesh", "res://.godot/imported/ZEUS.obj-2885288c59651231ebbc67b3a5584173.mesh"]
+source_file="res://assets/medicine/medsPack/ZEUS.obj"
+dest_files=["res://.godot/imported/ZEUS.obj-a49c112bc34749f37b2124d185fd850c.mesh", "res://.godot/imported/ZEUS.obj-a49c112bc34749f37b2124d185fd850c.mesh"]
 
 [params]
 
 generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
 scale_mesh=Vector3(1, 1, 1)
 offset_mesh=Vector3(0, 0, 0)
-optimize_mesh=true
 force_disable_mesh_compression=false

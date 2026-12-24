@@ -62,11 +62,15 @@ func _build() -> void:
 	# shelf fronts, which is most of what the player looks at.
 	var h := ColorRect.new()
 	h.color = outline_color
+	# Decorative crosshair arms must not consume the center click that captures
+	# the Web pointer or interacts with the world.
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.size = Vector2(crosshair_size * 3.0, 1.0)
 	h.position = Vector2(-crosshair_size * 1.5, 0.0)
 	_crosshair.add_child(h)
 	var v := ColorRect.new()
 	v.color = outline_color
+	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	v.size = Vector2(1.0, crosshair_size * 3.0)
 	v.position = Vector2(0.0, -crosshair_size * 1.5)
 	_crosshair.add_child(v)
@@ -143,7 +147,7 @@ func _on_prompt_changed(target: Node3D, actions: Array) -> void:
 	_render(target, actions)
 
 
-func _render(target: Node3D, _actions: Array) -> void:
+func _render(target: Node3D, actions: Array) -> void:
 	for child in _body.get_children():
 		child.queue_free()
 	if target == null:
@@ -159,9 +163,20 @@ func _render(target: Node3D, _actions: Array) -> void:
 		note.add_theme_font_size_override("font_size", 12)
 		note.modulate = Color(0.82, 0.85, 0.88)
 		_body.add_child(note)
-	for line in _system.call("prompt_lines"):
+	var key := _interact_key()
+	var lines: Array = _system.call("prompt_lines")
+	# The one line pressing [E] performs is the object's first ENABLED action.
+	# Only that row names the key; the rest are alternate verbs (and disabled
+	# actions), shown so the student knows the object's whole vocabulary.
+	var default_index := -1
+	for i in actions.size():
+		if bool(actions[i].get("enabled", true)):
+			default_index = i
+			break
+	for i in lines.size():
 		var row := Label.new()
-		row.text = "• " + str(line)
+		var prefix := "      " if i != default_index else "[%s] " % key
+		row.text = prefix + str(lines[i])
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_theme_font_size_override("font_size", 13)
 		_body.add_child(row)
@@ -180,6 +195,7 @@ func _on_action_completed(_target: Node3D, action_id: String, result: Dictionary
 	_result.modulate = Color(0.68, 0.86, 0.68) if ok else Color(0.90, 0.72, 0.58)
 	_result.modulate.a = 1.0
 	_result_timer = result_display_seconds
+	_play_ui("ui_confirm" if ok else "ui_error")
 
 
 func _on_carrying_changed(obj: Node3D) -> void:
@@ -189,6 +205,7 @@ func _on_carrying_changed(obj: Node3D) -> void:
 	_result.modulate = Color(0.82, 0.85, 0.88)
 	_result.modulate.a = 1.0
 	_result_timer = result_display_seconds
+	_play_ui("ui_click")
 
 
 # --- the outline ------------------------------------------------------------
@@ -217,7 +234,12 @@ func _set_outline(target: Node3D) -> void:
 	_outline.name = "InteractionOutline"
 	_outline.mesh = mesh
 	_outline.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	target.get_tree().current_scene.add_child(_outline)
+	var scene := target.get_tree().current_scene
+	if scene == null:
+		scene = target.get_parent()
+	if scene == null:
+		scene = target
+	scene.add_child(_outline)
 	_outline.global_position = aabb.get_center()
 
 
@@ -226,7 +248,12 @@ func _set_outline(target: Node3D) -> void:
 func _bounds_of(target: Node3D) -> AABB:
 	var found := false
 	var out := AABB()
-	for child in target.find_children("*", "MeshInstance3D", true, false):
+	var bounds_root := target
+	if target.has_method("interaction_bounds_root"):
+		bounds_root = target.call("interaction_bounds_root") as Node3D
+	if bounds_root == null:
+		bounds_root = target
+	for child in bounds_root.find_children("*", "MeshInstance3D", true, false):
 		var mi := child as MeshInstance3D
 		if mi.mesh == null:
 			continue
@@ -237,3 +264,21 @@ func _bounds_of(target: Node3D) -> AABB:
 		return out
 	# Fall back to the object's own position so the outline still says "here".
 	return AABB(target.global_position - Vector3(0.15, 0.15, 0.15), Vector3(0.3, 0.3, 0.3))
+
+
+## The key that triggers the default interaction, rendered as the student would
+## press it (rebinds in Settings show up without a restart).
+func _interact_key() -> String:
+	for ev in InputMap.action_get_events("interact"):
+		if ev is InputEventKey:
+			var code: int = ev.physical_keycode if ev.physical_keycode != 0 else ev.keycode
+			return OS.get_keycode_string(code)
+	return "E"
+
+
+## One-line passthrough to the project's audio router (PR #17). Optional: a missing
+## router is a warning-free no-op, never an error.
+func _play_ui(event_id: String) -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_ui", event_id)

@@ -10,7 +10,7 @@ extends CanvasLayer
 
 signal closed()
 
-const SCENARIO_SELECT := "res://scenes/ui/scenario_select.tscn"
+const SETUP := "res://scenes/ui/character_select.tscn"
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 var _assessment: Dictionary = {}
 
@@ -23,6 +23,9 @@ var _assessment: Dictionary = {}
 @onready var _well_list: VBoxContainer = $Panel/Margin/Column/Scroll/Body/WellList
 @onready var _missed_list: VBoxContainer = $Panel/Margin/Column/Scroll/Body/MissedList
 @onready var _areas_list: VBoxContainer = $Panel/Margin/Column/Scroll/Body/AreasList
+@onready var _career_line: Label = $Panel/Margin/Column/CareerSummary/CareerLine
+@onready var _rank_progress: ProgressBar = $Panel/Margin/Column/CareerSummary/RankProgress
+@onready var _career_events: Label = $Panel/Margin/Column/CareerSummary/CareerEvents
 
 func _ready() -> void:
 	_panel.visible = false
@@ -37,6 +40,47 @@ func set_assessment(assessment: Dictionary) -> void:
 	_assessment = assessment
 	_fill_from(assessment)
 
+
+## Presentation-only hook. `result` and `snapshot` come from CareerProgression.record_encounter.
+func set_progression_result(result: Dictionary, snapshot: Dictionary) -> void:
+	if _career_line == null or _rank_progress == null or _career_events == null: return
+	if result.is_empty() or snapshot.is_empty():
+		_career_line.text = "Career progress unavailable for this session."
+		_rank_progress.value = 0
+		_career_events.text = ""
+		return
+	if bool(result.get("sandbox", false)):
+		_career_line.text = "SANDBOX · No career credit earned."
+		_rank_progress.value = 0
+		_career_events.text = ""
+		return
+	var rank_id := str(snapshot.get("rank_id", "pharmacy_student"))
+	var xp := int(snapshot.get("clinical_xp", 0))
+	var rank_data := _rank_definitions()
+	var next_xp := xp
+	var next_label := "Top rank"
+	for i in range(rank_data.size()):
+		if str(rank_data[i].get("rank_id", "")) == rank_id and i + 1 < rank_data.size():
+			next_xp = int(rank_data[i + 1].get("minimum_xp", xp))
+			next_label = str(rank_data[i + 1].get("label", "next rank"))
+			break
+	var gained := int(result.get("xp_gained", 0))
+	var rating := float(snapshot.get("safety_rating", 0.0))
+	var streak := int(snapshot.get("zero_harm_streak", 0))
+	_career_line.text = "%s · +%d Clinical XP · Safety & Accuracy %.0f%% · Zero-harm streak %d" % [rank_id.replace("_", " ").capitalize(), gained, rating, streak]
+	_rank_progress.value = 100.0 if next_xp <= 0 else clampf(float(xp) / float(next_xp) * 100.0, 0.0, 100.0)
+	_rank_progress.tooltip_text = "%d / %d XP toward %s (safety and competencies also gate promotion)" % [xp, next_xp, next_label]
+	var events: Array[String] = []
+	if not str(result.get("rank_promoted", "")).is_empty(): events.append("Promoted: " + str(result.rank_promoted).replace("_", " ").capitalize())
+	for unlock_id in result.get("new_unlocks", []): events.append("Unlocked: " + str(unlock_id).replace("_", " "))
+	for event in result.get("competency_levels_gained", []): events.append("Competency: " + str(event))
+	_career_events.text = "  ·  ".join(events)
+
+func _rank_definitions() -> Array:
+	var f := FileAccess.open("res://data/progression/career_ranks.json", FileAccess.READ)
+	if f == null: return []
+	var parsed = JSON.parse_string(f.get_as_text())
+	return parsed.get("ranks", []) if typeof(parsed) == TYPE_DICTIONARY else []
 
 func open() -> void:
 	if _assessment.is_empty():
@@ -128,7 +172,7 @@ func _missed_block(item: Dictionary) -> VBoxContainer:
 
 
 func _on_again_pressed() -> void:
-	get_tree().change_scene_to_file(SCENARIO_SELECT)
+	get_tree().change_scene_to_file(SETUP)
 
 
 func _on_return_pressed() -> void:

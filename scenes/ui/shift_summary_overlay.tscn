@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/shift_summary_overlay.gd" id="1_summary"]
+
+[node name="ShiftSummaryOverlay" type="CanvasLayer"]
+layer = 120
+script = ExtResource("1_summary")
+standalone_sample_preview = true

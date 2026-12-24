@@ -13,8 +13,15 @@ const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 func _ready() -> void:
 	UiSettings.apply_ui_scale(get_tree())
 	MenuStyle.apply(self)
-	MenuStyle.style_button(_career, true, $AudioKit)
+	# Match PLAY and the main menu: rows are selected by a travelling gold
+	# keyline, not by unrelated solid cards that make this screen look different.
+	for child in $Column.get_children():
+		if child is Button:
+			MenuStyle.style_reference_row(child as Button)
+	# LOCUM cannot be entered before a career pharmacy exists, so it must not take
+	# the selection either: a gold keyline on a dead row reads as "press Enter".
 	_locum.disabled = true
+	_locum.focus_mode = Control.FOCUS_NONE
 	_locum.tooltip_text = "Locum becomes available after a Career Mode pharmacy is unlocked."
 	_career.grab_focus()
 	MenuStyle.fade_in(self)

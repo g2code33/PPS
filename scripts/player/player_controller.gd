@@ -100,6 +100,9 @@ func _physics_process(delta: float) -> void:
 	_apply_bounds()
 	move_and_slide()
 	_apply_step_up(delta)
+	# move_and_slide and the custom step-up both modify position after the first
+	# clamp. Re-apply the envelope last so unusually large deltas cannot escape it.
+	_apply_bounds()
 	_update_state(delta)
 
 
@@ -246,7 +249,8 @@ func _is_first_person() -> bool:
 ## Jump is off in this scene (jump_velocity 0) but the hook is real, not dead:
 ## a scene that wants jumping sets the export and gets the coyote window with it.
 func _apply_jump() -> void:
-	if Input.is_action_just_pressed("jump") and _can_jump():
+	if _input.gameplay_actions_enabled and Input.is_action_just_pressed("jump") \
+			and _can_jump():
 		velocity.y = jump_velocity
 
 

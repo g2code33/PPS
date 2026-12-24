@@ -1,7 +1,8 @@
 [gd_scene load_steps=6 format=3]
 
-; HUD drop-in: thin objective line top-centre + menu button top-right.
-; One panel at a time; never covers the counter; no icons without words.
+; Persistent gameplay HUD. All regions use anchors so the same scene works at
+; desktop, laptop and mobile aspect ratios. The old controls legend remains
+; available to settings/tests, while the default gameplay view stays uncluttered.
 
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Theme" path="res://theme/tokens.tres" id="2_theme"]
@@ -17,35 +18,101 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="ObjectivePanel" type="PanelContainer" parent="Root"]
-anchors_preset = 10
-anchor_right = 1.0
-anchor_bottom = 0.0
-offset_left = 420.0
-offset_top = 16.0
-offset_right = -420.0
-offset_bottom = 52.0
-grow_horizontal = 2
-theme = ExtResource("2_theme")
-visible = false
+[node name="LocationPanel" type="HBoxContainer" parent="Root"]
+anchor_left = 0.42
+anchor_right = 0.68
+offset_top = 56.0
+offset_bottom = 74.0
+theme_override_constants/separation = 12
 mouse_filter = 2
 
-[node name="ObjectiveRow" type="HBoxContainer" parent="Root/ObjectivePanel"]
+[node name="Line" type="ColorRect" parent="Root/LocationPanel"]
+custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-theme_override_constants/separation = 10
+size_flags_horizontal = 3
+size_flags_vertical = 4
+color = Color(0.960784, 0.721569, 0.254902, 0.72)
+mouse_filter = 2
+
+[node name="LocationLabel" type="Label" parent="Root/LocationPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.960784, 0.721569, 0.254902, 1)
+theme_override_font_sizes/font_size = 13
+text = "PHARMACY"
+vertical_alignment = 1
+mouse_filter = 2
+
+[node name="ObjectivePanel" type="PanelContainer" parent="Root"]
+offset_left = 40.0
+offset_top = 96.0
+offset_right = 360.0
+offset_bottom = 158.0
+visible = false
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="ObjectiveRow" type="VBoxContainer" parent="Root/ObjectivePanel"]
+layout_mode = 2
+theme_override_constants/separation = 5
+mouse_filter = 2
 
 [node name="ObjectiveTag" type="Label" parent="Root/ObjectivePanel/ObjectiveRow"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.949, 0.788, 0.298, 1)
-text = "OBJECTIVE"
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.960784, 0.721569, 0.254902, 1)
+text = "PATIENT ENCOUNTER 01"
+mouse_filter = 2
 
 [node name="ObjectiveText" type="Label" parent="Root/ObjectivePanel/ObjectiveRow"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
-text = ""
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
+text = "Take the patient's history"
+autowrap_mode = 2
 vertical_alignment = 1
+mouse_filter = 2
+
+[node name="ShiftPanel" type="VBoxContainer" parent="Root"]
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_top = -70.0
+offset_right = 240.0
+offset_bottom = -24.0
+theme_override_constants/separation = 9
+mouse_filter = 2
+
+[node name="ShiftLabel" type="Label" parent="Root/ShiftPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
+theme_override_font_sizes/font_size = 14
+text = "SHIFT 01"
+mouse_filter = 2
+
+[node name="ShiftProgress" type="ProgressBar" parent="Root/ShiftPanel"]
+custom_minimum_size = Vector2(180, 6)
+layout_mode = 2
+max_value = 100.0
+value = 0.0
+show_percentage = false
+mouse_filter = 2
+
+[node name="PatientPrompt" type="Button" parent="Root"]
+anchor_left = 0.64
+anchor_right = 0.64
+anchor_top = 0.58
+anchor_bottom = 0.58
+offset_left = 0.0
+offset_top = -20.0
+offset_right = 180.0
+offset_bottom = 20.0
+custom_minimum_size = Vector2(44, 44)
+visible = false
+text = "E   SPEAK TO PATIENT"
+alignment = 0
+theme_override_font_sizes/font_size = 15
+focus_mode = 2
+tooltip_text = "Open the current patient consultation"
 
 [node name="MenuButton" type="Button" parent="Root"]
 anchors_preset = 1
@@ -73,24 +140,55 @@ custom_minimum_size = Vector2(100, 44)
 theme = ExtResource("2_theme")
 tooltip_text = "Switch camera perspective"
 
+[node name="QuickControls" type="Label" parent="Root"]
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = -430.0
+offset_top = -42.0
+offset_right = -24.0
+offset_bottom = -18.0
+theme_override_colors/font_color = Color(0.78, 0.84, 0.80, 0.82)
+theme_override_font_sizes/font_size = 11
+text = "E  Speak   ·   P  Patients   ·   Esc  Menu"
+horizontal_alignment = 2
+mouse_filter = 2
+
 [node name="ControlsPanel" type="PanelContainer" parent="Root"]
 anchors_preset = 12
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
-offset_top = -54.0
-offset_right = 650.0
-offset_bottom = -18.0
+offset_top = -86.0
+offset_right = 1010.0
+offset_bottom = -20.0
 theme = ExtResource("2_theme")
 mouse_filter = 2
+visible = false
 
-[node name="Controls" type="Label" parent="Root/ControlsPanel"]
+; Kept as a complete legend for the settings/reference surface. It is hidden in
+; the cinematic gameplay view rather than covering the patient or counter.
+[node name="Controls" type="VBoxContainer" parent="Root/ControlsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 2
+mouse_filter = 2
+
+[node name="Move" type="Label" parent="Root/ControlsPanel/Controls"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "WASD Move  ·  Mouse Look / Click  ·  Shift Run  ·  E Use  ·  P Patients  ·  V View"
+text = "W A S D  Walk  ·  Mouse  Look  ·  Shift  Run  ·  Wheel  Zoom"
+vertical_alignment = 1
+
+[node name="Actions" type="Label" parent="Root/ControlsPanel/Controls"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "E  Use / Sit / Stand  ·  Q  Carry  ·  P  Patients  ·  V  1st/3rd  ·  C  Shoulder  ·  R  Reset View  ·  Esc  Menu"
 vertical_alignment = 1
 
 [node name="FeedbackBanner" parent="Root" instance=ExtResource("3_banner")]
 
 [connection signal="pressed" from="Root/MenuButton" to="." method="_on_menu_button_pressed"]
 [connection signal="pressed" from="Root/PerspectiveButton" to="." method="_on_perspective_button_pressed"]
+[connection signal="pressed" from="Root/PatientPrompt" to="." method="_on_patient_prompt_pressed"]
+[connection signal="value_changed" from="Root/ShiftPanel/ShiftProgress" to="." method="_on_shift_progress_changed"]

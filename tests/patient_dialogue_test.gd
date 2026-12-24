@@ -27,9 +27,12 @@ func _run_tests() -> void:
 		return
 	_test_every_scenario(paths)
 	_test_dialogue_rules()
+	_test_headache_dialogue_regressions()
 	_test_session_lifecycle()
 	_test_patient_identity_guard()
+	_test_customer_v14_identity_guard()
 	_test_spawner_identity_staging()
+	await _test_patient_interaction_adapter()
 	await _test_patient_speech_animation()
 	_finish()
 
@@ -56,6 +59,35 @@ func _test_patient_identity_guard() -> void:
 	view.free()
 
 
+func _test_customer_v14_identity_guard() -> void:
+	var view := Node3D.new()
+	view.set_script(load(VIEW))
+	root.add_child(view)
+	var customer_id := "PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14"
+	var err: String = view.call("bind", customer_id, {
+		"sex": "female", "age": 34, "age_unit": "years"})
+	_check(err != "" and not bool(view.call("has_model")),
+		"V14 customer refuses an incompatible female profile")
+	err = view.call("bind", customer_id, {
+		"sex": "male", "age": 65, "age_unit": "years"})
+	_check(err != "", "V14 customer refuses an age outside the adult-male gate")
+	err = view.call("bind", customer_id, {
+		"sex": "male", "age": 34, "age_unit": "years"})
+	_check(err == "" and bool(view.call("has_model")),
+		"V14 customer binds for the matching male-34 headache profile")
+	var player := view.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	_check(player != null and player.has_animation("PPS_CHAR_ANIM_IDLE")
+		and player.has_animation("PPS_CHAR_ANIM_WALK")
+		and player.has_animation("PPS_CHAR_ANIM_TALKING")
+		and player.has_animation("PPS_CHAR_ANIM_LISTENING"),
+		"V14 customer exposes the patient idle, walk, talk and listen clips")
+	var doc: Variant = JSON.parse_string(FileAccess.get_file_as_string(
+		SCN_DIR + "/scn_headache_adult.json"))
+	_check(doc is Dictionary and str(doc.get("hero_character", "")) == customer_id,
+		"headache scenario is bound to the explicit V14 customer")
+	view.free()
+
+
 func _test_spawner_identity_staging() -> void:
 	var console := CanvasLayer.new()
 	console.name = "PatientConsole"
@@ -67,6 +99,7 @@ func _test_spawner_identity_staging() -> void:
 	spawner.set("counter_speaker_path", NodePath("Speaker"))
 	spawner.set("scenarios", PackedStringArray([
 		"scn_headache_adult", "scn_cough_adult", "scn_headache_adult"]))
+	spawner.set("use_selected_encounter_context", false)
 	var markers := Node3D.new()
 	markers.name = "Markers"
 	spawner.add_child(markers)
@@ -74,6 +107,11 @@ func _test_spawner_identity_staging() -> void:
 		var marker := Node3D.new()
 		marker.name = slot_name
 		markers.add_child(marker)
+	# The doorway a customer actually walks in through, 3 m from the counter.
+	var door := Node3D.new()
+	door.name = "PlayerSpawn_SP01"
+	door.position = Vector3(0.0, 0.0, 3.0)
+	markers.add_child(door)
 	var speaker := Node3D.new()
 	speaker.name = "Speaker"
 	spawner.add_child(speaker)
@@ -89,6 +127,14 @@ func _test_spawner_identity_staging() -> void:
 	var staged_view: Node3D = staged_actor.get_parent()
 	_check(staged_view.get_node_or_null("Model") != null,
 		"compatible patient staging instances the imported 3D model")
+	var staged_model := staged_view.get_node_or_null("Model") as Node3D
+	if staged_model != null:
+		staged_actor.global_position += Vector3(0.25, 0.0, 0.10)
+		staged_actor.sync_visual_transform()
+		_check(staged_model.position.is_equal_approx(staged_actor.position),
+			"the visible patient follows the collision actor without root motion")
+		staged_actor.global_position -= Vector3(0.25, 0.0, 0.10)
+		staged_actor.sync_visual_transform()
 	_check(blocked == ["PPS_CHAR_PATIENT_ADULT_M"],
 		"staging reports the incompatible adult-male model without substituting it")
 	var reception: Label = console.get("_reception_label")
@@ -102,6 +148,16 @@ func _test_spawner_identity_staging() -> void:
 			"queue refused compatible patient %d" % (index + 1))
 		var current: Node = spawner.call("current_session")
 		var actor := current.get("actor") as CharacterBody3D
+		if index == 0:
+			# The customer walks in: they start at the door and are steered to the
+			# counter, instead of being dropped onto the counter marker.
+			_check(actor.global_position.distance_to(door.global_position) < 0.01,
+				"a called patient enters at the doorway")
+			_check(str(actor.call("_state_name", actor.state)) == "APPROACHING",
+				"the entering patient is walking to the counter, not standing at it")
+			_check(actor.global_position.distance_to(
+				Vector3(current.get("counter_point"))) > 1.0,
+				"the entering patient does not start on the counter marker")
 		actor.global_position = current.get("exit_point")
 		current.call("_begin_leaving")
 		actor.call("_step_travel", 0.1)
@@ -116,6 +172,47 @@ func _test_spawner_identity_staging() -> void:
 				"queue did not finish after the last patient's exit")
 	spawner.free()
 	console.free()
+
+
+func _test_patient_interaction_adapter() -> void:
+	var paths := _scenario_paths()
+	if paths.is_empty():
+		return
+	var eng := _load_engine(paths[0])
+	if eng == null:
+		return
+	var actor := CharacterBody3D.new()
+	actor.set_script(load(ACTOR))
+	root.add_child(actor)
+	var session: Node = load(SESSION).new()
+	root.add_child(session)
+	session.set("engine", eng)
+	session.set("actor", actor)
+	session.call("place_waiting", Vector3.ZERO)
+	session.call("begin_consultation")
+	var interaction := Node3D.new()
+	interaction.set_script(load("res://scripts/patient/patient_interactable.gd"))
+	interaction.set("session", session)
+	actor.add_child(interaction)
+	var requested: Array[Node] = []
+	interaction.connect("talk_requested", func(s: Node) -> void: requested.append(s))
+	var actions: Array = interaction.call("actions")
+	_check(actions.size() == 1 and str(actions[0].get("id", "")) == "talk",
+		"a live patient exposes one explicit talk action")
+	var probe := interaction.get_node_or_null("Probe") as StaticBody3D
+	_check(probe != null and probe.collision_layer == 4 and probe.collision_mask == 0,
+		"patient interaction uses a non-physical layer-4 detection probe")
+	var result: Dictionary = interaction.call("activate", actor, "talk")
+	_check(bool(result.get("ok", false)) and requested == [session],
+		"talk activation requests the owning patient session")
+	interaction.call("set_active", false)
+	_check((interaction.call("actions") as Array).is_empty(),
+		"a departing patient no longer offers talk")
+	interaction.queue_free()
+	session.queue_free()
+	actor.queue_free()
+	eng.queue_free()
+	await process_frame
 
 
 func _test_patient_speech_animation() -> void:
@@ -234,6 +331,31 @@ func _test_dialogue_rules() -> void:
 	# word-boundary: a short keyword must not match inside a longer word
 	var got: String = eng.call("match_free_text", "are you allergic to anything")
 	_check(got == "q_allergy", "short keyword matched inside another word (got '%s')" % got)
+	eng.queue_free()
+
+
+func _test_headache_dialogue_regressions() -> void:
+	var eng := _load_engine(SCN_DIR + "/scn_headache_adult.json")
+	if eng == null:
+		return
+	var greeting: Dictionary = eng.call("ask", "q_greet")
+	_check(String(greeting.get("text", "")) == "Good morning. Yes — it's my head.",
+		"headache greeting must not join the overlapping complaint text")
+	_check(not (eng.call("disclosed_facts") as Array).has("f_complaint"),
+		"the detailed complaint is left for the open-question route")
+	var opening: Dictionary = eng.call("ask", "q_open")
+	_check(bool(opening.get("disclosed_new", false))
+		and String(opening.get("text", "")).contains("It's been pounding since Tuesday"),
+		"the open question still discloses the complete headache complaint")
+	var follow_up: Dictionary = eng.call("ask", "q_open")
+	_check(String(follow_up.get("text", "")) == "Like a band around the front of my head.",
+		"the first repeated open question uses the complaint follow-up")
+	var repeated: Dictionary = eng.call("ask", "q_open")
+	_check(String(repeated.get("text", "")) in [
+		"That's all I can tell you about it.", "I've told you what I know."],
+		"after the follow-up, repeats use a neutral line instead of looping")
+	_check(String(repeated.get("text", "")) != String(follow_up.get("text", "")),
+		"a follow-up is not returned indefinitely")
 	eng.queue_free()
 
 

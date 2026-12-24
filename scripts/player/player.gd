@@ -43,7 +43,9 @@ func _ready() -> void:
 	_input.zoom_requested.connect(_rig.apply_zoom)
 	_input.perspective_toggled.connect(_toggle_perspective)
 	_input.shoulder_swapped.connect(_rig.toggle_shoulder_side)
+	_input.camera_reset_requested.connect(_rig.reset_view)
 	_rig.perspective_changed.connect(_on_perspective_changed)
+	_rig.boom_collapsed.connect(_on_boom_collapsed)
 
 	_wire_interaction()
 
@@ -92,10 +94,20 @@ func _toggle_perspective() -> void:
 
 func _on_perspective_changed(first_person: bool) -> void:
 	is_first_person = first_person
-	# The body is hidden in first person, not removed: it keeps animating, so a
-	# switch back to third person shows a walking character rather than a T-pose
-	# snapping into view for a frame.
-	_visual.set_body_visible(not first_person)
+	_refresh_body_visibility()
+
+
+## The boom was crushed against a wall (or the player backed into one).
+func _on_boom_collapsed(_collapsed: bool) -> void:
+	_refresh_body_visibility()
+
+
+## The body is hidden in first person, not removed: it keeps animating, so a switch
+## back to third person shows a walking character rather than a T-pose snapping into
+## view for a frame. The same applies in third person when the camera has been pushed
+## inside the model — drawing a character from the inside of its head is not a view.
+func _refresh_body_visibility() -> void:
+	_visual.set_body_visible(not is_first_person and not bool(_rig.is_boom_collapsed()))
 
 
 ## Place the player at a marker (a spawn point from the environment scene).

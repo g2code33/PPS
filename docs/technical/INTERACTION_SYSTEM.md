@@ -1,15 +1,12 @@
 # The Interaction Framework
 
-**Phase:** PROMPT 11 · **Status:** implemented, statically validated, **not playtested**
+**Phase:** PROMPT 11 · **Status:** implemented; headless behavior and static checks run; **not visually playtested**
 **Scope:** detection, prompts, activation, carrying, open/close, equipment use, seats.
 **Out of scope by instruction:** dispensing rules, clinical calculations, patient dialogue.
 
-> **Verification honesty.** No Godot binary could be obtained in this environment
-> (see `docs/production/INTERACTION_PRODUCTION_REPORT.md` §5). The static
-> validator `tools/interaction/validate_interaction.py` **has** been run and
-> passes, and it was mutation-tested to prove it can fail. `tests/interaction_test.gd`
-> is written and has **never executed**. Nothing below is described as
-> playtested.
+> **Verification honesty.** Godot 4.7.2 headless behavioral rooms and the static
+> validators have been run; their exact current results are recorded in §9.
+> These runs do not constitute visual or hands-on playtesting.
 
 ---
 
@@ -86,12 +83,24 @@ A cylinder, not a sphere: a sphere at the feet detects the floor and nothing at
 chest height; a sphere at the head changes the interaction distance when you look
 up.
 
-**Known limitation, stated rather than hidden:** this is an area query, so it has
-no line-of-sight test. An object within reach on the far side of a thin partition
-would be addressable. `IX_SHELF_GONDOLA` is the nearest such pair and it is 6.2 m from
-the clinical room's spawn, well outside the 2.60 m cylinder — so nothing in the
-current layout can be reached through a wall. The test asserts the case anyway,
-because the layout will change. Adding a raycast would reintroduce problem 1.
+The area query is followed by a **world-geometry line-of-sight check** from the
+active camera toward each candidate's focus point. `world_occlusion_mask` defaults
+to the World physics layer. The player and target-owned collision objects are
+excluded; because the environment's generated collision can be separate from its
+visual anchor, the ray stops 0.45 m before the adjusted sight point to avoid
+mistaking the target's own hull for an intervening wall. Floor-level anchors raise
+the sight point to at least 0.25 m above the player's floor plane, avoiding a
+ground hit at the endpoint. Other world geometry earlier along the segment still
+filters the candidate. The ray only filters candidates; it does not choose one.
+Reach and aim scoring continue to use the authored focus point.
+
+`InteractionSystem.reach_scale` multiplies each object's nominal `interact_range`
+before scoring. It is clamped to 0.25–4.0; 1.0 is the unchanged default.
+The sensor's broadphase cylinder scales with it as well, so a larger authored
+reach is not clipped by a smaller fixed detection volume. Activation and pickup
+revalidate the current target through the same sensor reach, aim, and occlusion
+rules used for target selection; a stale prompt or direct activation cannot bypass
+reach.
 
 ## 4. Feedback policy
 
@@ -127,6 +136,12 @@ the list and calls `activate()` with the chosen id.
 State lives on the object (`is_open`, `is_on`, `is_occupied`) and is only changed
 when the visual actually moved — a door that reports itself open while standing
 still is worse than one that will not open.
+
+For cycling equipment, **Power on** begins the initial cycle and **Power off**
+cancels any pending cycle immediately and clears a completed reading. Once a
+cycle has completed, **Take a reading** starts another cycle; it is disabled while
+off or while a measurement is already running. The lifecycle changes do not alter
+measurement values or clinical interpretation.
 
 ## 6. Carrying
 
@@ -167,7 +182,24 @@ smaller". The validator asserts the layer numbers match on both sides.
 
 ## 9. What is verified, and how
 
-`tools/interaction/validate_interaction.py` — **PASS, 0 errors**:
+The latest Godot 4.7.2 headless interaction-room run completed **54 checks, 0
+failures**, using `GODOT_SILENCE_ROOT_WARNING=1 godot --headless --path .
+--quit-after 5000 res://scenes/tests/interaction_test_room.tscn`. Coverage includes
+the equipment power/cycle/restart/cancellation lifecycle and target reach
+revalidation. The action/range fixtures disable world occlusion while they teleport
+the player through room geometry; the dedicated partition test restores the
+World-layer mask and checks that an in-range target behind the partition is
+rejected. Thus the run separately exercises interaction actions and one blocked
+line-of-sight case; it is not an open-ended visual visibility survey.
+
+`tools/interaction/validate_interaction.py` — **PASS, 0 errors**.
+
+The final headless room run exited 0 with **54 passed, 0 failed**. It emitted two
+known setup warnings: the staged 22-year-old female patient is paired with the
+adult-male-only model, and the test session falls back to room-default scenario
+configuration. Neither warning changes the interaction assertions; the patient
+model/content mismatch still needs its owner to supply or approve a compatible
+asset/selection policy.
 
 | Check | Result |
 |---|---|
@@ -203,17 +235,15 @@ then have been placed correctly and none of them detectable.
 
 ## 10. What is *not* verified
 
-1. **Nothing has run.** No engine binary. `tests/interaction_test.gd` covers
-   range, conflicts, state changes, both perspectives, ten-cycle repeat,
-   carry round-trip, disabled actions, debounce and the partition case — and has
-   never been executed.
-2. **Tween behaviour, prompt layout and outline bounds** are reviewed, not seen.
-3. **Hinge sides are authored, not derived.** `swing_sign` is set per row because
+1. **Visual behavior.** Tween behavior, prompt layout, outline bounds, and the
+   perceived usability of the LOS cutoff have not been assessed in an interactive
+   window.
+2. **Hinge sides are authored, not derived.** `swing_sign` is set per row because
    guessing a hinge from geometry opens doors into walls.
-4. **Sitting is a state change only.** `seat.gd` records occupancy and returns
+3. **Sitting is a state change only.** `seat.gd` records occupancy and returns
    an eye height; it does **not** move the camera or suspend movement, and the
    character keeps its idle pose. Wiring that to the rig is a small, testable job
    for whoever can watch it on screen.
-5. **No sound.** None is claimed.
-6. **No role enforcement.** `staff_only` labels a shelf; nothing stops a student
+4. **No sound.** None is claimed.
+5. **No role enforcement.** `staff_only` labels a shelf; nothing stops a student
    browsing the back stock. That belongs to the staff/patient phase.
