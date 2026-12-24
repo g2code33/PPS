@@ -84,6 +84,7 @@ class Engine:
         self.transcript: list[dict] = []
         self.is_complete = False
         self._cursor = 0
+        self._follow_up_lines_used: dict[str, set[str]] = {}
 
     # -- the gate ---------------------------------------------------------
     def willing(self, fact: dict, asked_count: int) -> tuple[bool, float]:
@@ -164,9 +165,11 @@ class Engine:
                     if resolved in [str(t) for t in self.facts[fid].get("triggers", [])]
                     and fid in self.disclosed]
         if previous:
+            used = self._follow_up_lines_used.setdefault(resolved, set())
             for fid in previous:
                 follow = str(self.facts[fid].get("follow_up", "") or "")
-                if follow:
+                if follow and follow not in used:
+                    used.add(follow)
                     return self._turn(resolved, follow, follow, False)
             return self._turn(resolved, "", self.pick(REPEAT), False)
         return self._turn(resolved, "", self.pick(DEFLECT), False)
@@ -264,6 +267,27 @@ def test_repeat_question_varies(doc: dict) -> None:
           "a fact was disclosed twice")
     check(len(eng.disclosed) <= 2,
           "repeating an intent kept pulling new facts out of the same question")
+
+
+def test_headache_greeting_and_follow_up(doc: dict) -> None:
+    """The headache greeting and complaint stay separate, and follow-ups end."""
+    eng = Engine(doc)
+    greeting = eng.ask("q_greet")
+    check(greeting["text"] == "Good morning. Yes — it's my head.",
+          "headache greeting joined overlapping complaint text")
+    check("f_complaint" not in eng.disclosed,
+          "the detailed headache complaint was disclosed by the greeting")
+    opening = eng.ask("q_open")
+    check(opening["disclosed_new"] and "It's been pounding since Tuesday" in opening["text"],
+          "the open question no longer discloses the headache complaint")
+    follow_up = eng.ask("q_open")
+    check(follow_up["text"] == "Like a band around the front of my head.",
+          "the first repeated open question did not use its follow-up")
+    repeated = eng.ask("q_open")
+    check(repeated["text"] in REPEAT,
+          "repeats continued with the follow-up instead of a neutral line")
+    check(repeated["text"] != follow_up["text"],
+          "a follow-up was returned indefinitely")
 
 
 def test_willingness_requires_persistence(doc: dict) -> None:
@@ -489,6 +513,8 @@ def main() -> int:
         test_no_automatic_disclosure(doc)
         test_wrong_question_gets_nothing(doc)
         test_repeat_question_varies(doc)
+        if doc["scenario_id"] == "scn_headache_adult":
+            test_headache_greeting_and_follow_up(doc)
         test_free_text_reaches_intents(doc)
         test_intent_beats_keyword_stuffing(doc)
         test_danger_signs_are_recorded(doc)

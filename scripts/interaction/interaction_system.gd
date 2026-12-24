@@ -120,10 +120,10 @@ func activate(action_id: String = "") -> Dictionary:
 	if _cooldown > 0.0:
 		return {"ok": false, "reason": "busy", "action": action_id}
 	if target == null:
-		return {"ok": false, "reason": "nothing in reach", "action": action_id}
+		return _activate_carried_when_unaddressed(action_id)
 	if not _target_is_addressable():
 		_set_target(null)
-		return {"ok": false, "reason": "nothing in reach", "action": action_id}
+		return _activate_carried_when_unaddressed(action_id)
 
 	var entry := _resolve_entry(target, action_id)
 	if entry.is_empty():
@@ -147,6 +147,31 @@ func activate(action_id: String = "") -> Dictionary:
 	action_completed.emit(target, resolved, result)
 	_prompted_actions = target.actions()
 	prompt_changed.emit(target, _prompted_actions)
+	return result
+
+
+func _activate_carried_when_unaddressed(action_id: String) -> Dictionary:
+	if carried == null or not is_instance_valid(carried) \
+			or not carried.has_method("activate_when_held"):
+		return {"ok": false, "reason": "nothing in reach", "action": action_id}
+	if _cooldown > 0.0:
+		return {"ok": false, "reason": "busy", "action": action_id}
+	_cooldown = debounce_seconds
+	var item := carried
+	var result: Dictionary = item.call("activate_when_held", player)
+	var resolved := str(result.get("action", "inspect"))
+	var record := {
+		"target": item.name,
+		"target_id": str(item.get("interaction_id")),
+		"action": resolved,
+		"ok": bool(result.get("ok", false)),
+		"reason": str(result.get("reason", "")),
+		"carried": true,
+	}
+	history.append(record)
+	if history.size() > 64:
+		history.pop_front()
+	action_completed.emit(item, resolved, result)
 	return result
 
 

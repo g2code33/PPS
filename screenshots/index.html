@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>PPS · Screenshot preview</title>
+  <style>
+    :root {
+      --ink: #f3f1e9;
+      --muted: #a7b0b2;
+      --night: #0b1218;
+      --panel: #111c24;
+      --line: #2b3a42;
+      --gold: #efc15b;
+      --teal: #65c6b4;
+      --soft-gold: #f7dfa0;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--night); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 88% 4%, rgba(40, 104, 102, .22), transparent 32rem),
+        radial-gradient(circle at 4% 30%, rgba(185, 137, 64, .08), transparent 28rem),
+        var(--night);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.5;
+    }
+    a { color: inherit; }
+    .shell { width: min(1440px, calc(100% - 64px)); margin: 0 auto; padding: 34px 0 46px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 13px; }
+    .brand-mark { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--gold); border-radius: 12px; color: var(--gold); font-weight: 800; letter-spacing: -.08em; }
+    .brand-name { font-size: 13px; font-weight: 800; letter-spacing: .16em; }
+    .brand-sub { margin-top: 2px; color: var(--muted); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; }
+    .port { color: var(--muted); font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .04em; }
+    .port strong { color: var(--teal); font-weight: 600; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px; padding: 64px 0 42px; }
+    .eyebrow { margin: 0 0 14px; color: var(--gold); font-size: 11px; font-weight: 750; letter-spacing: .18em; text-transform: uppercase; }
+    h1 { max-width: 780px; margin: 0; font-size: clamp(42px, 6vw, 82px); font-weight: 650; letter-spacing: -.065em; line-height: .98; }
+    h1 em { color: var(--soft-gold); font-family: Georgia, "Times New Roman", serif; font-weight: 400; }
+    .intro { max-width: 630px; margin: 22px 0 0; color: var(--muted); font-size: 16px; }
+    .status-card { min-width: 230px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 14px; background: rgba(17, 28, 36, .78); }
+    .status-line { display: flex; align-items: center; gap: 9px; color: var(--teal); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 0 5px rgba(101, 198, 180, .1); }
+    .status-card strong { display: block; margin-top: 13px; font-size: 15px; font-weight: 600; }
+    .status-card small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+    .gallery { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 22px; }
+    .card { grid-column: span 6; overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); box-shadow: 0 18px 50px rgba(0, 0, 0, .16); }
+    .card.feature { grid-column: span 7; }
+    .card.side { grid-column: span 5; }
+    .card:last-child:nth-child(odd) { grid-column: span 12; }
+    .image-wrap { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #071016; border-bottom: 1px solid var(--line); }
+    .image-wrap img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .35s ease; }
+    .card:hover .image-wrap img { transform: scale(1.015); }
+    .badge { position: absolute; top: 16px; left: 16px; padding: 6px 9px; border: 1px solid rgba(255, 255, 255, .22); border-radius: 999px; background: rgba(7, 16, 22, .82); color: #fff; font-size: 10px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; backdrop-filter: blur(8px); }
+    .badge.concept { border-color: rgba(239, 193, 91, .65); color: var(--soft-gold); }
+    .badge.capture { border-color: rgba(101, 198, 180, .6); color: #b8f1e5; }
+    .card-body { padding: 22px 24px 24px; }
+    .card-kicker { margin: 0 0 7px; color: var(--gold); font-size: 10px; font-weight: 750; letter-spacing: .15em; text-transform: uppercase; }
+    h2 { margin: 0; font-size: 23px; font-weight: 600; letter-spacing: -.025em; }
+    .description { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--line); }
+    .file-name { overflow: hidden; color: #c4cdcf; font: 11px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; text-overflow: ellipsis; white-space: nowrap; }
+    .open { flex: none; color: var(--teal); font-size: 12px; font-weight: 650; text-decoration: none; }
+    .open:hover { text-decoration: underline; }
+    .note { margin: 14px 0 0; padding: 11px 13px; border-left: 2px solid var(--gold); border-radius: 0 7px 7px 0; background: rgba(239, 193, 91, .07); color: #d7cba9; font-size: 12px; }
+    .capture-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 30px; padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: rgba(17, 28, 36, .58); }
+    .capture-notes h2 { font-size: 16px; }
+    .capture-notes p { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .capture-notes p + p { margin-top: 6px; }
+    footer { display: flex; justify-content: space-between; gap: 20px; margin-top: 28px; color: #7f9097; font-size: 11px; letter-spacing: .04em; }
+    @media (max-width: 900px) {
+      .shell { width: min(100% - 36px, 1440px); padding-top: 22px; }
+      .hero { grid-template-columns: 1fr; padding-top: 42px; }
+      .status-card { min-width: 0; }
+      .card, .card.feature, .card.side { grid-column: span 12; }
+      .capture-notes { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .shell { width: calc(100% - 24px); }
+      .topbar { align-items: flex-start; }
+      .port { font-size: 10px; text-align: right; }
+      h1 { font-size: 46px; }
+      .card-body { padding: 18px; }
+      footer { display: block; }
+      footer span { display: block; margin-top: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .image-wrap img { transition: none; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">P+</div>
+        <div>
+          <div class="brand-name">PPS / THE PRACTICE</div>
+          <div class="brand-sub">Pharmacy practice simulation</div>
+        </div>
+      </div>
+      <div class="port">SCREENSHOT PREVIEW · <strong>:8000</strong></div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Visual index · selected frames</p>
+        <h1>Pharmacy,<br><em>in focus.</em></h1>
+        <p class="intro">A clean, local gallery for the practice simulation—title/menu captures and supplied gameplay artwork, with their provenance kept clear.</p>
+      </div>
+      <div class="status-card" role="status">
+        <div class="status-line"><span class="status-dot" aria-hidden="true"></span>Preview ready</div>
+        <strong>5 selected images</strong>
+        <small>Static gallery · no runtime dependencies</small>
+      </div>
+    </section>
+
+    <section class="gallery" aria-label="Screenshot gallery">
+      <article class="card feature">
+        <div class="image-wrap">
+          <img src="gameplay-hud.png" alt="Supplied PPS gameplay concept artwork showing a patient encounter and pharmacy HUD" width="1280" height="720" loading="eager" decoding="async">
+          <span class="badge concept">Concept reference</span>
+        </div>
+        <div class="card-body">
+          <p class="card-kicker">Patient encounter / 01</p>
+          <h2>Gameplay &amp; consultation</h2>
+          <p class="description">The supplied pharmacy artwork with the encounter objective, patient prompt, and shift HUD.</p>
+          <p class="note"><strong>Not a current-build capture.</strong> This replaces the rejected grey/green diagnostic image; it is supplied concept artwork, not a verified Godot frame.</p>
+          <div class="card-footer"><span class="file-name">gameplay-hud.png · 1280 × 720</span><a class="open" href="gameplay-hud.png" target="_blank" rel="noreferrer">Open image ↗</a></div>
+        </div>
+      </article>
+
+      <article class="card side">
+        <div class="image-wrap">
+          <img src="main-menu.png" alt="PPS main menu over a pharmacy backdrop" width="1280" height="720" loading="eager" decoding="async">
+          <span class="badge capture">Menu capture</span>
+        </div>
+        <div class="card-body">
+          <p class="card-kicker">Opening screen</p>
+          <h2>Main menu</h2>
+          <p class="description">The pharmacy backdrop and primary navigation in a captured game frame.</p>
+          <div class="card-footer"><span class="file-name">main-menu.png · 1280 × 720</span><a class="open" href="main-menu.png" target="_blank" rel="noreferrer">Open image ↗</a></div>
+        </div>
+      </article>
+
+      <article class="card side">
+        <div class="image-wrap">
+          <img src="play-menu.png" alt="PPS play menu with choose your experience options" width="1920" height="1080" loading="eager" decoding="async">
+          <span class="badge capture">Menu capture</span>
+        </div>
+        <div class="card-body">
+          <p class="card-kicker">Navigation / Play</p>
+          <h2>Choose your experience</h2>
+          <p class="description">A captured play-menu state showing the navigation hierarchy and backdrop treatment.</p>
+          <div class="card-footer"><span class="file-name">play-menu.png · 1920 × 1080</span><a class="open" href="play-menu.png" target="_blank" rel="noreferrer">Open image ↗</a></div>
+        </div>
+      </article>
+
+      <article class="card side">
+        <div class="image-wrap">
+          <img src="new-game-mode.png" alt="PPS new game mode selection screen" width="1280" height="720" loading="eager" decoding="async">
+          <span class="badge capture">Menu capture</span>
+        </div>
+        <div class="card-body">
+          <p class="card-kicker">New game / Mode select</p>
+          <h2>Choose your mode</h2>
+          <p class="description">The captured mode-selection state with clear focus and navigation controls.</p>
+          <div class="card-footer"><span class="file-name">new-game-mode.png · 1280 × 720</span><a class="open" href="new-game-mode.png" target="_blank" rel="noreferrer">Open image ↗</a></div>
+        </div>
+      </article>
+
+      <article class="card feature">
+        <div class="image-wrap">
+          <img src="splash-final.png" alt="PPS title screen with the Begin Your Shift prompt over pharmacy artwork" width="1920" height="1080" loading="lazy" decoding="async">
+          <span class="badge capture">Title capture</span>
+        </div>
+        <div class="card-body">
+          <p class="card-kicker">Opening screen / 00</p>
+          <h2>Begin your shift</h2>
+          <p class="description">The captured title screen with the PPS mark, primary action and pharmacy backdrop.</p>
+          <div class="card-footer"><span class="file-name">splash-final.png · 1920 × 1080</span><a class="open" href="splash-final.png" target="_blank" rel="noreferrer">Open image ↗</a></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="capture-notes" aria-label="Capture notes">
+      <div>
+        <h2>What is shown</h2>
+        <p>The title, menu and menu-flow frames are captures of the game’s UI. The gameplay image is explicitly labelled as supplied concept artwork.</p>
+      </div>
+      <div>
+        <h2>What is not claimed</h2>
+        <p>No production Web gameplay sign-off is implied. The rejected grey/green gameplay frame and old greybox renders are not included in this gallery.</p>
+      </div>
+    </section>
+
+    <footer><span>PPS · The Practice</span><span>Selected preview images remain available in this preview.</span></footer>
+  </main>
+</body>
+</html>

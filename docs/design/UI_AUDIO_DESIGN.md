@@ -64,39 +64,39 @@ selected today, deliberately.
 
 ### Motion budget
 
-The launch path uses a short fade/slide entrance and a fade-through-black scene change.
-Nothing loops, blinks or pulses. Reduced motion skips both entrance and scene
-transitions; the preference is persisted in `pps_ui_settings.cfg`.
+The launch path uses a short fade-only entrance and a branded fade-through transition.
+The splash brand plate stays opaque while its content fades independently. Backdrop
+motion is limited to a restrained lighting cycle; image UVs and Control transforms
+stay fixed, so the pharmacy never drifts, repeats or tears.
+Reduced motion skips the entrance, backdrop lighting and scene transitions; the
+preference is persisted in `pps_ui_settings.cfg`.
 
 ## 2. Screen inventory and flow
 
-New practice → `learning_mode.tscn` (Step 1/3) → `level_select.tscn` (2/3) →
-`scenario_select.tscn` (3/3) → `pharmacy_play.tscn`.
+New practice → `character_select.tscn` (one four-part loadout: pharmacist,
+practice, challenge and encounter) → `pharmacy_play.tscn`.
 
 | Screen | File | Purpose | Back behaviour |
 | --- | --- | --- | --- |
 | Splash | `splash.tscn` | Cinematic brand entry with visible start action | Any key, click or start button |
 | Main menu | `main_menu.tscn` | New / Continue / Progress / Settings / Help / Quit | n/a (root) |
-| Learning mode | `learning_mode.tscn` | Guided vs Independent, equally weighted | Escape → menu |
-| Level select | `level_select.tscn` | Foundation / Intermediate / Advanced profiles | Escape → learning mode |
-| Scenario select | `scenario_select.tscn` | Encounters filtered by mode/level from `lern_*.json` | Escape → level |
+| Character setup | `character_select.tscn` | One screen for pharmacist, practice, challenge and encounter | Escape → career slot |
 | Settings | `settings_menu.tscn` | Game-style Sound / Display / Controls tabs; changes apply live | Escape → menu |
 | Progress | `progress_screen.tscn` | Encounters, average score, safety-capped count, milestones | Escape → menu |
 | Help | `help.tscn` | Modes, levels, 13 workflow steps, disclaimers | Escape → menu |
 | Pause | `pause_menu.tscn` | Resume / settings / restart / return to menu / quit | Escape opens and closes it; the Menu button does the same |
-| Results | `results_screen.tscn` | Post-encounter debrief: score, safety banner, did-well / missed / areas | Again → scenario select; Return → menu |
+| Results | `results_screen.tscn` | Post-encounter debrief: score, safety banner, did-well / missed / areas | Again → character setup; Return → menu |
 
 In-game overlays (all in `pharmacy_play.tscn`): HUD (objective line + Menu button),
-InteractionPrompt (existing, unmodified), PatientConsole (existing, unmodified),
+InteractionPrompt (existing, unmodified), PatientConsole (existing gameplay UI with a presentation-only fade),
 DispensingPanel (existing, unmodified — it is the prescription-assessment and
 counselling interface), MedicineInfo, InventoryPanel (read-only), MeasurementsCard
 (renders only recorded readings), FeedbackBanner, ResultsScreen, PauseMenu.
 
 `pps_encounter.cfg` carries `mode` / `level` / `scenario_id` from the selection flow to
-the playable scene. **Nothing in the runtime consumes it yet** — encounter wiring is a
-later phase. It is the agreed handoff point and is documented as such in the scene and
-in the production report; the game opens the pharmacy with the selection persisted, not
-yet applied.
+the playable scene. Start Shift writes those values, and `encounter_context.gd` loads the
+matching learning, dialogue, and dispensing records. Mid-encounter save/resume remains a
+separate later phase.
 
 ## 3. In-game interface rules
 
@@ -155,16 +155,19 @@ means silence and one log warning, never a failed boot.
 
 ### Spoken dialogue (`Speech`, ADR-015)
 
-The pharmacist and the patient are **heard**, not only read.
+Dialogue is now configurable as warm cadence (default), system TTS, or text-only.
+The cadence mode plays six original, short formant-like vowel cues paced by words and
+punctuation. It is intentionally non-verbal: clinical words remain visible in the
+subtitle/transcript and are never invented by the audio layer. System TTS remains an
+optional mode for readable word-for-word speech.
 
-* Engine: `DisplayServer.tts_*` — the operating system's synthesiser (SAPI on
-  Windows, `say` on macOS, speech-dispatcher on Linux, the platform engine on
-  Android/iOS). No voice file ships with the project: the words are generated from
-  scenario data, so there is no fixed script to record, and a corpus is a licence and
-  hundreds of megabytes for lines that change whenever a scenario is edited.
-* Two voices, two people: the pharmacist and the patient take different installed
-  voices when the machine has two; with one installed voice, pitch 0.88 / 1.18 and
-  rate 0.98 / 1.04 keep them apart. Never the same voice with no difference.
+* Engine: `Speech` owns turn ordering and offers a cadence voice without an external
+  runtime or voice corpus; optional `DisplayServer.tts_*` supports the operating
+  system's installed voice on desktop and mobile.
+* Stable speaker identity: cadence and TTS pitch offsets are derived from patient ID
+  (or display name) and available gender metadata; the pharmacist has its own calm
+  baseline. TTS uses a restrained rate and pitch, strips markup/annotations, and
+  explicitly stops the previous utterance before a new one starts.
 * Order and turn-taking: one line at a time, queued. The patient's opening line
   speaks as the card opens; a chosen question is spoken in the pharmacist's voice and
   the patient's answer follows it. A new question interrupts the previous exchange
@@ -173,14 +176,13 @@ The pharmacist and the patient are **heard**, not only read.
 * Off-switch: `close()`, `dismiss()`, `_exit_tree()` and the end of the consultation
   all call `Speech.stop()`. A card that keeps talking after it is closed is the
   failure this guards against.
-* Mixer: OS speech bypasses Godot's buses, so `Speech` reads the **Master** bus
-  itself — Mute or Master at 0 % silences the voices with the game instead of talking
-  over a muted game. It deliberately does not duck Music or Ambience; those bus
-  volumes are tweened by `music_director.gd` and a second writer is how a bus gets
-  stuck loud or stuck silent.
-* Degraded mode: no synthesiser (headless CI, a Linux box without
-  speech-dispatcher) means one warning and silence. Every line stays on screen in the
-  transcript, so the case remains playable and is never scored worse for it.
+* Mixer: cadence uses the dedicated `Voice` bus under Master. System TTS bypasses
+  Godot's buses, so `Speech` reads Master volume/mute itself. Both modes emit
+  speaking activity; `AudioManager` smoothly ducks Music and Ambience by 5 dB and
+  restores their previous levels at the end of an utterance.
+* Degraded mode: cadence needs no system synthesiser. In headless CI, activity
+  signals are still exercised without opening an audio device; system-TTS mode falls
+  back to silence if the OS provider is absent. Every line remains visible.
 * Two failure modes look identical to a player — "the autoload was never registered"
   and "the machine has no voice" — so the card resolves `/root/Speech` by path and
   stands up a local voice node if it is absent, and every spoken line prints once to
@@ -273,21 +275,24 @@ complete, and cannot be called complete until tested on actual supported devices
 ## 7. Validation summary
 
 See `docs/production/UI_AUDIO_PRODUCTION_REPORT.md` and `UI_AUDIO_VALIDATION.json`.
-Headline: `tools/ui/validate_ui.py` PASS (18 scenes, 0 errors); `gdlint` clean across
-`scripts/ui`, `scripts/audio`, `scripts/gameplay`, `tests/ui_test.gd`;
-`python3 tools/ui/validate_ui.py` re-runnable any time. Godot runtime: never executed —
-no binary in this workspace.
+Godot 4.7.2 results: UI **214 checks / 0 failed**, four-pharmacy runtime smoke **42 / 0**,
+patient dialogue **99 / 0**, and sized setup bounds pass at 100/125/150 %. The diagnostic
+Web pack renders the wide and compact setup and passes mouse and keyboard-only selector
+checks. A production Web export is not claimed: this checkout has no Web export preset or
+installed export templates. Known Web diagnostic OGG loader errors remain.
 
 ## 8. Known limitations and open items
 
-1. Nothing has been rendered or heard; every scene is unvalidated in-engine.
-2. `pps_encounter.cfg` has no consumer; the mid-encounter save/resume does not exist, so
-   "Continue practice" re-enters the room with the last selection rather than resuming.
+1. Full human visual and audio review remains pending. Native scenes and the diagnostic
+   Web setup have been rendered, but not every gameplay scene has been manually reviewed.
+2. The selected encounter is loaded from `pps_encounter.cfg`; mid-encounter save/resume
+   does not exist, so "Continue practice" re-enters the room with the last selection
+   rather than resuming an in-progress encounter.
 3. `progress_screen.gd` re-implements the milestone rules from `progress_store.py`;
    the two have never been executed against each other. If they disagree, the Python
    store is the reference and the GD script must be corrected.
-4. The theme (`tokens.tres`) has never been loaded by Godot; a name typo there fails
-   silently at runtime.
+4. The theme (`tokens.tres`) is loaded by the Godot UI tests; broader visual review of
+   every theme state remains pending.
 5. `inventory_panel.tscn` is a display surface; stock truth is the ledger. No reorder
    purchase flow exists (out of scope).
 6. Measurements are displayed verbatim; no range checking, scoring, or interpretation

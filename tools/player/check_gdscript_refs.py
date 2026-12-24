@@ -40,7 +40,7 @@ def defined(script: Path) -> dict[str, set[str]]:
         # `static func` defines a method just as `func` does. Missing it meant
         # every static helper read as undefined to the call() checks below, so the
         # checker reported callers of working code.
-        "methods": set(re.findall(r"^(?:static\s+)?func\s+(\w+)", text, re.M)),
+        "methods": set(re.findall(r"^\s*(?:static\s+)?func\s+(\w+)", text, re.M)),
         # Two forms: `@export var x` on one line, and `@export` alone on the line
         # above `var x`. The previous pattern only matched the second form, so
         # every single-line `@export var` in the project was invisible to
@@ -75,6 +75,9 @@ ENGINE_METHODS = {
     "split", "strip_edges", "capitalize", "reparent", "remove_meta", "duplicate",
     "get_overlapping_bodies", "get_overlapping_areas", "lerp_angle", "max",
     "remove_at", "append", "erase", "has",
+    # MeshInstance3D material access used by interactable_medication.gd.
+    "get_surface_override_material", "get_active_material",
+    "set_surface_override_material",
 }
 
 #: Engine-sounding names that the project also defines. A call to one of these
@@ -104,7 +107,11 @@ EXTERNAL_PATHS = {
 def check_node_paths(apis: dict[str, dict]) -> None:
     for script in sorted(SCRIPTS.rglob("*.gd")):
         text = script.read_text()
-        paths = set(re.findall(r"\$([A-Za-z_][\w/]*)", text))
+        # `$comment` and similar strings (e.g. JSON Schema metadata keys) are
+        # not node lookups. Strip ordinary GDScript string literals before
+        # scanning so a quoted dollar sign cannot masquerade as a scene path.
+        code = re.sub(r'"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'', "", text)
+        paths = set(re.findall(r"\$([A-Za-z_][\w/]*)", code))
         for p in paths:
             if p in EXTERNAL_PATHS:
                 continue
@@ -269,12 +276,12 @@ def check_settings_binding() -> None:
 
 #: Dynamic dispatch: object -> (methods called via call(), properties via set()).
 DYNAMIC_TARGETS = {
-    "_input": "input_router.gd",
-    "_rig": "camera_rig.gd",
-    "_body": "player_controller.gd",
-    "_visual": "character_visual.gd",
-    "_player": "player.gd",
-    "_settings": "player_settings.gd",
+    "_input": "player/input_router.gd",
+    "_rig": "player/camera_rig.gd",
+    "_body": "player/player_controller.gd",
+    "_visual": "player/character_visual.gd",
+    "_player": "player/player.gd",
+    "_settings": "ui/player_settings.gd",
 }
 
 
@@ -309,7 +316,10 @@ def check_dynamic_targets(apis: dict[str, dict]) -> None:
 
 
 def main() -> int:
-    apis = {p.name: defined(p) for p in SCRIPTS.rglob("*.gd")}
+    # Paths are the API keys, not basenames: two different audio services both
+    # legitimately use audio_manager.gd and must not silently overwrite each other.
+    apis = {p.relative_to(SCRIPTS).as_posix(): defined(p)
+            for p in SCRIPTS.rglob("*.gd")}
     check_node_paths(apis)
     check_method_calls(apis)
     check_dynamic_calls(apis)

@@ -1,20 +1,55 @@
 extends Control
-## Shared live motion: a slow camera drift and breathing grade, kept subtle for readability.
+## Shared cinematic pharmacy artwork for the opening screens.
+##
+## A small canvas shader provides a restrained lighting cycle while the artwork
+## keeps fixed UVs. Animated camera sampling can tear into vertical strips on
+## WebGPU, so the image never moves between frames. The clock is driven here
+## instead of relying on implicit renderer time, keeping native and Web consistent.
+## Reduced motion samples the original lighting and stops the clock.
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 
 @onready var _pharmacy: TextureRect = $Pharmacy
-@onready var _grade: ColorRect = $Grade
+
+var _motion_enabled := true
+var _motion_time := 0.0
+
 
 func _ready() -> void:
-	if UiSettings.reduced_motion():
+	# Keep the Control transform stable. Only the shader lighting changes.
+	_pharmacy.scale = Vector2.ONE
+	_pharmacy.pivot_offset = Vector2.ZERO
+	visibility_changed.connect(_on_visibility_changed)
+	set_motion_enabled(not UiSettings.reduced_motion())
+
+
+func _process(delta: float) -> void:
+	if not _motion_enabled or not is_visible_in_tree():
 		return
-	_pharmacy.pivot_offset = get_viewport_rect().size * 0.5
-	_pharmacy.scale = Vector2(1.035, 1.035)
-	var drift := create_tween().set_loops()
-	drift.set_parallel(true)
-	drift.tween_property(_pharmacy, "position", Vector2(-7.0, -4.0), 8.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	drift.tween_property(_grade, "modulate:a", 0.94, 4.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	drift.chain().set_parallel(true)
-	drift.tween_property(_pharmacy, "position", Vector2(5.0, 3.0), 8.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	drift.tween_property(_grade, "modulate:a", 1.0, 4.0).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	# Avoid a large jump when a hidden scene becomes visible again.
+	_motion_time += minf(delta, 0.1)
+	_set_shader_time(_motion_time)
+
+
+## Enable or disable the ambient lighting without rebuilding the scene/material.
+func set_motion_enabled(enabled: bool) -> void:
+	_motion_enabled = enabled
+	if not enabled:
+		_motion_time = 0.0
+	var material := _pharmacy.material as ShaderMaterial
+	if material != null:
+		material.set_shader_parameter("motion_enabled", 1.0 if enabled else 0.0)
+		_set_shader_time(_motion_time)
+	set_process(enabled and is_visible_in_tree())
+
+
+func _set_shader_time(value: float) -> void:
+	var material := _pharmacy.material as ShaderMaterial
+	if material != null:
+		material.set_shader_parameter("motion_time", value)
+
+
+func _on_visibility_changed() -> void:
+	# Hidden menu scenes must not keep a render clock alive while another screen
+	# is active. The phase is retained when the same backdrop becomes visible.
+	set_process(_motion_enabled and is_visible_in_tree())

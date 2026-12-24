@@ -30,6 +30,12 @@ func _ready() -> void:
 	var scene := load("res://scenes/gameplay/pharmacy_play.tscn") as PackedScene
 	var world := scene.instantiate() as Node
 	_world = world as Node3D
+	# This harness covers the legacy patient-console route. The production scene
+	# now defaults to station walk-up, so disable that path before _ready() while
+	# leaving the shipped scene and its default untouched.
+	var station := world.get_node_or_null("PrescriptionStation")
+	if station != null:
+		station.set("patient_walkup_enabled", false)
 	add_child(world)
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -69,6 +75,7 @@ func _run() -> void:
 	await _test_debounce()
 	_sensor.set("world_occlusion_mask", world_occlusion_mask)
 	await _test_wall_blocks_detection()
+	await _test_patient_interaction_route()
 
 
 func _test_reception_overlay_toggle() -> void:
@@ -503,6 +510,70 @@ func _test_wall_blocks_detection() -> void:
 			_name_of(_sensor.get("current")), str(occluded)])
 
 
+func _test_patient_interaction_route() -> void:
+	var spawner := _world.get_node("Patients")
+	var console := _world.get_node("PatientConsole") as CanvasLayer
+	if console.visible:
+		console.call("dismiss")
+	var session: Node = spawner.call("current_session")
+	if session == null:
+		if not bool(spawner.call("call_next")):
+			_fail("patient route", "no patient could be called")
+			return
+		session = spawner.call("current_session")
+	session.call("begin_consultation")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var actor := session.get("actor") as Node3D
+	if actor == null:
+		_fail("patient route", "patient session has no actor")
+		return
+	var adapter := actor.get_node_or_null("PatientInteraction") as Node3D
+	_check("patient route: live session creates an interaction adapter", adapter != null,
+		"adapter missing")
+	if adapter == null:
+		return
+	# Isolate range/aim from the room's geometry, then use the real sensor and
+	# arbiter rather than invoking the patient adapter directly.
+	var previous_occlusion_mask := int(_sensor.get("world_occlusion_mask"))
+	_sensor.set("world_occlusion_mask", 0)
+	await _stand_facing("behind counter", adapter)
+	_check("patient route: sensor addresses the visible patient",
+		_sensor.get("current") == adapter and _system.get("target") == adapter,
+		"sensor=%s, system=%s" % [_name_of(_sensor.get("current")),
+			_name_of(_system.get("target"))])
+	var body_was_processing := _body.is_physics_processing()
+	_body.set_physics_process(false)
+	_body.global_position = adapter.global_position + Vector3(8.0, 0.0, 0.0)
+	await _settle(0.15)
+	var away_result: Dictionary = _system.call("activate", "")
+	_check("patient route: away from the patient cannot open a consultation",
+		not bool(away_result.get("ok", true)) and not console.visible,
+		str(away_result))
+	_body.set_physics_process(body_was_processing)
+	await _stand_facing("behind counter", adapter)
+	_rig.set("yaw", float(_rig.get("yaw")) + PI)
+	_rig.call("snap_to_target")
+	await _settle(0.15)
+	_check("patient route: looking away rejects the patient",
+		not bool(_sensor.call("can_address", adapter)),
+		"sensor still addresses the patient while looking away")
+	await _stand_facing("behind counter", adapter)
+	var result: Dictionary = _system.call("activate", "")
+	var reception_state := str(_world.call("reception_state_name"))
+	_check("patient route: arbitrated talk starts the opening reception",
+		bool(result.get("ok", false)) and bool(_world.get("_greeting_started"))
+		and reception_state in ["DIALOGUE_ACTIVE", "PRESCRIPTION_HANDOVER",
+			"PRESCRIPTION_RECEIVED", "PRESCRIPTION_INSPECTION", "READY_FOR_NEXT_STEP"],
+		str(result) + " · " + reception_state)
+	var presentation := _world.get("_prescription_presentation") as CanvasLayer
+	_check("patient route: opening line uses the prescription presentation",
+		presentation != null and presentation.visible,
+		"opening patient presentation is not visible")
+	session.call("_begin_leaving")
+	_sensor.set("world_occlusion_mask", previous_occlusion_mask)
+
+
 # --- helpers -------------------------------------------------------------
 
 func _object(id: String) -> Node3D:
@@ -572,3 +643,4 @@ func _report() -> void:
 		print("  FAILED %s" % f)
 	print("Result: %s (%d failure(s))" % ["PASS" if _failures.is_empty() else "FAIL",
 		_failures.size()])
+	get_tree().quit(0 if _failures.is_empty() else 1)

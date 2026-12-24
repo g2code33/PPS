@@ -1,10 +1,12 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/pharmacy_03/kronum_community_pharmacy_environment.tscn" id="1_environment"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="Script" path="res://scripts/pharmacy_03/kronum_community_pharmacy_director.gd" id="3_director"]
 [ext_resource type="Resource" path="res://resources/pharmacy_03/kronum_community_pharmacy.tres" id="4_identity"]
-[ext_resource type="Script" path="res://scripts/environment/pharmacy_environment_director.gd" id="5_contract"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shift_hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/gameplay/prescription_station_controller.gd" id="6_station"]
+[ext_resource type="Script" path="res://scripts/environment/pharmacy_environment_director.gd" id="7_contract"]
 
 [node name="KronumCommunityPharmacyEntry" type="Node3D"]
 script = ExtResource("3_director")
@@ -22,8 +24,15 @@ metadata/spawn_id = "entrance"
 position = Vector3(0, 0, 3.2)
 metadata/patient_spawn_id = "entrance"
 
+[node name="Hud" parent="." instance=ExtResource("5_hud")]
+standalone_preview = false
+external_pause_owner = true
+
+[node name="PrescriptionStation" type="Node3D" parent="."]
+script = ExtResource("6_station")
+
 [node name="PharmacyDirector" type="Node" parent="."]
-script = ExtResource("5_contract")
+script = ExtResource("7_contract")
 pharmacy_id = &"KRONUM"
 pharmacy_name = "Kronum Community Pharmacy"
 default_spawn_id = &"entrance"

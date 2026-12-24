@@ -13,7 +13,7 @@
 [ext_resource type="Script" path="res://scripts/medicine/inventory_service.gd" id="8_invsvc"]
 [ext_resource type="Script" path="res://scripts/patient/patient_spawner.gd" id="9_spawner"]
 [ext_resource type="Script" path="res://scripts/ui/patient_console.gd" id="10_console"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="11_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shift_hud.tscn" id="11_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="12_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/results_screen.tscn" id="13_results"]
 [ext_resource type="PackedScene" path="res://scenes/ui/medicine_info.tscn" id="14_medinfo"]
@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/measurements_card.tscn" id="16_measures"]
 [ext_resource type="Script" path="res://scripts/audio/audio_kit.gd" id="17_roomaudio"]
 [ext_resource type="Script" path="res://scripts/audio/footstep_tracker.gd" id="18_footsteps"]
+[ext_resource type="Script" path="res://scripts/gameplay/prescription_station_controller.gd" id="19_station"]
 [ext_resource type="Script" path="res://scripts/environment/pharmacy_environment_director.gd" id="20_director"]
 
 [sub_resource type="BoxShape3D" id="Box_0"]
@@ -858,6 +859,12 @@ ambience_key = ""
 script = ExtResource("18_footsteps")
 
 [node name="Hud" parent="." instance=ExtResource("11_hud")]
+layer = 5
+standalone_preview = false
+external_pause_owner = true
+
+[node name="PrescriptionStation" type="Node3D" parent="."]
+script = ExtResource("19_station")
 
 [node name="PauseMenu" parent="." instance=ExtResource("12_pause")]
 

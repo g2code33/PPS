@@ -64,7 +64,14 @@
         "inhaler",
         "suppository",
         "sachet",
-        "injection"
+        "injection",
+        "lotion",
+        "pessary",
+        "ovule",
+        "nebule",
+        "drops",
+        "shampoo",
+        "rectal_solution"
       ]
     },
     "strength": {
@@ -125,7 +132,8 @@
           "intramuscular",
           "intravenous",
           "subcutaneous",
-          "nasal"
+          "nasal",
+          "vaginal"
         ]
       }
     },

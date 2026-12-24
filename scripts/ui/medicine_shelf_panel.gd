@@ -249,6 +249,9 @@ func _take_selected() -> void:
 		package.queue_free()
 		_status.text = str(result.get("reason", "PICKUP FAILED")).to_upper()
 		return
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.call("play_world", "pill_bottle_clink", package.global_position)
 	close()
 
 

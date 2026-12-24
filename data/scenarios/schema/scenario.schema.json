@@ -40,6 +40,7 @@
       "type": "string",
       "enum": [
         "PPS_CHAR_PATIENT_ADULT_M",
+        "PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14",
         "PPS_CHAR_PATIENT_ADULT_F",
         "PPS_CHAR_PATIENT_ELDERLY_M",
         "PPS_CHAR_PATIENT_YOUNG_F",
@@ -48,7 +49,7 @@
         "PPS_CHAR_PHARMACIST",
         "PPS_CHAR_PHARMACY_ASSISTANT"
       ],
-      "description": "Which cast member plays the patient. Only characters actually exported can be staged; the validator checks against production_assets/exports/characters."
+      "description": "Which cast member plays the patient. Only exported assets in the accepted staging catalog can be staged; preserved provisional exports are excluded."
     },
     "patient": {
       "type": "object",

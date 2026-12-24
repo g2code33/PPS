@@ -54,6 +54,10 @@ const PREFERRED_NAMES := ["menu_theme.ogg", "menu_theme.mp3", "menu_theme.wav"]
 ## Formats Godot can import. `.m4a`, `.aac` and `.flac` are not among them; the
 ## README in `assets/audio/music/` carries the ffmpeg line that converts them.
 const TRACK_EXTENSIONS := ["ogg", "mp3", "wav"]
+## The Web runtime used by this project has no imported OGG Vorbis loader. Keep
+## Web on PCM (or MP3) so a missing loader cannot produce a wall of boot errors;
+## native builds retain the supplied OGG playlist and its original ordering.
+const WEB_TRACK_EXTENSIONS := ["mp3", "wav"]
 ## Music belongs to menus, not to rooms. The rule is stated as "which scenes may
 ## have music" rather than "which scenes may not", because the second form silently
 ## grants music to every scene added later — a candidate greybox, a test room, a
@@ -80,6 +84,7 @@ var _index: int = 0
 ## "wanted until it finishes".
 var _wanted: bool = false
 var _fade: Tween
+var _music_volume_db: float = VOLUME_DB
 
 @export var fade_seconds: float = 1.2
 ## Off leaves the soundtrack silent but keeps the system wired, e.g. for a headless
@@ -87,7 +92,26 @@ var _fade: Tween
 @export var enabled: bool = true
 
 
+func _exit_tree() -> void:
+	_wanted = false
+	_kill_fade()
+	if is_instance_valid(_music_player):
+		_music_player.stop()
+		_music_player.stream = null
+	_tracks.clear()
+	if _bus > 0 and _bus < AudioServer.bus_count \
+			and AudioServer.get_bus_name(_bus) == BUS_NAME:
+		AudioServer.remove_bus(_bus)
+	_bus = -1
+
+
 func _ready() -> void:
+	# Headless smoke/unit runs have no audience and some audio backends keep an
+	# OGG playback resource alive until the process exits. Keep those runs silent.
+	if DisplayServer.get_name() == "headless":
+		enabled = false
+	if not enabled:
+		return
 	# The bed outlives scene changes and must keep ticking while anything is
 	# paused, or a pause menu would silence the music by accident.
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -150,7 +174,8 @@ func _add_track(into: Array[AudioStream], seen: Dictionary, folder: String,
 	if file_name == "" or seen.has(file_name):
 		return
 	seen[file_name] = true
-	if not (file_name.get_extension().to_lower() in TRACK_EXTENSIONS):
+	var allowed_extensions := WEB_TRACK_EXTENSIONS if OS.has_feature("web") else TRACK_EXTENSIONS
+	if not (file_name.get_extension().to_lower() in allowed_extensions):
 		return
 	var path := "%s/%s" % [folder, file_name]
 	if not ResourceLoader.exists(path):
@@ -198,7 +223,16 @@ func _play_from(index: int, fade_in: bool) -> void:
 		AudioServer.set_bus_volume_db(_bus, SILENT_DB)
 	_music_player.play()
 	if fade_in:
-		_fade_to(VOLUME_DB)
+		_fade_to(_music_volume_db)
+
+
+## Set the category level in linear 0..1. The playlist fade always targets this level.
+func set_volume(linear_volume: float) -> void:
+	_music_volume_db = VOLUME_DB + linear_to_db(clampf(linear_volume, 0.0, 1.0)) if linear_volume > 0.0 else -80.0
+	if _bus >= 0 and _wanted and _music_player != null and _music_player.playing:
+		_fade_to(_music_volume_db)
+	elif _bus >= 0 and not _wanted:
+		AudioServer.set_bus_volume_db(_bus, _music_volume_db)
 
 
 # --- scene rule -------------------------------------------------------------
@@ -262,7 +296,7 @@ func _ensure_bus() -> void:
 	_bus = AudioServer.bus_count - 1
 	AudioServer.set_bus_name(_bus, BUS_NAME)
 	AudioServer.set_bus_send(_bus, "Master")
-	AudioServer.set_bus_volume_db(_bus, VOLUME_DB)
+	AudioServer.set_bus_volume_db(_bus, _music_volume_db)
 
 
 ## True while the bed is meant to be audible. Read by the smoke test, and by anyone

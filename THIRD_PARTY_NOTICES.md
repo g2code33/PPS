@@ -21,13 +21,28 @@ here and shown on the in-game Credits screen.
 ## Creative assets (3D, textures, audio)
 - **UI icons** (`assets/ui/icons/*.svg`, 18 files) — original vector artwork drawn for
   this project; no external source. Licence: original to this project.
-- **Audio** (`assets/audio/original/*.wav`, 26 files) — synthesised in-repo by
-  `tools/audio/generate_audio.py` (mathematical synthesis: oscillators, envelopes,
-  filtered noise). No samples, no downloads, no third-party recordings.
-  Licence: original to this project. Full provenance: `assets/audio/AUDIO_REGISTER.json`.
+- **Audio** (`assets/audio/original/*.wav`, 38 files) — synthesised in-repo by
+  `tools/audio/generate_audio.py` and `tools/audio/generate_pass2_cues.py` (the latter
+  uses only Python standard-library deterministic synthesis, including six short
+  formant-cadence syllables for the optional warm dialogue voice). No samples,
+  downloads, or third-party recordings in this directory. Licence: original to this project.
+  Full provenance: `assets/audio/AUDIO_REGISTER.json`.
 - **3D environment, characters and props** — every imported asset is listed in
-  `docs/ASSET_REGISTER.md` with its source and licence; no attribution obligations are
-  outstanding at the time of writing.
+  `docs/production/ASSET_REGISTER.md` with its source and licence. The approved V14
+  customer below is the explicit third-party attribution exception.
+- **Adult-male customer/NPC v14** (`production_assets/exports/characters/PPS_CUSTOMER_MANNEQUIN_CORE_BOYS_D_V14.glb`):
+  - **Mannequin:** minusdegree-cho, CGTrader item 7804935, “Royalty Free License (no AI)”.
+    Source: https://www.cgtrader.com/free-3d-models/character/man/male-mannequin-47bd7b36-d645-4a0c-9813-0f9f42c8d0f6
+  - **Shirt artwork:** Raven67, supplied in the owner’s Drive CORE BOYS archive. The
+    project owner confirmed commercial use, modification and redistribution permission;
+    the archive does not include a standalone licence text. Its readme requests credit
+    and a link to the original page when sharing or reuploading the shirt.
+  - **Credit:** `Shirt artwork: Raven67 — https://raven67.my.id`; mannequin source:
+    `minusdegree-cho / CGTrader item 7804935`.
+  - PPS performed the neutral-rig/animation conversion and V14 packaging. The
+    production GLB is a 9,999-triangle LOD derived from the preserved high-detail
+    V14 authoring blend. The approved patient and pharmacist source blends and
+    GLBs were not modified.
 - **Menu music** (`assets/audio/music/*.ogg`, 3 files) — **third-party commercial
   recordings, supplied by the project owner.** Not original to this project, and not
   covered by the licence of anything else here:
