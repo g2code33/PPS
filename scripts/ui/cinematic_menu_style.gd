@@ -19,6 +19,7 @@ const NAV_TEXT_SHADOW := Color(0.0, 0.0, 0.0, 0.78)
 const NAV_PILL_NAME := "PPSNavigationPill"
 const NAV_REFERENCE_TWEEN_DURATION := 0.12
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 const TRANSITION_LOGO := preload("res://assets/ui/PPS_OFFICIAL_LOGO_PRIMARY.png")
 
 
@@ -230,9 +231,9 @@ static func style_panel(panel: PanelContainer) -> void:
 	panel.add_theme_stylebox_override("panel", style)
 
 
-## One shared treatment for every left-side navigation list: a completely
-## transparent button face and a small, filled gold pill at the far left. Label
-## composition stays owned by each screen; this helper owns all focus styling.
+## Shared treatment for left-side navigation lists. Label composition stays
+## owned by each screen; this helper supplies the FFXVI frame, keyboard focus
+## feedback, chevron motion and legacy-compatible pill metadata.
 static func style_reference_row(button: Button) -> void:
 	if button == null:
 		return
@@ -256,6 +257,7 @@ static func style_reference_row(button: Button) -> void:
 	button.add_theme_constant_override("outline_size", 0)
 	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 44.0)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_ensure_ffxvi_selection_frame(button)
 	_ensure_navigation_chevron(button)
 	_ensure_navigation_pill(button)
 	if not button.has_meta("pps_reference_row_wired"):
@@ -312,6 +314,17 @@ static func refresh_reference_row(button: Button) -> void:
 		_animate_navigation_pill(pill, active)
 
 
+static func _ensure_ffxvi_selection_frame(button: Button) -> void:
+	var selection := button.get_node_or_null("FFXVISelectionFrame") as Control
+	if selection != null:
+		return
+	selection = ThemeFactory.FFXVISelectableRow.new() as Control
+	selection.name = "FFXVISelectionFrame"
+	button.add_child(selection)
+	button.move_child(selection, 0)
+	selection.call("bind_to", button)
+
+
 static func _ensure_navigation_chevron(button: Button) -> void:
 	var chevron := _navigation_label(button, ["ActionArrow", "Arrow", "Chevron"])
 	if chevron == null:
@@ -355,6 +368,10 @@ static func _ensure_navigation_pill(button: Button) -> void:
 		pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		pill.focus_mode = Control.FOCUS_NONE
 		pill.z_index = 2
+		# Keep the legacy 4×34 node and its focus-state metadata for callers that
+		# inspect it, but suppress the old bar; the new diamond/flare is rendered
+		# by PPSUITheme.FFXVISelectableRow.
+		pill.self_modulate = Color(1.0, 1.0, 1.0, 0.0)
 		pill.modulate.a = 0.0
 		var style := StyleBoxFlat.new()
 		style.bg_color = NAV_GOLD

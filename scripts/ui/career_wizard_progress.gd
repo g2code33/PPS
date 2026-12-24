@@ -113,7 +113,7 @@ func _marker_style(step_number: int) -> StyleBoxFlat:
 	style.border_color = GOLD if active else (
 		Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.84) if completed else Color(0.46, 0.59, 0.51, 0.48))
 	style.set_border_width_all(1 if not active else 2)
-	style.set_corner_radius_all(14)
+	style.set_corner_radius_all(5)
 	style.content_margin_left = 0.0
 	style.content_margin_right = 0.0
 	style.content_margin_top = 0.0
@@ -139,6 +139,6 @@ func _draw() -> void:
 		/ float(STEP_NAMES.size() - 1)
 	var span := progress_end - left
 	# Completed conduit is emerald only; the active step is identified by its
-	# gold node and 4×34 selection pill, never by a horizontal yellow rule.
+	# gold node and label, never by a long horizontal yellow progress rule.
 	draw_line(Vector2(left, conduit_y), Vector2(left + span, conduit_y),
 		Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.88), 2.4, true)

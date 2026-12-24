@@ -7,6 +7,7 @@ const GOLD := Color("#E0BA42")
 const EMERALD := Color("#21B873")
 const PAPER := Color("#F1F4EF")
 const MUTED := Color("#9AAFA4")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 const PROGRESS_SCRIPT := preload("res://scripts/ui/career_wizard_progress.gd")
 const DOSSIER_SCRIPT := preload("res://scripts/ui/career_contract_dossier.gd")
 
@@ -26,6 +27,7 @@ var _wordmark: Label
 var _subtitle: Label
 var _step_caption: Label
 var _scrim: ColorRect
+var _arc_backdrop: Control
 
 
 func _ready() -> void:
@@ -33,6 +35,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_build_scrim()
+	_build_arc_backdrop()
 	_build_brand_header()
 	_build_progress()
 	_build_page_panel()
@@ -74,6 +77,16 @@ func _build_scrim() -> void:
 	_scrim.color = Color(0.006, 0.016, 0.012, clampf(dim_backdrop, 0.0, 0.85))
 	_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_scrim)
+
+
+func _build_arc_backdrop() -> void:
+	_arc_backdrop = ThemeFactory.FFXVIArcBackdrop.new() as Control
+	_arc_backdrop.name = "FFXVIArcBackdrop"
+	_arc_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_arc_backdrop.overlay_color = Color(0.0, 0.0, 0.0, 0.0)
+	_arc_backdrop.curve_color = Color(0.86, 0.91, 0.88, 0.07)
+	_arc_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_arc_backdrop)
 
 
 func _build_brand_header() -> void:
@@ -202,14 +215,17 @@ func _header_step_copy(step_number: int) -> String:
 
 func _panel_style() -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.022, 0.048, 0.037, 0.91)
-	style.border_color = Color(0.27, 0.43, 0.34, 0.58)
+	style.bg_color = Color("#0B0D0C", 0.91)
+	style.border_color = Color(FFXVI_EMERALD.r, FFXVI_EMERALD.g, FFXVI_EMERALD.b, 0.38)
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(12)
+	style.border_width_top = 2
+	style.set_corner_radius_all(5)
 	style.content_margin_left = 18.0
 	style.content_margin_right = 18.0
 	style.content_margin_top = 16.0
 	style.content_margin_bottom = 16.0
+	style.shadow_color = Color(0.0, 0.0, 0.0, 0.30)
+	style.shadow_size = 5
 	style.anti_aliasing = true
 	return style
 
