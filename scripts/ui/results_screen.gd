@@ -13,8 +13,11 @@ signal closed()
 const SETUP := "res://scenes/ui/character_select.tscn"
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 const ConfirmActionModalScript := preload("res://scripts/ui/confirm_action_modal.gd")
+const OPEN_GROUP := &"results_screen_open"
 var _assessment: Dictionary = {}
 var _confirmation: Control
+var _pause_before_open := false
+var _open := false
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _scrim: ColorRect = $Scrim
@@ -30,6 +33,10 @@ var _confirmation: Control
 @onready var _career_events: Label = $Panel/Margin/Column/CareerSummary/CareerEvents
 
 func _ready() -> void:
+	# Always-on-top input ownership: while the debrief is open the tree is
+	# paused, and GUI buttons still work. Escape routes to the return-to-menu
+	# confirmation, one layer at a time.
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_panel.visible = false
 	_scrim.visible = false
 
@@ -87,6 +94,12 @@ func _rank_definitions() -> Array:
 func open() -> void:
 	if _assessment.is_empty():
 		push_warning("results_screen: opened without an assessment; nothing to show")
+	_pause_before_open = get_tree().paused
+	get_tree().paused = true
+	_open = true
+	layer = 130
+	if not is_in_group(OPEN_GROUP):
+		add_to_group(OPEN_GROUP)
 	_panel.visible = true
 	_scrim.visible = true
 	$Panel/Margin/Column/Footer/Again.grab_focus()
@@ -98,6 +111,11 @@ func open() -> void:
 func close() -> void:
 	_panel.visible = false
 	_scrim.visible = false
+	_open = false
+	layer = 12
+	if is_in_group(OPEN_GROUP):
+		remove_from_group(OPEN_GROUP)
+	get_tree().paused = _pause_before_open
 	closed.emit()
 
 
@@ -173,13 +191,48 @@ func _missed_block(item: Dictionary) -> VBoxContainer:
 	return block
 
 
+func _input(event: InputEvent) -> void:
+	if not _open:
+		return
+	if _confirmation_open():
+		# The return-to-menu confirmation owns Escape on its layer; let it close.
+		return
+	if not event is InputEventKey:
+		return
+	var key_event := event as InputEventKey
+	if not key_event.pressed or key_event.echo:
+		return
+	var key := key_event.keycode if key_event.keycode != KEY_NONE else key_event.physical_keycode
+	if key == KEY_ESCAPE or event.is_action_pressed("ui_cancel"):
+		_on_return_pressed()
+		get_viewport().set_input_as_handled()
+
+
+func _confirmation_open() -> bool:
+	return is_instance_valid(_confirmation) \
+		and _confirmation.has_method("is_open") \
+		and bool(_confirmation.call("is_open"))
+
+
+func is_open() -> bool:
+	return _open
+
+
+## Single-Escape routing hook for PlaySession; opens the return-to-menu
+## confirmation instead of popping the pause menu behind the debrief.
+func escape_pressed() -> void:
+	if not _open or _confirmation_open():
+		return
+	_on_return_pressed()
+
+
 func _on_again_pressed() -> void:
+	close()
 	get_tree().change_scene_to_file(SETUP)
 
 
 func _on_return_pressed() -> void:
-	if is_instance_valid(_confirmation) and _confirmation.has_method("is_open") \
-			and bool(_confirmation.call("is_open")):
+	if _confirmation_open():
 		return
 	_confirmation = ConfirmActionModalScript.present(self,
 		"RETURN TO MAIN MENU?", "Leave this encounter and return to the duty desk?",
@@ -188,4 +241,5 @@ func _on_return_pressed() -> void:
 
 
 func _confirm_return_to_main_menu() -> void:
+	close()
 	get_tree().change_scene_to_file(MAIN_MENU)

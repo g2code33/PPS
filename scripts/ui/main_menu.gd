@@ -1988,6 +1988,11 @@ func _on_learning_started(mode: String, level: String, scenario_id: String) -> v
 	config.set_value("encounter", "sandbox_override", false)
 	_clear_rotation_keys_from_config(config)
 	_clear_career_shift_flags_from_config(config)
+	# A learning launch must not inherit career placement: it runs in the default
+	# pharmacy on the tier named by its own level.
+	for key in ["difficulty_tier", "pharmacy_id", "pharmacy_scene_path", "career_mode"]:
+		if config.has_section_key("encounter", key):
+			config.erase_section_key("encounter", key)
 	if config.save(ENCOUNTER_CONFIG) != OK:
 		_show_notice("The selected practice could not be saved. Your current progress is unchanged.")
 		return
