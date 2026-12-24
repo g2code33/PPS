@@ -136,6 +136,12 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# Full-screen ownership layers stand the HUD down: while the debrief or the
+	# shift summary is open, no counter shortcuts fire behind the scrim.
+	if not get_tree().get_nodes_in_group("results_screen_open").is_empty():
+		return
+	if not get_tree().get_nodes_in_group("shift_summary_open").is_empty():
+		return
 	# BottleInspectorOverlay owns its F shortcut while the label card is open;
 	# otherwise the HUD would open a second modal with the current-Rx seed.
 	if not get_tree().get_nodes_in_group("bottle_label_inspector_open").is_empty():

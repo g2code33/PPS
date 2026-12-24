@@ -342,7 +342,7 @@ func _record_learning_progress(assessment: Dictionary, score: float, capped: boo
 	# the caller tagged them explicitly so weak_criteria stays meaningful.
 	for item in assessment.get("weak_criteria", []):
 		var wid := str(item).strip_edges().to_lower()
-		if _is_id_charset(wid) and wid not in weak:
+		if wid.begins_with("crit_") and _is_id_charset(wid) and wid not in weak:
 			weak.append(wid)
 	var competency_clean: Dictionary = {}
 	for area in ProgressStoreScript.COMPETENCY_AREAS:
@@ -443,6 +443,8 @@ func _toggle_patient_console() -> void:
 
 
 func _modal_blocks_patient() -> bool:
+	if not get_tree().get_nodes_in_group("results_screen_open").is_empty():
+		return true
 	if _settings.visible:
 		return true
 	if _pause.has_method("is_open") and bool(_pause.call("is_open")):
@@ -669,6 +671,11 @@ func _on_settings_closed() -> void:
 
 
 func _route_escape() -> void:
+	var results := get_node_or_null("ResultsScreen")
+	if results != null and results.has_method("is_open") and bool(results.call("is_open")):
+		if results.has_method("escape_pressed"):
+			results.call("escape_pressed")
+		return
 	if _settings.visible:
 		_settings.call("close")
 		# close() emits "closed", which reopens the pause menu; see

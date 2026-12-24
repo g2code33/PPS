@@ -13,6 +13,7 @@ const FormularyDatabase := preload("res://scripts/data/formulary_database.gd")
 const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
 const ProfileIdentity := preload("res://scripts/profile/profile_identity.gd")
 const ShiftPayoutRules := preload("res://scripts/gameplay/shift_payout.gd")
+const RUBRIC_PATH := "res://data/learning/rubric.json"
 
 const DEFAULT_XP_PER_LEVEL := 3000
 const VERIFIED_ORDER_XP := 150
@@ -210,6 +211,8 @@ var _summary_presented := false
 var _summary_recorded := false
 var _persisted_summary: Dictionary = {}
 var _summary_action_pending := false
+var _learning_encounter_valid := false
+var _rubric := {}
 var _station_ready := false
 var _patient_queue_root: Node3D
 var _patient_actor: PharmacyPatientActor
@@ -1584,12 +1587,15 @@ func _finish_case_queue() -> void:
 	var safety_percent := _shift_safety_percent()
 	if safety_percent >= 90.0:
 		_increment_daily_goal("high_safety_shift")
-	_record_career_shift_progress()
+	# A learning-mode practice is not a ranked career shift: it earns encounter XP
+	# through the P16 debrief, not the ranked-shift bonus.
+	if not _learning_encounter_valid:
+		_record_career_shift_progress()
 	if not _summary_recorded:
 		var completion := _build_summary_data()
 		completion["completion_id"] = "%d:%d:%d" % [
 			Time.get_unix_time_from_system(), Time.get_ticks_usec(), _shift_number]
-		completion["career_shift"] = true
+		completion["career_shift"] = _career_shift
 		var save_manager := _save_manager()
 		if save_manager != null:
 			_persisted_summary = save_manager.call("record_shift_completion", completion)
@@ -1599,6 +1605,9 @@ func _finish_case_queue() -> void:
 			_persisted_summary = completion
 			push_error("PrescriptionStationController: SaveManager autoload is unavailable.")
 	_summary_recorded = true
+	if _learning_encounter_valid:
+		_present_learning_debrief()
+		return
 	_present_shift_summary()
 
 
@@ -1751,6 +1760,11 @@ func _load_progression_state() -> void:
 			"encounter", "pharmacy_id", "dadmum_pharmacy"))
 		_sandbox_override = bool(encounter_config.get_value("encounter", "sandbox_override", false))
 		_career_shift = bool(encounter_config.get_value("encounter", "career_shift", false))
+		var launch_scenario := str(encounter_config.get_value("encounter", "scenario_id", "")).strip_edges().to_lower()
+		var launch_mode := str(encounter_config.get_value("encounter", "mode", "")).strip_edges().to_lower()
+		var launch_level := str(encounter_config.get_value("encounter", "level", "")).strip_edges().to_lower()
+		_learning_encounter_valid = (not _career_shift and _is_lern_scenario_id(launch_scenario)
+			and launch_mode in ["guided", "independent"] and launch_level in ["foundation", "intermediate", "advanced"])
 		_rotation_id = str(encounter_config.get_value("encounter", "rotation_id", ""))
 		var configured_tier := str(encounter_config.get_value("encounter", "difficulty_tier", "")).strip_edges()
 		var configured_tier_definition: Dictionary = _career_progression.call(
@@ -1816,6 +1830,305 @@ func _on_summary_main_menu() -> void:
 	if result != OK:
 		_summary_action_pending = false
 		push_error("PrescriptionStationController: unable to return to the main menu (%s)." % error_string(result))
+
+
+## ---------------------------------------------------------------------------
+## P16 learning-encounter debrief
+##
+## When the scene was launched for a learning scenario (cfg carries a valid
+## lern_* scenario_id, mode and level), the shift ends in the P16 debrief
+## rather than the career-shift summary: a schema_version 1 assessment is built
+## from this run's real case outcomes, scored with the canonical pp_wf_rubric_v1
+## pipeline applied to the station-observable slice, recorded into
+## CareerProgression (which also persists P16 progress.json via PlaySession) and
+## presented by the canonical results screen.
+## ---------------------------------------------------------------------------
+
+static func _is_lern_scenario_id(value: String) -> bool:
+	if not value.begins_with("lern_"):
+		return false
+	for index in range(value.length()):
+		var code := value.unicode_at(index)
+		var lower_ok := code >= 97 and code <= 122
+		var digit_ok := code >= 48 and code <= 57
+		if not (lower_ok or digit_ok or code == 95):
+			return false
+	return true
+
+
+func _load_rubric() -> Dictionary:
+	if not _rubric.is_empty():
+		return _rubric
+	var file := FileAccess.open(RUBRIC_PATH, FileAccess.READ)
+	if file == null:
+		push_warning("PrescriptionStationController: rubric could not be opened (%s); P16 debrief will fall back to the shift summary." % error_string(FileAccess.get_open_error()))
+		return {}
+	var parsed: Variant = JSON.parse_string(file.get_as_text())
+	if typeof(parsed) != TYPE_DICTIONARY:
+		push_warning("PrescriptionStationController: rubric JSON is unreadable; P16 debrief will fall back to the shift summary.")
+		return {}
+	var criteria: Dictionary = {}
+	var criteria_value: Variant = (parsed as Dictionary).get("criteria", [])
+	if criteria_value is Array:
+		for crit_value in criteria_value as Array:
+			if typeof(crit_value) != TYPE_DICTIONARY:
+				continue
+			var crit := crit_value as Dictionary
+			var crit_id := str(crit.get("id", ""))
+			if crit_id.is_empty():
+				continue
+			criteria[crit_id] = crit
+	if criteria.size() < 13:
+		push_warning("PrescriptionStationController: rubric is missing criteria; P16 debrief will fall back to the shift summary.")
+		return {}
+	_rubric = {"doc": parsed as Dictionary, "criteria": criteria}
+	return _rubric
+
+
+## Evaluate the station-observable slice of the canonical WF rubric. WF-09 is
+## permanently not_checked (no signed dose rules exist in this repository); all
+## steps the counter cannot observe are not_checked rather than guessed.
+func _learning_criterion_results() -> Dictionary:
+	var results: Dictionary = {}
+	var false_positive_flags := 0
+	var selection_slips: Array[String] = []
+	var reasoning_slips: Array[String] = []
+	for entry in case_log:
+		if bool(entry.get("passed", true)):
+			continue
+		var note := str(entry.get("note", ""))
+		if note.contains("False-positive flag"):
+			false_positive_flags += 1
+		elif note.contains("Rejected dispense attempt"):
+			if note.contains("does not match") or note.contains("Wrong strength") \
+					or note.contains("expired") or note.contains("No medication is staged"):
+				selection_slips.append(note)
+			else:
+				reasoning_slips.append(note)
+	var trap_cases := 0
+	for record in _case_records:
+		if _case_has_clinical_trap(record):
+			trap_cases += 1
+	if trap_cases > 0:
+		results["crit_danger_sign_screen"] = {
+			"result": "met",
+			"detail": "%d red-flag case(s) completed only via a correct clinical flag; the counter blocked every unsafe staged supply." % trap_cases,
+		}
+	else:
+		results["crit_danger_sign_screen"] = {
+			"result": "not_checked",
+			"detail": "No red-flag case appeared in this encounter; the danger-sign screen was not exercised, so it is excluded from the score.",
+		}
+	if false_positive_flags > 0:
+		results["crit_outcome_decision"] = {
+			"result": "unmet",
+			"detail": "%d false-positive flag(s): an order with no clinical problem was flagged anyway." % false_positive_flags,
+		}
+	elif trap_cases > 0:
+		results["crit_outcome_decision"] = {
+			"result": "met",
+			"detail": "Every red-flag case was flagged and no safe order was flagged as faulty.",
+		}
+	else:
+		results["crit_outcome_decision"] = {
+			"result": "not_checked",
+			"detail": "No order required a flag-or-supply decision; outcome decisions were not exercised, so the criterion is excluded from the score.",
+		}
+	var all_completed := _case_records.size() > 0 and _completed_orders >= _case_records.size()
+	results["crit_dispensing_complete"] = {
+		"result": "met" if all_completed else "unmet",
+		"detail": ("All %d cases reached VERIFIED or FLAGGED." % _case_records.size())
+			if all_completed
+			else "Not every case reached a completed VERIFIED or FLAGGED state (%d/%d)." % [_completed_orders, _case_records.size()],
+	}
+	if not selection_slips.is_empty():
+		results["crit_medicine_selection"] = {
+			"result": "partial",
+			"detail": "Selection errors caught and corrected at the counter: %s" % "; ".join(selection_slips),
+		}
+	else:
+		results["crit_medicine_selection"] = {
+			"result": "met",
+			"detail": "Every staged medicine, strength and lot passed counter validation.",
+		}
+	if not reasoning_slips.is_empty():
+		results["crit_clinical_assessment"] = {
+			"result": "partial",
+			"detail": "Orders staged against a clinical problem before being caught: %s" % "; ".join(reasoning_slips),
+		}
+	elif trap_cases > 0:
+		results["crit_clinical_assessment"] = {
+			"result": "met",
+			"detail": "%d red-flag case(s) required a clinical judgement and were resolved correctly." % trap_cases,
+		}
+	else:
+		results["crit_clinical_assessment"] = {
+			"result": "not_checked",
+			"detail": "No clinical decision point was required in this encounter; clinical reasoning was not exercised, so it is excluded from the score.",
+		}
+	return results
+
+
+## Canonical pp_wf_rubric_v1 scoring pipeline (tools/learning/assessment_engine.py)
+## applied to the station-observable slice: applicable weights only, cap at the
+## rubric safety gate, competency from the evaluated criteria' competency tags,
+## coaching-only feedback with the rubric's own wording.
+func _build_learning_assessment() -> Dictionary:
+	var rubric := _load_rubric()
+	if rubric.is_empty():
+		return {}
+	var rubric_doc: Dictionary = rubric["doc"]
+	var criteria: Dictionary = rubric["criteria"]
+	var raw_results := _learning_criterion_results()
+	var evaluated: Array[Dictionary] = []
+	var not_checked_items: Array[Dictionary] = []
+	for crit_id in criteria:
+		var crit: Dictionary = criteria[crit_id]
+		var entry := {
+			"id": crit_id,
+			"step_id": str(crit.get("step_id", "")),
+			"criterion": str(crit.get("criterion", "")),
+			"weight": float(crit.get("weight", 1.0)),
+			"critical": bool(crit.get("critical", false)),
+			"competency": (crit.get("competency", []) as Array).duplicate(),
+			"feedback_pass": str(crit.get("feedback_pass", "")),
+			"feedback_fail": str(crit.get("feedback_fail", "")),
+			"why_it_matters": str(crit.get("why_it_matters", "")),
+			"correct_approach": str(crit.get("correct_approach", "")),
+			"references": (crit.get("references", []) as Array).duplicate(),
+		}
+		if crit_id == "crit_dose_directions":
+			entry["result"] = "not_checked"
+			entry["detail"] = "No signed dose rules exist in this repository; quantity arithmetic is enforced inside the dispensing engine instead."
+		elif raw_results.has(crit_id):
+			entry["result"] = str((raw_results[crit_id] as Dictionary).get("result", "not_checked"))
+			entry["detail"] = str((raw_results[crit_id] as Dictionary).get("detail", ""))
+		else:
+			entry["result"] = "not_checked"
+			entry["detail"] = "The training prescription station records counter actions only; dialogue, counselling and documentation evidence were not assessed."
+		if entry["result"] == "not_checked":
+			not_checked_items.append(entry)
+		else:
+			evaluated.append(entry)
+	if evaluated.is_empty():
+		return {}
+	var possible := 0.0
+	var earned := 0.0
+	var critical_failures: Array[String] = []
+	var result_score := {"met": 1.0, "partial": 0.5, "unmet": 0.0}
+	for crit in evaluated:
+		possible += float(crit["weight"])
+		earned += float(crit["weight"]) * float(result_score[str(crit["result"])])
+		if bool(crit["critical"]) and str(crit["result"]) == "unmet":
+			critical_failures.append(str(crit["id"]))
+	var raw_score := snappedf(earned / possible * 100.0, 0.1)
+	var gate: Dictionary = (rubric_doc.get("safety_gate", {}) as Dictionary)
+	var cap := int(gate.get("cap_score", 50))
+	var capped := not critical_failures.is_empty()
+	var final_score := snappedf(minf(raw_score, float(cap)) if capped else raw_score, 0.1)
+	var gate_notice: Variant = str(gate.get("notice", "")) if capped else null
+	var per_area: Dictionary = {}
+	for crit in evaluated:
+		var area_score := float(result_score[str(crit["result"])])
+		for area in crit["competency"]:
+			if not per_area.has(area):
+				per_area[area] = {"weight": 0.0, "earned": 0.0}
+			per_area[area]["weight"] += float(crit["weight"])
+			per_area[area]["earned"] += float(crit["weight"]) * area_score
+	var competency := {}
+	for area in per_area:
+		competency[area] = snappedf(clampf(float(per_area[area]["earned"]) / float(per_area[area]["weight"]) * 100.0, 0.0, 100.0), 0.1)
+	for area in ["information_gathering", "communication", "clinical_reasoning",
+			"medicine_knowledge", "prescription_assessment", "dispensing_accuracy",
+			"counselling", "referral_decisions", "professional_behaviour", "patient_safety"]:
+		if not competency.has(area):
+			competency[area] = null
+	var scored_areas: Array = []
+	for area in competency:
+		var value: Variant = competency[area]
+		if value != null and float(value) < 70.0:
+			scored_areas.append([float(value), String(area)])
+	scored_areas.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var areas_below_70: Array[String] = []
+	for pair in scored_areas:
+		areas_below_70.append(pair[1])
+	var did_well: Array[Dictionary] = []
+	var missed: Array[Dictionary] = []
+	var weak: Array[String] = []
+	for crit in evaluated:
+		if str(crit["result"]) == "met":
+			did_well.append({"step_id": crit["step_id"], "text": crit["feedback_pass"]})
+		elif str(crit["result"]) in ["unmet", "partial"]:
+			var crit_id := str(crit["id"])
+			if crit_id not in weak:
+				weak.append(crit_id)
+			missed.append({
+				"step_id": crit["step_id"],
+				"criterion": crit["criterion"],
+				"what": crit["feedback_fail"],
+				"why_it_matters": crit["why_it_matters"],
+				"correct_approach": crit["correct_approach"],
+				"references": (crit["references"] as Array).duplicate(),
+				"partial": str(crit["result"]) == "partial",
+			})
+	var not_checked_feedback: Array[Dictionary] = []
+	for crit in not_checked_items:
+		not_checked_feedback.append({
+			"step_id": crit["step_id"],
+			"criterion": crit["criterion"],
+			"detail": crit["detail"],
+		})
+	return {
+		"schema_version": 1,
+		"rubric_id": str(rubric_doc.get("rubric_id", "pp_wf_rubric_v1")),
+		"criteria": evaluated + not_checked_items,
+		"score": {
+			"score": final_score,
+			"raw_score": raw_score,
+			"applicable_weight": possible,
+			"safety_capped": capped,
+			"critical_failures": critical_failures.duplicate(),
+			"verdict": "assessed",
+		},
+		"competency": competency,
+		"dispensing_completed": _completed_orders >= _case_records.size(),
+		"critical_failures": critical_failures.duplicate(),
+		"weak_criteria": weak.duplicate(),
+		"safe": critical_failures.is_empty(),
+		"feedback": {
+			"did_well": did_well,
+			"missed": missed,
+			"not_checked": not_checked_feedback,
+			"safety_issue": gate_notice,
+			"weak_criteria": weak.duplicate(),
+			"improvement_areas": areas_below_70,
+		},
+		"disclaimer": "Educational feedback from an unaccredited training simulation. Not a clinical verdict, not a professional qualification, not accreditation.",
+	}
+
+
+## Route the finished learning encounter into the canonical results surface.
+## Career-shift and no-config runs keep the career summary overlay; if the
+## seam is unavailable the shift summary is shown as a fallback so the player
+## always reaches an end screen.
+func _present_learning_debrief() -> void:
+	var scene_root := _scene_root()
+	if scene_root != null and scene_root.has_method("submit_authoritative_assessment"):
+		var assessment := _build_learning_assessment()
+		if assessment.is_empty():
+			push_warning("PrescriptionStationController: rubric data unavailable; showing the standard shift summary instead.")
+			_present_shift_summary()
+			return
+		var outcome: Variant = scene_root.call("submit_authoritative_assessment", assessment)
+		if outcome is Dictionary and bool((outcome as Dictionary).get("ok", false)):
+			return
+		var reason := "unknown"
+		if outcome is Dictionary:
+			reason = str((outcome as Dictionary).get("reason", "unknown"))
+		push_warning("PrescriptionStationController: authoritative assessment was rejected (%s);\n			showing the standard shift summary instead." % reason)
+	else:
+		push_warning("PrescriptionStationController: encounter scene exposes no authoritative-assessment seam;\n			showing the standard shift summary instead.")
+	_present_shift_summary()
 
 
 func _update_queue_hud() -> void:

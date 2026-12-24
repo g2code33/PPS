@@ -8,7 +8,7 @@ extends RefCounted
 ##     user://pps_student_id.cfg), the chosen level and structured attempt
 ##     results are stored. Unknown keys at any level reject the record.
 ##   * Reliability: writes go to <path>.tmp first, an existing good file is
-##     copied to <path>.bak.json before replacement, and loading a corrupt
+##     copied to <path>.bak before replacement, and loading a corrupt
 ##     file NEVER overwrites it — it raises/returns an error instead. A
 ##     corrupt or missing live file is repaired from the backup on load.
 ##   * Bounded: attempts are capped at 200 (newest kept).
@@ -16,7 +16,7 @@ extends RefCounted
 ## Nothing here computes clinical content — it validates shape and moves bytes.
 
 const PATH := "user://progress.json"
-const BACKUP_PATH := "user://progress.json.bak.json"
+const BACKUP_PATH := "user://progress.json.bak"
 const TMP_PATH := "user://progress.json.tmp"
 const STUDENT_ID_PATH := "user://pps_student_id.cfg"
 
@@ -64,7 +64,8 @@ static func record_attempt(attempt: Dictionary, level: String) -> Dictionary:
 	record["attempts"] = attempts
 	var write_outcome := _write_record(record)
 	if not bool(write_outcome.get("ok", false)):
-		return {"ok": false, "error": str(write_outcome.get("error", "progress record could not be written")),
+		return {"ok": false,
+			"error": str(write_outcome.get("error", "progress record could not be written")),
 			"saved": false, "student_id": student_id}
 	return {"ok": true, "error": "", "saved": true, "student_id": student_id}
 
@@ -90,7 +91,9 @@ static func _load_record() -> Dictionary:
 	if raw.is_empty() and not FileAccess.file_exists(PATH):
 		var student_id := _student_id()
 		if student_id.is_empty():
-			return {"ok": false, "error": "could not read or create the local pseudonymous student id", "record": {}}
+			return {"ok": false,
+			"error": "could not read or create the local pseudonymous student id",
+			"record": {}}
 		return {"ok": true, "error": "", "record": _default_record(student_id, "foundation")}
 	var record := _parse_and_validate(raw)
 	if not record.is_empty():
@@ -99,8 +102,12 @@ static func _load_record() -> Dictionary:
 	if not backup.is_empty():
 		var restored := _parse_and_validate(backup)
 		if not restored.is_empty():
-			return {"ok": true, "error": "live progress.json was corrupt; restored from progress.json.bak.json", "record": restored}
-	return {"ok": false, "error": "progress.json is corrupt and no valid backup exists; refusing to overwrite it", "record": {}}
+			return {"ok": true,
+			"error": "live progress.json was corrupt; restored from progress.json.bak",
+			"record": restored}
+	return {"ok": false,
+			"error": "progress.json is corrupt and no valid backup exists; refusing to overwrite it",
+			"record": {}}
 
 
 static func _parse_and_validate(raw: String) -> Dictionary:
@@ -224,7 +231,8 @@ static func _validate_competency(competency: Dictionary) -> Dictionary:
 	return clean
 
 
-static func _valid_id(value: String, prefix: String, min_remainder: int, max_remainder: int) -> bool:
+static func _valid_id(value: String, prefix: String,
+		min_remainder: int, max_remainder: int) -> bool:
 	if not value.begins_with(prefix):
 		return false
 	var remainder := value.substr(prefix.length())
@@ -272,23 +280,30 @@ static func _write_record(record: Dictionary) -> Dictionary:
 		return {"ok": false, "error": "could not open %s for writing" % TMP_PATH}
 	tmp.store_string(json)
 	tmp.close()
+	# DirAccess remove/rename are most reliable on globalized absolute paths.
+	var abs_path := ProjectSettings.globalize_path(PATH)
+	var abs_tmp := ProjectSettings.globalize_path(TMP_PATH)
 	var backup_ok := true
 	if FileAccess.file_exists(PATH):
 		backup_ok = _copy_file(PATH, BACKUP_PATH)
 		if not backup_ok:
-			DirAccess.remove_absolute(TMP_PATH)
-			return {"ok": false, "error": "could not back up the existing progress.json; refusing to replace it"}
-	var remove_err := DirAccess.remove_absolute(PATH)
-	if FileAccess.file_exists(PATH) and remove_err != OK:
-		DirAccess.remove_absolute(TMP_PATH)
+			DirAccess.remove_absolute(abs_tmp)
+			return {"ok": false,
+			"error": "could not back up the existing progress.json; refusing to replace it"}
+	var remove_err := OK
+	if FileAccess.file_exists(PATH):
+		remove_err = DirAccess.remove_absolute(abs_path)
+	if remove_err != OK:
+		DirAccess.remove_absolute(abs_tmp)
 		return {"ok": false, "error": "could not replace progress.json (error %d)" % remove_err}
-	var rename_err := DirAccess.rename_absolute(TMP_PATH, PATH)
+	var rename_err := DirAccess.rename_absolute(abs_tmp, abs_path)
 	if rename_err != OK:
 		# The live file is missing at this point; restore from the backup so the
 		# store is never left absent because of a failed rename.
 		_copy_file(BACKUP_PATH, PATH)
-		DirAccess.remove_absolute(TMP_PATH)
-		return {"ok": false, "error": "could not move temp progress file into place (error %d); restored from backup" % rename_err}
+		DirAccess.remove_absolute(abs_tmp)
+		return {"ok": false,
+			"error": "could not move temp progress file into place (error %d); restored from backup" % rename_err}
 	return {"ok": true, "error": ""}
 
 
