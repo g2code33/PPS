@@ -695,13 +695,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 0, -1.05)
 metadata/character = "PPS_CHAR_PHARMACY_ASSISTANT"
 metadata/role = "dispensing support"
 
-[node name="CharSlot_PATIENT_ADULT_F" type="Marker3D" parent="Markers"]
+[node name="CharSlot_PATIENT_ADULT_F" type="Marker3D" parent="Markers" groups=["patient_spawn"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0, 0.65)
+metadata/patient_spawn_id = "counter"
 metadata/character = "PPS_CHAR_PATIENT_ADULT_F"
 metadata/role = "at counter"
 
-[node name="CharSlot_PATIENT_ADULT_M" type="Marker3D" parent="Markers"]
+[node name="CharSlot_PATIENT_ADULT_M" type="Marker3D" parent="Markers" groups=["patient_spawn"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.38, 0, 1.6)
+metadata/patient_spawn_id = "waiting"
 metadata/character = "PPS_CHAR_PATIENT_ADULT_M"
 metadata/role = "waiting"
 

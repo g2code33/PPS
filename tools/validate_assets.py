@@ -7,7 +7,8 @@ verifiable from the file itself, plus cross-references the asset register.
 No third-party dependencies: GLB is parsed directly (12-byte header + chunks).
 
 Usage:
-    python3 tools/validate_assets.py                 # validate assets/
+    python3 tools/validate_assets.py                 # validate this repository's assets/
+    python3 tools/validate_assets.py .               # validate the given project root's assets/
     python3 tools/validate_assets.py --assets DIR    # custom asset root
     python3 tools/validate_assets.py --strict        # warnings become errors
 
@@ -270,11 +271,18 @@ def validate_file(path: Path, registered: set[str], rep: Report) -> str | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Validate PPS .glb assets.")
-    ap.add_argument("--assets", default=str(ROOT / "assets"), help="asset root directory")
+    ap.add_argument("project_root", nargs="?",
+                    help="optional project root; validates <project_root>/assets")
+    ap.add_argument("--assets", default=None, help="explicit asset root directory")
     ap.add_argument("--strict", action="store_true", help="treat warnings as errors")
     args = ap.parse_args()
 
-    asset_root = Path(args.assets)
+    if args.assets is not None:
+        asset_root = Path(args.assets)
+    elif args.project_root is not None:
+        asset_root = Path(args.project_root) / "assets"
+    else:
+        asset_root = ROOT / "assets"
     files = sorted(asset_root.rglob("*.glb")) if asset_root.is_dir() else []
 
     rep = Report()

@@ -1,78 +1,74 @@
-# Performance report — PROMPT 18 audit
+# Performance report — current static baseline (2026-12-20)
 
-**Bottom line: no frame time, memory figure, or CPU measurement exists for this project,
-and none will until someone runs Godot on the target machine. This report records the
-static evidence that exists, the configuration in place, and exactly what must be
-measured. It claims no target is met.**
+**Scope:** PPS project configuration and Environment 01 static GLB/profile data. This is not a runtime benchmark. **No target is claimed met.**
 
-## 1. Target vs measurement environment
+## 1. Target and current audit environment
 
-| | Development target (per project brief) | This audit environment |
-| --- | --- | --- |
-| CPU | Intel Core i7-6500U (2C/4T, 2.5–3.1 GHz) | Intel Xeon 2.60 GHz, 2 cores |
-| RAM | 16 GB | 3.9 GB |
-| GPU | Intel HD 520 (Gen 9, integrated) | none visible to measurement; software path only |
+| | Development target | Current audit workspace |
+|---|---|---|
+| CPU | Intel Core i7-6500U (2C/4T) | Not used for an engine benchmark |
+| RAM | 16 GB | Not used for an engine benchmark |
+| GPU | Intel HD Graphics 520 | No Godot process/GPU measurement performed |
 | OS | Ubuntu Linux | Linux x86_64 |
-| Engine | Godot 4.7.2-stable, GL Compatibility | Godot 4.7.2-stable — **unavailable here** (release asset host unreachable; see QA report §0) |
+| Engine / renderer | Godot 4.7.2-stable, GL Compatibility | Godot binary unavailable; `.godot/` cache absent |
 
-No number from this environment can be reported for the target. Doing so would be
-fabrication.
+No frame time, runtime draw calls, RSS, GPU utilization, or 60-FPS result was measured in this audit. Historical reports contain Adom and J & J engine samples; they are separate scenes/configurations and do not establish Environment 01 or target-device performance.
 
-## 2. Static evidence (from validated GLBs and project settings)
+## 2. Environment 01 static data
 
-| Item | Evidence | Source |
-| --- | --- | --- |
-| Renderer | `gl_compatibility` forced for desktop and mobile in `project.godot` | project config (ADR-002) |
-| Viewport | 1280×720, stretch `canvas_items` / `expand` | project config |
-| MSAA | off (`msaa_3d=0`) | project config |
-| Screen-space AA | off | project config |
-| Directional shadow | 2048 px | project config (one shadow caster in the environment plan) |
-| Visible triangles / room view | ~65 800 (≈44 % of the 150 k budget) | P9 environment build record |
-| Draw calls / eye-level view | 83–109 (plan's aspiration was ≤40; gates not enforced in-engine) | P9 environment build record |
-| Materials (environment) | 24 | P9 record |
-| Environment GLB payload | ~4.3 MB across four GLBs | P9 record |
-| Texture ceiling | ≤1024² hero / ≤512² props, enforced by `tools/validate_assets.py` (0 errors, 220 warnings — warnings are reported, not waived) | P12 record |
-| Collision | 42 static boxes (architecture 16, furniture 24, boundary 2) | P9 generator output |
-| UI | One panel at a time; ≤44 KB SVG icons; 26 WAVs total ≈ 2 MB | P17 record |
-| Autoloads | 2 (`Music`, `GraphicsQuality`) | project config (ADR-004, ADR-014) |
+The following data was refreshed from the current repository assets on 2026-12-20:
 
-## 3. What this configuration implies for HD 520 — and what it does not prove
+| Quantity | Current result | Method / interpretation |
+|---|---:|---|
+| Interior dimensions | 10.0 × 7.0 × 3.2 m | Approved design dimensions; not engine-measured. |
+| GLB triangles | **107,992** (72.0% of 150,000 target) | Sum of four assembled GLBs; static geometry count. |
+| Stock placements | **326** | Current generated placement/layout table; static board-placement validator confirms all 326 are on boards. |
+| GLB nodes | **130** | All nodes across four GLBs; not all renderable. `profile_environment.py` identifies 117 mesh-bearing nodes. |
+| Materials | **25 maximum per GLB** | The environment validator records the largest material array, not a unique material total. The four GLB arrays contain 65 entries in total. |
+| Payload | **7,089,772 bytes** | Sum of the four current GLB files. |
+| Shadow-caster check | **1** | Static environment validator check; not runtime light/shadow profiling. |
+| Asset validation | **0 errors, 289 warnings** | Current validator output; warning classes are detailed in `ENVIRONMENT_MILESTONE_C_B_AUDIT_2026-12-20.md`. |
 
-GL Compatibility + no MSAA + no screen-space effects + a single 2 048 px directional
-shadow is the correct preset for Gen 9 integrated graphics *on paper*. It does not prove
-60 fps. Draw calls are above the aspirational gate in every eye-level view measured on
-paper; whether the 83–109 range holds on hardware, and what the frame time is, is unknown.
+### Draw-call estimates — separate static methods
 
-## 4. Required measurements (none performed)
+| Tool/method | Result | Meaning |
+|---|---:|---|
+| `verify_environment.py` node-plus-light heuristic | **140** | 130 GLB nodes + 10 declared lights. This is the value named `draw_calls_estimate` in the environment validation output; it is not engine telemetry. |
+| `profile_environment.py` primitive/frustum model, overview | **305** | Sums glTF primitives for mesh-bearing nodes in the cutaway overview; static structure estimate, not a measured Godot draw-call count. |
+| `profile_environment.py` analytic eye-level views | **21–36** | OTC 36; entrance 27; seated 27; counter 24; staff 21; clinical 3. Camera/frustum-based static estimates only. |
 
-On the target machine, in Godot 4.7.2-stable, with the project imported:
+These methods intentionally remain separate: the 140 heuristic counts GLB nodes plus declared lights; the 305/view values count mesh primitives under a static camera/frustum model. Do not substitute either for the other, or describe either as a measured runtime call count.
 
-1. Frame time in `pharmacy_play.tscn` (menu → counter view), median and p95, 1280×720.
-2. `RenderingServer` info: draw calls, object counts, texture VRAM (visual monitor or
-   `--print-fps`). Output belongs in `DEVELOPMENT_LOG.md`, not in this file.
-3. Peak RSS of the running process (`pmap`/`smem`) at splash, in the pharmacy, and during
-   dispensing.
-4. Scene load time to first frame (headless import run + wall clock).
-5. Audio underruns/clicks in the ambience loop (it is re-armed on `finished`; gap
-   behaviour on HD-class audio buffers is untested).
-6. CPU at idle in menu vs in room (expect the room to be physics/render bound).
+The eye-level profile reports approximately 79,700–80,200 triangles because a merged stock batch receives a conservative whole-batch bounding sphere. If any part of that sphere is visible, the profile counts the complete merged mesh. This can overstate actual per-camera visible stock triangles; it is not a runtime occlusion/culling measurement.
 
-Apply optimisations only where a measurement demonstrates benefit, and re-measure.
-Candidate levers, in order of expected payoff (do not apply blindly): merge/bake
-materials; reduce OmniLight3D count (7 in scene); halve shadow map to 1024 if frame
-time fails; impostor/cull props beyond 6 m; texture downscale to 512².
+**Current static source artifacts:** `ENVIRONMENT_BUILD_REPORT.json`, `ENVIRONMENT_VALIDATION.json`, and `ENVIRONMENT_PERFORMANCE_PROFILE.json`. The latter is generated by `python3 tools/environment/profile_environment.py`.
 
-## 5. Performance budget status
+## 3. Renderer and project settings
 
-| Budget (TECHNICAL_ARCHITECTURE §7) | Status |
-| --- | --- |
-| GL Compatibility mandated | configuration in place; not observed running |
-| ≤150k visible triangles | static GLB analysis says ~66k; not measured in-engine |
-| ≤40 draw calls/view | **likely exceeded** by static count (83–109); not enforced at runtime |
-| 1 shadow caster | configuration in place |
-| 60 fps @720p on HD 520 | **unknown — never measured; not claimed** |
-| Texture ceilings | pipeline-enforced; PASS |
-| 1024²/512²/256² | pipeline-enforced; PASS |
+- `project.godot` selects GL Compatibility and a 1280 × 720 viewport.
+- 3D MSAA and screen-space AA are disabled in project settings.
+- The environment static validator reports one shadow caster.
+- The visual/performance strategy sets ≤150,000 visible triangles and ≤40 draw calls as targets, not achieved measurements.
 
-No performance target is met or claimed by this report. The roadmap's M7.2
-("Performance sign-off") remains open.
+These choices are compatible with the Intel HD 520 constraint on paper; they do not establish a frame rate. Environment 01's structural data leaves the draw-call goal unresolved: the primitive-based whole-room overview is 305, while analytic eye-level views range 21–36. Actual visibility, batching and runtime draw calls must be read in Godot.
+
+## 4. Validation status
+
+- `python3 tools/environment/verify_environment.py`: **PASS, 0 errors, 0 warnings**; 351 footprint pairs, 9 corridor checks, 326/326 stock-on-board placements, and no missing Godot resource references.
+- `python3 tools/validate_assets.py`: **PASS, 0 errors, 289 warnings**.
+- Godot import/runtime, movement/camera clearance, navigation bake, graphics profiler, and performance capture: **not run in this workspace**.
+
+A static check of resource paths does not prove successful Godot import. The current absent `.godot/` cache must be regenerated in a Godot 4.7.2 editor before runtime inspection.
+
+## 5. Target-device measurement gate
+
+On the named Intel HD 520 target, at 1280 × 720, GL Compatibility, and a documented Godot build:
+
+1. Regenerate imports from a clean checkout and record import warnings/errors.
+2. Capture representative entrance, OTC, counter, clinical and staff views in first- and third-person modes.
+3. Record runtime draw calls, render objects, texture memory, frame-time median/p95, and process RSS after warm-up and at startup.
+4. Repeat while moving through pharmacy routes and using interaction targets; a static camera sample alone is insufficient.
+5. Profile each pharmacy independently. Adom's and J & J's historic samples do not transfer to DADMUM or Kronum.
+6. Optimize only after identifying measured bottlenecks; preserve door/drawer/interaction hierarchies and rerun the movement/interaction suite.
+
+Until this gate is run, **60 FPS at 720p on HD 520 remains unverified**. No static triangle count, GLB size, or analytic draw-call estimate is presented as evidence that it is met.

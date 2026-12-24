@@ -425,11 +425,14 @@ nothing was imported, nothing was baked, and **no frame time was measured**. Per
 is a frustum-culled cost model over the shipped GLBs, stated as such. All environment
 rows stay `approved`, not `integrated`.
 
-**Measured.** 65 800 tris (44 % of a 150 000 budget), 24 materials, 4.3 MB across four
-GLBs, one shadow caster, 83–109 draw calls in eye-level views against the plan's 40.
+**Historical static estimate (2026-12-06; superseded by the 2026-12-20 Milestone C baseline).**
+The initial assembly snapshot recorded 65 800 tris (44% of 150 000), 24 materials,
+~4.3 MB across four GLBs, one shadow caster and 83–109 structural draw-call estimates in
+eye-level views. These were GLB/frustum estimates, not runtime measurements; current
+figures and methods are in `ENVIRONMENT_MILESTONE_C_B_AUDIT_2026-12-20.md`.
 
-**Next.** Open the project in Godot, confirm import and node paths, then bake the
-navigation mesh and add shell collision.
+**Next at that phase.** Open the project in Godot, confirm import and node paths, then bake
+the navigation mesh and add shell collision.
 
 ## 2026-12-06 — PROMPT 17 (Professional UI, audio & user experience)
 
@@ -465,9 +468,52 @@ learning/ui validators; dialogue 170, dispensing 178, clinical 372, learning 163
 pass/fail paths, performance measurement, any export build, any device. Godot 4.7.2-stable
 exists but its binary/templates download is unreachable from this environment (release
 assets redirect to an unallowlisted host; TLS reset at the redirect).
-**Measured.** Nothing new; static GLB budgets from earlier phases stand (65 800 tris,
-~44 % of the 150 k budget; 24 materials; 83–109 draw calls; 4.3 MB environment GLBs).
-**Next.** Await owner approval; first gated step is the engine-run gate on real hardware.
+**Historical carry-forward at that date (2026-12-06; superseded).** The report copied the
+then-current static snapshot (65 800 tris, ~44% of 150 k, 24 materials, 83–109 estimated
+calls, ~4.3 MB). These figures are not current and were never target-hardware runtime
+measurements.
+**Next at that phase.** Await owner approval; first gated step is an engine-run gate on real
+hardware.
+
+## 2026-12-20 — Environment system Milestone C static reconciliation
+
+**Goal.** Reconcile Environment 01 export/validation figures and prepare the Adom/Kronum
+physical-readiness review without editing geometry or claiming a runtime pass.
+
+**Done.** Ran `python3 tools/environment/verify_environment.py` and
+`python3 tools/validate_assets.py`; regenerated the analytic GLB profile; updated the
+Environment 01 as-built/status, current performance/known-issue baselines, asset register,
+licence caveat and Milestone C/B audit table. No scenes, assets, or executable script
+behavior changed; the environment generator docstring was updated to identify its old stock
+count as historical.
+
+**Verified (static only).** Environment validator PASS (0 errors, 0 warnings): 107,992
+triangles, 326 stock placements, 130 total GLB nodes (117 mesh-bearing), largest GLB has
+25 material definitions, 140 node-plus-light heuristic calls. Analytic primitive/frustum
+profile: 305 overview calls and 21–36 eye-level structural estimates. Asset validation PASS
+(0 errors, 289 warnings: 257 multi-primitive, 30 material-name, 2 missing-provenance).
+
+**Not verified.** No Godot/Blender binary in this workspace; no current import, movement,
+collision, interaction, navmesh or runtime performance test was run. Static estimates are not
+FPS or Godot draw-call measurements. Kronum public raw-GLB hosting remains clearance-required
+under the checked-in licence unless a separate rights-holder grant is documented.
+
+**Next.** Milestone B engine-backed collider/interaction walkthrough when Godot is available;
+no room redesign or geometry changes are authorized by this static audit.
+
+## 2026-12-20 — Four-pharmacy production entry contract (static implementation)
+
+**Goal.** Provide a common entry/discovery/spawn/transition surface for the four pharmacy compositions, promote J & J to a production-line entry while retaining its Stage 2 harness, and address Kronum's visibly incomplete wrapper collider/interaction layer without editing its GLB.
+
+**Done.** Added `scripts/environment/pharmacy_environment_director.gd` and inspect-only fixture anchors; attached the common director to DADMUM, Adom, Kronum and the new `scenes/pharmacy_04/jj_pharmacy_entry.tscn`. Declared patient-spawn markers; moved Adom's entry placement to its named marker; added a J & J station adapter, three review-limited fixture anchors, and prompt wiring. Kronum now builds selected fixture AABB colliders, two fixed front-glazing boxes and five inspect-only layer-4 anchors at runtime. J & J has a separate production-directory environment and gate/station scripts; the old candidate scene/harness remains. Added a text-level contract validator and documented the licensing/runtime boundary. The asset-validator CLI now accepts the requested project-root form `python3 tools/validate_assets.py .`.
+
+**Verified (static only).** `python3 tools/validate_assets.py .` → **PASS, 0 errors, 289 warnings**. `python3 tools/environment/verify_environment.py` → **PASS, 0 errors, 0 warnings** for Environment 01. `python3 tools/environment/validate_pharmacy_contract.py` → **63 checks, 0 errors**. `python3 tools/architecture/validate_jj_pharmacy_plan.py` → **23 checks, 0 failures, 3 warnings**. Python compile check, `gdlint` on the changed GDScript/test files, and `git diff --check` passed.
+
+**Not verified.** Godot is absent. The required `player_test_room` and four-pharmacy smoke commands both returned shell exit 127 (`godot: command not found`); no scene import, script parse, movement, reachability, first-/third-person clearance or performance measurement is claimed. Kronum AABB positions and frontage remain engine-review risks. The separate rights-holder clearance for public raw-GLB hosting of Kronum remains open.
+
+**Measured.** No runtime draw calls, FPS, memory or device result. The Environment 01 verifier remains a separate static check and does not validate the other three pharmacies.
+
+**Next.** Run the documented Godot 4.7.2 import/tests and manual four-room camera/collision walkthrough; resolve Kronum raw-GLB clearance before any public source release.
 
 ## Template for future entries
 

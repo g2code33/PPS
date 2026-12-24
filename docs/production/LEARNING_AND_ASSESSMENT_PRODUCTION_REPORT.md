@@ -27,7 +27,7 @@ validate_clinical.py: 0 error(s), 0 warning(s)          test_clinical.py:   PASS
 validate_dispensing:  PASS (0 error(s))                 test_dispensing.py: PASS (178 checks)
 validate_scenarios:   PASS (0 error(s))                 test_dialogue.py:   PASS (170 checks)
 validate_medicine:    PASS (0 error(s))                 test_medicine_data: PASS (0 failure(s))
-validate_interaction: PASS (0 error(s))                 validate_assets.py: PASS (0 error(s), 220 warnings)
+validate_interaction: PASS (0 error(s))                 validate_assets.py: historical 2026-12-06 PASS (0 errors, 220 warnings); current 2026-12-20 baseline: 0 errors, 289 warnings
 check_gdscript_refs:  PASS; check_assembly: PASS (550 interpenetration pairs)
 gdlint:               assessment_gate.gd + learning_assessment_test.gd clean
 ```

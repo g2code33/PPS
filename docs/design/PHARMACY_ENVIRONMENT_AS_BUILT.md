@@ -1,29 +1,36 @@
 # Pharmacy Environment 01 — As Built
 
-> **Status:** assembled and validated, **not yet walked by the owner**.
-> 2026-12-06 · branch `arena/e4d6821e-pps`
+> **Status:** geometry assembled; static layout validation passed on 2026-12-20; current Godot import and owner walkthrough are **not verified**.
+> **Last reconciled:** 2026-12-20 · branch `arena/08649871-pps`
 >
-> This document records the room *as it now exists in files*, and says plainly where
-> that differs from the approved design. The design intent lives in
-> `PHARMACY_ENVIRONMENT_SPECIFICATION.md`, `PHARMACY_ZONE_SPECIFICATIONS.md` and the
-> floor plan; this is the record of what was actually built from it.
+> This document records the current file-based assembly and distinguishes static checks
+> from engine/runtime acceptance. The normative design remains in
+> `PHARMACY_ARCHITECTURAL_BLUEPRINT.md`, the zone specifications and floor plan. Current
+> static build/validation/profile records are in `docs/production/ENVIRONMENT_BUILD_REPORT.json`,
+> `ENVIRONMENT_VALIDATION.json` and `ENVIRONMENT_PERFORMANCE_PROFILE.json`; their metrics
+> have different counting methods.
 
 ## 1. What exists
 
 | Layer | File | Notes |
 | --- | --- | --- |
 | Editable master | `production_assets/source_files/blender/environment/PPS_ENV_PHARMACY_MASTER.blend` | 538 objects, 459 meshes, 61 empties, 10 lights, 7 cameras, 62 materials, 19 collections; includes sidewalk, road, neighboring facades and pharmacy sign |
-| Exported shell | `assets/environment/PPS_ENV_PHARMACY_STATIC.glb` | 732 tris, 20 nodes |
-| Exported furniture | `assets/environment/PPS_ENV_PHARMACY_FURNITURE.glb` | 8 028 tris, 66 nodes |
-| Exported props | `assets/environment/PPS_ENV_PHARMACY_PROPS.glb` | 2 400 tris, 32 nodes |
-| Exported stock | `assets/environment/PPS_ENV_PHARMACY_STOCK.glb` | 54 640 tris, 3 nodes (two merged batches) |
-| Godot scene | `scenes/environment/pharmacy_environment.tscn` | 4 GLB instances, exterior street context, tiled floor shader, branded sign, 24 collision bodies, 4 nav regions, 4 spawns, 18 interaction markers, 8 character slots |
+| Exported shell | `assets/environment/PPS_ENV_PHARMACY_STATIC.glb` | 732 tris, 20 GLB nodes, 11 materials, 74,852 bytes |
+| Exported furniture | `assets/environment/PPS_ENV_PHARMACY_FURNITURE.glb` | 9,012 tris, 75 GLB nodes, 25 materials, 764,508 bytes |
+| Exported props | `assets/environment/PPS_ENV_PHARMACY_PROPS.glb` | 2,400 tris, 32 GLB nodes, 14 materials, 207,264 bytes |
+| Exported stock | `assets/environment/PPS_ENV_PHARMACY_STOCK.glb` | 95,848 tris, 3 GLB nodes, 15 materials, 6,019,444 bytes |
+| Godot scene | `scenes/environment/pharmacy_environment.tscn` | 4 GLB instances, exterior street context, floor shader, sign, nav-region/spawn resources, 18 declared interaction markers and 8 character slots; scene references are statically checked, current engine import unverified |
 | Reusable component | `scenes/environment/components/light_panel.tscn` | one ceiling panel, instanced 5 times |
 | Data resources | `resources/environment/` | nav regions, spawns, interaction points, stock placements, panel material and generated tile-floor shader |
 
-Total geometry is **65 800 triangles**, 44 % of the 150 000 room budget. The full
-numeric record is in `docs/production/ENVIRONMENT_BUILD_REPORT.json` and
-`ENVIRONMENT_VALIDATION.json`.
+**Current static totals:** 107,992 triangles (72.0% of the 150,000 target), 326 stock
+placements, 130 GLB nodes total, 117 mesh-bearing nodes in the analytic profile, 25
+materials in the largest single GLB (65 material definitions summed across files), and
+7,089,772 bytes across the four GLBs. `verify_environment.py` reports a coarse 140-call
+heuristic (130 nodes + 10 lights); `profile_environment.py` reports 305 primitive-derived
+calls for its full-room overview and 21–36 in its analytic eye-level views. These are
+**static structural estimates, not Godot draw-call measurements**. The JSON reports above
+are the current source of truth for their specific methods.
 
 ## 2. Completeness against the brief
 
@@ -35,7 +42,7 @@ coordinate and survives validation — not that it looks finished.
 | Approved architecture | **Present** | Floor, ceiling, four walls, two partitions, three openings, skirting, counter soffit. Interior 10.0 × 7.0 m, clear height 3.2 m. |
 | Doors and windows | **Present** | Glazed entrance (3.0 × 2.4 m in the south wall), rear service door, clinical door D1, shopfront glazing, security shutter. |
 | Furniture | **Present** | 24 approved `F01`–`F24` rows placed: counter, gondola, wall shelf, storage shelving, desk, fridge, waiting seating, clinical chairs and table, lockers. |
-| Medicine displays | **Present** | 196 stock instances on 3 units, every one verified to sit on a real shelf board read back out of the furniture geometry. |
+| Medicine displays | **Present** | 326 stock placements in the current generated layout; the static validator verified 326/326 on shelf boards. This verifies placement data, not clinical product identities or runtime shelf selection. |
 | Clinical equipment | **Present** | BP monitor, weighing scale, thermometer, stethoscope, dispensing tray, label printer, fridge, monitor/keyboard — 32 product assets in total, `assets/equip`, `assets/elec`. |
 | Workstations | **Present** | Dispensing counter with monitors, keyboard, trays; rear desk with monitor, phone, label printer. |
 | Storage | **Present** | 4-tier storage shelving, lockers, stock cartons, cold chain fridge. |
@@ -56,7 +63,7 @@ coordinate and survives validation — not that it looks finished.
 | --- | --- | --- |
 | Z1 entrance threshold | 3.9–6.9 × 0.0–0.23 | threshold mat, entrance door leaf |
 | Z2 customer waiting | 0.23–3.4 × 0.23–3.28 | 4 chairs, 4-seat bench, magazine rack, notice board |
-| Z3 medicine display (OTC) | 7.2–9.77 × 0.23–3.28 | gondola, wall shelf, 196 stock facings |
+| Z3 medicine display (OTC) | 7.2–9.77 × 0.23–3.28 | gondola, wall shelf, 326 stock placements |
 | Z4 public circulation | 3.4–7.2 × 0.23–3.4 | 3 queue posts, the walking spine |
 | Z5 dispensing counter | 4.0–9.77 × 3.4–4.1 | counter (top 1.05 m), monitors, trays |
 | Z6 dispensing / staff aisle | 3.965–9.77 × 4.1–5.2 | label printer, sink, staff aisle |
@@ -65,10 +72,10 @@ coordinate and survives validation — not that it looks finished.
 | Z9 storage & cold chain | 8.3–9.77 × 5.2–7.0 | fridge, storage shelving, cartons |
 | Z10 staff workspace | 3.965–6.6 × 5.2–7.0 | lockers, basin, rear door |
 
-All nine corridors pass their clear-width test. The tightest is **C5 at 0.90 m**, the
-clinical-room door approach, then C4, C7 and C9 at 0.90 m. All are at or above the
-specified minimum and leave clearance for the 0.40 m agent radius. Nothing overlaps a
-corridor: 276 footprint pairs tested, 0 collisions inside a route.
+The current static layout validator checks all nine corridors and reports zero corridor
+overlaps. It tested **351 footprint pairs** and placed all 326 stock instances on boards.
+The tightest corridor result and capsule clearance remain static plan tests; they do not
+establish runtime route connectivity, camera clearance, or navmesh traversal.
 
 ## 4. Lighting
 
@@ -91,27 +98,30 @@ flashes or glows.
 
 ## 5. Known limitations
 
-1. **Nobody has walked it.** Every view is a still. Circulatory comfort, sightlines from
-   behind the counter and the read of the room on entry can only be judged in motion,
-   on the target hardware, by the owner.
-2. **Performance is analysed, not measured.** No Godot binary was available
-   (release downloads are unreachable from the build environment). Section 3 of
-   `ENVIRONMENT_PERFORMANCE_PROFILE.json` is a frustum-culled cost model over the
-   shipped GLBs. See "Performance" in the production report for the numbers and the
-   exact procedure to turn them into frame times.
-3. **Draw calls exceed the plan's own 40-per-view target** in most views (83–109 at eye
-   height). The plan's figure was written before stock existed as geometry. Closing the
-   gap means merging static furniture parts per material, which loses the parent/child
-   structure the interaction system relies on; it is left as a decision for Phase 11 with
-   a measurement on real hardware, not pre-empted here.
-4. **Navigation is prepared, not baked.** Four rectangular `NavigationRegion3D` nodes
-   carry the walkable rectangles (corner metadata only). A real `NavigationMesh` bake
-   needs the engine, and hand-authored geometry here would be a guess dressed up as a
-   result.
-5. **Collision covers furniture footprints, not the shell.** Walls get their collision
-   from the shell GLB only when the importer generates it; the 24 `StaticBody3D` boxes
-   are furniture. This is sufficient for a walking test and is flagged for Phase 10.
+1. **No owner acceptance walkthrough is recorded here.** Static renders do not establish
+   circulation comfort, sightlines from behind the counter, or the read of the room in
+   either player camera mode.
+2. **Performance is structurally estimated, not measured for Environment 01.** The current
+   validator totals 107,992 triangles and reports a coarse 140-call heuristic. The current
+   analytic GLB profiler estimates 305 primitive-derived calls for a full-room overview
+   and 21–36 for its eye-level views. Both are non-engine static models; neither is an FPS,
+   Godot draw-call capture, or HD 520 measurement. See the production performance report.
+3. **Do not compare old view numbers directly to the current profile.** The former
+   65,800-triangle/196-placement/263-call snapshot is superseded. The current profile
+   counts glTF primitives and uses conservative bounds for merged stock batches; its
+   eye-level triangle totals can include most of the large stock batch when its bound is
+   visible. Validate with Godot telemetry before optimization.
+4. **Navigation is prepared, not baked.** Four rectangular `NavigationRegion3D` declarations
+   and static zone coverage do not constitute an active `NavigationMesh`, connected runtime
+   paths, or NPC pathfinding.
+5. **Collision is authored but not runtime verified.** Static scenes contain collision
+   shapes for shell/furniture and the playable scene assembles collision. The static layout
+   validator does not prove that imported GLB collision, glazing, door openings, player
+   capsule, or first-/third-person camera clearance behave correctly in Godot.
 6. **Signage is modelled but blank**, as described in §2.
+7. **No runtime interaction claim is implied by 18 markers.** Anchors are declared in
+   `resources/environment/interaction_points.tres`; current reachability and binding to
+   the shared player interaction contract still require the Milestone B engine walkthrough.
 
 ## 6. How to open it
 

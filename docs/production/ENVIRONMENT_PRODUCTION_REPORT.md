@@ -3,8 +3,26 @@
 **Phase:** 09 · environment assembly
 **Date:** 2026-12-06
 **Branch:** `arena/e4d6821e-pps`
-**Outcome:** assembled and validated; **one validation stage could not be run** (in-engine
-import). Nothing committed or pushed.
+**Outcome at phase completion (2026-12-06):** assembled and statically validated; in-engine
+import was not run at that time. This is a historical phase report, not the current baseline.
+
+## Current baseline reconciliation — 2026-12-20
+
+The repository's current Environment 01 static outputs supersede the numerical snapshot in
+this phase report: **107,992 triangles, 326 stock placements, 130 total GLB nodes (117
+mesh-bearing nodes), 25 materials in the largest GLB, 7,089,772 GLB bytes**. The environment
+validator's **140** draw-call estimate is a node-plus-light heuristic; the regenerated
+primitive/frustum profile gives **305** calls for full-room overview and 21–36 for its
+analytic eye-level views. These are static estimates, not Godot runtime draw-call or FPS
+measurements. Current asset validation is **0 errors, 289 warnings**. Current output is
+recorded in `ENVIRONMENT_BUILD_REPORT.json`, `ENVIRONMENT_VALIDATION.json`,
+`ENVIRONMENT_PERFORMANCE_PROFILE.json`, and the reconciled as-built file
+`docs/design/PHARMACY_ENVIRONMENT_AS_BUILT.md`.
+
+The dated sections below preserve their original 2026-12-06 production observations where
+needed; old totals (65,800 triangles, 196 stock placements, 263 structural calls, and 220
+asset warnings) are historical values only and are not the current Environment 01 source
+of truth. No current Godot import or runtime test is asserted by this reconciliation.
 
 ---
 
@@ -68,9 +86,11 @@ statically consistent: 8 external references, all present on disk
 (`godot_missing_refs: []`), 24 `StaticBody3D` collision boxes, 4 `NavigationRegion3D`,
 4 spawn `Marker3D`s, 18 interaction markers, 8 character-slot markers, one `WorldEnvironment`.
 
-What has **not** happened: the project has never been opened in Godot. Every `.glb` is
-registered in `ASSET_REGISTER.md`, but all environment rows remain `approved`, not
-`integrated`, because the third validation stage is the in-engine import.
+At the **2026-12-06 phase-09 report date**, this Environment 01 assembly had not been
+opened in Godot. Later repository reports document Godot runs for other scenes and the
+2026-12-19 four-pharmacy smoke, but this does not establish current-checkout Environment 01
+import. The environment rows remain `approved`, not `integrated`, until the applicable
+asset-register import/acceptance gate is completed.
 
 I tried to obtain an engine and could not: `github.com/godotengine/godot` release assets
 redirect to `release-assets.githubusercontent.com`, which this build environment cannot
