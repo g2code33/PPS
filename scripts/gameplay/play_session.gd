@@ -12,6 +12,7 @@ const EncounterContextScript := preload("res://scripts/gameplay/encounter_contex
 const PrescriptionPresentationScript := preload("res://scripts/ui/prescription_presentation.gd")
 const PrescriptionDocumentScene := preload("res://scenes/interaction/prescription_document.tscn")
 const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
+const ProgressStoreScript := preload("res://scripts/learning/progress_store.gd")
 
 enum ReceptionState {
 	PATIENT_APPROACHING,
@@ -271,7 +272,9 @@ func _wire_patient_ui() -> void:
 
 
 ## Evaluator seam: call once the clinical assessment has completed. The live patient
-## dialogue flow currently produces no scored assessment, so this is never inferred.
+## dialogue flow produces no scored assessment, so this is never inferred; the
+## P16 learning-encounter lane in PrescriptionStationController calls it with a
+## station-observable assessment when the launched encounter is a learning run.
 func submit_authoritative_assessment(assessment: Dictionary) -> Dictionary:
 	if _career_submission_done or _career_progression == null or encounter_context == null or not encounter_context.is_valid():
 		return {"ok": false, "reason": "no_assessment_context_or_already_submitted"}
@@ -304,6 +307,15 @@ func submit_authoritative_assessment(assessment: Dictionary) -> Dictionary:
 		str(encounter_context.scenario_id), str(encounter_context.pharmacy_id), _career_sandbox_override)
 	if not bool(result.get("ok", false)): return result
 	_career_submission_done = true
+	# P16 progress record: schema_version 1, pseudonymous, atomic write. The
+	# attempt keeps ONLY schema-known keys; a learning-mode launch with a real
+	# lern_ scenario persists here, everything else skips the write.
+	var progress_outcome := _record_learning_progress(assessment, score, capped,
+		critical_failures, competency)
+	result["progress_saved"] = bool(progress_outcome.get("saved", false))
+	if not bool(progress_outcome.get("ok", false)) \
+			and not bool(progress_outcome.get("skipped", false)):
+		push_warning("PlaySession: P16 progress was not persisted: %s" % str(progress_outcome.get("error", "unknown error")))
 	var results := get_node_or_null("ResultsScreen")
 	if results != null:
 		results.call("set_context", encounter_context.scenario_id, encounter_context.mode, encounter_context.level)
@@ -311,6 +323,82 @@ func submit_authoritative_assessment(assessment: Dictionary) -> Dictionary:
 		results.call("set_progression_result", result, result.get("snapshot", {}))
 		results.call("open")
 	return result
+
+## Build and persist the P16 progress attempt for this encounter. Returns the
+## ProgressStore result; skips cleanly for encounters that are not learning-mode
+## runs (ok=false + skipped=true), which is not an error condition.
+func _record_learning_progress(assessment: Dictionary, score: float, capped: bool,
+		critical_failures: Array, competency: Dictionary) -> Dictionary:
+	var scenario_id := str(encounter_context.scenario_id).strip_edges().to_lower()
+	var mode := str(encounter_context.mode).strip_edges().to_lower()
+	var level := str(encounter_context.level).strip_edges().to_lower()
+	if not _is_lern_scenario_id(scenario_id) or mode not in ProgressStoreScript.MODES \
+			or level not in ProgressStoreScript.LEVELS:
+		return {"ok": false, "error": "not a learning-mode encounter; progress skipped", "saved": false, "skipped": true}
+	var clean_score := clampf(score, 0.0, 100.0)
+	var crits := _crit_ids(critical_failures)
+	var weak := crits.duplicate()
+	# The station's failed non-trap cases carry no rubric id; name them only if
+	# the caller tagged them explicitly so weak_criteria stays meaningful.
+	for item in assessment.get("weak_criteria", []):
+		var wid := str(item).strip_edges().to_lower()
+		if _is_id_charset(wid) and wid not in weak:
+			weak.append(wid)
+	var competency_clean: Dictionary = {}
+	for area in ProgressStoreScript.COMPETENCY_AREAS:
+		var value: Variant = competency.get(area, null)
+		if value == null:
+			competency_clean[area] = null
+			continue
+		if typeof(value) not in [TYPE_FLOAT, TYPE_INT]:
+			competency_clean[area] = null
+			continue
+		competency_clean[area] = clampf(float(value), 0.0, 100.0)
+	var attempt := {
+		"attempt_id": "att_%s" % _hex12(),
+		"scenario_id": scenario_id,
+		"mode": mode,
+		"level": level,
+		"dispensing_completed": bool(assessment.get("dispensing_completed", false)),
+		"score": clean_score,
+		"safety_capped": capped,
+		"critical_failure": crits[0] if not crits.is_empty() else null,
+		"competency": competency_clean,
+		"weak_criteria": weak,
+		"timestamp": "%sZ" % Time.get_datetime_string_from_system(true),
+	}
+	return ProgressStoreScript.record_attempt(attempt, level)
+
+
+static func _is_lern_scenario_id(value: String) -> bool:
+	if not value.begins_with("lern_"):
+		return false
+	return _is_id_charset(value)
+
+
+static func _is_id_charset(value: String) -> bool:
+	if value.is_empty():
+		return false
+	for index in range(value.length()):
+		var code := value.unicode_at(index)
+		var lower_ok := code >= 97 and code <= 122
+		var digit_ok := code >= 48 and code <= 57
+		if not (lower_ok or digit_ok or code == 95):
+			return false
+	return true
+
+
+static func _crit_ids(values: Array) -> Array[String]:
+	var out: Array[String] = []
+	for value in values:
+		var cid := str(value).strip_edges().to_lower()
+		if _is_id_charset(cid) and cid.begins_with("crit_") and cid not in out:
+			out.append(cid)
+	return out
+
+
+static func _hex12() -> String:
+	return "%04x%04x%04x" % [randi() % 65536, randi() % 65536, randi() % 65536]
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _inspection_open:
