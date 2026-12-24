@@ -13,6 +13,7 @@ const CAREER_RANKS_PATH := "res://data/progression/career_ranks.json"
 
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
 const FormularyDatabase := preload("res://scripts/data/formulary_database.gd")
 const FormularyOverlayScene := preload("res://scenes/ui/formulary_overlay.tscn")
@@ -96,6 +97,7 @@ var _focus_before_overlay: Control
 
 
 func _ready() -> void:
+	_build_title_arcs()
 	_save_manager = get_node_or_null("/root/SaveManager")
 	UiSettings.apply_ui_scale(get_tree())
 	FormularyOverlayScript.ensure_toggle_action()
@@ -115,6 +117,19 @@ func _ready() -> void:
 	_continue_button.grab_focus()
 	_refresh_all_visuals()
 	MenuStyle.fade_in(self)
+
+
+func _build_title_arcs() -> void:
+	var arcs := ThemeFactory.FFXVIArcBackdrop.new() as Control
+	arcs.name = "FFXVIArcBackdrop"
+	arcs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	arcs.overlay_color = Color(0.0, 0.0, 0.0, 0.0)
+	arcs.curve_color = Color(0.90, 0.92, 0.88, 0.06)
+	arcs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(arcs)
+	var backdrop := get_node_or_null("CinematicBackdrop") as Control
+	if backdrop != null:
+		move_child(arcs, backdrop.get_index() + 1)
 
 
 func _input(event: InputEvent) -> void:
@@ -190,6 +205,11 @@ func _build_navigation_rows() -> void:
 func _build_navigation_row(button: Button, action: Dictionary) -> void:
 	if button.get_node_or_null("Content") != null:
 		return
+	var selection_frame := ThemeFactory.FFXVISelectableRow.new() as Control
+	selection_frame.name = "FFXVISelectionFrame"
+	button.add_child(selection_frame)
+	button.move_child(selection_frame, 0)
+	selection_frame.call("bind_to", button)
 	var content := HBoxContainer.new()
 	content.name = "Content"
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -307,6 +327,19 @@ func _refresh_nav_button(button: Button) -> void:
 	var focused := button.has_focus()
 	var hovered := _hovered_nav_name == button.name
 	var active := focused or hovered
+	var visual: Dictionary = _navigation_visuals.get(button.name, {}) as Dictionary
+	var number := visual.get("number") as Label
+	var title := visual.get("title") as Label
+	var subtitle := visual.get("subtitle") as Label
+	var arrow := visual.get("arrow") as Label
+	if number != null:
+		number.add_theme_color_override("font_color", GOLD if active else EMERALD)
+	if title != null:
+		title.add_theme_color_override("font_color", GOLD if active else PAPER)
+	if subtitle != null:
+		subtitle.add_theme_color_override("font_color", PAPER if active else MUTED)
+	if arrow != null:
+		arrow.add_theme_color_override("font_color", GOLD if active else MUTED)
 	MenuStyle.refresh_reference_row(button)
 	var tween := _nav_tweens.get(button.get_instance_id()) as Tween
 	if tween != null and tween.is_running():

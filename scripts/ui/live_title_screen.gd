@@ -3,6 +3,8 @@ extends Control
 ## Static artwork keeps the opening light on GL Compatibility / Intel HD 520.
 
 const TOP_LEVEL_MENU_SCENE := "res://scenes/ui/splash.tscn"
+const NEW_GAME_SCENE := "res://scenes/ui/new_game_mode.tscn"
+const SETTINGS_SCENE := "res://scenes/ui/settings_menu.tscn"
 const CLEAN_KEY_ART := "res://assets/ui/title_key_art_clean.png"
 const REFERENCE_RAY_SIZE := Vector2(1600.0, 950.0)
 const ART_OVERSCAN := 24.0
@@ -23,6 +25,8 @@ var _art_layer: TextureRect
 var _sunbeams: Node2D
 var _title_lockup: VBoxContainer
 var _title_mark: Control
+var _command_list: VBoxContainer
+var _command_buttons: Array[Button] = []
 var _prompt_label: Label
 var _has_clean_art := false
 var _transitioning := false
@@ -41,7 +45,10 @@ func _ready() -> void:
 	# and the shared reduced-motion setting skips those transitions.
 	MenuStyle.fade_in(self)
 	set_process(false)
-	grab_focus()
+	if not _command_buttons.is_empty():
+		_command_buttons[0].grab_focus()
+	else:
+		grab_focus()
 
 
 func _build_stage() -> void:
@@ -68,8 +75,10 @@ func _build_stage() -> void:
 		_art_motion.add_child(_art_layer)
 
 	_build_sunbeams()
+	_build_arc_backdrop()
 	_build_lower_vignette()
 	_build_title_lockup()
+	_build_title_commands()
 	_build_bottom_prompt()
 
 	# The clean key art contains no baked-in lettering. Keep the vector lockup
@@ -143,6 +152,15 @@ func _build_sunbeams() -> void:
 		beam.modulate = Color(1.0, 1.0, 1.0, 0.5)
 		_sunbeams.add_child(beam)
 		_add_soft_beam(beam, definition)
+
+
+func _build_arc_backdrop() -> void:
+	var arcs := ThemeFactory.FFXVIArcBackdrop.new() as Control
+	arcs.name = "FFXVIArcBackdrop"
+	arcs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	arcs.overlay_color = Color("#0B0D0C", 0.16)
+	arcs.z_index = 3
+	add_child(arcs)
 
 
 func _add_soft_beam(parent: Node2D, definition: Dictionary) -> void:
@@ -219,14 +237,14 @@ func _build_lower_vignette() -> void:
 func _build_title_lockup() -> void:
 	_title_lockup = VBoxContainer.new()
 	_title_lockup.name = "TitleLockup"
-	_title_lockup.anchor_left = 0.04
-	_title_lockup.anchor_right = 0.54
-	_title_lockup.anchor_top = 0.49
-	_title_lockup.anchor_bottom = 0.83
-	_title_lockup.offset_left = 0.0
-	_title_lockup.offset_right = 0.0
-	_title_lockup.offset_top = 0.0
-	_title_lockup.offset_bottom = 0.0
+	_title_lockup.anchor_left = 0.5
+	_title_lockup.anchor_right = 0.5
+	_title_lockup.anchor_top = 0.0
+	_title_lockup.anchor_bottom = 0.0
+	_title_lockup.offset_left = -280.0
+	_title_lockup.offset_right = 280.0
+	_title_lockup.offset_top = 8.0
+	_title_lockup.offset_bottom = 176.0
 	_title_lockup.alignment = BoxContainer.ALIGNMENT_CENTER
 	_title_lockup.add_theme_constant_override("separation", 1)
 	_title_lockup.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -247,6 +265,128 @@ func _build_title_lockup() -> void:
 		"GHANAIAN COMMUNITY PHARMACY SIMULATION", 12, EMERALD, false)
 	subtitle.custom_minimum_size.y = 20.0
 	_title_lockup.add_child(subtitle)
+
+
+func _build_title_commands() -> void:
+	_command_list = VBoxContainer.new()
+	_command_list.name = "TitleCommandList"
+	_command_list.anchor_left = 0.5
+	_command_list.anchor_right = 0.5
+	_command_list.anchor_top = 0.32
+	_command_list.anchor_bottom = 0.32
+	_command_list.offset_left = -190.0
+	_command_list.offset_right = 190.0
+	_command_list.offset_top = 0.0
+	_command_list.offset_bottom = 244.0
+	_command_list.add_theme_constant_override("separation", 4)
+	_command_list.mouse_filter = Control.MOUSE_FILTER_PASS
+	_command_list.z_index = 8
+	add_child(_command_list)
+
+	var commands := [
+		["Continue", "01", "CONTINUE", "OPEN THE DUTY DESK MENU"],
+		["NewGame", "02", "NEW GAME", "BEGIN A CAREER CAMPAIGN"],
+		["Settings", "03", "SETTINGS", "TUNE YOUR SYSTEM"],
+		["Quit", "04", "QUIT", "LEAVE THE PRACTICE"],
+	]
+	for command in commands:
+		var action_id := str(command[0])
+		var button := Button.new()
+		button.name = "TitleCommand_%s" % action_id
+		button.text = ""
+		button.custom_minimum_size = Vector2(360.0, 44.0)
+		button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		button.focus_mode = Control.FOCUS_ALL
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.tooltip_text = "%s · %s" % [str(command[2]), str(command[3])]
+		var resting := ThemeFactory.create_selectable_row_style(false)
+		button.add_theme_stylebox_override("normal", resting)
+		button.add_theme_stylebox_override("hover", resting.duplicate(true))
+		button.add_theme_stylebox_override("focus", resting.duplicate(true))
+		button.add_theme_stylebox_override("pressed", resting.duplicate(true))
+		button.add_theme_color_override("font_color", ThemeFactory.FFXVI_IVORY)
+
+		var ornament := ThemeFactory.FFXVISelectableRow.new() as Control
+		ornament.name = "FFXVISelectionFrame"
+		button.add_child(ornament)
+		button.move_child(ornament, 0)
+		ornament.call("bind_to", button)
+
+		var content := HBoxContainer.new()
+		content.name = "CommandContent"
+		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		content.offset_left = 34.0
+		content.offset_right = -16.0
+		content.offset_top = 1.0
+		content.offset_bottom = -1.0
+		content.add_theme_constant_override("separation", 12)
+		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(content)
+		var number := Label.new()
+		number.name = "CommandNumber"
+		number.text = str(command[1])
+		number.custom_minimum_size.x = 26.0
+		number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		number.add_theme_font_size_override("font_size", 9)
+		number.add_theme_color_override("font_color", ThemeFactory.FFXVI_EMERALD)
+		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(number)
+
+		var copy := VBoxContainer.new()
+		copy.name = "CommandCopy"
+		copy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		copy.alignment = BoxContainer.ALIGNMENT_CENTER
+		copy.add_theme_constant_override("separation", 0)
+		copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(copy)
+		var title := Label.new()
+		title.name = "CommandTitle"
+		title.text = str(command[2])
+		title.add_theme_font_size_override("font_size", 13)
+		title.add_theme_color_override("font_color", ThemeFactory.FFXVI_IVORY)
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		copy.add_child(title)
+		var detail := Label.new()
+		detail.name = "CommandDetail"
+		detail.text = str(command[3])
+		detail.add_theme_font_size_override("font_size", 7)
+		detail.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		detail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		copy.add_child(detail)
+		var arrow := Label.new()
+		arrow.name = "CommandArrow"
+		arrow.text = "›"
+		arrow.custom_minimum_size.x = 16.0
+		arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		arrow.add_theme_font_size_override("font_size", 22)
+		arrow.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+		arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(arrow)
+
+		button.pressed.connect(_on_title_command_pressed.bind(action_id))
+		button.focus_entered.connect(_refresh_title_command_visuals.bind(button))
+		button.focus_exited.connect(_refresh_title_command_visuals.bind(button))
+		button.mouse_entered.connect(button.grab_focus)
+		button.mouse_entered.connect(_refresh_title_command_visuals.bind(button))
+		_command_list.add_child(button)
+		_command_buttons.append(button)
+
+
+func _refresh_title_command_visuals(button: Button) -> void:
+	var active := button.has_focus() or bool(button.get_meta("ffxvi_hovered", false))
+	var number := button.find_child("CommandNumber", true, false) as Label
+	var title := button.find_child("CommandTitle", true, false) as Label
+	var arrow := button.find_child("CommandArrow", true, false) as Label
+	if number != null:
+		number.add_theme_color_override("font_color",
+			ThemeFactory.FFXVI_GOLD if active else ThemeFactory.FFXVI_EMERALD)
+	if title != null:
+		title.add_theme_color_override("font_color",
+			ThemeFactory.FFXVI_GOLD if active else ThemeFactory.FFXVI_IVORY)
+	if arrow != null:
+		arrow.add_theme_color_override("font_color",
+			ThemeFactory.FFXVI_GOLD if active else ThemeFactory.COL_TEXT_MUTED)
 
 
 func _make_title_label(node_name: String, text_value: String, font_size: int,
@@ -346,6 +486,26 @@ func _layout_screen() -> void:
 	if is_instance_valid(_sunbeams):
 		_sunbeams.scale = Vector2(size.x / REFERENCE_RAY_SIZE.x,
 			size.y / REFERENCE_RAY_SIZE.y)
+	if is_instance_valid(_title_lockup):
+		var lockup_scale := clampf(size.y / 760.0, 0.66, 1.0)
+		_title_lockup.scale = Vector2.ONE * lockup_scale
+		_title_lockup.pivot_offset = Vector2(280.0, 0.0)
+	if is_instance_valid(_command_list):
+		var row_height := 44.0 if size.y >= 600.0 else 40.0
+		var row_gap := 4.0 if size.y >= 600.0 else 2.0
+		var command_width := minf(380.0, maxf(276.0, size.x * 0.42))
+		var command_height := row_height * float(_command_buttons.size()) \
+			+ row_gap * float(maxi(0, _command_buttons.size() - 1))
+		var prompt_top := size.y - 132.0
+		var maximum_top := maxf(120.0, prompt_top - command_height - 8.0)
+		var desired_top := maxf(120.0, size.y * 0.29)
+		var command_top := minf(desired_top, maximum_top)
+		_command_list.position = Vector2((size.x - command_width) * 0.5, command_top)
+		_command_list.size = Vector2(command_width, command_height)
+		_command_list.add_theme_constant_override("separation", int(row_gap))
+		for button in _command_buttons:
+			button.custom_minimum_size = Vector2(command_width, row_height)
+			button.size = Vector2(command_width, row_height)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -368,6 +528,28 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_accept"):
 		_begin_transition()
 		get_viewport().set_input_as_handled()
+
+
+func _on_title_command_pressed(command: String) -> void:
+	match command:
+		"Continue":
+			_begin_transition()
+		"NewGame":
+			_route_to_scene(NEW_GAME_SCENE)
+		"Settings":
+			_route_to_scene(SETTINGS_SCENE)
+		"Quit":
+			_request_quit_to_desktop()
+
+
+func _route_to_scene(scene_path: String) -> void:
+	if _transitioning:
+		return
+	_transitioning = true
+	_play_ui_click()
+	var opened: bool = await MenuStyle.transition_to(get_tree(), scene_path)
+	if not opened and is_instance_valid(self):
+		_transitioning = false
 
 
 func _request_quit_to_desktop() -> void:

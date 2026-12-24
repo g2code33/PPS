@@ -517,6 +517,7 @@ var _compact_layout := false
 ]
 @onready var _glyphs: Array[TabGlyph] = []
 var _visualizer: InspectorCanvas
+var _tab_indicators: Array[Control] = []
 
 
 func _save_manager() -> Node:
@@ -526,6 +527,7 @@ func _save_manager() -> Node:
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	UiSettings.apply_ui_scale(get_tree())
+	_build_arc_backdrop()
 	_setup_layout()
 	_setup_styles()
 	_setup_options()
@@ -544,6 +546,19 @@ func _ready() -> void:
 	resized.connect(_setup_layout)
 	get_viewport().size_changed.connect(_setup_layout)
 	MenuStyle.fade_in(self)
+
+
+func _build_arc_backdrop() -> void:
+	var arcs := ThemeFactory.FFXVIArcBackdrop.new() as Control
+	arcs.name = "FFXVIArcBackdrop"
+	arcs.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	arcs.overlay_color = Color(0.0, 0.0, 0.0, 0.0)
+	arcs.curve_color = Color(0.86, 0.91, 0.88, 0.055)
+	arcs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(arcs)
+	var backdrop := get_node_or_null("CinematicBackdrop") as Control
+	if backdrop != null:
+		move_child(arcs, backdrop.get_index() + 1)
 
 
 func _process(delta: float) -> void:
@@ -776,16 +791,34 @@ func _style_tab_buttons() -> void:
 	for index in _section_tabs.size():
 		var button := _section_tabs[index]
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var normal := _button_style(Color(0.016, 0.045, 0.034, 0.84), Color(0.43, 0.58, 0.49, 0.50))
+		var normal := StyleBoxFlat.new()
+		normal.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+		normal.set_border_width_all(0)
+		normal.set_corner_radius_all(0)
 		normal.content_margin_left = 44.0
-		var active := _button_style(Color(0.07, 0.15, 0.105, 0.98), ACCENT)
-		active.content_margin_left = 44.0
-		var hovered := _button_style(Color(0.05, 0.105, 0.075, 0.95), EMERALD)
-		hovered.content_margin_left = 44.0
+		normal.content_margin_right = 12.0
+		normal.content_margin_top = 5.0
+		normal.content_margin_bottom = 5.0
+		var hovered := normal.duplicate(true) as StyleBoxFlat
+		hovered.bg_color = Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.07)
 		button.add_theme_stylebox_override("normal", normal)
-		button.add_theme_stylebox_override("pressed", active)
-		button.add_theme_stylebox_override("focus", active)
+		button.add_theme_stylebox_override("pressed", normal.duplicate(true))
+		button.add_theme_stylebox_override("focus", normal.duplicate(true))
 		button.add_theme_stylebox_override("hover", hovered)
+		button.add_theme_color_override("font_color", MUTED)
+		button.add_theme_color_override("font_hover_color", PAPER)
+		button.add_theme_color_override("font_pressed_color", ACCENT)
+		button.add_theme_color_override("font_focus_color", ACCENT)
+		var indicator := ThemeFactory.FFXVISelectableRow.new() as Control
+		indicator.name = "FFXVIActiveUnderline"
+		indicator.underline_only = true
+		indicator.cursor_visible = false
+		indicator.flare_visible = false
+		button.add_child(indicator)
+		button.move_child(indicator, 0)
+		indicator.call("bind_to", button)
+		indicator.call("set_selected", index == _current_tab)
+		_tab_indicators.append(indicator)
 		var glyph := TabGlyph.new()
 		glyph.name = "VectorGlyph"
 		glyph.kind = names[index]
@@ -1371,19 +1404,12 @@ func _update_tab_styles() -> void:
 	for index in _section_tabs.size():
 		var button := _section_tabs[index]
 		var selected := index == _current_tab
-		var normal := _button_style(Color(0.016, 0.045, 0.034, 0.84), Color(0.43, 0.58, 0.49, 0.50))
-		var active := _button_style(Color(0.07, 0.15, 0.105, 0.98), ACCENT)
-		var hover := _button_style(Color(0.05, 0.105, 0.075, 0.95), EMERALD)
-		normal.content_margin_left = 44.0
-		active.content_margin_left = 44.0
-		hover.content_margin_left = 44.0
-		button.add_theme_stylebox_override("normal", active if selected else normal)
-		button.add_theme_stylebox_override("pressed", active)
-		button.add_theme_stylebox_override("focus", active)
-		button.add_theme_stylebox_override("hover", hover)
-		button.add_theme_color_override("font_color", ACCENT if selected else PAPER)
+		button.add_theme_color_override("font_color", ACCENT if selected else MUTED)
+		button.add_theme_color_override("font_hover_color", PAPER)
 		if index < _glyphs.size():
 			_glyphs[index].call("set_style", selected)
+		if index < _tab_indicators.size():
+			_tab_indicators[index].call("set_selected", selected)
 
 
 func _on_sound_tab_pressed() -> void:
