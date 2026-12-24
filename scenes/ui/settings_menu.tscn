@@ -110,9 +110,9 @@ autowrap_mode = 3
 layout_mode = 1
 anchor_right = 1.0
 offset_top = 80.0
-offset_bottom = 82.0
+offset_bottom = 81.0
 mouse_filter = 2
-color = Color(0.878431, 0.729412, 0.258824, 0.92)
+color = Color(0.878431, 0.729412, 0.258824, 0.45)
 
 [node name="Tabs" type="HBoxContainer" parent="SafeArea/Column"]
 layout_mode = 1

@@ -163,8 +163,8 @@ const PAPER := Color(0.94, 0.97, 0.95, 1.0)
 const MUTED := Color(0.66, 0.74, 0.70, 1.0)
 
 
-## Bento row backgrounds are drawn by a tiny HBoxContainer subclass. The normal
-## rows remain at their historic scene paths, while each gets its own 10 px plate.
+## Bento row selection is a lightweight HBoxContainer outline with a diamond
+## cursor. Existing row paths stay intact, with transparent resting surfaces.
 class SettingsBentoRow extends HBoxContainer:
 	var _hovered := false
 	var _active := false
@@ -192,22 +192,37 @@ class SettingsBentoRow extends HBoxContainer:
 		queue_redraw()
 
 	func _draw() -> void:
-		var plate := StyleBoxFlat.new()
-		plate.bg_color = Color(0.025, 0.055, 0.048, 0.88) if not _hovered and not _active \
-			else Color(0.055, 0.105, 0.082, 0.96)
-		plate.border_color = Color(0.40, 0.55, 0.48, 0.28)
+		if not _active and not _hovered or size.x <= 2.0 or size.y <= 2.0:
+			return
+		var outline := _rounded_outline(Rect2(Vector2(0.75, 0.75),
+			size - Vector2(1.5, 1.5)), 5.0)
+		var tint := ACCENT if _active else Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.58)
+		if outline.size() > 1:
+			draw_polyline(outline, tint, 1.0, true)
 		if _active:
-			plate.border_color = ACCENT
-		elif _hovered:
-			plate.border_color = Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.92)
-		plate.set_border_width_all(1)
-		plate.set_corner_radius_all(10)
-		plate.content_margin_left = 4.0
-		plate.content_margin_right = 4.0
-		plate.content_margin_top = 3.0
-		plate.content_margin_bottom = 3.0
-		plate.shadow_size = 0
-		draw_style_box(plate, Rect2(Vector2.ZERO, size))
+			var center_y := size.y * 0.5
+			draw_colored_polygon(PackedVector2Array([
+				Vector2(7.0, center_y), Vector2(12.0, center_y - 5.0),
+				Vector2(17.0, center_y), Vector2(12.0, center_y + 5.0),
+			]), ACCENT)
+
+	func _rounded_outline(rect: Rect2, radius: float) -> PackedVector2Array:
+		var points := PackedVector2Array()
+		var r := minf(radius, minf(rect.size.x, rect.size.y) * 0.5)
+		var corners := [
+			[Vector2(rect.position.x + r, rect.position.y + r), 180.0],
+			[Vector2(rect.end.x - r, rect.position.y + r), 270.0],
+			[Vector2(rect.end.x - r, rect.end.y - r), 0.0],
+			[Vector2(rect.position.x + r, rect.end.y - r), 90.0],
+		]
+		for corner in corners:
+			var center: Vector2 = corner[0]
+			var start_angle := float(corner[1])
+			for index in range(7):
+				var angle := deg_to_rad(start_angle + 90.0 * float(index) / 6.0)
+				points.append(center + Vector2(cos(angle), sin(angle)) * r)
+		points.append(points[0])
+		return points
 
 
 ## The slider readout is a lightweight 20-segment meter, not a texture or shader.
@@ -329,7 +344,7 @@ class InspectorCanvas extends Control:
 		plate.bg_color = Color(0.012, 0.038, 0.030, 0.96)
 		plate.border_color = Color(0.31, 0.52, 0.41, 0.54)
 		plate.set_border_width_all(1)
-		plate.set_corner_radius_all(10)
+		plate.set_corner_radius_all(5)
 		draw_style_box(plate, Rect2(Vector2.ZERO, size))
 		match mode:
 			0: _draw_equalizer()
@@ -414,7 +429,7 @@ class InspectorCanvas extends Control:
 		preview.bg_color = Color(0.015, 0.035, 0.03, 1.0) if high_contrast else Color(0.045, 0.085, 0.066, 0.95)
 		preview.border_color = Color(1.0, 0.94, 0.66, 1.0) if high_contrast else EMERALD
 		preview.set_border_width_all(2 if high_contrast else 1)
-		preview.set_corner_radius_all(10)
+		preview.set_corner_radius_all(5)
 		draw_style_box(preview, panel)
 		var font := get_theme_default_font()
 		if font != null:
@@ -638,13 +653,13 @@ func _setup_styles() -> void:
 		if control is PanelContainer:
 			var panel := control as PanelContainer
 			var accent := "subtle"
-			var radius := 12
+			var radius := 5
 			if panel.name == "GpuPill":
 				accent = "emerald"
-				radius = 10
+				radius = 5
 			elif panel.name == "SavedPill" or panel.name == "RecommendationBadge":
 				accent = "gold"
-				radius = 10
+				radius = 5
 			panel.add_theme_stylebox_override("panel",
 				ThemeFactory.create_pharmacy_glass_panel(accent, radius))
 		elif control is Label:
@@ -730,7 +745,7 @@ func _prepare_bento_row(row: HBoxContainer) -> void:
 	row.call("configure_row")
 	var left_inset := Control.new()
 	left_inset.name = "BentoInsetLeft"
-	left_inset.custom_minimum_size.x = 8.0
+	left_inset.custom_minimum_size.x = 22.0
 	left_inset.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(left_inset)
 	row.move_child(left_inset, 0)
@@ -776,7 +791,7 @@ func _button_style(fill: Color, border: Color) -> StyleBoxFlat:
 	style.bg_color = fill
 	style.border_color = border
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(10)
+	style.set_corner_radius_all(5)
 	style.content_margin_left = 12.0
 	style.content_margin_right = 12.0
 	style.content_margin_top = 5.0
@@ -800,7 +815,7 @@ func _style_tab_buttons() -> void:
 		normal.content_margin_top = 5.0
 		normal.content_margin_bottom = 5.0
 		var hovered := normal.duplicate(true) as StyleBoxFlat
-		hovered.bg_color = Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.07)
+		hovered.bg_color = Color(0.0, 0.0, 0.0, 0.0)
 		button.add_theme_stylebox_override("normal", normal)
 		button.add_theme_stylebox_override("pressed", normal.duplicate(true))
 		button.add_theme_stylebox_override("focus", normal.duplicate(true))

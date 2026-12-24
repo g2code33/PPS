@@ -4,6 +4,7 @@ extends Control
 
 const TOP_LEVEL_MENU_SCENE := "res://scenes/ui/splash.tscn"
 const NEW_GAME_SCENE := "res://scenes/ui/new_game_mode.tscn"
+const LOAD_CAREER_SCENE := "res://scenes/ui/main_menu.tscn"
 const SETTINGS_SCENE := "res://scenes/ui/settings_menu.tscn"
 const CLEAN_KEY_ART := "res://assets/ui/title_key_art_clean.png"
 const REFERENCE_RAY_SIZE := Vector2(1600.0, 950.0)
@@ -257,8 +258,8 @@ func _build_title_lockup() -> void:
 	_title_mark.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_title_lockup.add_child(_title_mark)
 
-	var practice := _make_title_label("PracticeTagline", "T H E   P R A C T I C E", 22,
-		PAPER, true)
+	var practice := _make_title_label("PracticeTagline", "THE PRACTICE", 22,
+		ThemeFactory.FFXVI_GOLD, true)
 	practice.custom_minimum_size.y = 29.0
 	_title_lockup.add_child(practice)
 	var subtitle := _make_title_label("CommunitySubtitle",
@@ -284,10 +285,11 @@ func _build_title_commands() -> void:
 	add_child(_command_list)
 
 	var commands := [
-		["Continue", "01", "CONTINUE", "OPEN THE DUTY DESK MENU"],
+		["Continue", "01", "CONTINUE", "OPEN THE PRACTICE HUB"],
 		["NewGame", "02", "NEW GAME", "BEGIN A CAREER CAMPAIGN"],
-		["Settings", "03", "SETTINGS", "TUNE YOUR SYSTEM"],
-		["Quit", "04", "QUIT", "LEAVE THE PRACTICE"],
+		["LoadCareer", "03", "LOAD CAREER", "OPEN YOUR ACTIVE CAREER"],
+		["Settings", "04", "SETTINGS", "TUNE YOUR SYSTEM"],
+		["Quit", "05", "QUIT", "LEAVE THE PRACTICE"],
 	]
 	for command in commands:
 		var action_id := str(command[0])
@@ -299,14 +301,17 @@ func _build_title_commands() -> void:
 		button.focus_mode = Control.FOCUS_ALL
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.tooltip_text = "%s · %s" % [str(command[2]), str(command[3])]
-		var resting := ThemeFactory.create_selectable_row_style(false)
-		button.add_theme_stylebox_override("normal", resting)
-		button.add_theme_stylebox_override("hover", resting.duplicate(true))
-		button.add_theme_stylebox_override("focus", resting.duplicate(true))
-		button.add_theme_stylebox_override("pressed", resting.duplicate(true))
+		var resting := StyleBoxFlat.new()
+		resting.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+		resting.set_border_width_all(0)
+		resting.set_corner_radius_all(0)
+		for state in ["normal", "hover", "focus", "pressed", "disabled"]:
+			button.add_theme_stylebox_override(state, resting.duplicate(true))
 		button.add_theme_color_override("font_color", ThemeFactory.FFXVI_IVORY)
 
 		var ornament := ThemeFactory.FFXVISelectableRow.new() as Control
+		ornament.frame_only = true
+		ornament.flare_visible = true
 		ornament.name = "FFXVISelectionFrame"
 		button.add_child(ornament)
 		button.move_child(ornament, 0)
@@ -424,7 +429,7 @@ func _build_bottom_prompt() -> void:
 	stack.z_index = 6
 	add_child(stack)
 
-	_prompt_label = _make_title_label("BeginShiftPrompt", "PRESS ENTER TO BEGIN SHIFT", 15,
+	_prompt_label = _make_title_label("BeginShiftPrompt", "SELECT A COMMAND", 13,
 		PAPER, true)
 	stack.add_child(_prompt_label)
 	stack.add_child(_build_keycap_row())
@@ -441,16 +446,8 @@ func _build_keycap_row() -> HBoxContainer:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 7)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(_make_keycap("ENTER", "BEGIN SHIFT"))
-	var or_label := _make_title_label("KeycapOr", "OR", 9, MUTED, false)
-	or_label.custom_minimum_size.x = 18.0
-	or_label.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	row.add_child(or_label)
-	row.add_child(_make_keycap("SPACE", "GAMEPAD A / CLICK"))
-	var divider := _make_title_label("KeycapDivider", "•", 12, MUTED, false)
-	divider.custom_minimum_size.x = 12.0
-	divider.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	row.add_child(divider)
+	row.add_child(_make_keycap("↑ / ↓", "NAVIGATE"))
+	row.add_child(_make_keycap("ENTER", "SELECT"))
 	row.add_child(_make_keycap("ESC", "QUIT"))
 	return row
 
@@ -536,6 +533,8 @@ func _on_title_command_pressed(command: String) -> void:
 			_begin_transition()
 		"NewGame":
 			_route_to_scene(NEW_GAME_SCENE)
+		"LoadCareer":
+			_route_to_scene(LOAD_CAREER_SCENE)
 		"Settings":
 			_route_to_scene(SETTINGS_SCENE)
 		"Quit":

@@ -242,7 +242,7 @@ static func style_reference_row(button: Button) -> void:
 	resting.bg_color = Color(0.0, 0.0, 0.0, 0.0)
 	resting.set_border_width_all(0)
 	resting.set_corner_radius_all(0)
-	resting.content_margin_left = 8.0
+	resting.content_margin_left = 32.0
 	resting.content_margin_right = 8.0
 	resting.content_margin_top = 4.0
 	resting.content_margin_bottom = 4.0
@@ -258,6 +258,7 @@ static func style_reference_row(button: Button) -> void:
 	button.custom_minimum_size.y = maxf(button.custom_minimum_size.y, 44.0)
 	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	_ensure_ffxvi_selection_frame(button)
+	_ensure_navigation_content_clearance(button)
 	_ensure_navigation_chevron(button)
 	_ensure_navigation_pill(button)
 	if not button.has_meta("pps_reference_row_wired"):
@@ -317,12 +318,24 @@ static func refresh_reference_row(button: Button) -> void:
 static func _ensure_ffxvi_selection_frame(button: Button) -> void:
 	var selection := button.get_node_or_null("FFXVISelectionFrame") as Control
 	if selection != null:
+		selection.set("frame_only", true)
+		selection.set("flare_visible", false)
 		return
 	selection = ThemeFactory.FFXVISelectableRow.new() as Control
 	selection.name = "FFXVISelectionFrame"
+	selection.frame_only = true
+	selection.flare_visible = false
 	button.add_child(selection)
 	button.move_child(selection, 0)
 	selection.call("bind_to", button)
+
+
+static func _ensure_navigation_content_clearance(button: Button) -> void:
+	for content_name in ["NavigationContent", "Content"]:
+		var content := button.get_node_or_null(str(content_name)) as Control
+		if content != null:
+			content.offset_left = maxf(content.offset_left, 32.0)
+			return
 
 
 static func _ensure_navigation_chevron(button: Button) -> void:

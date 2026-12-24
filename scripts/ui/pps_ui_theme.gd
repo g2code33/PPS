@@ -62,6 +62,7 @@ class FFXVISelectableRow extends Control:
 	var cursor_visible := true
 	var flare_visible := true
 	var underline_only := false
+	var frame_only := false
 	var _target: Control
 	var _flare: TextureRect
 
@@ -131,6 +132,21 @@ class FFXVISelectableRow extends Control:
 			if active:
 				draw_line(Vector2(11.0, size.y - 1.0),
 					Vector2(size.x - 11.0, size.y - 1.0), FFXVI_GOLD, 1.0, true)
+			return
+		if frame_only:
+			if not active:
+				return
+			var frame := _rounded_outline(Rect2(Vector2(0.75, 0.75),
+				size - Vector2(1.5, 1.5)), 5.0)
+			if frame.size() > 1:
+				draw_polyline(frame, FFXVI_GOLD, 1.0, true)
+			if cursor_visible:
+				var center_y := size.y * 0.5
+				var diamond := PackedVector2Array([
+					Vector2(12.0, center_y), Vector2(18.0, center_y - 6.0),
+					Vector2(24.0, center_y), Vector2(18.0, center_y + 6.0),
+				])
+				draw_colored_polygon(diamond, FFXVI_GOLD)
 			return
 		var plate := StyleBoxFlat.new()
 		plate.bg_color = Color(FFXVI_OBSIDIAN.r, FFXVI_OBSIDIAN.g, FFXVI_OBSIDIAN.b, 0.62)

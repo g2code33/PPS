@@ -331,9 +331,10 @@ func test_live_title_screen_contract() -> void:
 	var tagline := title.find_child("PracticeTagline", true, false) as Label
 	var subtitle := title.find_child("CommunitySubtitle", true, false) as Label
 	_check(mark != null and mark.visible and mark.custom_minimum_size == Vector2(540.0, 108.0)
-		and tagline != null and tagline.text == "T H E   P R A C T I C E"
+		and tagline != null and tagline.text == "THE PRACTICE"
+		and tagline.get_theme_color("font_color") == ThemeFactory.FFXVI_GOLD
 		and subtitle != null and subtitle.text == "GHANAIAN COMMUNITY PHARMACY SIMULATION",
-		"custom vector PPS mark and centered Ghana pharmacy subtitle render under clean art")
+		"wide-tracked ivory PPS wordmark, gold THE PRACTICE line and Ghana pharmacy subtitle render under clean art")
 	var prompt := title.find_child("BeginShiftPrompt", true, false) as Label
 	var disclaimer := title.find_child("EducationalDisclaimer", true, false) as Label
 	var vignette := title.find_child("LowerThirdVignette", true, false) as TextureRect
@@ -342,19 +343,45 @@ func test_live_title_screen_contract() -> void:
 	if keycaps != null:
 		for label_value in keycaps.find_children("*", "Label", true, false):
 			keycap_hint_text += " " + (label_value as Label).text
-	_check(prompt != null and prompt.text == "PRESS ENTER TO BEGIN SHIFT"
-		and keycaps != null and keycap_hint_text.contains("ENTER")
-		and keycap_hint_text.contains("SPACE") and keycap_hint_text.contains("GAMEPAD A / CLICK")
-		and keycap_hint_text.contains("ESC")
+	_check(prompt != null and prompt.text == "SELECT A COMMAND"
+		and keycaps != null and keycap_hint_text.contains("↑ / ↓")
+		and keycap_hint_text.contains("NAVIGATE") and keycap_hint_text.contains("ENTER")
+		and keycap_hint_text.contains("SELECT") and keycap_hint_text.contains("ESC")
+		and keycap_hint_text.contains("QUIT")
 		and disclaimer != null and disclaimer.text.contains("not accredited training")
 		and vignette != null and vignette.mouse_filter == Control.MOUSE_FILTER_IGNORE,
-		"bottom prompt shows Enter, Space, gamepad-A, click, Esc and the disclaimer over a click-through vignette")
+		"bottom hint explains command navigation, selection and quit with the educational disclaimer")
+	var command_list := title.find_child("TitleCommandList", true, false) as VBoxContainer
+	var command_titles: Array[String] = []
+	if command_list != null:
+		for command_value in command_list.get_children():
+			var command_button := command_value as Button
+			var command_title := command_button.find_child("CommandTitle", true, false) as Label
+			command_titles.append(command_title.text if command_title != null else "")
+	var active_command := command_list.get_child(0) as Button if command_list != null \
+		and command_list.get_child_count() > 0 else null
+	var command_frame := active_command.find_child("FFXVISelectionFrame", true, false) \
+		as Control if active_command != null else null
+	var command_flare := command_frame.find_child("SelectionFlare", true, false) \
+		as TextureRect if command_frame != null else null
+	var command_style := active_command.get_theme_stylebox("normal") as StyleBoxFlat \
+		if active_command != null else null
+	_check(command_titles == ["CONTINUE", "NEW GAME", "LOAD CAREER", "SETTINGS", "QUIT"]
+		and active_command != null and active_command.has_focus()
+		and command_frame != null and bool(command_frame.get("frame_only"))
+		and command_flare != null and command_flare.texture is GradientTexture2D
+		and command_style != null and is_zero_approx(command_style.bg_color.a)
+		and command_style.border_width_left == 0,
+		"title command stack includes Load Career and marks the focused action with a gradient flare, diamond and clear row")
 	_check(title.has_method("_begin_transition") and title.has_method("_change_to_main_menu"),
 		"title screen exposes guarded start and menu-transition handlers")
 	var title_script_source := FileAccess.get_file_as_string(
 		"res://scripts/ui/live_title_screen.gd")
 	_check('const TOP_LEVEL_MENU_SCENE := "res://scenes/ui/splash.tscn"' in title_script_source,
-		"title-screen Enter/click transition opens the top-level menu")
+		"title-screen Continue transitions to the established top-level menu")
+	_check('const LOAD_CAREER_SCENE := "res://scenes/ui/main_menu.tscn"' in title_script_source
+		and '"LoadCareer":\n\t\t\t_route_to_scene(LOAD_CAREER_SCENE)' in title_script_source,
+		"Load Career opens the existing active-career duty desk route")
 	_check("MenuStyle.transition_to(get_tree(), TOP_LEVEL_MENU_SCENE)" in title_script_source
 		and "set_loops()" not in title_script_source,
 		"title uses the shared branded scene transition without looping UI animation")
@@ -481,7 +508,7 @@ func test_splash_transition_guard_and_reduced_motion() -> void:
 	_check(logo != null and logo.get_script() == TitleMarkScript
 		and "pps_title_mark.gd" in splash_source
 		and not ("PPS_OFFICIAL_LOGO_PRIMARY.png" in splash_source),
-		"splash uses the clean vector PPS mark instead of the old crest logo")
+		"splash uses the lightweight PPS wordmark instead of the old crest logo")
 	_check(not ("res://icon.svg" in splash_source),
 		"splash no longer references the retired placeholder icon")
 	var brand_panel := splash.get_node_or_null("BrandPanel")
@@ -506,6 +533,8 @@ func test_splash_transition_guard_and_reduced_motion() -> void:
 	var splash_primary := splash.get_node("Column/Continue") as Button
 	var splash_pill := splash_primary.get_node("PPSNavigationPill") as Panel
 	var splash_pill_style := splash_pill.get_theme_stylebox("panel") as StyleBoxFlat
+	var splash_frame := splash_primary.get_node("FFXVISelectionFrame") as Control
+	var splash_content := splash_primary.get_node("Content") as Control
 	var splash_normal := splash_primary.get_theme_stylebox("normal") as StyleBoxFlat
 	var splash_focus := splash_primary.get_theme_stylebox("focus") as StyleBoxFlat
 	var splash_number := splash_primary.get_node("Content/Number") as Label
@@ -514,12 +543,16 @@ func test_splash_transition_guard_and_reduced_motion() -> void:
 		and splash_pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD)
 		and splash_pill.offset_right - splash_pill.offset_left == 4.0
 		and splash_pill.offset_bottom - splash_pill.offset_top == 34.0
+		and is_zero_approx(splash_pill.self_modulate.a)
+		and splash_frame != null and bool(splash_frame.get("frame_only"))
+		and bool(splash_frame.get("cursor_visible"))
+		and splash_content != null and splash_content.offset_left >= 32.0
 		and splash_normal != null and splash_focus != null
 		and is_zero_approx(splash_normal.bg_color.a)
 		and splash_focus.border_width_left == 0 and splash_focus.border_width_bottom == 0
 		and splash_number.get_theme_color("font_shadow_color").is_equal_approx(MenuStyle.NAV_TEXT_SHADOW)
 		and splash_title.get_theme_color("font_shadow_color").is_equal_approx(MenuStyle.NAV_TEXT_SHADOW),
-		"Main Menu shares the transparent 4×34 px gold pill and crisp text-shadow treatment")
+		"splash uses an active-only frame/diamond, reserves cursor space, and hides the legacy pill")
 	_check(splash.get_node_or_null("CareerStatusPill") is PanelContainer
 		and splash.get_node_or_null("FeatureCards") is HBoxContainer,
 		"splash builds the career pill and bottom-right feature cards")
@@ -651,15 +684,25 @@ func test_splash_data_backed_menu_panels() -> void:
 func test_game_first_menu_copy_and_backdrop_asset() -> void:
 	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(menu)
+	menu.size = Vector2(1280.0, 720.0)
 	await process_frame
+	menu.call("_layout_menu")
 	var logo := menu.get_node("BrandLogo") as Control
 	var main_menu_source := FileAccess.get_file_as_string("res://scenes/ui/main_menu.tscn")
 	var brand_subtitle := menu.get_node("BrandSubtitle") as Label
+	var wordmark_source := FileAccess.get_file_as_string("res://scripts/ui/pps_title_mark.gd")
 	_check(logo != null and logo.get_script() == TitleMarkScript
 		and "pps_title_mark.gd" in main_menu_source
 		and not ("PPS_OFFICIAL_LOGO_PRIMARY.png" in main_menu_source)
-		and brand_subtitle != null and brand_subtitle.text == "T H E   P R A C T I C E",
-		"duty desk uses the compact vector PPS mark and THE PRACTICE header")
+		and "WORDMARK := \"P   P   S\"" in wordmark_source
+		and brand_subtitle != null and brand_subtitle.text == "THE PRACTICE"
+		and brand_subtitle.get_theme_color("font_color") == ThemeFactory.FFXVI_GOLD,
+		"duty desk uses a wide-tracked ivory PPS wordmark and gold THE PRACTICE header")
+	var left_rail := menu.get_node("MenuGlass") as Control
+	_check(is_equal_approx(left_rail.size.x, 390.0)
+		and menu.find_child("ContextHelper", true, false) == null
+		and menu.find_child("ContextTitle", true, false) == null,
+		"390 px left rail leaves the 3D pharmacy center completely unobstructed")
 	var backdrop := menu.get_node("CinematicBackdrop/Pharmacy") as TextureRect
 	var backdrop_scene := FileAccess.get_file_as_string("res://scenes/ui/cinematic_backdrop.tscn")
 	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop_cinematic.jpg")
@@ -679,7 +722,7 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 	var hover := play_button.get_theme_stylebox("hover") as StyleBoxFlat
 	var selected := play_button.get_theme_stylebox("focus") as StyleBoxFlat
 	var pill := play_button.get_node("PPSNavigationPill") as Panel
-	var pill_style := pill.get_theme_stylebox("panel") as StyleBoxFlat
+	var frame := play_button.get_node("FFXVISelectionFrame") as Control
 	_check(play_button.custom_minimum_size.y >= 44.0
 		and rest != null and hover != null and selected != null
 		and is_zero_approx(rest.bg_color.a) and is_zero_approx(hover.bg_color.a)
@@ -690,11 +733,10 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 		and hover.border_width_right == 0 and hover.border_width_bottom == 0
 		and selected.border_width_left == 0 and selected.border_width_top == 0
 		and selected.border_width_right == 0 and selected.border_width_bottom == 0
-		and pill_style != null and pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD)
-		and pill_style.corner_radius_top_left == 2 and pill_style.corner_radius_top_right == 2
-		and pill.offset_right - pill.offset_left == 4.0
-		and pill.offset_bottom - pill.offset_top == 34.0,
-		"focused navigation is transparent and uses the exact 4×34 px rounded gold pill")
+		and frame != null and bool(frame.get("frame_only"))
+		and bool(frame.get("cursor_visible")) and pill != null
+		and is_zero_approx(pill.self_modulate.a),
+		"focused navigation uses a clear button surface with only a gold hairline frame and diamond cursor")
 	var nav_specs := [
 		["Play", "01", "ENTER PHARMACY", "CONTINUE A SAVED SHIFT OR SET UP A NEW ONE"],
 		["Tutorial", "02", "LEARNING MODES", "CHOOSE A CASE AND CHALLENGE INLINE"],
@@ -715,6 +757,7 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 		var focus_style := row_button.get_theme_stylebox("focus") as StyleBoxFlat
 		var row_pill := row_button.get_node("PPSNavigationPill") as Panel
 		var row_pill_style := row_pill.get_theme_stylebox("panel") as StyleBoxFlat
+		var row_frame := row_button.get_node("FFXVISelectionFrame") as Control
 		var labels_shadowed := true
 		for label in [number, title, subtitle, chevron]:
 			if not label.get_theme_color("font_shadow_color").is_equal_approx(
@@ -722,6 +765,9 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 				labels_shadowed = false
 		nav_rows_valid = nav_rows_valid and number.text == str(spec[1]) \
 			and title.text == str(spec[2]) and subtitle.text == str(spec[3]) \
+			and title.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART \
+			and title.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING \
+			and row_frame != null and bool(row_frame.get("frame_only")) \
 			and chevron.text == ">" \
 			and (row_button.tooltip_text == "" if row_button.name == "Credits" else true) \
 			and number.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD \
@@ -737,7 +783,7 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 			and row_pill_style != null and row_pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD) \
 			and labels_shadowed
 	_check(nav_rows_valid,
-		"six transparent numbered rows share the emerald, white, muted and gold pill treatment")
+		"all six complete titles remain untrimmed in transparent rows with active-only gold frame and diamond")
 	_check(rest != null and selected != null and is_zero_approx(rest.bg_color.a)
 		and is_zero_approx(selected.bg_color.a),
 		"navigation rows never draw a filled button background")
@@ -750,6 +796,7 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 	var tutorial_focus := tutorial.get_theme_stylebox("focus") as StyleBoxFlat
 	var tutorial_pill := tutorial.get_node("PPSNavigationPill") as Panel
 	var tutorial_pill_style := tutorial_pill.get_theme_stylebox("panel") as StyleBoxFlat
+	var tutorial_frame := tutorial.get_node("FFXVISelectionFrame") as Control
 	var arrow_base_right := float(tutorial_arrow.get_meta("pps_reference_arrow_base_right"))
 	_check(root.gui_get_focus_owner() == tutorial
 		and tutorial_number.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD)
@@ -759,8 +806,9 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 		and is_equal_approx(tutorial_pill.modulate.a, 1.0)
 		and is_zero_approx(pill.modulate.a)
 		and tutorial_pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD)
+		and tutorial_frame != null and bool(tutorial_frame.get("frame_only"))
 		and tutorial_focus.border_width_bottom == 0,
-		"hover/focus moves the gold pill, title, number and chevron 4 px without an underline")
+		"hover/focus moves the gold title and chevron while the active row gets a hairline frame and diamond")
 	var expected := ["PLAY", "TUTORIAL", "PROGRESS", "SETTINGS", "CREDITS", "QUIT"]
 	var actual: Array[String] = []
 	for child in menu.get_node("MenuColumn").get_children():
@@ -793,6 +841,9 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 func test_main_menu_dashboard_and_tab_controls() -> void:
 	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(menu)
+	menu.size = Vector2(1280.0, 720.0)
+	await process_frame
+	menu.call("_layout_menu")
 	await process_frame
 
 	var tabs := menu.get_node("TopBar/Tabs") as HBoxContainer
@@ -800,6 +851,20 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		and (tabs.get_child(0) as Button).text == "HOME"
 		and (tabs.get_child(3) as Button).text == "ANALYTICS",
 		"the main-menu dashboard exposes its four named section tabs")
+	var ribbon_plate := menu.get_node("TopBar/RibbonPlate") as Panel
+	var ribbon_style := ribbon_plate.get_theme_stylebox("panel") as StyleBoxFlat
+	var home_tab := tabs.get_child(0) as Button
+	var home_normal := home_tab.get_theme_stylebox("normal") as StyleBoxFlat
+	var home_hover := home_tab.get_theme_stylebox("hover") as StyleBoxFlat
+	var home_underline := home_tab.get_node("FFXVIActiveUnderline") as Control
+	_check(ribbon_style != null and is_zero_approx(ribbon_style.bg_color.a)
+		and ribbon_style.border_width_left == 0
+		and home_normal != null and home_hover != null
+		and is_zero_approx(home_normal.bg_color.a) and is_zero_approx(home_hover.bg_color.a)
+		and home_normal.border_width_left == 0 and home_hover.border_width_left == 0
+		and home_underline != null and bool(home_underline.get("underline_only"))
+		and bool(home_underline.get("selected")),
+		"top tabs have no ribbon/button fill or border; only the active 1 px underline remains")
 	_check(menu.get_node("ProfileButton") is Button
 		and menu.get_node("ControlsHint/Disclaimer") is Label
 		and menu.get_node("ControlsHint/KeyPrompts") is HBoxContainer,
@@ -906,6 +971,16 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 	var career_bento_card := bento.get_node("CareerHeroCard") as Button
 	var learning_card := lower_bento.get_node("Card_Progress") as Button
 	var goal_card := lower_bento.get_node("Card_DailyChallenge") as Button
+	var hero_rect := career_bento_card.get_global_rect()
+	var lower_row_rect := lower_bento.get_global_rect()
+	var learning_rect := learning_card.get_global_rect()
+	var goal_rect := goal_card.get_global_rect()
+	var footer_rect := (menu.get_node("ControlsHint") as Control).get_global_rect()
+	_check(career_bento_card.visible and learning_card.visible and goal_card.visible
+		and not hero_rect.intersects(lower_row_rect)
+		and not learning_rect.intersects(goal_rect)
+		and lower_row_rect.end.y <= footer_rect.position.y,
+		"the three dashboard cards occupy distinct bottom lanes with clearance above the footer")
 	var learning_description := learning_card.get_node("Body/Subtitle") as Label
 	var learning_title := learning_card.get_node("Body/Title") as Label
 	var learning_heading := learning_card.get_node("Body/TagRow/Tag") as Label
@@ -2278,6 +2353,8 @@ func test_play_menu_contract() -> void:
 		var chevron := row.find_child("Chevron", true, false) as Label
 		var pill := row.get_node("PPSNavigationPill") as Panel
 		var pill_style := pill.get_theme_stylebox("panel") as StyleBoxFlat
+		var selection_frame := row.get_node("FFXVISelectionFrame") as Control
+		var row_content := row.get_node("NavigationContent") as Control
 		reference_rows = reference_rows and normal != null and hover != null and focus != null \
 			and is_zero_approx(normal.bg_color.a) and is_zero_approx(hover.bg_color.a) \
 			and is_zero_approx(focus.bg_color.a) \
@@ -2288,9 +2365,12 @@ func test_play_menu_contract() -> void:
 			and subtitle.text == str(spec[3]) and chevron.text == ">" \
 			and pill_style != null and pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD) \
 			and pill.offset_right - pill.offset_left == 4.0 \
-			and pill.offset_bottom - pill.offset_top == 34.0
+			and pill.offset_bottom - pill.offset_top == 34.0 \
+			and is_zero_approx(pill.self_modulate.a) \
+			and selection_frame != null and bool(selection_frame.get("frame_only")) \
+			and row_content != null and row_content.offset_left >= 32.0
 	_check(reference_rows,
-		"experience rows share transparent numbered copy, muted subtitles and the 4×34 px gold pill")
+		"experience rows keep clear surfaces, reserve the diamond cursor, and suppress the legacy pill")
 	var continue_button := play.get_node("Column/Continue") as Button
 	var new_game_button := play.get_node("Column/NewGame") as Button
 	var expected_focus := continue_button if not continue_button.disabled else new_game_button
@@ -2319,7 +2399,7 @@ func test_play_menu_contract() -> void:
 	var dossier := play.get_node("ModeDossier") as PanelContainer
 	var dossier_style := dossier.get_theme_stylebox("panel") as StyleBoxFlat
 	var dossier_cta := play.get_node("ModeDossier/DossierContent/DossierCTA") as Button
-	_check(dossier_style != null and dossier_style.corner_radius_top_left == 10
+	_check(dossier_style != null and dossier_style.corner_radius_top_left == 5
 		and is_equal_approx(dossier.size.x, 460.0) and dossier_cta != null,
 		"bottom-right mode dossier is a rounded 460 px glass panel with a dedicated CTA")
 
@@ -2705,7 +2785,11 @@ func test_career_contract_wizard_steps() -> void:
 		and (mode.find_child("Title", true, false) as Label).text == "CHOOSE MODE & NAME YOUR SLOT"
 		and locum_button.disabled,
 		"NEW CAREER combines mode and named-slot creation as step 01/05 with five connected progress nodes")
-	_check((mode.find_child("PPSWordmark", true, false) as Label).text == "P   P   S  •  THE PRACTICE"
+	var wizard_wordmark := mode.find_child("PPSWordmark", true, false) as Label
+	var wizard_brand := mode.find_child("PPSBrandPractice", true, false) as Label
+	_check(wizard_wordmark != null and wizard_wordmark.text == "P   P   S"
+		and wizard_brand != null and wizard_brand.text == "THE PRACTICE"
+		and wizard_brand.get_theme_color("font_color") == Color("#E0BA42")
 		and (mode.find_child("BrandSubtitle", true, false) as Label).text
 			== "GHANAIAN COMMUNITY PHARMACY SIMULATION"
 		and mode_dossier.size.x == 460.0 and not mode.has_node("BrandLogo")
@@ -3097,6 +3181,22 @@ func test_settings_categories_toggle() -> void:
 		and settings.get_node("SafeArea/Column/Tabs/ControlsTab").text == "CONTROLS & ACCESSIBILITY"
 		and settings.find_child("InspectorCanvas", true, false) != null,
 		"full-size settings name their four system preference categories explicitly")
+	var settings_sound_tab := settings.get_node("SafeArea/Column/Tabs/SoundTab") as Button
+	var settings_tab_style := settings_sound_tab.get_theme_stylebox("normal") as StyleBoxFlat
+	var settings_hover_style := settings_sound_tab.get_theme_stylebox("hover") as StyleBoxFlat
+	var settings_underline := settings_sound_tab.get_node("FFXVIActiveUnderline") as Control
+	var settings_card_style := (settings.get_node(
+		"SafeArea/Column/Scroll/Body/AudioCard") as PanelContainer).get_theme_stylebox("panel") as StyleBoxFlat
+	var settings_row_inset := settings.get_node(
+		"SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow/BentoInsetLeft") as Control
+	_check(settings_tab_style != null and settings_hover_style != null
+		and is_zero_approx(settings_tab_style.bg_color.a)
+		and is_zero_approx(settings_hover_style.bg_color.a)
+		and settings_underline != null and bool(settings_underline.get("underline_only"))
+		and settings_card_style != null and settings_card_style.border_width_left == 1
+		and settings_card_style.corner_radius_top_left == 5
+		and settings_row_inset != null and settings_row_inset.custom_minimum_size.x >= 17.0,
+		"System settings use borderless tabs, one active hairline, compact cards, and cursor clearance")
 	_check(settings.get_node(
 		"SafeArea/Column/Scroll/Body/DisplayCard/VBox/WindowRow/WindowOption") is OptionButton,
 		"display settings expose window mode")
@@ -4015,13 +4115,23 @@ func test_pause_menu_opens_without_router() -> void:
 		"pause menu uses the centered 820 × 588 px desktop footprint")
 	var resume := navigation.get_node("Resume") as Button
 	var pill := resume.get_node("PPSNavigationPill") as Control
+	var selection_frame := resume.get_node("FFXVISelectionFrame") as Control
+	var row_content := resume.get_node("NavigationContent") as Control
+	var panel_style := panel.get_theme_stylebox("panel") as StyleBoxFlat
+	var telemetry_style := telemetry.get_theme_stylebox("panel") as StyleBoxFlat
 	_check(is_equal_approx(pill.offset_right - pill.offset_left, 4.0)
-			and is_equal_approx(pill.offset_bottom - pill.offset_top, 34.0),
-		"pause actions use the 4 × 34 px gold selection pill")
+			and is_equal_approx(pill.offset_bottom - pill.offset_top, 34.0)
+			and is_zero_approx(pill.self_modulate.a)
+			and selection_frame != null and bool(selection_frame.get("frame_only"))
+			and row_content != null and row_content.offset_left >= 32.0,
+		"pause rows reserve cursor space for the active-only diamond and suppress the legacy pill")
 	var row_style := resume.get_theme_stylebox("normal") as StyleBoxFlat
 	_check(row_style != null and row_style.border_width_top == 0
-			and row_style.border_width_bottom == 0,
-		"pause navigation rows have no yellow underline or button border")
+			and row_style.border_width_bottom == 0
+			and panel_style != null and panel_style.corner_radius_top_left == 5
+			and panel_style.shadow_size == 0
+			and telemetry_style != null and telemetry_style.corner_radius_top_left == 5,
+		"pause uses borderless navigation, compact glass panels, and no heavy modal shadow")
 	_check(telemetry.get_node("TelemetryMargin/TelemetryContent/QuickControls") != null,
 		"pause menu includes its live shift telemetry and quick-controls column")
 	# No bind() call: standalone preview path must not crash.

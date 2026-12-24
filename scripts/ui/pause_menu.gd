@@ -73,13 +73,13 @@ func _ready() -> void:
 
 
 func _style_pause() -> void:
-	var panel_style := ThemeFactory.create_pharmacy_glass_panel("emerald", 12)
+	var panel_style := ThemeFactory.create_pharmacy_glass_panel("emerald", 5)
 	panel_style.bg_color = Color(0.04, 0.08, 0.07, 0.96)
 	panel_style.border_color = Color(0.48, 0.70, 0.61, 0.42)
 	panel_style.set_border_width_all(1)
-	panel_style.shadow_color = Color(0.0, 0.0, 0.0, 0.50)
-	panel_style.shadow_size = 20
-	panel_style.shadow_offset = Vector2(0.0, 6.0)
+	panel_style.shadow_color = Color(0.0, 0.0, 0.0, 0.0)
+	panel_style.shadow_size = 0
+	panel_style.shadow_offset = Vector2.ZERO
 	_panel.add_theme_stylebox_override("panel", panel_style)
 
 	var margin := MarginContainer.new()
@@ -108,7 +108,7 @@ func _style_pause() -> void:
 	_telemetry_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_telemetry_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_telemetry_card.size_flags_stretch_ratio = 0.54
-	var telemetry_style := ThemeFactory.create_pharmacy_glass_panel("subtle", 10)
+	var telemetry_style := ThemeFactory.create_pharmacy_glass_panel("subtle", 5)
 	telemetry_style.bg_color = Color(0.012, 0.035, 0.028, 0.78)
 	telemetry_style.border_color = Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.35)
 	_telemetry_card.add_theme_stylebox_override("panel", telemetry_style)
@@ -159,17 +159,6 @@ func _make_navigation_button(action: Dictionary) -> Button:
 	button.clip_contents = false
 	button.custom_minimum_size = Vector2(0.0, 49.0)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.add_theme_font_size_override("font_size", 1)
-	button.add_theme_color_override("font_color", Color(0.0, 0.0, 0.0, 0.0))
-	button.add_theme_color_override("font_hover_color", Color(0.0, 0.0, 0.0, 0.0))
-	button.add_theme_color_override("font_pressed_color", Color(0.0, 0.0, 0.0, 0.0))
-	button.add_theme_color_override("font_focus_color", Color(0.0, 0.0, 0.0, 0.0))
-	button.add_theme_color_override("font_disabled_color", Color(0.0, 0.0, 0.0, 0.0))
-	MenuStyle.style_reference_row(button)
-	button.add_theme_font_size_override("font_size", 1)
-	for state_name in ["font_color", "font_hover_color", "font_pressed_color",
-			"font_focus_color", "font_disabled_color"]:
-		button.add_theme_color_override(state_name, Color(0.0, 0.0, 0.0, 0.0))
 
 	var content := HBoxContainer.new()
 	content.name = "NavigationContent"
@@ -202,6 +191,11 @@ func _make_navigation_button(action: Dictionary) -> Button:
 	arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	content.add_child(arrow)
+	MenuStyle.style_reference_row(button)
+	button.add_theme_font_size_override("font_size", 1)
+	for state_name in ["font_color", "font_hover_color", "font_pressed_color",
+			"font_focus_color", "font_disabled_color"]:
+		button.add_theme_color_override(state_name, Color(0.0, 0.0, 0.0, 0.0))
 	return button
 
 
@@ -294,7 +288,7 @@ func _make_metric_card(node_name: String, title_text: String) -> PanelContainer:
 	var panel := PanelContainer.new()
 	panel.name = node_name
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", ThemeFactory.create_pharmacy_glass_panel("subtle", 10))
+	panel.add_theme_stylebox_override("panel", ThemeFactory.create_pharmacy_glass_panel("subtle", 5))
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 4)
 	panel.add_child(stack)

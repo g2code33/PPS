@@ -105,7 +105,7 @@ func _build_content() -> void:
 	live.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	live.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	live.add_theme_stylebox_override("panel", _tile_style(Color(0.025, 0.11, 0.07, 0.92),
-		Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.48), 7, 5.0, 3.0))
+		Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.48), 5, 5.0, 3.0))
 	heading.add_child(live)
 	var live_label := _label("LIVE", 8, EMERALD)
 	live_label.custom_minimum_size = Vector2(38.0, 13.0)
@@ -148,7 +148,7 @@ func _build_content() -> void:
 	portrait_frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	portrait_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	portrait_frame.add_theme_stylebox_override("panel", _tile_style(
-		Color(0.015, 0.035, 0.028, 1.0), Color(GOLD.r, GOLD.g, GOLD.b, 0.48), 8, 2.0, 2.0))
+		Color(0.015, 0.035, 0.028, 1.0), Color(GOLD.r, GOLD.g, GOLD.b, 0.48), 5, 2.0, 2.0))
 
 	_profile_portrait = TextureRect.new()
 	_profile_portrait.name = "PharmacistPortrait"
@@ -207,7 +207,7 @@ func _build_content() -> void:
 	insight_card.custom_minimum_size.y = 76.0
 	insight_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	insight_card.add_theme_stylebox_override("panel", _tile_style(
-		Color(0.025, 0.075, 0.055, 0.96), Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.25), 9, 10.0, 8.0))
+		Color(0.025, 0.075, 0.055, 0.96), Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.25), 5, 10.0, 8.0))
 	content.add_child(insight_card)
 	var insight_content := VBoxContainer.new()
 	insight_content.add_theme_constant_override("separation", 3)
@@ -239,7 +239,7 @@ func _make_tile(parent: Control, tile_name: String, title_text: String) -> VBoxC
 	tile.custom_minimum_size = Vector2(0.0, 102.0)
 	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tile.add_theme_stylebox_override("panel", _tile_style(
-		Color(0.015, 0.045, 0.034, 0.97), Color(0.30, 0.48, 0.38, 0.42), 9, 10.0, 8.0))
+		Color(0.015, 0.045, 0.034, 0.97), Color(0.30, 0.48, 0.38, 0.42), 5, 10.0, 8.0))
 	parent.add_child(tile)
 	var copy := VBoxContainer.new()
 	copy.name = "%sContent" % tile_name
@@ -284,7 +284,7 @@ func _panel_style() -> StyleBoxFlat:
 	style.bg_color = Color(0.04, 0.08, 0.07, 0.94)
 	style.border_color = Color("#A98D43")
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(12)
+	style.set_corner_radius_all(5)
 	style.content_margin_left = 0.0
 	style.content_margin_right = 0.0
 	style.content_margin_top = 0.0
