@@ -40,6 +40,8 @@ update it in the same change that alters the thing it describes.
 | [`technical/PLAYER_CONTROL.md`](technical/PLAYER_CONTROL.md) | **Player movement, camera rig, input intents, animation sync, settings — and what is not yet verified** |
 | [`technical/INTERACTION_SYSTEM.md`](technical/INTERACTION_SYSTEM.md) | **Interaction framework: detection, verbs, prompts, carrying, input separation, verification status** |
 | [`technical/MEDICINE_DATABASE.md`](technical/MEDICINE_DATABASE.md) | **Medicine records, stock ledger, verification gate, what is and is not validated** |
+| [`technical/MEDICINE_DATABASE_AUDIT.md`](technical/MEDICINE_DATABASE_AUDIT.md) | **Milestone A audit:** current catalogue/schema, stable IDs, runtime and inventory contracts, asset mapping, gaps and next-step boundary |
+| [`technical/FORMULARY_DATABASE_REVIEW.md`](technical/FORMULARY_DATABASE_REVIEW.md) | Review of the main-branch formulary prototype: provenance, Ghana applicability, duplicated IDs/data stores, inventory and runtime integration, and recommendations |
 | [`technical/PERFORMANCE_STRATEGY.md`](technical/PERFORMANCE_STRATEGY.md) | HD 520 budgets: geometry, draw calls, lighting, textures, measurement method |
 
 ## `production/` — how content is made
@@ -68,6 +70,7 @@ update it in the same change that alters the thing it describes.
 | [`production/DISPENSING_PRODUCTION_REPORT.md`](production/DISPENSING_PRODUCTION_REPORT.md) | **PROMPT 14 report: dispensing workflow, 178 tests, 12 validators, 36/36 lint, no runtime** |
 | [`production/CLINICAL_PRODUCTION_REPORT.md`](production/CLINICAL_PRODUCTION_REPORT.md) | **PROMPT 15 report: clinical practice foundation, 372 tests, 0/0 validator, referral-correct scenarios, no runtime** |
 | [`technical/CLINICAL_PRACTICE_FOUNDATION.md`](technical/CLINICAL_PRACTICE_FOUNDATION.md) | The clinical layer: reasoning model, safety gate, evidence grading, equipment binding, referral discipline |
+| [`technical/CLINICAL_SYSTEMS_INVENTORY.md`](technical/CLINICAL_SYSTEMS_INVENTORY.md) | **Phase 1 audit:** current clinical systems, data counts, integration gaps, clinical-review limitations and tests reproduced on the current checkout |
 | [`production/LEARNING_AND_ASSESSMENT_PRODUCTION_REPORT.md`](production/LEARNING_AND_ASSESSMENT_PRODUCTION_REPORT.md) | **PROMPT 16 report: learning modes, scenario engine, pp_wf_rubric_v1, safety gate, 163 tests, no runtime** |
 | [`production/LEARNING_VALIDATION.json`](production/LEARNING_VALIDATION.json) | Machine-readable validation record for PROMPT 16 |
 | [`production/UI_AUDIO_PRODUCTION_REPORT.md`](production/UI_AUDIO_PRODUCTION_REPORT.md) | **PROMPT 17 report: professional UI, audio kit, overlay layer, 0 validator errors, no engine run — not render/device verified** |

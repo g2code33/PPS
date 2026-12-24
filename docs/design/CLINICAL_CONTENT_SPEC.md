@@ -1,6 +1,7 @@
 # Clinical Content Specification
 
-**Status:** Phase 1 baseline · v0.2
+**Status:** Normative clinical content policy · v0.2 (implementation audit: [`CLINICAL_SYSTEMS_INVENTORY.md`](../technical/CLINICAL_SYSTEMS_INVENTORY.md))
+**Implementation note:** This document's schemas and `.tres` path examples are conceptual, not a description of the current on-disk format. The implementation uses JSON records and typed runtime Resources; see the audit and [`MEDICINE_DATABASE.md`](../technical/MEDICINE_DATABASE.md) for actual paths and deviations.
 **Why this document exists:** clinical correctness is the project's highest risk and
 its entire educational value. This document defines how clinical data is structured,
 sourced, reviewed and marked — so that correctness is a *process*, not a hope.
@@ -162,22 +163,13 @@ passed the encounter, regardless of history-taking quality.
 - Never show a "correct answer" that has no rubric line and no source behind it.
 - Never shame the student. Framing is coaching, not grading language.
 
-## 7. Validation (planned, M3)
+## 7. Validation
 
-`tools/validate_clinical_data.gd` will fail the build if:
-- a required field is empty,
-- `source` is missing or malformed,
-- a `DoseRule` has no `max_daily` where the medicine needs one,
-- a scenario's `unsafe_outcomes` is empty,
-- a rubric references a `WF-` step not in the canonical list,
-- any record has `needs_review = true` **and** is referenced by a scored scenario.
+The original planned validator was not implemented as described above. Current validators are Python tools under `tools/clinical/`, `tools/medicine/`, `tools/dispensing/`, `tools/patient/` and `tools/learning/`; they validate schemas and selected cross-record constraints. Their current behavior and reproducible results are recorded in [`CLINICAL_SYSTEMS_INVENTORY.md`](../technical/CLINICAL_SYSTEMS_INVENTORY.md). Validation passing is a data/software check, not professional clinical review.
 
 ## 8. Current status
 
-**No clinical data authored yet.** This is deliberate: Phase 1 establishes the
-schema and the review process. First content lands at M3, after the dispensing
-interaction exists to consume it. The first medicine records should be a small,
-well-sourced set (≈15–25 agents) rather than a wide, thinly-verified list.
+Clinical data and software foundations now exist; the original statement that no data had been authored is superseded. See the systems inventory for actual counts, links, limitations and current test results. No clinical or medicine record is professionally approved: all relevant records remain under review, medicine dose rules and drug-interaction rules are absent, and game-runtime integration is incomplete. Expand only after source/reviewer readiness and preserve the review gate. A small, well-sourced set is preferred to broad, thinly verified content.
 
 ## 9. Open decisions
 
