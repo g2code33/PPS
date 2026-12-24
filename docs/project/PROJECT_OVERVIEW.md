@@ -102,4 +102,4 @@ remains before a release candidate.
 
 ## 8. Pharmacy environments
 
-PPS currently identifies four pharmacy environments: **DADMUM PHARMACY** (the first/main environment), **J & J PHARMACY** (Stage 2 candidate/greybox), **Adom Community Pharmacy** (Pharmacy 02), and **KRONUM COMMUNITY PHARMACY** (the fourth environment, Pharmacy 03 runtime entry).
+PPS currently exposes four pharmacy entry paths: **DADMUM PHARMACY** (`scenes/gameplay/pharmacy_play.tscn`), **Adom Community Pharmacy** (`scenes/pharmacy_02/pharmacy_02_entry.tscn`), **KRONUM COMMUNITY PHARMACY** (`scenes/pharmacy_03/kronum_community_pharmacy_entry.tscn`), and a promoted **J & J PHARMACY** entry (`scenes/pharmacy_04/jj_pharmacy_entry.tscn`) reusing the Stage 2 greybox. The original J & J candidate scene and harness remain for compatibility; the new entry does not imply finished art or architectural approval. All four now expose the shared static entry contract, but Godot runtime and collision walkthrough verification remain outstanding. See `docs/production/FOUR_PHARMACY_PRODUCTION_LINEUP_STANDARDIZATION_2026-12-20.md`.

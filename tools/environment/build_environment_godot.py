@@ -18,12 +18,15 @@ Design decisions worth stating, because they are the ones a reader will question
     node name (`F07`, `F07_DRAWER_01`, `P03_QUEUE_POST`). That keeps resource
     loads at four and still leaves every movable part as its own node.
 
-    Shelf stock is the exception: it ships as two merged meshes per facing, with
-    the per-instance table in `Stock/<batch>.instancing_mesh` extras (also dumped
-    to `resources/environment/stock_placements.tres`). 196 stock nodes cost 196
-    draw calls against a 40-per-view budget; stock is decoration, not something
-    the player touches, so it is merged while doors, drawers and equipment stay
-    addressable. See docs/production/ENVIRONMENT_PERFORMANCE_PROFILE.json.
+    Shelf stock is the exception: placements are merged into stock-batch meshes,
+    with the per-instance table in GLB extras (also dumped to
+    `resources/environment/stock_placements.tres`). The 196-node figure sometimes
+    quoted in early phase notes was a superseded pre-rebuild snapshot; the current
+    layout has 326 placements. Do not treat either placement count as a draw-call
+    count: use the current static validator/profile reports for their separate
+    estimates, and Godot telemetry for runtime draw calls. Stock is decoration,
+    while doors, drawers and equipment stay addressable. See
+    `docs/production/ENVIRONMENT_PERFORMANCE_PROFILE.json`.
 
 2.  **Node names come from the placement plan**, so `$Furniture/F07` is the
     dispensing counter and `$Props/P03_QUEUE_POST` is the third queue post —

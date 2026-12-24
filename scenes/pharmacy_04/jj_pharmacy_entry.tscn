@@ -1,0 +1,40 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/pharmacy_04/jj_pharmacy_environment.tscn" id="1_environment"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/environment/pharmacy_environment_director.gd" id="3_director"]
+[ext_resource type="Script" path="res://scripts/pharmacy_04/jj_pharmacy_director.gd" id="4_jj_director"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shift_hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://scripts/gameplay/prescription_station_controller.gd" id="6_station"]
+
+[node name="Pharmacy04Entry" type="Node3D"]
+
+[node name="Environment" parent="." instance=ExtResource("1_environment")]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="Hud" parent="." instance=ExtResource("5_hud")]
+standalone_preview = false
+external_pause_owner = true
+
+[node name="PrescriptionStation" type="Node3D" parent="."]
+script = ExtResource("6_station")
+
+[node name="PharmacyDirector" type="Node" parent="."]
+script = ExtResource("3_director")
+pharmacy_id = &"JJ"
+pharmacy_name = "J & J Pharmacy"
+default_spawn_id = &"entrance"
+zone_ids = PackedStringArray("Z01", "Z02", "Z03", "Z04", "Z05", "Z06")
+place_player_on_ready = true
+player_bounds_x = Vector2(-8.55, 8.55)
+player_bounds_z = Vector2(-6.55, 6.55)
+authorized_player_group = &"jj_staff_authorized"
+create_interaction_prompt = true
+
+[node name="JJPrescriptionDirector" type="Node" parent="."]
+script = ExtResource("4_jj_director")
+
+[node name="PatientSpawn_Entrance" type="Marker3D" parent="." groups=["patient_spawn"]]
+position = Vector3(0, 0, 5.2)
+metadata/patient_spawn_id = "entrance"

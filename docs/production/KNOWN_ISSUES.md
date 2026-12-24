@@ -1,13 +1,24 @@
-# Known issues — PPS, as of PROMPT 18 (2026-12-06)
+# Known issues — PPS
 
-Every entry is real and reproducible from the repository. "Fixed" means fixed on this
-branch and re-validated. Nothing here is hidden, waived or reclassified to look better.
+**Last reconciled:** 2026-12-20 (Milestone C and four-pharmacy static lineup changes). The numbered audit below
+originated at PROMPT 18 on 2026-12-06; unchanged dated entries remain historical unless
+updated here. “Fixed” means fixed on this branch and re-validated. Nothing is hidden or
+waived to improve the status.
 
-## Release-blocking (runtime never executed)
+The shared pharmacy entry adapter, J & J production entry and selected Kronum wrapper
+colliders/anchors are newly authored on this branch but have **not** been imported or run
+in Godot. See `FOUR_PHARMACY_PRODUCTION_LINEUP_STANDARDIZATION_2026-12-20.md`; do not mark
+these runtime contracts as verified until the documented headless tests and manual camera/
+collision walkthrough have run.
 
-1. **No Godot binary has ever run this project.** Not one scene, screen, autoload-free
-   node, import or audio asset has been loaded by the engine. Everything is
-   statically-verified at best.
+## Release-blocking (current checkout runtime not verified)
+
+1. **Current-checkout Godot import/runtime is unverified in this workspace.** Godot is not
+   installed here and `.godot/` is absent. Older repository evidence does document Godot
+   captures/tests, including Adom/J & J walkthrough reports and the 2026-12-19 four-pharmacy
+   headless smoke report (41 checks, 0 failures); those runs have not been reproduced against
+   this checkout in this audit. They do not prove current import, interactive play, release
+   builds, target-device performance, or all-scene correctness.
 2. ~~`theme/tokens.ttheme` unloadable~~ — **fixed this pass**: renamed to
    `theme/tokens.tres`, 22 references updated. The scene-graph risk class remains:
    only engine import can prove it.
@@ -54,18 +65,25 @@ branch and re-validated. Nothing here is hidden, waived or reclassified to look 
     `PLATFORM_COMPATIBILITY_REPORT.md`.
 15. **Export templates unreachable** from the authoring environment (blocked release-asset
     host). Builds must be produced by the owner on an unrestricted machine.
-16. **No performance measurements exist**; see `PERFORMANCE_REPORT.md`. Draw-call count
-    (83–109 static) already exceeds the aspirational ≤40 gate.
-17. **`tools/validate_assets.py` reports 220 warnings** (primitive counts, etc.). Not
-    waived; recorded; zero errors.
+16. **No current Environment 01 target-device performance sign-off exists**; see
+    `PERFORMANCE_REPORT.md`. Static-only results as of 2026-12-20: 107,992 triangles;
+    `verify_environment.py`'s coarse draw-call heuristic is 140 (GLB nodes + 10 lights);
+    `profile_environment.py`'s primitive/frustum model is 305 calls for full-room overview
+    and 21–36 for its analytic eye-level views. These are distinct structural estimates,
+    not measured runtime draw calls/FPS. The ≤40 target is not considered verified.
+17. **Current `tools/validate_assets.py` result: 0 errors, 289 warnings**: 257
+    multi-primitive advisories, 30 material-name warnings, and 2 missing-provenance-extra
+    warnings. Breakdown/action triage is in
+    `ENVIRONMENT_MILESTONE_C_B_AUDIT_2026-12-20.md`; warnings are not waived.
 18. **`check_assembly` reports 550 interpenetration pairs** (furniture within
     architecture tolerance). Cosmetic, recorded, not release-reviewed visually.
 19. **Foundation self-test says "12 input bindings"** in the README — stale number
     (17 actions exist and the self-test itself checks 17 required ones). Documentation
     drift, not a functional defect.
-20. **`.godot/` import cache has never been generated.** First open in the editor will
-    import everything (including SVG textures); expect first-import warnings to appear,
-    and expect to fix whatever it flags before any export.
+20. **`.godot/` import cache is absent in the current workspace.** A 2026-12-19 smoke
+    report documents a prior successful import pass after cache generation, so “never
+    generated” is not a supported project-wide statement. A clean/current checkout still
+    needs its own fresh import and first-import diagnostics before export.
 21. **UI scale at 150%** applied at root `content_scale_factor`; per-scene breakage at
     that scale is unverified; the HUD's wide `offset_left/right = 420` anchors may clip
     on narrow windows.
@@ -81,6 +99,14 @@ branch and re-validated. Nothing here is hidden, waived or reclassified to look 
 26. **No accessibility audit** with assistive technology; static contrast arithmetic only.
 27. **Audio licence record is "author asserts synthesis"**, which is accurate but
     self-attested; no third party has audited the WAVs.
+28. **Kronum raw GLB public-hosting clearance is unresolved.** The checked-in creator licence
+    permits use in a packaged product only when the asset is not offered as a standalone
+    file, and prohibits redistribution of raw/modified GLBs. The asset register asserts
+    owner-confirmed permission for repository redistribution, but no separate creator grant
+    is checked in. Treat direct public-source hosting of
+    `assets/pharmacy_03/PPS_ENV_KRONUM_COMMUNITY_PHARMACY.glb` as clearance-required until
+    rights-holder permission covering that distribution is documented. See the Milestone C/B
+    audit report.
 
 ## Fixed during this audit (for regression memory)
 

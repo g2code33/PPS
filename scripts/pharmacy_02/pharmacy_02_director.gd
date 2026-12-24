@@ -48,11 +48,13 @@ func _configure_player() -> void:
 	_body.set("bounds_z", Vector2(-14.0, 19.0))
 	_body.set("bounds_y_min", -0.5)
 	_body.set("bounds_y_max", 3.5)
-	_body.global_position = Vector3(1.0, 0.0, 9.0)
+	_player.set("start_spawn_id", "entrance")
+	if not bool(_player.call("spawn_at_marker", self, "entrance")):
+		push_error("Pharmacy02Director: shared entrance spawn marker is missing")
+		_body.global_position = Vector3(1.0, 0.0, 9.0)
 	_rig.set("yaw", 0.0)
 	_rig.set("pitch", -0.04)
 	_rig.call("snap_to_target")
-	_player.set("start_spawn_id", "PHARMACY_02_ENTRANCE")
 
 
 func _build_collision() -> void:
@@ -151,9 +153,9 @@ func _build_fixtures() -> void:
 	_add_fixture("DispensingCounter", "Dispensing counter", Vector3(0.0, 1.0, -2.0),
 		"Inspect", "Dispensing work surfaces are provided; no live prescription workflow is attached.")
 	_add_fixture("ConsultationRoom", "Consultation room", Vector3(-5.25, 1.0, -1.0),
-		"Enter consultation room", "Private consultation furniture is placed; patient scenarios are not connected.")
+		"Enter consultation room", "Private furniture is placed; patient scenarios are not connected.")
 	_add_fixture("ColdChain", "Cold-chain refrigerator", Vector3(3.45, 1.1, -6.4),
-		"Inspect", "Cold-chain fixture supplied; no temperature or medicine stock simulation is connected.")
+		"Inspect", "No temperature or medicine-stock simulation is connected.")
 	_add_fixture("ControlledDrugsSafe", "Controlled-drugs safe", Vector3(-8.8, 1.2, -3.55),
 		"Inspect", "Secure storage fixture supplied; no controlled-drug records are connected.")
 	_add_fixture("CollectionLockers", "Collection lockers", Vector3(8.8, 1.1, -1.6),
@@ -166,7 +168,8 @@ func _build_staff_gate() -> void:
 	_gate.set_script(GateScript)
 	_gate.set("interaction_id", "PHARMACY_02_STAFF_GATE")
 	_gate.set("display_name", "Staff access gate")
-	_gate.set("description", "Open the gate explicitly before entering the dispensing and stock areas.")
+	_gate.set("description",
+		"Open the gate explicitly before entering the dispensing and stock areas.")
 	_gate.position = Vector3(5.0, 0.0, -3.0)
 	add_child(_gate)
 
@@ -354,7 +357,12 @@ func _finish_performance_sample() -> void:
 	for frame_time in _perf_frames:
 		total += frame_time
 		slowest = maxf(slowest, frame_time)
-	print("PHARMACY_02_PERF frames=600 average_fps=%.2f worst_fps=%.2f average_draw_calls=%d peak_draw_calls=%d average_render_objects=%d peak_render_objects=%d nodes=%d static_memory_bytes=%d vendor=%s device=%s" % [
+	var perf_format := (
+		"PHARMACY_02_PERF frames=600 average_fps=%.2f worst_fps=%.2f "
+		+ "average_draw_calls=%d peak_draw_calls=%d average_render_objects=%d "
+		+ "peak_render_objects=%d nodes=%d static_memory_bytes=%d vendor=%s device=%s"
+	)
+	print(perf_format % [
 		600.0 / total, 1.0 / maxf(slowest, 0.0001),
 		int(roundf(float(_perf_draw_calls_total) / _perf_frames.size())),
 		_perf_draw_calls_peak,

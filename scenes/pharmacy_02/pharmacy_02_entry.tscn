@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/pharmacy_02/pharmacy_02_environment.tscn" id="1_environment"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
@@ -6,6 +6,7 @@
 [ext_resource type="Resource" path="res://resources/pharmacy_02/adom_community_pharmacy.tres" id="4_identity"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shift_hud.tscn" id="5_hud"]
 [ext_resource type="Script" path="res://scripts/gameplay/prescription_station_controller.gd" id="6_station"]
+[ext_resource type="Script" path="res://scripts/environment/pharmacy_environment_director.gd" id="7_contract"]
 
 [node name="Pharmacy02Entry" type="Node3D"]
 script = ExtResource("3_director")
@@ -15,9 +16,24 @@ pharmacy_identity = ExtResource("4_identity")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 
+[node name="Spawn_Entrance" type="Marker3D" parent="." groups=["player_spawn"]]
+position = Vector3(1, 0, 9)
+metadata/spawn_id = "entrance"
+
+[node name="PatientSpawn_Entrance" type="Marker3D" parent="." groups=["patient_spawn"]]
+position = Vector3(0, 0, 8)
+metadata/patient_spawn_id = "entrance"
+
 [node name="Hud" parent="." instance=ExtResource("5_hud")]
 standalone_preview = false
 external_pause_owner = true
 
 [node name="PrescriptionStation" type="Node3D" parent="."]
 script = ExtResource("6_station")
+
+[node name="PharmacyDirector" type="Node" parent="."]
+script = ExtResource("7_contract")
+pharmacy_id = &"ADOM"
+pharmacy_name = "Adom Community Pharmacy"
+default_spawn_id = &"entrance"
+zone_ids = PackedStringArray("PUBLIC", "RETAIL", "DISPENSING", "CONSULTATION", "STAFF", "STOCKROOM")

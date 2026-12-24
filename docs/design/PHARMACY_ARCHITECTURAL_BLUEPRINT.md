@@ -1,13 +1,17 @@
 # Pharmacy Architectural Blueprint
 
-**Status:** v1.0 · architectural design complete · **no 3D geometry built**
+**Status:** v1.0 · architectural design complete · **Environment 01 geometry assembled; current runtime/import status unverified**
 **Scope:** Environment 01 — Ghanaian community pharmacy interior
 **Supersedes:** `PHARMACY_ENVIRONMENT_SPECIFICATION.md` (dimensions and zone logic carried
 forward; that document's zone areas did not survive architectural analysis — see §2.3)
+**Implementation record:** `docs/design/PHARMACY_ENVIRONMENT_AS_BUILT.md`; current static baseline:
+`docs/production/ENVIRONMENT_BUILD_REPORT.json`, `ENVIRONMENT_VALIDATION.json` and
+`ENVIRONMENT_PERFORMANCE_PROFILE.json` (each reports its own method).
 
-> **This blueprint is a design document.** Nothing described here has been modelled. It is
-> written to be sufficient for another production agent to generate the architecture and
-> furniture without guessing where anything belongs.
+> **This remains the normative design document, not an as-built or runtime acceptance report.**
+> Environment 01 geometry and a Godot assembly scene now exist. Their presence does not prove
+> current Godot import, player walkthrough, interaction reachability, navmesh bake, or target
+> performance; those states are tracked separately in the implementation and production reports.
 
 ---
 
