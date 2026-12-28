@@ -9,6 +9,7 @@ const InventoryServiceScript := preload("res://scripts/medicine/inventory_servic
 const MedicineDatabaseScript := preload("res://scripts/medicine/medicine_database.gd")
 const FormularyDatabase := preload("res://scripts/data/formulary_database.gd")
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 
 const COLOR_DARK := Color(0.02, 0.04, 0.03, 0.88)
 const COLOR_PANEL := Color(0.035, 0.07, 0.055, 0.94)
@@ -96,60 +97,20 @@ class BayMap extends Control:
 class PackageIllustration extends Control:
 	var dosage_form := "tablet"
 	var accent := COLOR_EMERALD
+	var _artwork: Control
+
+	func _ready() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_artwork = ThemeFactory.create_dosage_form_illustration(dosage_form, accent)
+		_artwork.name = "DosageFormArtwork"
+		_artwork.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(_artwork)
 
 	func configure(form: String, tint: Color = COLOR_EMERALD) -> void:
 		dosage_form = form.to_lower()
 		accent = tint
-		queue_redraw()
-
-	func _draw() -> void:
-		if size.x <= 4.0 or size.y <= 4.0:
-			return
-		var plate := Rect2(1.0, 1.0, size.x - 2.0, size.y - 2.0)
-		draw_rect(plate, Color(0.04, 0.11, 0.075, 0.95), true)
-		draw_rect(plate, Color(accent.r, accent.g, accent.b, 0.72), false, 1.1, true)
-		if dosage_form.contains("syrup") or dosage_form.contains("suspension") \
-				or dosage_form.contains("liquid"):
-			_draw_bottle()
-		elif dosage_form.contains("sachet"):
-			_draw_sachet()
-		else:
-			_draw_blister()
-
-	func _draw_blister() -> void:
-		var pack := Rect2(size.x * 0.18, size.y * 0.12, size.x * 0.64, size.y * 0.76)
-		draw_rect(pack, Color(0.78, 0.86, 0.81, 0.10), true)
-		draw_rect(pack, Color(0.78, 0.86, 0.81, 0.48), false, 1.0, true)
-		for row in 3:
-			for column in 2:
-				var center := Vector2(size.x * 0.37 + float(column) * size.x * 0.25,
-					size.y * 0.31 + float(row) * size.y * 0.21)
-				draw_circle(center, maxf(3.0, minf(size.x, size.y) * 0.07),
-					Color(accent.r, accent.g, accent.b, 0.54))
-				draw_circle(center, maxf(1.6, minf(size.x, size.y) * 0.035), COLOR_GOLD)
-
-	func _draw_bottle() -> void:
-		var center_x := size.x * 0.5
-		var body := Rect2(center_x - size.x * 0.22, size.y * 0.28, size.x * 0.44, size.y * 0.55)
-		draw_rect(body, Color(accent.r, accent.g, accent.b, 0.27), true)
-		draw_rect(body, Color(0.88, 0.93, 0.90, 0.78), false, 1.3, true)
-		draw_rect(Rect2(center_x - size.x * 0.12, size.y * 0.16,
-			size.x * 0.24, size.y * 0.14), COLOR_GOLD, true)
-		draw_rect(Rect2(center_x - size.x * 0.16, size.y * 0.48,
-			size.x * 0.32, size.y * 0.18), Color(0.93, 0.95, 0.92, 0.82), true)
-		draw_line(Vector2(center_x - size.x * 0.11, size.y * 0.55),
-			Vector2(center_x + size.x * 0.11, size.y * 0.55), accent, 1.2, true)
-
-	func _draw_sachet() -> void:
-		var points := PackedVector2Array([
-			Vector2(size.x * 0.24, size.y * 0.12), Vector2(size.x * 0.76, size.y * 0.12),
-			Vector2(size.x * 0.82, size.y * 0.86), Vector2(size.x * 0.18, size.y * 0.86),
-		])
-		draw_colored_polygon(points, Color(accent.r, accent.g, accent.b, 0.22))
-		draw_polyline(PackedVector2Array([points[0], points[1], points[2], points[3], points[0]]),
-			Color(0.88, 0.93, 0.90, 0.8), 1.2, true)
-		draw_line(Vector2(size.x * 0.28, size.y * 0.24), Vector2(size.x * 0.72, size.y * 0.24),
-			COLOR_GOLD, 1.2, true)
+		if is_instance_valid(_artwork):
+			_artwork.call("configure", dosage_form, accent)
 
 
 var _inventory: Node
@@ -376,8 +337,9 @@ func _build_bay_ribbon() -> void:
 	_bay_panel.name = "BayRibbon"
 	_bay_panel.custom_minimum_size.y = 48.0
 	_bay_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bay_panel.add_theme_stylebox_override("panel", _flat_style(COLOR_PANEL,
-		Color(COLOR_EMERALD.r, COLOR_EMERALD.g, COLOR_EMERALD.b, 0.38), 10, 1, 8.0, 6.0))
+	_bay_panel.add_theme_stylebox_override("panel",
+		ThemeFactory.create_luminous_inner_panel("emerald", 10))
+	ThemeFactory.add_luminous_sheen(_bay_panel, COLOR_EMERALD, 14.0)
 	_workspace.add_child(_bay_panel)
 	var row := HBoxContainer.new()
 	row.name = "BayRibbonRow"
@@ -451,9 +413,10 @@ func _add_metric_card(metric_id: String, title: String, accent: Color) -> void:
 	panel.name = "MetricCard_" + metric_id
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	panel.custom_minimum_size = Vector2(0.0, 72.0)
-	panel.add_theme_stylebox_override("panel", _flat_style(COLOR_PANEL_ALT,
-		Color(accent.r, accent.g, accent.b, 0.42), 10, 1, 9.0, 6.0))
+	panel.add_theme_stylebox_override("panel",
+		ThemeFactory.create_luminous_inner_panel(_accent_name(accent), 10))
 	_telemetry_grid.add_child(panel)
+	ThemeFactory.add_luminous_sheen(panel, accent, 14.0)
 	var row := HBoxContainer.new()
 	row.name = "MetricContent"
 	row.add_theme_constant_override("separation", 8)
@@ -487,8 +450,10 @@ func _add_metric_card(metric_id: String, title: String, accent: Color) -> void:
 func _build_catalog_panel() -> void:
 	_catalog_panel = PanelContainer.new()
 	_catalog_panel.name = "CatalogPanel"
-	_catalog_panel.add_theme_stylebox_override("panel", _flat_style(COLOR_PANEL,
-		Color(0.74, 0.82, 0.77, 0.28), 10, 1, 0.0, 0.0))
+	_catalog_panel.add_theme_stylebox_override("panel",
+		ThemeFactory.create_luminous_panel("emerald", 10))
+	_catalog_panel.resized.connect(_on_catalog_panel_resized)
+	ThemeFactory.add_luminous_sheen(_catalog_panel, COLOR_EMERALD, 22.0)
 	var margin := _make_margin(10.0, 8.0, 10.0, 8.0)
 	_catalog_panel.add_child(margin)
 	_catalog_body = VBoxContainer.new()
@@ -548,8 +513,15 @@ func _build_catalog_panel() -> void:
 		_filter_buttons[filter_id] = button
 	_style_filter_buttons()
 
+	var header_margin := MarginContainer.new()
+	header_margin.name = "CatalogHeaderMargin"
+	header_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	header_margin.add_theme_constant_override("margin_left", 7)
+	# Align with the padded row cells and reserve the vertical-scrollbar gutter.
+	header_margin.add_theme_constant_override("margin_right", 21)
 	_catalog_header = _build_table_header()
-	_catalog_body.add_child(_catalog_header)
+	header_margin.add_child(_catalog_header)
+	_catalog_body.add_child(header_margin)
 	var list_scroll := ScrollContainer.new()
 	list_scroll.name = "CatalogScroll"
 	list_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -573,7 +545,7 @@ func _build_table_header() -> HBoxContainer:
 	var columns := ["PRODUCT", "FORM / STRENGTH", "STOCK", "LOT / EXPIRY", "STATE"]
 	for index in columns.size():
 		var label := _make_label("Column_%s" % columns[index].to_pascal_case().replace(" ", ""),
-			columns[index], 6, COLOR_MUTED, true)
+			columns[index], 7, COLOR_EMERALD, true)
 		label.custom_minimum_size.x = 24.0
 		label.size_flags_horizontal = Control.SIZE_FILL
 		label.clip_text = true
@@ -588,8 +560,9 @@ func _build_table_header() -> HBoxContainer:
 func _build_inspector_panel() -> void:
 	_inspector_panel = PanelContainer.new()
 	_inspector_panel.name = "InspectorPanel"
-	_inspector_panel.add_theme_stylebox_override("panel", _flat_style(COLOR_PANEL,
-		Color(COLOR_GOLD.r, COLOR_GOLD.g, COLOR_GOLD.b, 0.42), 10, 1, 0.0, 0.0))
+	_inspector_panel.add_theme_stylebox_override("panel",
+		ThemeFactory.create_luminous_panel("gold", 10))
+	ThemeFactory.add_luminous_sheen(_inspector_panel, COLOR_GOLD, 22.0)
 	var margin := _make_margin(10.0, 8.0, 10.0, 8.0)
 	_inspector_panel.add_child(margin)
 	var body := VBoxContainer.new()
@@ -718,8 +691,9 @@ func _build_info_tile(tile_id: String) -> Dictionary:
 	panel.name = "InfoTile_" + tile_id
 	panel.custom_minimum_size = Vector2(72.0, 43.0)
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", _flat_style(Color(0.025, 0.055, 0.043, 0.92),
-		Color(0.78, 0.88, 0.82, 0.22), 8, 1, 6.0, 3.0))
+	panel.add_theme_stylebox_override("panel",
+		ThemeFactory.create_luminous_inner_panel("subtle", 8))
+	ThemeFactory.add_luminous_sheen(panel, COLOR_EMERALD, 10.0)
 	var labels := VBoxContainer.new()
 	labels.name = "TileLabels"
 	labels.add_theme_constant_override("separation", 0)
@@ -1386,16 +1360,35 @@ func _status_color(item: Dictionary) -> Color:
 
 func _calculate_column_widths(panel_width: float) -> Array[float]:
 	var left_width := panel_width
-	if left_width <= 0.0:
+	if left_width <= 0.0 and is_instance_valid(_catalog_panel):
 		left_width = float(_catalog_panel.size.x)
-	if left_width <= 0.0:
+	if left_width <= 0.0 and is_instance_valid(_catalog_panel):
 		left_width = float(_catalog_panel.custom_minimum_size.x)
-	# Reserve a few extra pixels for the PanelContainer theme and content margins,
-	# so the header minima never force the 62/38 split wider than its target.
-	var content_width := maxf(240.0, left_width - 34.0)
+	# Panel/style and body margins (48 px), row padding (14 px), scrollbar
+	# gutter (14 px), four HBox gaps (16 px), and a 2 px reserve are removed
+	# before columns are distributed, keeping STATE inside the right edge.
+	var available := maxf(0.0, left_width - 48.0)
+	var row_padding := 14.0
+	var scrollbar_gutter := 14.0
 	var gaps := 4.0 * 4.0
-	var usable := maxf(200.0, content_width - gaps)
-	return [usable * 0.28, usable * 0.16, usable * 0.10, usable * 0.26, usable * 0.20]
+	var usable := maxf(0.0,
+		available - row_padding - scrollbar_gutter - gaps - 2.0)
+	var widths: Array[float] = [
+		usable * 0.28,
+		usable * 0.16,
+		usable * 0.10,
+		usable * 0.26,
+		0.0,
+	]
+	widths[4] = maxf(0.0, usable - widths[0] - widths[1] - widths[2] - widths[3])
+	return widths
+
+
+func _on_catalog_panel_resized() -> void:
+	if not is_instance_valid(_catalog_panel) or not is_instance_valid(_catalog_header):
+		return
+	_column_widths = _calculate_column_widths(_catalog_panel.size.x)
+	_layout_catalog_columns()
 
 
 func _layout_catalog_columns() -> void:
@@ -1657,6 +1650,14 @@ func _make_label(label_name: String, value: String, font_size: int,
 	label.clip_text = true
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
+
+
+func _accent_name(accent: Color) -> String:
+	if accent.is_equal_approx(COLOR_GOLD):
+		return "gold"
+	if accent.is_equal_approx(COLOR_CORAL):
+		return "coral"
+	return "emerald"
 
 
 func _flat_style(fill: Color, edge: Color, radius: int = 10,

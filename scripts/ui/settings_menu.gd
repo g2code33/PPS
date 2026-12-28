@@ -662,6 +662,10 @@ func _setup_styles() -> void:
 				radius = 5
 			panel.add_theme_stylebox_override("panel",
 				ThemeFactory.create_pharmacy_glass_panel(accent, radius))
+			if panel.name not in ["GpuPill", "SavedPill", "RecommendationBadge"]:
+				var sheen_accent := ThemeFactory.COL_GOLD if accent == "gold" \
+					else ThemeFactory.COL_EMERALD
+				ThemeFactory.add_luminous_sheen(panel, sheen_accent, 16.0)
 		elif control is Label:
 			var label := control as Label
 			label.add_theme_color_override("font_color", PAPER)

@@ -80,7 +80,9 @@ func _style_pause() -> void:
 	panel_style.shadow_color = Color(0.0, 0.0, 0.0, 0.0)
 	panel_style.shadow_size = 0
 	panel_style.shadow_offset = Vector2.ZERO
+	panel_style.border_width_top = 2
 	_panel.add_theme_stylebox_override("panel", panel_style)
+	ThemeFactory.add_luminous_sheen(_panel, EMERALD, 24.0)
 
 	var margin := MarginContainer.new()
 	margin.name = "Margin"
@@ -112,6 +114,7 @@ func _style_pause() -> void:
 	telemetry_style.bg_color = Color(0.012, 0.035, 0.028, 0.78)
 	telemetry_style.border_color = Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.35)
 	_telemetry_card.add_theme_stylebox_override("panel", telemetry_style)
+	ThemeFactory.add_luminous_sheen(_telemetry_card, EMERALD, 16.0)
 	bento.add_child(_telemetry_card)
 	_build_telemetry_card()
 

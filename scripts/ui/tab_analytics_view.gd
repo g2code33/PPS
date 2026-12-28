@@ -7,6 +7,7 @@ signal launch_shift_requested
 signal exit_requested
 
 const ShiftSummaryScript := preload("res://scripts/ui/shift_summary_overlay.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 
 const COLOR_GOLD := Color(0.878431, 0.729412, 0.258824, 1.0)
 const COLOR_EMERALD := Color(0.129412, 0.721569, 0.45098, 1.0)
@@ -530,6 +531,7 @@ func _build_rank_ribbon() -> Panel:
 	panel.add_theme_stylebox_override("panel", _panel_style(
 		Color(0.035, 0.07, 0.055, 0.96), Color(COLOR_GOLD.r, COLOR_GOLD.g, COLOR_GOLD.b, 0.58),
 		10, 1, 10.0, 5.0))
+	ThemeFactory.add_luminous_sheen(panel, COLOR_GOLD, 18.0)
 	var column := VBoxContainer.new()
 	column.name = "RankRibbonContent"
 	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -614,6 +616,7 @@ func _build_kpi_card(id: String, title_text: String, accent: Color) -> Panel:
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_theme_stylebox_override("panel", _panel_style(
 		COLOR_SURFACE, COLOR_BORDER, 10, 1, 10.0, 8.0))
+	ThemeFactory.add_luminous_sheen(card, accent, 16.0)
 	var body := HBoxContainer.new()
 	body.name = "KpiBody"
 	body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -702,6 +705,7 @@ func _build_competencies_panel() -> void:
 	_competencies_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_competencies_panel.add_theme_stylebox_override("panel", _panel_style(
 		Color(0.04, 0.075, 0.064, 0.96), COLOR_BORDER, 10, 1, 12.0, 10.0))
+	ThemeFactory.add_luminous_sheen(_competencies_panel, COLOR_EMERALD, 18.0)
 	_left_column.add_child(_competencies_panel)
 	var column := VBoxContainer.new()
 	column.name = "CompetenciesContent"
@@ -726,6 +730,7 @@ func _build_competencies_panel() -> void:
 	strip.add_theme_stylebox_override("panel", _panel_style(
 		Color(0.05, 0.10, 0.08, 0.92), Color(COLOR_GOLD.r, COLOR_GOLD.g, COLOR_GOLD.b, 0.34),
 		10, 1, 9.0, 5.0))
+	ThemeFactory.add_luminous_sheen(strip, COLOR_GOLD, 12.0)
 	column.add_child(strip)
 	var coaching_row := HBoxContainer.new()
 	coaching_row.name = "CoachingRow"
@@ -812,6 +817,7 @@ func _build_trend_panel() -> void:
 	_trend_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_trend_panel.add_theme_stylebox_override("panel", _panel_style(
 		Color(0.035, 0.07, 0.06, 0.95), COLOR_BORDER, 10, 1, 12.0, 8.0))
+	ThemeFactory.add_luminous_sheen(_trend_panel, COLOR_EMERALD, 16.0)
 	_left_column.add_child(_trend_panel)
 	var column := VBoxContainer.new()
 	column.name = "TrendPanelContent"
@@ -844,6 +850,7 @@ func _build_audit_panel() -> PanelContainer:
 	panel.name = "ShiftAuditLog"
 	panel.add_theme_stylebox_override("panel", _panel_style(
 		Color(0.035, 0.07, 0.06, 0.96), COLOR_BORDER, 10, 1, 12.0, 10.0))
+	ThemeFactory.add_luminous_sheen(panel, COLOR_GOLD, 18.0)
 	var margin := MarginContainer.new()
 	margin.name = "AuditMargins"
 	margin.add_theme_constant_override("margin_left", 10)
@@ -1344,18 +1351,14 @@ func _navigation_style(active: bool) -> StyleBoxFlat:
 
 func _panel_style(fill: Color, edge: Color, radius: int, border_width: int,
 		margin_x: float, margin_y: float) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
+	var style := ThemeFactory.create_luminous_inner_panel("subtle", radius)
 	style.bg_color = fill
 	style.border_color = edge
 	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(radius)
 	style.content_margin_left = margin_x
 	style.content_margin_right = margin_x
 	style.content_margin_top = margin_y
 	style.content_margin_bottom = margin_y
-	style.shadow_size = 0
-	style.shadow_color = Color(0.0, 0.0, 0.0, 0.0)
-	style.anti_aliasing = true
 	return style
 
 

@@ -67,11 +67,22 @@ static func present(
 func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	z_index = 4096
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
 func _ready() -> void:
 	_previous_focus = get_viewport().gui_get_focus_owner() as Control
+	# Reapply the full-rect anchors only after this Control has its real parent
+	# and is inside the tree. Owners can use different layout/viewport geometry.
+	anchor_left = 0.0
+	anchor_top = 0.0
+	anchor_right = 1.0
+	anchor_bottom = 1.0
+	offset_left = 0.0
+	offset_top = 0.0
+	offset_right = 0.0
+	offset_bottom = 0.0
 	_build_modal()
 	resized.connect(_layout_modal)
 	get_viewport().size_changed.connect(_layout_modal)
@@ -296,15 +307,32 @@ func _make_accent_texture() -> Texture2D:
 func _layout_modal() -> void:
 	if not is_instance_valid(_dialog_panel):
 		return
-	var viewport_size := get_viewport_rect().size
+	var viewport_size := size if size.x > 0.0 and size.y > 0.0 else get_viewport_rect().size
 	var width := minf(MODAL_WIDTH, maxf(300.0, viewport_size.x - 28.0))
 	var height := minf(MODAL_HEIGHT, maxf(250.0, viewport_size.y - 28.0))
-	_dialog_panel.size = Vector2(width, height)
-	_dialog_panel.position = (viewport_size - _dialog_panel.size) * 0.5
+	var panel_position := (viewport_size - Vector2(width, height)) * 0.5
+
+	# Use explicit top-left anchors and offsets rather than relying on inherited
+	# layout state; the dialog must stay compact even when its owner is resized.
+	_dialog_panel.anchor_left = 0.0
+	_dialog_panel.anchor_top = 0.0
+	_dialog_panel.anchor_right = 0.0
+	_dialog_panel.anchor_bottom = 0.0
+	_dialog_panel.offset_left = panel_position.x
+	_dialog_panel.offset_top = panel_position.y
+	_dialog_panel.offset_right = panel_position.x + width
+	_dialog_panel.offset_bottom = panel_position.y + height
+
 	var accent := get_meta("pps_confirm_accent") as TextureRect if has_meta("pps_confirm_accent") else null
 	if accent != null:
-		accent.position = _dialog_panel.position + Vector2(12.0, 0.0)
-		accent.size = Vector2(maxf(0.0, width - 24.0), 3.0)
+		accent.anchor_left = 0.0
+		accent.anchor_top = 0.0
+		accent.anchor_right = 0.0
+		accent.anchor_bottom = 0.0
+		accent.offset_left = panel_position.x + 12.0
+		accent.offset_top = panel_position.y
+		accent.offset_right = panel_position.x + width - 12.0
+		accent.offset_bottom = panel_position.y + 3.0
 
 
 func _input(event: InputEvent) -> void:
