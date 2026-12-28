@@ -146,6 +146,7 @@ func _build_page_panel() -> void:
 	page_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page_panel.add_theme_stylebox_override("panel", _panel_style())
 	add_child(page_panel)
+	ThemeFactory.add_luminous_sheen(page_panel, EMERALD, 24.0)
 	page_content = VBoxContainer.new()
 	page_content.name = "WizardPageContent"
 	page_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -221,19 +222,11 @@ func _header_step_copy(step_number: int) -> String:
 
 
 func _panel_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#0B0D0C", 0.91)
-	style.border_color = Color(EMERALD.r, EMERALD.g, EMERALD.b, 0.38)
-	style.set_border_width_all(1)
-	style.border_width_top = 1
-	style.set_corner_radius_all(5)
+	var style := ThemeFactory.create_luminous_panel("emerald", 5)
 	style.content_margin_left = 18.0
 	style.content_margin_right = 18.0
 	style.content_margin_top = 16.0
 	style.content_margin_bottom = 16.0
-	style.shadow_color = Color(0.0, 0.0, 0.0, 0.0)
-	style.shadow_size = 0
-	style.anti_aliasing = true
 	return style
 
 

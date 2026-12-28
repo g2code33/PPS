@@ -138,6 +138,7 @@ func _build_overlay() -> void:
 	_frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame.add_theme_stylebox_override("panel", _frame_style())
 	_overlay_root.add_child(_frame)
+	ThemeFactory.add_luminous_sheen(_frame, ThemeFactory.COL_EMERALD, 24.0)
 
 	var frame_margin := MarginContainer.new()
 	frame_margin.name = "FrameMargin"
@@ -613,10 +614,11 @@ func _build_ghana_mode(parent: VBoxContainer) -> void:
 func _build_keycap_bar(parent: VBoxContainer) -> void:
 	var bar := PanelContainer.new()
 	bar.name = "KeycapBar"
-	bar.custom_minimum_size.y = 38.0
+	bar.custom_minimum_size.y = 40.0
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.add_theme_stylebox_override("panel", _keybar_style())
 	parent.add_child(bar)
+	ThemeFactory.add_luminous_sheen(bar, ThemeFactory.COL_GOLD, 12.0)
 	var row := HBoxContainer.new()
 	row.name = "KeycapPrompts"
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -649,6 +651,7 @@ func _make_pane(node_name: String) -> PanelContainer:
 	pane.name = node_name
 	pane.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	pane.add_theme_stylebox_override("panel", _pane_style())
+	ThemeFactory.add_luminous_sheen(pane, ThemeFactory.COL_EMERALD, 16.0)
 	return pane
 
 
@@ -714,16 +717,32 @@ func _render_drug_list() -> void:
 		row.pressed.connect(_on_drug_row_pressed.bind(drug_id))
 		_drug_list.add_child(row)
 
+		var row_content := HBoxContainer.new()
+		row_content.name = "DrugRowContent"
+		row_content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		row_content.offset_left = 8.0
+		row_content.offset_right = -8.0
+		row_content.offset_top = 4.0
+		row_content.offset_bottom = -4.0
+		row_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row_content.add_theme_constant_override("separation", 8)
+		row.add_child(row_content)
+		var forms: Array = drug.get("dosage_forms", []) as Array
+		var lead_form := str(forms[0]) if not forms.is_empty() else "tablet"
+		var illustration := ThemeFactory.create_dosage_form_illustration(
+			lead_form, ThemeFactory.COL_EMERALD)
+		illustration.name = "DrugRowIllustration"
+		illustration.custom_minimum_size = Vector2(42.0, 52.0)
+		illustration.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		row_content.add_child(illustration)
+
 		var details := VBoxContainer.new()
-		details.name = "DrugRowContent"
-		details.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		details.offset_left = 10.0
-		details.offset_right = -10.0
-		details.offset_top = 4.0
-		details.offset_bottom = -4.0
+		details.name = "DrugRowDetails"
+		details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		details.custom_minimum_size.x = 32.0
 		details.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		details.add_theme_constant_override("separation", 1)
-		row.add_child(details)
+		row_content.add_child(details)
 		var title := _make_label("GenericName", str(drug.get("generic_name", "")), 10,
 			ThemeFactory.COL_TEXT_PRIMARY, true)
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -733,7 +752,6 @@ func _render_drug_list() -> void:
 		var class_badge := _make_badge(str(drug.get("drug_class", "")), ThemeFactory.COL_EMERALD)
 		class_badge.name = "DrugClassBadge"
 		details.add_child(class_badge)
-		var forms: Array = drug.get("dosage_forms", []) as Array
 		var form_text := _join_values(_first_values(forms, 2), "  ·  ")
 		if form_text.is_empty():
 			form_text = "Form details not listed"
@@ -823,16 +841,22 @@ func _render_monograph() -> void:
 	hero.add_child(hero_row)
 
 	var monogram := PanelContainer.new()
+	# Preserve the legacy node name for scene/UI callers while replacing initials
+	# with the medicine's actual dosage-form silhouette.
 	monogram.name = "DrugMonogram"
-	monogram.custom_minimum_size = Vector2(56.0, 56.0)
+	monogram.custom_minimum_size = Vector2(64.0, 64.0)
+	monogram.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	monogram.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	monogram.add_theme_stylebox_override("panel", _emblem_style())
-	var monogram_label := _make_label("MonogramLetter", _drug_monogram(str(drug.get("generic_name", "P"))),
-		17, ThemeFactory.COL_EMERALD, true)
-	monogram_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	monogram_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	monogram.add_child(monogram_label)
+	var hero_forms: Array = drug.get("dosage_forms", []) as Array
+	var hero_form := str(hero_forms[0]) if not hero_forms.is_empty() else "tablet"
+	var drug_illustration := ThemeFactory.create_dosage_form_illustration(
+		hero_form, ThemeFactory.COL_EMERALD)
+	drug_illustration.name = "DrugDosageIllustration"
+	drug_illustration.custom_minimum_size = Vector2(58.0, 58.0)
+	monogram.add_child(drug_illustration)
 	hero_row.add_child(monogram)
+	ThemeFactory.add_luminous_sheen(hero, ThemeFactory.COL_EMERALD, 22.0)
 
 	var hero_text := VBoxContainer.new()
 	hero_text.name = "DrugHeroText"
@@ -939,6 +963,24 @@ func _format_medicine_review_status(verification: Dictionary) -> String:
 			" • " + date_checked if not date_checked.is_empty() else ""]
 	return "REVIEWER: %s%s" % [reviewer,
 		" • " + date_checked if not date_checked.is_empty() else ""]
+
+
+## Only numeric or unambiguous GHS amounts are accepted. NHIS reference data in
+## this repository carries no item prices, so the UI never invents one.
+func _format_nhis_price(value: Variant) -> String:
+	if value == null:
+		return "PRICE NOT LISTED"
+	var amount_text := str(value).strip_edges()
+	if amount_text.begins_with("$"):
+		return "PRICE NOT LISTED"
+	if amount_text.to_upper().begins_with("GHS"):
+		amount_text = amount_text.substr(3).strip_edges()
+	if not amount_text.is_valid_float():
+		return "PRICE NOT LISTED"
+	var amount := amount_text.to_float()
+	if amount < 0.0 or is_nan(amount) or is_inf(amount):
+		return "PRICE NOT LISTED"
+	return "GHS %.2f" % amount
 
 
 func _make_safety_card(drug: Dictionary) -> PanelContainer:
@@ -1615,52 +1657,46 @@ func _clear_children(parent: Node) -> void:
 
 
 func _frame_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.028, 0.047, 0.039, 0.975)
-	style.border_color = Color(ThemeFactory.COL_EMERALD.r,
-		ThemeFactory.COL_EMERALD.g, ThemeFactory.COL_EMERALD.b, 0.42)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(10)
+	var style := ThemeFactory.create_luminous_panel("emerald", 10)
 	style.content_margin_left = 0.0
 	style.content_margin_right = 0.0
 	style.content_margin_top = 0.0
 	style.content_margin_bottom = 0.0
-	style.shadow_size = 0
 	return style
 
 
 func _pane_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = COL_PANEL
-	style.border_color = Color(ThemeFactory.COL_TEXT_PRIMARY.r,
-		ThemeFactory.COL_TEXT_PRIMARY.g, ThemeFactory.COL_TEXT_PRIMARY.b, 0.12)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(10)
+	var style := ThemeFactory.create_luminous_inner_panel("subtle", 10)
 	style.content_margin_left = 7.0
 	style.content_margin_right = 7.0
 	style.content_margin_top = 7.0
 	style.content_margin_bottom = 7.0
-	style.shadow_size = 0
 	return style
 
 
 func _hero_style() -> StyleBoxFlat:
-	return _soft_panel_style(Color(0.055, 0.09, 0.07, 0.98), ThemeFactory.COL_EMERALD)
+	return _soft_panel_style(Color(0.035, 0.09, 0.058, 0.98), ThemeFactory.COL_EMERALD)
 
 
 func _soft_panel_style(bg: Color, accent: Color, left_width: int = 1) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
+	var style := ThemeFactory.create_luminous_inner_panel(_accent_name(accent), 10)
 	style.bg_color = bg
-	style.border_color = Color(accent.r, accent.g, accent.b, 0.42)
+	style.border_color = Color(accent.r, accent.g, accent.b, 0.62)
 	style.set_border_width_all(1)
 	style.border_width_left = left_width
-	style.set_corner_radius_all(10)
 	style.content_margin_left = 9.0
 	style.content_margin_right = 9.0
 	style.content_margin_top = 8.0
 	style.content_margin_bottom = 8.0
-	style.shadow_size = 0
 	return style
+
+
+func _accent_name(accent: Color) -> String:
+	if accent.is_equal_approx(ThemeFactory.COL_GOLD):
+		return "gold"
+	if accent.is_equal_approx(COL_CORAL):
+		return "coral"
+	return "emerald"
 
 
 func _input_style(focused: bool) -> StyleBoxFlat:
@@ -1681,7 +1717,7 @@ func _input_style(focused: bool) -> StyleBoxFlat:
 func _badge_style(accent: Color) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(accent.r, accent.g, accent.b, 0.1)
-	style.border_color = Color(accent.r, accent.g, accent.b, 0.36)
+	style.border_color = Color(accent.r, accent.g, accent.b, 0.60)
 	style.set_border_width_all(1)
 	style.set_corner_radius_all(6)
 	style.content_margin_left = 6.0
@@ -1719,9 +1755,7 @@ func _regimen_row_style() -> StyleBoxFlat:
 
 
 func _keybar_style() -> StyleBoxFlat:
-	return _soft_panel_style(Color(0.022, 0.037, 0.031, 0.96),
-		Color(ThemeFactory.COL_TEXT_PRIMARY.r, ThemeFactory.COL_TEXT_PRIMARY.g,
-			ThemeFactory.COL_TEXT_PRIMARY.b, 0.2))
+	return _soft_panel_style(Color(0.012, 0.027, 0.023, 0.98), ThemeFactory.COL_GOLD)
 
 
 func _emblem_style() -> StyleBoxFlat:

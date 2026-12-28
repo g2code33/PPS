@@ -9,6 +9,7 @@ extends Control
 
 const READ_SECONDS := 2.4
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 
 const ICONS := {
 	"info": "res://assets/ui/icons/icon_info.svg",
@@ -19,7 +20,7 @@ const ICONS := {
 
 const COLORS := {
 	"info": Color(0.72, 0.85, 0.95, 1),
-	"success": Color(0.176471, 0.831373, 0.749020, 1),
+	"success": ThemeFactory.COL_EMERALD,
 	"warning": Color(0.960784, 0.721569, 0.254902, 1),
 	"safety": Color(1.0, 0.45, 0.42, 1),
 }

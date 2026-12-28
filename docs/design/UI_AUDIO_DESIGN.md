@@ -111,7 +111,8 @@ separate later phase.
 
 ## 4. Audio design
 
-Constraints honoured: **no music outside the menus** (GDD §10), no room tone, no
+Constraints honoured: **no music outside the menus** (GDD §10); the title's quiet
+pharmacy-room atmosphere is opt-in and follows the saved Ambience level; no
 third-party samples. Every *sound effect* is synthesised in-repo, the menu theme is a synthesis
 fallback until supplied music lands, and dialogue is spoken by the operating
 system's own voices at runtime. Nothing in this section has been heard by a human
@@ -191,30 +192,24 @@ optional mode for readable word-for-word speech.
 
 ### Buses
 
-`Master → Music / Ambience / SFX`. Created by `AudioKit.ensure_buses()`; volumes persisted to
-`user://pps_ui_settings.cfg [audio]` (schema v1) with the display section preserved
-across writes (and vice-versa) by both writers. Mute maps Master to −80 dB; bus
-indices via `bus_index()`. Defaults: Master 100 %, Ambience **45 %** (the room is
-background, not a character), SFX 80 %, Music −15 dB playing / −42 dB silent.
+`SaveManager` applies the saved Master, SFX, Music, Ambience and mute settings to
+the live buses. `Music` is owned by the `Music` autoload; `PharmacyAudio` owns UI,
+spatial SFX and the Ambience bus. The title requests its ambience loop without
+changing the saved bus level, so a zero ambience slider or Master mute stays silent.
+The legacy, scene-owned `AudioKit` remains a separate API and should not be treated
+as an alias for `PharmacyAudio`.
 
-### Room tone — removed
+### Title atmosphere and consultation room tone
 
-The two ambience beds are no longer played anywhere. A continuous synthesised bed
-under a quiet room was reported twice as "a bad background sound": at any gain loud
-enough to be heard it sounds like a fault (hiss, an electrical drone, air
-conditioning that will not stop), and at a gain quiet enough to disappear it is not
-worth shipping. `AudioKit` keeps the ambience API and the `Ambience` bus, and no
-scene sets a key, so nothing plays. The settings screen lost its "Room ambience"
-slider for the same reason: a slider that controls silence is a lie.
+The title stage opts into a quiet pharmacy-room bed through
+`PharmacyAudio.start_pharmacy_ambience()` and stops it when leaving the title. The
+active play session has its own explicit start/stop boundary for room ambience;
+these owners share the service but do not override the user's saved Ambience or
+mute settings. The `Music` autoload remains menu-only, as required by GDD §10.
 
-The soundscape is therefore: **UI and property sounds at the player's action, the
-characters' voices during a consultation, and music in the menus only.** A room is
-quiet, which is what a pharmacy waiting room actually sounds like on a good day.
-
-The `.wav` beds stay in `assets/audio/original/` (still generated, still in
-`AUDIO_REGISTER.json`) so a future scene can opt in by setting `ambience_key`; they
-are simply not referenced by any scene today. If they never are, delete them and
-the two entries in the register.
+The legacy `AudioKit` ambience beds in `assets/audio/original/` remain opt-in via
+`ambience_key`; the title does not use that legacy route. See
+`assets/audio/AUDIO_REGISTER.json` for provenance and current limitations.
 
 ### Sound inventory (26, `assets/audio/original/`, register `AUDIO_REGISTER.json`)
 
@@ -233,9 +228,9 @@ animation. `pharmacy_play.tscn` carries a `RoomAudio` node (`ambience_pharmacy_r
 and the `Footsteps` tracker; the tracker is bound by `play_session.gd`, the one script
 that knows the scene layout.
 
-Volume controls live in Settings (Master/SFX sliders + Mute) and take effect live via
-`AudioKit.set_volumes()`; the ambience share is still carried in the config file so a
-saved mix is not rewritten, but no slider exposes it. Interface sounds play only on explicit user action;
+Volume controls live in Settings (Master, SFX, Music, Ambience and Mute). `SaveManager`
+persists the values and applies them to the shared buses; the title does not assign
+a scene-local ambience gain. Interface sounds play only on explicit user action;
 there are no hover sounds on keyboard navigation paths that would machine-gun.
 
 **Licensing:** every synthesised sound effect and the generated menu theme are

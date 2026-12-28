@@ -358,12 +358,11 @@ def build():
             "the operating system's own speech voices (scripts/audio/speech.gd, ADR-015). The "
             "patient's words are always on screen as well, so a machine with no synthesiser "
             "loses the voice and not the case.",
-            "The two ambience beds are 12 s seamless loops with no mains hum and no edge fade; "
-            "they must be imported with edit/loop_mode=1 and must not be re-armed on finish. No "
-            "scene plays them: room tone was removed after it was reported as a bad background "
-            "sound, so the game has no continuous sound anywhere (ADR-016). They remain for a "
-            "scene that opts in with ambience_key.",
-            "The GDD still forbids music during consultations; the pharmacy keeps room tone only.",
+            "Legacy AudioKit ambience beds remain opt-in through ambience_key. The title and active "
+            "pharmacy session use PharmacyAudio's generated pharmacy-room loop with explicit "
+            "start/stop ownership; the title follows the saved Ambience bus level and fades the bed "
+            "out when leaving. The loop must not be re-armed on finish.",
+            "The GDD forbids music during consultations; the pharmacy keeps room tone only.",
             "UI sounds are quiet, short and non-musical (GDD section 10)."
         ],
         "files": written,

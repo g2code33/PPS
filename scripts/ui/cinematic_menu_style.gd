@@ -2,15 +2,15 @@ extends RefCounted
 class_name CinematicMenuStyle
 ## Shared game-space styling for title, setup, settings, and information screens.
 
-const INK := Color(0.043137, 0.058824, 0.090196, 1.0)
-const GLASS := Color(0.043137, 0.058824, 0.090196, 0.84)
-const PANEL := Color(0.043137, 0.058824, 0.090196, 0.84)
-const PANEL_HOVER := Color(0.055, 0.075, 0.110, 0.92)
-const GOLD := Color(0.960784, 0.721569, 0.254902, 1.0)
-const TEAL := Color(0.176471, 0.831373, 0.749020, 1.0)
-const BORDER := Color(0.65, 0.75, 0.82, 0.32)
-const PAPER := Color(0.96, 0.97, 0.98, 1.0)
-const MUTED := Color(0.72, 0.78, 0.82, 1.0)
+const INK := Color(0.009, 0.024, 0.019, 1.0)
+const GLASS := Color(0.016, 0.038, 0.029, 0.95)
+const PANEL := Color(0.016, 0.038, 0.029, 0.95)
+const PANEL_HOVER := Color(0.035, 0.12, 0.076, 0.98)
+const GOLD := Color(0.878431, 0.729412, 0.258824, 1.0)
+const TEAL := Color(0.129412, 0.721569, 0.45098, 1.0)
+const BORDER := Color(0.129412, 0.721569, 0.45098, 0.42)
+const PAPER := Color(0.96, 0.97, 0.97, 1.0)
+const MUTED := Color(0.72, 0.78, 0.75, 1.0)
 const NAV_GOLD := Color("#E0BA42")
 const NAV_EMERALD := Color("#21B873")
 const NAV_PAPER := Color("#F5F7F3")
@@ -214,21 +214,21 @@ static func style_text_field(field: LineEdit) -> void:
 
 
 static func style_panel(panel: PanelContainer) -> void:
-	var style := StyleBoxFlat.new()
+	var style := ThemeFactory.create_luminous_panel("emerald", 8)
 	style.bg_color = GLASS
 	style.border_color = BORDER
 	style.set_border_width_all(1)
-	style.set_corner_radius_all(8)
-	style.anti_aliasing = true
-	style.content_margin_left = 16
-	style.content_margin_right = 16
-	style.content_margin_top = 12
-	style.content_margin_bottom = 12
-	# Glass stays legible without a large blurred shadow on integrated graphics.
+	style.border_width_top = 2
+	style.content_margin_left = 16.0
+	style.content_margin_right = 16.0
+	style.content_margin_top = 12.0
+	style.content_margin_bottom = 12.0
+	# No blurred shadow: the sharp obsidian keyline is inexpensive on integrated GPUs.
 	style.shadow_size = 0
 	style.shadow_color = Color(0, 0, 0, 0)
 	style.shadow_offset = Vector2.ZERO
 	panel.add_theme_stylebox_override("panel", style)
+	ThemeFactory.add_luminous_sheen(panel, NAV_EMERALD, 16.0)
 
 
 ## Shared treatment for left-side navigation lists. Label composition stays

@@ -3,6 +3,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://tests/ui_test.gd
 
 const SPLASH_SCENE := "res://scenes/ui/splash.tscn"
+const BOOT_SPLASH_SCENE := "res://scenes/ui/boot_splash_screen.tscn"
 const LIVE_TITLE_SCENE := "res://scenes/ui/live_title_screen.tscn"
 const TitleMarkScript := preload("res://scripts/ui/pps_title_mark.gd")
 const GraphicsQualityScript := preload("res://scripts/graphics/graphics_quality.gd")
@@ -10,6 +11,7 @@ const FormularyDatabaseScript := preload("res://scripts/data/formulary_database.
 const PharmacistCharacterCatalog := preload("res://scripts/profile/pharmacist_character_catalog.gd")
 const ProfileIdentity := preload("res://scripts/profile/profile_identity.gd")
 const SCENES := [
+	BOOT_SPLASH_SCENE,
 	LIVE_TITLE_SCENE,
 	SPLASH_SCENE,
 	"res://scenes/ui/main_menu.tscn",
@@ -44,6 +46,7 @@ const EncounterContextScript := preload("res://scripts/gameplay/encounter_contex
 const CareerProgressionScript := preload("res://scripts/progression/career_progression.gd")
 const UI_SELECTOR_TEST_SAVE := "user://pps_ui_character_select_test.json"
 const InventoryCommandCenterScript := preload("res://scripts/ui/inventory_command_center.gd")
+const FormularyOverlayScript := preload("res://scripts/ui/formulary_overlay.gd")
 
 
 class LearningRecordFixture extends Node:
@@ -193,6 +196,8 @@ func _initialize() -> void:
 
 func _run_tests() -> void:
 	test_every_ui_scene_instantiates()
+	test_luminous_ui_theme_and_price_contracts()
+	await test_boot_splash_contract()
 	await test_live_title_screen_contract()
 	await test_live_title_reduced_motion()
 	await test_interactive_controls_have_actions_and_game_scale_targets()
@@ -246,6 +251,7 @@ func _run_tests() -> void:
 	await test_pause_menu_opens_without_router()
 	test_exit_routes_use_confirm_action_modal()
 	await test_confirmation_modal_is_cancel_first_and_reusable()
+	await test_duty_desk_exit_actions_keep_confirmation_geometry()
 	test_results_screen_renders_schema1_assessment()
 	await test_progression_scenario_gating_and_results_delta()
 	test_disclaimers_present()
@@ -271,6 +277,50 @@ func _record_analytics_launch() -> void:
 	_analytics_launch_count += 1
 
 
+func test_luminous_ui_theme_and_price_contracts() -> void:
+	var outer := ThemeFactory.create_luminous_panel("emerald", 10)
+	var inner := ThemeFactory.create_luminous_inner_panel("gold", 8)
+	var shared_panel := PanelContainer.new()
+	MenuStyle.style_panel(shared_panel)
+	var shared_style := shared_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	var sheen := ThemeFactory.create_luminous_sheen_texture(ThemeFactory.COL_EMERALD)
+	var illustration := ThemeFactory.create_dosage_form_illustration(
+		"capsule", ThemeFactory.COL_GOLD)
+	_check(outer.bg_color.is_equal_approx(ThemeFactory.COL_OBSIDIAN)
+		and outer.border_width_top == 2 and outer.border_color.a > 0.8,
+		"luminous outer panels use an opaque obsidian fill and emerald keyline")
+	_check(inner.bg_color.is_equal_approx(ThemeFactory.COL_OBSIDIAN_RAISED)
+		and inner.corner_radius_top_left == 8 and inner.border_color.r > 0.8,
+		"recessed panels retain the raised surface and gold accent resolver")
+	_check(shared_style != null and shared_style.border_width_top == 2
+		and shared_panel.get_node_or_null("PPSLuminousSheen") != null,
+		"shared menu panels keep the bright top keyline and attach a draw-only sheen layer")
+	_check(sheen.width == 64 and sheen.height == 24 and sheen.gradient != null,
+		"the shared sheen is a compact gradient texture rather than a shader dependency")
+	_check(illustration != null
+		and str(illustration.get("dosage_form")) == "capsule",
+		"dosage-form illustrations preserve their semantic form")
+	illustration.free()
+	shared_panel.free()
+
+	var selectable_row := ThemeFactory.FFXVISelectableRow.new()
+	_check(not selectable_row.cursor_visible,
+		"selectable rows keep the cursor glyph hidden until its stray-mark source is confirmed")
+	selectable_row.free()
+
+	var formulary := FormularyOverlayScript.new()
+	var numeric_price := str(formulary.call("_format_nhis_price", 8.5))
+	var labeled_price := str(formulary.call("_format_nhis_price", "GHS 12.99"))
+	var usd_price := str(formulary.call("_format_nhis_price", "$12.99"))
+	var negative_price := str(formulary.call("_format_nhis_price", -1.0))
+	var missing_price := str(formulary.call("_format_nhis_price", null))
+	_check(numeric_price == "GHS 8.50" and labeled_price == "GHS 12.99"
+		and usd_price == "PRICE NOT LISTED" and negative_price == "PRICE NOT LISTED"
+		and missing_price == "PRICE NOT LISTED",
+		"NHIS price formatting accepts explicit GHS values and never invents invalid or missing prices")
+	formulary.free()
+
+
 func test_every_ui_scene_instantiates() -> void:
 	for path in SCENES:
 		var packed := load(path) as PackedScene
@@ -286,9 +336,42 @@ func test_every_ui_scene_instantiates() -> void:
 		instance.free()
 
 
+func test_boot_splash_contract() -> void:
+	_check(str(ProjectSettings.get_setting("application/run/main_scene", "")) == BOOT_SPLASH_SCENE,
+		"black BootSplashScreen is registered as the application's real startup scene")
+	var packed := load(BOOT_SPLASH_SCENE) as PackedScene
+	if packed == null:
+		_check(false, "boot splash scene loads for startup contract checks")
+		return
+	var boot := packed.instantiate() as Control
+	if boot == null:
+		_check(false, "boot splash root instantiates as a Control")
+		return
+	root.add_child(boot)
+	await process_frame
+	var background := boot.find_child("PitchBlackBackground", true, false) as ColorRect
+	var glow := boot.find_child("BootRadialGlow", true, false) as Control
+	var mark := boot.find_child("BootPPSMark", true, false) as Label
+	var practice := boot.find_child("BootPracticeLine", true, false) as Label
+	_check(background != null and background.color == Color.BLACK
+		and glow != null and mark != null and mark.text == "PPS"
+		and practice != null and practice.text == "THE PRACTICE",
+		"boot splash draws a black card, centered PPS lettering and a lightweight radial glow")
+	var source := FileAccess.get_file_as_string("res://scripts/ui/boot_splash_screen.gd")
+	_check("FADE_IN_SECONDS := 0.5" in source and "HOLD_SECONDS := 2.2" in source
+		and "CROSSFADE_SECONDS := 0.45" in source
+		and "func _is_skip_input(event: InputEvent)" in source,
+		"boot splash preserves the 0.5 second fade, 2.2 second hold and input-skip crossfade")
+	_check('const LIVE_TITLE_SCENE := "res://scenes/ui/live_title_screen.tscn"' in source
+		and '"ui_open"' in source and "_play_ui_cue" in source,
+		"boot splash plays the saved-volume UI cue and hands off to the existing live title scene")
+	boot.free()
+	await process_frame
+
+
 func test_live_title_screen_contract() -> void:
-	_check(str(ProjectSettings.get_setting("application/run/main_scene", "")) == LIVE_TITLE_SCENE,
-		"live title screen is registered as the application boot scene")
+	_check(str(ProjectSettings.get_setting("application/run/main_scene", "")) == BOOT_SPLASH_SCENE,
+		"the boot sequence, rather than the title screen, is the application entry point")
 	var packed := load(LIVE_TITLE_SCENE) as PackedScene
 	if packed == null:
 		_check(false, "live title screen scene loads for contract checks")
@@ -302,11 +385,13 @@ func test_live_title_screen_contract() -> void:
 	await process_frame
 	var key_art := title.find_child("KeyArt", true, false) as TextureRect
 	var art_motion := title.find_child("KeyArtMotion", true, false) as Node2D
-	_check(title.clip_contents and key_art != null and key_art.texture != null
-		and bool(title.get("_has_clean_art"))
+	var artwork_viewport := title.find_child("ArtworkViewport", true, false) as Control
+	_check(title.clip_contents and artwork_viewport != null and artwork_viewport.clip_contents
+		and artwork_viewport.size.x < title.size.x
+		and key_art != null and key_art.texture != null and bool(title.get("_has_clean_art"))
 		and key_art.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		and key_art.size.x > title.size.x and key_art.size.y > title.size.y,
-		"live title screen clips an overscanned, full-bleed clean key-art layer")
+		"live title crops the overscanned pharmacist key art to the left lane only")
 	_check(art_motion != null and is_equal_approx(art_motion.scale.x, 1.045)
 		and is_equal_approx(art_motion.scale.x, art_motion.scale.y),
 		"key-art overscan stays at a stable, edge-covering scale")
@@ -336,6 +421,7 @@ func test_live_title_screen_contract() -> void:
 		and subtitle != null and subtitle.text == "GHANAIAN COMMUNITY PHARMACY SIMULATION",
 		"wide-tracked ivory PPS wordmark, gold THE PRACTICE line and Ghana pharmacy subtitle render under clean art")
 	var prompt := title.find_child("BeginShiftPrompt", true, false) as Label
+	var press_prompt := title.find_child("PressEnterPrompt", true, false) as Label
 	var disclaimer := title.find_child("EducationalDisclaimer", true, false) as Label
 	var vignette := title.find_child("LowerThirdVignette", true, false) as TextureRect
 	var keycaps := title.find_child("StartAndQuitKeycaps", true, false) as HBoxContainer
@@ -344,6 +430,7 @@ func test_live_title_screen_contract() -> void:
 		for label_value in keycaps.find_children("*", "Label", true, false):
 			keycap_hint_text += " " + (label_value as Label).text
 	_check(prompt != null and prompt.text == "SELECT A COMMAND"
+		and press_prompt != null and press_prompt.text == "PRESS [ENTER] TO PLAY"
 		and keycaps != null and keycap_hint_text.contains("↑ / ↓")
 		and keycap_hint_text.contains("NAVIGATE") and keycap_hint_text.contains("ENTER")
 		and keycap_hint_text.contains("SELECT") and keycap_hint_text.contains("ESC")
@@ -377,14 +464,32 @@ func test_live_title_screen_contract() -> void:
 		"title screen exposes guarded start and menu-transition handlers")
 	var title_script_source := FileAccess.get_file_as_string(
 		"res://scripts/ui/live_title_screen.gd")
-	_check('const TOP_LEVEL_MENU_SCENE := "res://scenes/ui/splash.tscn"' in title_script_source,
-		"title-screen Continue transitions to the established top-level menu")
+	_check('const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"' in title_script_source
+		and "TITLE_TRANSITION_SECONDS := 0.35" in title_script_source
+		and "_commit_main_menu_transition" in title_script_source
+		and '"ui_confirm"' in title_script_source,
+		"Play uses confirmation audio and a 0.35-second direct main-menu crossfade")
+	_check('const TOP_LEVEL_MENU_SCENE := "res://scenes/ui/splash.tscn"' in title_script_source
+		and "func _change_to_top_level_menu_legacy()" in title_script_source,
+		"the established splash path remains available to existing integrations")
 	_check('const LOAD_CAREER_SCENE := "res://scenes/ui/main_menu.tscn"' in title_script_source
 		and '"LoadCareer":\n\t\t\t_route_to_scene(LOAD_CAREER_SCENE)' in title_script_source,
 		"Load Career opens the existing active-career duty desk route")
 	_check("MenuStyle.transition_to(get_tree(), TOP_LEVEL_MENU_SCENE)" in title_script_source
 		and "set_loops()" not in title_script_source,
-		"title uses the shared branded scene transition without looping UI animation")
+		"the legacy top-level route retains the shared transition helper without looping animation")
+	_check('"start_pharmacy_ambience"' in title_script_source
+		and '"stop_pharmacy_ambience"' in title_script_source
+		and "saved Sound settings" in title_script_source,
+		"title ambience is lifecycle-bound and leaves the saved Sound-bus level untouched")
+	title.call("_request_quit_to_desktop")
+	await process_frame
+	var exit_modal := title.get("_exit_confirmation") as Control
+	var exit_title := exit_modal.find_child("DialogTitle", true, false) as Label \
+		if exit_modal != null else null
+	_check(exit_modal != null and exit_title != null
+		and exit_title.text == "EXIT PPS — THE PRACTICE?",
+		"title Escape confirmation uses the EXIT PPS — THE PRACTICE? modal heading")
 	title.free()
 
 
@@ -1678,6 +1783,20 @@ func test_main_menu_inventory_workspace() -> void:
 		and equal_kpis and inspector.size.x > 0.0
 		and split_ratio >= 0.60 and split_ratio <= 0.64,
 		"Inventory settles over the obsidian-emerald scrim with four equal telemetry cards and a 62/38 catalog-inspector split")
+	var catalog_header := inventory.find_child("CatalogHeaderRow", true, false) as HBoxContainer
+	var first_catalog_row := inventory.find_child(
+		"MedicineRow_paracetamol_500_tablet", true, false) as Button
+	var state_column_aligned := false
+	if catalog_header != null and catalog_header.get_child_count() == 5 \
+			and first_catalog_row != null:
+		var header_state := catalog_header.get_child(4) as Control
+		var row_state := first_catalog_row.get_node_or_null(
+			"CatalogRowContent/StateCell") as Control
+		if row_state != null:
+			state_column_aligned = absf(
+				header_state.get_global_rect().end.x - row_state.get_global_rect().end.x) <= 5.0
+	_check(state_column_aligned,
+		"Inventory STATE header and row cells stay aligned at the right edge beside the scrollbar gutter")
 	var reference_card := inventory.find_child("MetricCard_REFERENCES", true, false) as Control
 	var reference_heading := reference_card.find_child("MetricHeading", true, false) as Label
 	var reference_detail := reference_card.find_child("MetricDetail", true, false) as Label
@@ -1883,6 +2002,13 @@ func test_main_menu_inventory_workspace() -> void:
 		and absf(lower_zone.size.x - expected_inventory_width) <= 1.0
 		and _inventory_text_layout_safe(inventory),
 		"854×480 collapses the split into a scrollable stack and keeps pills/table text horizontal")
+	var compact_widths: Array = inventory.get("_column_widths") as Array
+	var compact_column_total := 0.0
+	for width_value in compact_widths:
+		compact_column_total += float(width_value)
+	_check(compact_widths.size() == 5 and absf(
+		compact_column_total + 16.0 - (catalog.size.x - 78.0)) <= 2.0,
+		"responsive Inventory reserves its margins, row inset, and scrollbar gutter before sizing columns")
 	inventory.call("_on_search_text_changed", "")
 	inventory.call("_on_filter_pressed", "ALL")
 	bay_a = inventory.find_child("Bay_ANTIBIOTICS", true, false) as Button
@@ -1942,6 +2068,11 @@ func test_main_menu_analytics_workspace() -> void:
 	_check(is_equal_approx(rank_ribbon.size.y, 54.0) and kpi_row.get_child_count() == 4
 		and kpis_equal_width and lower_zone.size.y > 0.0,
 		"Analytics lays out the 54 px rank ribbon, four equal KPI cards and lower workspace")
+	var rank_sheen := rank_ribbon.get_node_or_null("PPSLuminousSheen")
+	var xp_card := kpi_row.find_child("KpiCard_Xp", true, false) as Control
+	var xp_sheen := xp_card.get_node_or_null("PPSLuminousSheen") if xp_card != null else null
+	_check(rank_sheen != null and xp_sheen != null,
+		"Analytics rank and KPI surfaces use the shared draw-only luminous sheen")
 	var lower_width := lower_zone.size.x
 	var left_width := (analytics.get_node("LowerZone/LeftColumnScroll") as Control).size.x
 	var audit_width := (analytics.get_node("LowerZone/ShiftAuditLog") as Control).size.x
@@ -2965,6 +3096,11 @@ func test_new_game_shell_responsive_layout() -> void:
 			and page_rect.encloses(career.get_global_rect())
 			and page_rect.encloses(career_name.get_global_rect())
 			and (not dossier.visible or not column_rect.intersects(dossier_rect)))
+	var page_style := page_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	var page_sheen := page_panel.get_node_or_null("PPSLuminousSheen")
+	_check(page_style != null and page_style.border_width_top == 2
+		and page_sheen != null,
+		"Career wizard page uses the shared luminous frame and draw-only sheen layer")
 	_check(layout_valid,
 		"the Career entry column fits its page and stays clear of the dossier at wide, medium and compact sizes")
 	mode.free()
@@ -3185,8 +3321,10 @@ func test_settings_categories_toggle() -> void:
 	var settings_tab_style := settings_sound_tab.get_theme_stylebox("normal") as StyleBoxFlat
 	var settings_hover_style := settings_sound_tab.get_theme_stylebox("hover") as StyleBoxFlat
 	var settings_underline := settings_sound_tab.get_node("FFXVIActiveUnderline") as Control
-	var settings_card_style := (settings.get_node(
-		"SafeArea/Column/Scroll/Body/AudioCard") as PanelContainer).get_theme_stylebox("panel") as StyleBoxFlat
+	var settings_audio_card := settings.get_node(
+		"SafeArea/Column/Scroll/Body/AudioCard") as PanelContainer
+	var settings_card_style := settings_audio_card.get_theme_stylebox("panel") as StyleBoxFlat
+	var settings_card_sheen := settings_audio_card.get_node_or_null("PPSLuminousSheen")
 	var settings_row_inset := settings.get_node(
 		"SafeArea/Column/Scroll/Body/AudioCard/VBox/MasterRow/BentoInsetLeft") as Control
 	_check(settings_tab_style != null and settings_hover_style != null
@@ -3194,7 +3332,7 @@ func test_settings_categories_toggle() -> void:
 		and is_zero_approx(settings_hover_style.bg_color.a)
 		and settings_underline != null and bool(settings_underline.get("underline_only"))
 		and settings_card_style != null and settings_card_style.border_width_left == 1
-		and settings_card_style.corner_radius_top_left == 5
+		and settings_card_style.corner_radius_top_left == 5 and settings_card_sheen != null
 		and settings_row_inset != null and settings_row_inset.custom_minimum_size.x >= 17.0,
 		"System settings use borderless tabs, one active hairline, compact cards, and cursor clearance")
 	_check(settings.get_node(
@@ -3861,8 +3999,8 @@ func test_the_third_person_camera_is_reachable_and_never_inside_the_body() -> vo
 
 
 func test_pharmacy_ambience_has_an_explicit_owner_and_control() -> void:
-	# Legacy AudioKit remains opt-in; the shift's generated room bed has one
-	# explicit start/stop owner and a user-facing ambience slider.
+	# Legacy AudioKit remains opt-in; title and play-session scenes use
+	# PharmacyAudio's generated room bed with explicit lifecycle boundaries.
 	var kit := FileAccess.get_file_as_string("res://scripts/audio/audio_kit.gd")
 	_check('if ambience_key != "":' in kit,
 		"legacy AudioKit only plays ambience when a scene asks for a key")
@@ -4119,6 +4257,8 @@ func test_pause_menu_opens_without_router() -> void:
 	var row_content := resume.get_node("NavigationContent") as Control
 	var panel_style := panel.get_theme_stylebox("panel") as StyleBoxFlat
 	var telemetry_style := telemetry.get_theme_stylebox("panel") as StyleBoxFlat
+	var panel_sheen := panel.get_node_or_null("PPSLuminousSheen")
+	var telemetry_sheen := telemetry.get_node_or_null("PPSLuminousSheen")
 	_check(is_equal_approx(pill.offset_right - pill.offset_left, 4.0)
 			and is_equal_approx(pill.offset_bottom - pill.offset_top, 34.0)
 			and is_zero_approx(pill.self_modulate.a)
@@ -4129,9 +4269,10 @@ func test_pause_menu_opens_without_router() -> void:
 	_check(row_style != null and row_style.border_width_top == 0
 			and row_style.border_width_bottom == 0
 			and panel_style != null and panel_style.corner_radius_top_left == 5
-			and panel_style.shadow_size == 0
-			and telemetry_style != null and telemetry_style.corner_radius_top_left == 5,
-		"pause uses borderless navigation, compact glass panels, and no heavy modal shadow")
+			and panel_style.shadow_size == 0 and panel_sheen != null
+			and telemetry_style != null and telemetry_style.corner_radius_top_left == 5
+			and telemetry_sheen != null,
+		"pause uses borderless navigation, compact luminous panels, and no heavy modal shadow")
 	_check(telemetry.get_node("TelemetryMargin/TelemetryContent/QuickControls") != null,
 		"pause menu includes its live shift telemetry and quick-controls column")
 	# No bind() call: standalone preview path must not crash.
@@ -4188,6 +4329,105 @@ func test_confirmation_modal_is_cancel_first_and_reusable() -> void:
 	await create_timer(0.20).timeout
 	_check(not is_instance_valid(modal) or not modal.call("is_open"),
 		"confirmation modal can be cancelled without accepting")
+
+
+func test_duty_desk_exit_actions_keep_confirmation_geometry() -> void:
+	var original_size := root.size
+	var original_scale := root.content_scale_factor
+	var original_ui_scale := UiSettings.ui_scale()
+	UiSettings.set_ui_scale(1.0)
+	root.size = Vector2i(1280, 720)
+	root.content_scale_factor = 1.0
+	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
+	root.add_child(menu)
+	menu.size = Vector2(1280.0, 720.0)
+	await process_frame
+	menu.call("_layout_menu")
+
+	var escape_event := InputEventAction.new()
+	escape_event.action = "ui_cancel"
+	escape_event.pressed = true
+	menu.call("_unhandled_input", escape_event)
+	await process_frame
+	var escape_modal := menu.get("_confirmation") as Control
+	var escape_title := escape_modal.get_node_or_null(
+		"DialogPanel/DialogContent/Header/HeaderCopy/DialogTitle") as Label \
+		if is_instance_valid(escape_modal) else null
+	var escape_confirm := escape_modal.get_node_or_null(
+		"DialogPanel/DialogContent/Actions/ConfirmAction") as Button \
+		if is_instance_valid(escape_modal) else null
+	_check(escape_title != null and escape_title.text == "RETURN TO MAIN MENU?"
+		and escape_confirm != null and escape_confirm.text == "RETURN TO MENU"
+		and _confirmation_has_callback(escape_modal, menu, "_confirm_return_to_top_level"),
+		"duty-desk Escape keeps its return-to-title confirmation and destination")
+	_check(is_instance_valid(escape_modal) and escape_modal.z_index == 4096,
+		"duty-desk confirmation draws above the dashboard's own overlay layers")
+	_check(_confirmation_geometry_is_compact(escape_modal, Vector2(root.size)),
+		"duty-desk Escape renders a centered 460 × 300 dialog over a viewport-sized scrim")
+	var cancel_event := InputEventAction.new()
+	cancel_event.action = "ui_cancel"
+	cancel_event.pressed = true
+	if is_instance_valid(escape_modal):
+		escape_modal.call("_input", cancel_event)
+	await create_timer(0.20).timeout
+	_check(not is_instance_valid(escape_modal) and not bool(menu.get("_transitioning")),
+		"Escape dismisses the return confirmation without navigating away")
+
+	var quit_button := menu.get_node("MenuColumn/ExitGame") as Button
+	if quit_button != null:
+		quit_button.pressed.emit()
+	await process_frame
+	var quit_modal := menu.get("_confirmation") as Control
+	var quit_title := quit_modal.get_node_or_null(
+		"DialogPanel/DialogContent/Header/HeaderCopy/DialogTitle") as Label \
+		if is_instance_valid(quit_modal) else null
+	var quit_confirm := quit_modal.get_node_or_null(
+		"DialogPanel/DialogContent/Actions/ConfirmAction") as Button \
+		if is_instance_valid(quit_modal) else null
+	_check(quit_button != null and quit_title != null and quit_title.text == "QUIT TO DESKTOP?"
+		and quit_confirm != null and quit_confirm.text == "QUIT TO DESKTOP"
+		and _confirmation_has_callback(quit_modal, menu, "_confirm_quit_to_desktop"),
+		"duty-desk Quit keeps its explicit quit confirmation without quitting on the first click")
+	_check(_confirmation_geometry_is_compact(quit_modal, Vector2(root.size)),
+		"duty-desk Quit renders the same compact confirmation instead of a full-height pane")
+	if is_instance_valid(quit_modal):
+		quit_modal.call("_on_cancel_pressed")
+	await create_timer(0.20).timeout
+	menu.free()
+	UiSettings.set_ui_scale(original_ui_scale)
+	root.size = original_size
+	root.content_scale_factor = original_scale
+
+
+func _confirmation_geometry_is_compact(modal: Control, viewport_size: Vector2) -> bool:
+	if not is_instance_valid(modal):
+		return false
+	var panel := modal.get_node_or_null("DialogPanel") as Control
+	var scrim := modal.get_node_or_null("Scrim") as Control
+	if panel == null or scrim == null:
+		return false
+	var modal_rect := modal.get_global_rect()
+	var panel_rect := panel.get_global_rect()
+	var scrim_rect := scrim.get_global_rect()
+	return is_equal_approx(modal_rect.size.x, viewport_size.x) \
+		and is_equal_approx(modal_rect.size.y, viewport_size.y) \
+		and is_equal_approx(scrim_rect.size.x, viewport_size.x) \
+		and is_equal_approx(scrim_rect.size.y, viewport_size.y) \
+		and is_equal_approx(panel_rect.size.x, 460.0) \
+		and is_equal_approx(panel_rect.size.y, 300.0) \
+		and panel_rect.position.x >= 0.0 and panel_rect.position.y >= 0.0 \
+		and panel_rect.end.x <= viewport_size.x and panel_rect.end.y <= viewport_size.y
+
+
+func _confirmation_has_callback(modal: Control, target: Object, method_name: String) -> bool:
+	if not is_instance_valid(modal):
+		return false
+	for connection in modal.get_signal_connection_list("confirmed"):
+		var callback: Callable = connection.get("callable", Callable())
+		if callback.is_valid() and callback.get_object() == target \
+				and callback.get_method() == method_name:
+			return true
+	return false
 
 
 func test_results_screen_renders_schema1_assessment() -> void:
