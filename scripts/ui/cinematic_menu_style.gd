@@ -28,10 +28,15 @@ static func apply(root: Node) -> void:
 	for node in root.find_children("*", "Control", true, false):
 		if node is Button:
 			style_button(node as Button, audio_kit)
+		elif node is Slider:
+			style_slider(node as Slider)
 		elif node is PanelContainer:
 			style_panel(node as PanelContainer)
 		elif node is LineEdit:
 			style_text_field(node as LineEdit)
+		elif node is RichTextLabel:
+			var rich_text := node as RichTextLabel
+			rich_text.add_theme_color_override("default_color", PAPER)
 		elif node is Label:
 			var label := node as Label
 			var title := label.name.ends_with("Title") or label.name in [
@@ -186,6 +191,36 @@ static func transition_to(tree: SceneTree, scene_path: String) -> bool:
 	return true
 
 
+static func style_slider(slider: Slider) -> void:
+	if slider == null:
+		return
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(INK.r, INK.g, INK.b, 0.98)
+	track.border_color = Color(TEAL.r, TEAL.g, TEAL.b, 0.48)
+	track.set_border_width_all(1)
+	track.set_corner_radius_all(4)
+	track.content_margin_top = 3.0
+	track.content_margin_bottom = 3.0
+
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = TEAL
+	fill.set_corner_radius_all(4)
+	var fill_highlight := fill.duplicate() as StyleBoxFlat
+	fill_highlight.bg_color = Color(0.18, 0.86, 0.53, 1.0)
+
+	var focus := StyleBoxFlat.new()
+	focus.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	focus.border_color = Color(GOLD.r, GOLD.g, GOLD.b, 0.85)
+	focus.set_border_width_all(1)
+	focus.set_corner_radius_all(5)
+
+	slider.add_theme_stylebox_override("slider", track)
+	slider.add_theme_stylebox_override("grabber_area", fill)
+	slider.add_theme_stylebox_override("grabber_area_highlight", fill_highlight)
+	slider.add_theme_stylebox_override("focus", focus)
+	slider.custom_minimum_size.y = maxf(slider.custom_minimum_size.y, 24.0)
+
+
 static func style_text_field(field: LineEdit) -> void:
 	var normal := StyleBoxFlat.new()
 	normal.bg_color = GLASS
@@ -213,10 +248,18 @@ static func style_text_field(field: LineEdit) -> void:
 	field.custom_minimum_size.y = maxf(field.custom_minimum_size.y, 44.0)
 
 
-static func style_panel(panel: PanelContainer) -> void:
-	var style := ThemeFactory.create_luminous_panel("emerald", 8)
+static func style_panel(panel: PanelContainer, accent: String = "emerald") -> void:
+	if panel == null:
+		return
+	var accent_color := NAV_EMERALD
+	match accent.to_lower():
+		"gold":
+			accent_color = NAV_GOLD
+		"coral", "alert":
+			accent_color = ThemeFactory.COL_CORAL
+	var style := ThemeFactory.create_luminous_panel(accent, 8)
 	style.bg_color = GLASS
-	style.border_color = BORDER
+	style.border_color = Color(accent_color.r, accent_color.g, accent_color.b, 0.62)
 	style.set_border_width_all(1)
 	style.border_width_top = 2
 	style.content_margin_left = 16.0
@@ -228,7 +271,14 @@ static func style_panel(panel: PanelContainer) -> void:
 	style.shadow_color = Color(0, 0, 0, 0)
 	style.shadow_offset = Vector2.ZERO
 	panel.add_theme_stylebox_override("panel", style)
-	ThemeFactory.add_luminous_sheen(panel, NAV_EMERALD, 16.0)
+	ThemeFactory.add_luminous_sheen(panel, accent_color, 16.0)
+
+
+static func style_scrim(scrim: ColorRect, opacity: float = 0.82) -> void:
+	if scrim == null:
+		return
+	scrim.color = Color(INK.r, INK.g, INK.b, clampf(opacity, 0.0, 1.0))
+	scrim.mouse_filter = Control.MOUSE_FILTER_STOP
 
 
 ## Shared treatment for left-side navigation lists. Label composition stays
@@ -484,16 +534,16 @@ static func style_button(button: Button, audio_kit: Node = null) -> void:
 	button.add_theme_stylebox_override("hover", _button_box(
 		PANEL_HOVER, TEAL, 1, true))
 	button.add_theme_stylebox_override("pressed", _button_box(
-		Color(0.055, 0.075, 0.110, 0.94), GOLD, 1))
+		Color(0.025, 0.075, 0.045, 0.96), GOLD, 1))
 	button.add_theme_stylebox_override("focus", _button_box(
 		PANEL_HOVER, GOLD, 1, true))
 	button.add_theme_stylebox_override("disabled", _button_box(
-		Color(0.03, 0.045, 0.065, 0.88), Color(0.45, 0.50, 0.56, 0.30)))
+		Color(0.02, 0.04, 0.03, 0.90), Color(0.46, 0.55, 0.49, 0.36)))
 	button.add_theme_color_override("font_color", PAPER)
 	button.add_theme_color_override("font_hover_color", TEAL)
 	button.add_theme_color_override("font_pressed_color", GOLD)
 	button.add_theme_color_override("font_focus_color", GOLD)
-	button.add_theme_color_override("font_disabled_color", MUTED.darkened(0.35))
+	button.add_theme_color_override("font_disabled_color", MUTED)
 	button.add_theme_color_override("font_outline_color", INK)
 	button.add_theme_constant_override("outline_size", 1)
 	button.add_theme_font_size_override("font_size", 17)

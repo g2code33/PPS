@@ -8,6 +8,9 @@ extends CanvasLayer
 
 signal closed()
 
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
+
 @onready var _name: Label = $Panel/Margin/VBox/Name
 @onready var _brands: Label = $Panel/Margin/VBox/Brands
 @onready var _chips: Label = $Panel/Margin/VBox/Chips
@@ -19,9 +22,12 @@ signal closed()
 
 
 func _ready() -> void:
+	MenuStyle.apply(self)
+	MenuStyle.style_scrim(_scrim, 0.82)
+	_brands.add_theme_color_override("font_color", MenuStyle.MUTED)
+	$Panel/Margin/VBox/Close.grab_focus()
 	_panel.visible = false
 	_scrim.visible = false
-	$Panel/Margin/VBox/Close.grab_focus()
 
 
 ## d is a medicine record dictionary as stored in data/medicines/records/*.json.
@@ -78,14 +84,14 @@ func set_medicine(d: Dictionary) -> void:
 	var reviewed_by = verification.get("reviewed_by", d.get("reviewed_by", null))
 	if status == "clinically_reviewed" and reviewed_by != null and str(reviewed_by) != "":
 		_status.text = "Record status: clinically reviewed by %s." % str(reviewed_by)
-		_status.add_theme_color_override("font_color", Color(0.059, 0.42, 0.31, 1))
+		_status.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD)
 	else:
 		_status.text = ("Record status: %s%s — no named pharmacist has reviewed"
 			+ " this record. Shown for practice only.") % [
 			status,
 			" (needs review)" if bool(verification.get("needs_review", true)) else "",
 		]
-		_status.add_theme_color_override("font_color", Color(0.788, 0.471, 0.055, 1))
+		_status.add_theme_color_override("font_color", ThemeFactory.COL_GOLD)
 
 	_panel.visible = true
 	_scrim.visible = true

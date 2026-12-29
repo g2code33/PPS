@@ -506,8 +506,9 @@ static func add_luminous_sheen(
 ) -> Node2D:
 	if target == null:
 		return null
-	var existing := target.get_node_or_null("PPSLuminousSheen") as Node2D
+	var existing := target.get_node_or_null("PPSLuminousSheen") as LuminousSheen
 	if existing != null:
+		existing.configure(accent, height)
 		return existing
 	var sheen := LuminousSheen.new()
 	sheen.name = "PPSLuminousSheen"

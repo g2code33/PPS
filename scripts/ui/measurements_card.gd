@@ -10,6 +10,9 @@ extends CanvasLayer
 
 signal closed()
 
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
+
 const FIELDS := [
 	["systolic_mmhg", "Blood pressure, systolic", "mmHg"],
 	["diastolic_mmhg", "Blood pressure, diastolic", "mmHg"],
@@ -28,6 +31,10 @@ const FIELDS := [
 
 
 func _ready() -> void:
+	MenuStyle.apply(self)
+	MenuStyle.style_scrim(_scrim, 0.82)
+	$Panel/Margin/VBox/Disclaimer.add_theme_color_override("font_color", MenuStyle.MUTED)
+	$Panel/Margin/VBox/Footnote.add_theme_color_override("font_color", MenuStyle.MUTED)
 	_panel.visible = false
 	_scrim.visible = false
 	for field in FIELDS:
@@ -44,10 +51,10 @@ func set_measurements(values: Dictionary) -> void:
 		var value_label := labels[i * 2 + 1] as Label
 		if values.has(key) and values[key] != null:
 			value_label.text = "%s %s" % [str(values[key]), unit]
-			value_label.add_theme_color_override("font_color", Color(0.122, 0.149, 0.165, 1))
+			value_label.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD)
 		else:
 			value_label.text = "—"
-			value_label.add_theme_color_override("font_color", Color(0.31, 0.357, 0.384, 1))
+			value_label.add_theme_color_override("font_color", MenuStyle.MUTED)
 	_panel.visible = true
 	_scrim.visible = true
 
@@ -56,7 +63,7 @@ func _row(label_text: String) -> Label:
 	var label := Label.new()
 	label.text = label_text
 	label.add_theme_font_size_override("font_size", 14)
-	label.add_theme_color_override("font_color", Color(0.122, 0.149, 0.165, 1))
+	label.add_theme_color_override("font_color", MenuStyle.PAPER)
 	return label
 
 
@@ -66,7 +73,7 @@ func _value_label() -> Label:
 	label.custom_minimum_size = Vector2(110, 0)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	label.add_theme_font_size_override("font_size", 16)
-	label.add_theme_color_override("font_color", Color(0.122, 0.149, 0.165, 1))
+	label.add_theme_color_override("font_color", MenuStyle.MUTED)
 	return label
 
 

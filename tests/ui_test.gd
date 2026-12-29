@@ -283,9 +283,20 @@ func test_luminous_ui_theme_and_price_contracts() -> void:
 	var shared_panel := PanelContainer.new()
 	MenuStyle.style_panel(shared_panel)
 	var shared_style := shared_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	var slider := HSlider.new()
+	MenuStyle.style_slider(slider)
+	var slider_track := slider.get_theme_stylebox("slider") as StyleBoxFlat
+	var slider_fill := slider.get_theme_stylebox("grabber_area") as StyleBoxFlat
 	var sheen := ThemeFactory.create_luminous_sheen_texture(ThemeFactory.COL_EMERALD)
 	var illustration := ThemeFactory.create_dosage_form_illustration(
 		"capsule", ThemeFactory.COL_GOLD)
+	var tokens := load("res://theme/tokens.tres") as Theme
+	var global_panel := tokens.get_stylebox("panel", "PanelContainer") as StyleBoxFlat
+	var global_button := tokens.get_stylebox("normal", "Button") as StyleBoxFlat
+	_check(global_panel.bg_color.r < 0.05 and global_panel.border_color.g > global_panel.border_color.r
+		and global_button.bg_color.r < 0.05 and global_button.border_color.g > 0.6
+		and tokens.get_color("font_color", "Label").r > 0.9,
+		"the project-wide controls use an obsidian surface, emerald frame and readable ivory text")
 	_check(outer.bg_color.is_equal_approx(ThemeFactory.COL_OBSIDIAN)
 		and outer.border_width_top == 2 and outer.border_color.a > 0.8,
 		"luminous outer panels use an opaque obsidian fill and emerald keyline")
@@ -295,12 +306,17 @@ func test_luminous_ui_theme_and_price_contracts() -> void:
 	_check(shared_style != null and shared_style.border_width_top == 2
 		and shared_panel.get_node_or_null("PPSLuminousSheen") != null,
 		"shared menu panels keep the bright top keyline and attach a draw-only sheen layer")
+	_check(slider_track != null and slider_track.border_color.g > slider_track.border_color.r
+		and slider_fill != null and slider_fill.bg_color.g > slider_fill.bg_color.r
+		and slider.custom_minimum_size.y >= 24.0,
+		"sliders use a recessed obsidian rail and luminous emerald progress/focus styles")
 	_check(sheen.width == 64 and sheen.height == 24 and sheen.gradient != null,
 		"the shared sheen is a compact gradient texture rather than a shader dependency")
 	_check(illustration != null
 		and str(illustration.get("dosage_form")) == "capsule",
 		"dosage-form illustrations preserve their semantic form")
 	illustration.free()
+	slider.free()
 	shared_panel.free()
 
 	var selectable_row := ThemeFactory.FFXVISelectableRow.new()

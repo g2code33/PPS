@@ -25,6 +25,7 @@ extends CanvasLayer
 signal closed()
 
 const SETTINGS_PATH := "user://player_settings.cfg"
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
 
 ## Section/key layout of the saved file, versioned so a future change can migrate.
 const SCHEMA_VERSION := 1
@@ -41,6 +42,7 @@ var _restore_gameplay_actions_enabled: bool = true
 var _restore_mouse_mode: int = Input.MOUSE_MODE_CAPTURED
 
 @onready var _panel: Control = $Panel
+@onready var _scrim: ColorRect = $Scrim
 @onready var _sensitivity: HSlider = $Panel/Margin/VBox/Sensitivity/Row/Slider
 @onready var _sensitivity_value: Label = $Panel/Margin/VBox/Sensitivity/Row/Value
 @onready var _invert: CheckButton = $Panel/Margin/VBox/Invert
@@ -54,8 +56,11 @@ var _restore_mouse_mode: int = Input.MOUSE_MODE_CAPTURED
 
 
 func _ready() -> void:
+	MenuStyle.apply(self)
+	MenuStyle.style_scrim(_scrim, 0.76)
 	visible = false
 	_panel.visible = false
+	_scrim.visible = false
 	_sensitivity.min_value = 0.2
 	_sensitivity.max_value = 3.0
 	_sensitivity.step = 0.05
@@ -117,6 +122,7 @@ func bind(router: Node, camera_rig: Node = null) -> void:
 func open() -> void:
 	visible = true
 	_panel.visible = true
+	_scrim.visible = true
 	if _input != null:
 		_restore_look_enabled = bool(_input.get("look_enabled"))
 		_restore_move_enabled = bool(_input.get("move_enabled"))
@@ -132,6 +138,7 @@ func open() -> void:
 func close() -> void:
 	visible = false
 	_panel.visible = false
+	_scrim.visible = false
 	if _input != null:
 		_input.set("look_enabled", _restore_look_enabled)
 		_input.set("move_enabled", _restore_move_enabled)
