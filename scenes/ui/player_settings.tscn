@@ -10,6 +10,14 @@
 layer = 10
 script = ExtResource("1_script")
 
+[node name="Scrim" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.009, 0.024, 0.019, 0.76)
+mouse_filter = 0
+visible = false
+
 [node name="Panel" type="PanelContainer" parent="."]
 visible = false
 anchors_preset = 8
@@ -38,7 +46,7 @@ theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_colors/font_color = Color(0.129412, 0.721569, 0.45098, 1)
 theme_override_font_sizes/font_size = 24
 text = "Mouse & camera"
 
@@ -127,14 +135,14 @@ value = 2.4
 
 [node name="Status" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_colors/font_color = Color(0.72, 0.78, 0.75, 1)
 theme_override_font_sizes/font_size = 13
 text = "Escape closes this panel."
 autowrap_mode = 2
 
 [node name="Controls" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_colors/font_color = Color(0.72, 0.78, 0.75, 1)
 theme_override_font_sizes/font_size = 13
 text = "WASD / arrows walk   ·   Shift brisk walk   ·   Mouse look
 V switch first / third person   ·   Wheel zoom (third person)

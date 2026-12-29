@@ -19,10 +19,10 @@ const ICONS := {
 }
 
 const COLORS := {
-	"info": Color(0.72, 0.85, 0.95, 1),
+	"info": ThemeFactory.COL_TEXT_PRIMARY,
 	"success": ThemeFactory.COL_EMERALD,
-	"warning": Color(0.960784, 0.721569, 0.254902, 1),
-	"safety": Color(1.0, 0.45, 0.42, 1),
+	"warning": ThemeFactory.COL_GOLD,
+	"safety": ThemeFactory.COL_CORAL,
 }
 
 @onready var _panel: PanelContainer = $Panel

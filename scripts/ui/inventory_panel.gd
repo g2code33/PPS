@@ -7,6 +7,9 @@ extends CanvasLayer
 
 signal closed()
 
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
+
 @onready var _rows: VBoxContainer = $Panel/Margin/VBox/Scroll/Rows
 @onready var _empty: Label = $Panel/Margin/VBox/Empty
 @onready var _panel: PanelContainer = $Panel
@@ -14,6 +17,11 @@ signal closed()
 
 
 func _ready() -> void:
+	MenuStyle.apply(self)
+	MenuStyle.style_scrim(_scrim, 0.82)
+	$Panel/Margin/VBox/TitleRow/Legend.add_theme_color_override("font_color", MenuStyle.MUTED)
+	$Panel/Margin/VBox/Empty.add_theme_color_override("font_color", MenuStyle.MUTED)
+	$Panel/Margin/VBox/Footnote.add_theme_color_override("font_color", MenuStyle.MUTED)
 	_panel.visible = false
 	_scrim.visible = false
 	$Panel/Margin/VBox/Close.grab_focus()
@@ -31,6 +39,7 @@ func set_items(items: Array) -> void:
 
 func _row(item: Dictionary) -> PanelContainer:
 	var card := PanelContainer.new()
+	MenuStyle.style_panel(card)
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 14)
 	card.add_child(hbox)
@@ -39,7 +48,7 @@ func _row(item: Dictionary) -> PanelContainer:
 	name.text = str(item.get("medicine_id", "unknown"))
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name.add_theme_font_size_override("font_size", 15)
-	name.add_theme_color_override("font_color", Color(0.122, 0.149, 0.165, 1))
+	name.add_theme_color_override("font_color", MenuStyle.PAPER)
 	hbox.add_child(name)
 
 	var expiry := Label.new()
@@ -47,7 +56,7 @@ func _row(item: Dictionary) -> PanelContainer:
 	expiry.custom_minimum_size = Vector2(150, 0)
 	expiry.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	expiry.add_theme_font_size_override("font_size", 12)
-	expiry.add_theme_color_override("font_color", Color(0.31, 0.357, 0.384, 1))
+	expiry.add_theme_color_override("font_color", MenuStyle.MUTED)
 	hbox.add_child(expiry)
 
 	var total := Label.new()
@@ -57,7 +66,7 @@ func _row(item: Dictionary) -> PanelContainer:
 	total.custom_minimum_size = Vector2(110, 0)
 	total.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	total.add_theme_font_size_override("font_size", 15)
-	total.add_theme_color_override("font_color", Color(0.059, 0.42, 0.31, 1))
+	total.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD)
 	hbox.add_child(total)
 
 	if bool(item.get("reorder", false)):
@@ -66,7 +75,7 @@ func _row(item: Dictionary) -> PanelContainer:
 		flag.custom_minimum_size = Vector2(80, 0)
 		flag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		flag.add_theme_font_size_override("font_size", 11)
-		flag.add_theme_color_override("font_color", Color(0.788, 0.471, 0.055, 1))
+		flag.add_theme_color_override("font_color", ThemeFactory.COL_GOLD)
 		hbox.add_child(flag)
 	return card
 

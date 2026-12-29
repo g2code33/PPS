@@ -19,7 +19,7 @@ script = ExtResource("1_help")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.973, 0.976, 0.98, 1)
+color = Color(0.009, 0.024, 0.019, 1)
 
 [node name="CinematicBackdrop" parent="." instance=ExtResource("5_backdrop")]
 
@@ -55,13 +55,13 @@ size_flags_horizontal = 3
 
 [node name="Title" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_colors/font_color = Color(0.129412, 0.721569, 0.45098, 1)
 theme_override_font_sizes/font_size = 26
 text = "How to practise"
 
 [node name="Sub" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_colors/font_color = Color(0.72, 0.78, 0.75, 1)
 theme_override_font_sizes/font_size = 13
 text = "Everything you need to know before your first encounter."
 
@@ -83,85 +83,85 @@ theme_override_constants/separation = 10
 [node name="Intro" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
 text = "PPS is a practice environment for pharmacy students. You walk into a community pharmacy, patients come to the counter, and you do the work: greet, listen, ask, check, counsel, dispense — or refer. Every encounter is scored afterwards against a transparent rubric. Nothing here is accredited training, and no mark you receive is a qualification."
 autowrap_mode = 3
 
 [node name="ModesTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_colors/font_color = Color(0.129412, 0.721569, 0.45098, 1)
 text = "The two learning modes"
 
 [node name="ModesText" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
 text = "Guided Learning — step-by-step instructions, contextual explanations, hints (Foundation allows 6, Intermediate 3, Advanced 1), demonstrations and feedback after each important decision.\n\nIndependent Practice — no hints at all, a realistic encounter, independent clinical reasoning, the complete workflow, and a full evaluation at the end.\n\nBoth modes train the same skills and are scored identically; they differ only in scaffolding."
 autowrap_mode = 3
 
 [node name="LevelsTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_colors/font_color = Color(0.129412, 0.721569, 0.45098, 1)
 text = "Levels are profiles, not years"
 
 [node name="LevelsText" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
 text = "Foundation, Intermediate and Advanced describe how much help is offered and how complex the cases are: single self-limiting presentations, multi-factor cases, and comorbidity/emergency cases respectively. They are not locked to any course year and nothing promotes you automatically — switching is always allowed."
 autowrap_mode = 3
 
 [node name="ScoringTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_colors/font_color = Color(0.129412, 0.721569, 0.45098, 1)
 text = "How encounters are scored"
 
 [node name="ScoringText" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
 text = "Each of the thirteen workflow steps (WF-01 to WF-13) is assessed as met, partial or unmet, weighted and normalised across the criteria actually assessed. Ten competency areas are reported separately: information gathering, communication, clinical reasoning, medicine knowledge, prescription assessment, dispensing accuracy, counselling, referral decisions, professional behaviour and patient safety.\n\nOne rule is absolute: a missed red flag, an unsafe decision, or dispensing on a non-supply pathway — any critical failure — caps the encounter at 50 regardless of everything else. Safe practice is not a trade-off.\n\nWhat was not assessed is always shown as not checked — never silently scored as failure."
 autowrap_mode = 3
 
 [node name="FeedbackTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_colors/font_color = Color(0.129412, 0.721569, 0.45098, 1)
 text = "Reading your feedback"
 
 [node name="FeedbackText" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
 text = "Feedback names what was earned, what was missed, why it matters, what good practice looks like and where to read more — never blame. Weak spots you repeat across encounters are tracked as repeated errors; milestones recognise consistent safe practice. Nothing here confers a qualification, a grade or accreditation."
 autowrap_mode = 3
 
 [node name="SafetyTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.788, 0.471, 0.055, 1)
+theme_override_colors/font_color = Color(0.878431, 0.729412, 0.258824, 1)
 text = "When in doubt"
 
 [node name="SafetyText" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.122, 0.149, 0.165, 1)
+theme_override_colors/font_color = Color(0.94, 0.95, 0.91, 1)
 text = "Referring is always a safe answer. If a case worries you, the right move is to involve a prescriber or send the patient for urgent assessment — the simulation rewards that decision exactly as it should."
 autowrap_mode = 3
 
 [node name="DisclaimerTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_colors/font_color = Color(0.72, 0.78, 0.75, 1)
 text = "What this is not"
 
 [node name="DisclaimerText" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 14
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_colors/font_color = Color(0.72, 0.78, 0.75, 1)
 text = "Not a diagnostic, triage or prescribing service. Not a substitute for supervision, study or professional judgement. Not accredited, endorsed or approved by any university or regulator. All patients and prescriptions are fictional. No dosing guidance is provided anywhere in the simulation. No patient data is collected, stored or transmitted anywhere."
 autowrap_mode = 3
 

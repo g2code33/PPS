@@ -650,7 +650,9 @@ func _setup_layout() -> void:
 func _setup_styles() -> void:
 	for value in find_children("*", "Control", true, false):
 		var control := value as Control
-		if control is PanelContainer:
+		if control is Slider:
+			MenuStyle.style_slider(control as Slider)
+		elif control is PanelContainer:
 			var panel := control as PanelContainer
 			var accent := "subtle"
 			var radius := 5
@@ -771,7 +773,7 @@ func _style_button(button: Button) -> void:
 	button.add_theme_color_override("font_hover_color", ACCENT)
 	button.add_theme_color_override("font_pressed_color", ACCENT)
 	button.add_theme_color_override("font_focus_color", ACCENT)
-	button.add_theme_color_override("font_disabled_color", Color(MUTED.r, MUTED.g, MUTED.b, 0.55))
+	button.add_theme_color_override("font_disabled_color", Color(MUTED.r, MUTED.g, MUTED.b, 0.78))
 	button.add_theme_font_size_override("font_size", 10 if button in _section_tabs else 11)
 	button.add_theme_constant_override("h_separation", 9)
 	var base := _button_style(Color(0.035, 0.07, 0.056, 0.94), Color(0.50, 0.63, 0.55, 0.45))

@@ -15,7 +15,7 @@ script = ExtResource("1_card")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.122, 0.149, 0.165, 0.4)
+color = Color(0.009, 0.024, 0.019, 0.82)
 mouse_filter = 0
 visible = false
 
@@ -49,21 +49,21 @@ theme_override_constants/separation = 8
 
 [node name="Title" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_colors/font_color = Color(0.129412, 0.721569, 0.45098, 1)
 theme_override_font_sizes/font_size = 22
 text = "Clinical measurements"
 
 [node name="Disclaimer" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_colors/font_color = Color(0.72, 0.78, 0.75, 1)
 text = "Values shown exactly as recorded. This panel interprets nothing — interpretation belongs to the prescriber."
 autowrap_mode = 3
 
 [node name="Rule" type="ColorRect" parent="Panel/Margin/VBox"]
 custom_minimum_size = Vector2(0, 1)
 layout_mode = 2
-color = Color(0.902, 0.914, 0.922, 1)
+color = Color(0.129412, 0.721569, 0.45098, 0.62)
 
 [node name="Grid" type="GridContainer" parent="Panel/Margin/VBox"]
 layout_mode = 2
@@ -75,7 +75,7 @@ theme_override_constants/v_separation = 10
 [node name="Footnote" type="Label" parent="Panel/Margin/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_colors/font_color = Color(0.72, 0.78, 0.75, 1)
 text = "A dash means the reading was not taken this encounter — never a hidden or assumed value."
 autowrap_mode = 3
 

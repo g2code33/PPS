@@ -13,6 +13,8 @@ signal closed()
 const SETUP := "res://scenes/ui/character_select.tscn"
 const MAIN_MENU := "res://scenes/ui/main_menu.tscn"
 const ConfirmActionModalScript := preload("res://scripts/ui/confirm_action_modal.gd")
+const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 var _assessment: Dictionary = {}
 var _confirmation: Control
 
@@ -30,6 +32,15 @@ var _confirmation: Control
 @onready var _career_events: Label = $Panel/Margin/Column/CareerSummary/CareerEvents
 
 func _ready() -> void:
+	MenuStyle.apply(self)
+	MenuStyle.style_scrim(_scrim, 0.84)
+	MenuStyle.style_panel(_safety_banner, "coral")
+	_caption.add_theme_color_override("font_color", MenuStyle.MUTED)
+	$Panel/Margin/Column/Header/ScoreBlock/ScoreOf.add_theme_color_override(
+		"font_color", MenuStyle.MUTED)
+	_career_line.add_theme_color_override("font_color", ThemeFactory.COL_GOLD)
+	_career_events.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD)
+	$Panel/Margin/Column/Disclaimer.add_theme_color_override("font_color", MenuStyle.MUTED)
 	_panel.visible = false
 	_scrim.visible = false
 
@@ -109,15 +120,15 @@ func _fill_from(assessment: Dictionary) -> void:
 	var capped := bool(score.get("safety_capped", false))
 	_safety_banner.visible = capped
 	_score.add_theme_color_override("font_color",
-		Color(0.71, 0.2, 0.2, 1) if capped else Color(0.059, 0.42, 0.31, 1))
+		ThemeFactory.COL_CORAL if capped else ThemeFactory.COL_EMERALD)
 
 	var feedback: Dictionary = assessment.get("feedback", {})
-	var muted := Color(0.31, 0.357, 0.384, 1)
+	var muted := MenuStyle.MUTED
 
 	_clear(_well_list)
 	for item in feedback.get("did_well", []):
-		var tick_green := Color(0.059, 0.42, 0.31, 1)
-		_well_list.add_child(_line("✓  %s" % str(item.get("text", "")), tick_green, 13))
+		_well_list.add_child(_line("✓  %s" % str(item.get("text", "")),
+			ThemeFactory.COL_EMERALD, 13))
 	if _well_list.get_child_count() == 0:
 		_well_list.add_child(_line("Nothing recordable this time — start small.", muted, 13))
 
@@ -125,14 +136,13 @@ func _fill_from(assessment: Dictionary) -> void:
 	for item in feedback.get("missed", []):
 		_missed_list.add_child(_missed_block(item))
 	if _missed_list.get_child_count() == 0:
-		var green := Color(0.059, 0.42, 0.31, 1)
 		_missed_list.add_child(_line("Nothing missed. Enjoy this page — you earned it.",
-			green, 13))
+			ThemeFactory.COL_EMERALD, 13))
 
 	_clear(_areas_list)
 	for area in feedback.get("improvement_areas", []):
-		var ink := Color(0.122, 0.149, 0.165, 1)
-		_areas_list.add_child(_line("•  %s" % str(area).replace("_", " "), ink, 13))
+		_areas_list.add_child(_line("•  %s" % str(area).replace("_", " "),
+			MenuStyle.PAPER, 13))
 	if _areas_list.get_child_count() == 0:
 		_areas_list.add_child(_line("No weak area below 70 — keep practising broadly.",
 			muted, 13))
@@ -156,20 +166,20 @@ func _missed_block(item: Dictionary) -> VBoxContainer:
 	var block := VBoxContainer.new()
 	block.add_theme_constant_override("separation", 2)
 
-	var what := _line("✗  %s" % str(item.get("what", "")), Color(0.788, 0.471, 0.055, 1), 13)
+	var what := _line("✗  %s" % str(item.get("what", "")), ThemeFactory.COL_GOLD, 13)
 	block.add_child(what)
 
 	var why := str(item.get("why_it_matters", ""))
 	if why != "":
-		block.add_child(_line("   Why it matters: %s" % why, Color(0.31, 0.357, 0.384, 1), 12))
+		block.add_child(_line("   Why it matters: %s" % why, MenuStyle.MUTED, 12))
 
 	var correct := str(item.get("correct_approach", ""))
 	if correct != "":
-		block.add_child(_line("   What good looks like: %s" % correct, Color(0.122, 0.149, 0.165, 1), 12))
+		block.add_child(_line("   What good looks like: %s" % correct, MenuStyle.PAPER, 12))
 
 	var refs: Array = item.get("references", [])
 	if not refs.is_empty():
-		block.add_child(_line("   References: %s" % ", ".join(refs), Color(0.31, 0.357, 0.384, 1), 11))
+		block.add_child(_line("   References: %s" % ", ".join(refs), MenuStyle.MUTED, 11))
 	return block
 
 

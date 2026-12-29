@@ -20,7 +20,7 @@ script = ExtResource("1_progress")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-color = Color(0.973, 0.976, 0.98, 1)
+color = Color(0.009, 0.024, 0.019, 1)
 
 [node name="CinematicBackdrop" parent="." instance=ExtResource("5_backdrop")]
 
@@ -56,13 +56,13 @@ size_flags_horizontal = 3
 
 [node name="Title" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_colors/font_color = Color(0.129412, 0.721569, 0.45098, 1)
 theme_override_font_sizes/font_size = 26
 text = "Progress & milestones"
 
 [node name="Sub" type="Label" parent="SafeArea/Column/Header/TitleBlock"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_colors/font_color = Color(0.72, 0.78, 0.75, 1)
 theme_override_font_sizes/font_size = 13
 text = "Stored on this device, pseudonymously. Milestones recognise practice; they confer nothing."
 
@@ -88,7 +88,7 @@ theme_override_constants/separation = 14
 [node name="EmptyState" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
-theme_override_colors/font_color = Color(0.31, 0.357, 0.384, 1)
+theme_override_colors/font_color = Color(0.72, 0.78, 0.75, 1)
 text = "No encounters completed yet. Your first encounter will appear here — complete any scenario in either mode."
 autowrap_mode = 2
 visible = false
@@ -96,7 +96,7 @@ visible = false
 [node name="MilestonesTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_colors/font_color = Color(0.129412, 0.721569, 0.45098, 1)
 text = "Milestones"
 
 [node name="Milestones" type="GridContainer" parent="SafeArea/Column/Scroll/Body"]
@@ -109,7 +109,7 @@ size_flags_horizontal = 3
 [node name="RecentTitle" type="Label" parent="SafeArea/Column/Scroll/Body"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
-theme_override_colors/font_color = Color(0.059, 0.42, 0.31, 1)
+theme_override_colors/font_color = Color(0.129412, 0.721569, 0.45098, 1)
 text = "Recent encounters"
 
 [node name="Recent" type="VBoxContainer" parent="SafeArea/Column/Scroll/Body"]
