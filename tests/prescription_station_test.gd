@@ -54,9 +54,32 @@ func _run() -> void:
 	_check("fallback shelf spawns clickable medication bottles", bottles.size() >= 8)
 	_check("demo queue has at least five varied prescription cases",
 		int(_station.call("get_case_count")) >= 5)
+	var rx_label := _hud.get_node(
+		"Root/PrescriptionCard/CardLayout/RxHeader/RxNumber") as Label
 	_check("first case loads into the active ShiftHUD clipboard",
 		str(_station.call("get_active_case").get("rx_id", "")) == "RX-7101"
-			and str(_hud.get("_active_prescription_data").get("rx_id", "")) == "RX-7101")
+			and str(_hud.get("_active_prescription_data").get("rx_id", "")) == "RX-7101"
+			and rx_label.text == "RX-7101")
+	var input_router := _world.get_node("Player/Body/InputRouter")
+	var input_state_before_review := {
+		"move": bool(input_router.get("move_enabled")),
+		"look": bool(input_router.get("look_enabled")),
+		"actions": bool(input_router.get("gameplay_actions_enabled")),
+	}
+	_hud.call("set_prescription_open", true, false)
+	await process_frame
+	_check("prescription review locks the player without pausing the live shift",
+		bool(_hud.call("is_prescription_review_open")) and not paused
+			and not bool(input_router.get("move_enabled"))
+			and not bool(input_router.get("look_enabled"))
+			and not bool(input_router.get("gameplay_actions_enabled")))
+	_hud.call("set_prescription_open", false, false)
+	await process_frame
+	_check("closing review restores all pre-modal player input flags",
+		not bool(_hud.call("is_prescription_review_open")) and not paused
+			and bool(input_router.get("move_enabled")) == input_state_before_review["move"]
+			and bool(input_router.get("look_enabled")) == input_state_before_review["look"]
+			and bool(input_router.get("gameplay_actions_enabled")) == input_state_before_review["actions"])
 	var inspect_bound := false
 	if InputMap.has_action("inspect_item"):
 		for event in InputMap.action_get_events("inspect_item"):
