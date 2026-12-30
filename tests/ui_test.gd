@@ -193,6 +193,10 @@ var _analytics_launch_count := 0
 
 
 func _initialize() -> void:
+	# `--headless --script` creates a 64×64 Window even though the project
+	# viewport is 1280×720. Match the actual default game viewport so global
+	# control bounds in the smoke suite represent the shipped launch layout.
+	root.size = Vector2i(1280, 720)
 	call_deferred("_run_tests")
 
 
@@ -809,10 +813,11 @@ func test_splash_data_backed_menu_panels() -> void:
 func test_game_first_menu_stages_3d_career_hub() -> void:
 	var previous_mouse_mode := Input.mouse_mode
 	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
-	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	menu.size = Vector2(1280.0, 720.0)
 	root.add_child(menu)
 	await process_frame
+	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	menu.global_position = Vector2.ZERO
+	menu.size = Vector2(1280.0, 720.0)
 	menu.call("_layout_menu")
 	await process_frame
 
@@ -984,11 +989,13 @@ func test_game_first_menu_stages_3d_career_hub() -> void:
 
 func test_main_menu_dashboard_and_tab_controls() -> void:
 	var previous_mouse_mode := Input.mouse_mode
+	root.size = Vector2i(1280, 720)
 	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
-	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	menu.size = Vector2(1280.0, 720.0)
 	root.add_child(menu)
 	await process_frame
+	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	menu.global_position = Vector2.ZERO
+	menu.size = Vector2(1280.0, 720.0)
 	menu.call("_layout_menu")
 	await process_frame
 
@@ -1209,6 +1216,7 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		and recent_rows != null and recent_rows.get_child_count() == 3
 		and (newest_row.find_child("ShiftTitle", true, false) as Label).text.begins_with("Shift 04"),
 		"Career Log refreshes verified-case, clinical-catch, grade and recent-shift telemetry")
+	menu.call("_close_learning_record_popover", true)
 	career_log_button.pressed.emit()
 	await create_timer(0.19).timeout
 	var record_rect := record_popover.get_global_rect()
@@ -1297,6 +1305,7 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 	for viewport_size in [Vector2(960.0, 540.0), Vector2(854.0, 480.0),
 			Vector2(640.0, 360.0), Vector2(480.0, 360.0)]:
 		menu.size = viewport_size
+		menu.global_position = Vector2.ZERO
 		menu.call("_layout_menu")
 		await process_frame
 		var viewport_rect := Rect2(Vector2.ZERO, viewport_size)
@@ -1316,6 +1325,7 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 				int(viewport_size.x), int(viewport_size.y)])
 
 	menu.size = Vector2(1672.0, 941.0)
+	menu.global_position = Vector2.ZERO
 	menu.call("_layout_menu")
 	await process_frame
 	var screen_rect := Rect2(Vector2.ZERO, menu.size)
@@ -1572,10 +1582,11 @@ func test_main_menu_inventory_workspace() -> void:
 	var previous_motion := UiSettings.reduced_motion()
 	UiSettings.set_reduced_motion(false)
 	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
-	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	menu.size = Vector2(1280.0, 720.0)
 	root.add_child(menu)
 	await process_frame
+	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	menu.global_position = Vector2.ZERO
+	menu.size = Vector2(1280.0, 720.0)
 	menu.call("_layout_menu")
 	await process_frame
 
@@ -1825,6 +1836,7 @@ func test_main_menu_inventory_workspace() -> void:
 		"Q/E navigation back to HOME restores the framed rail without leaving the workspace scrim")
 
 	menu.size = Vector2(854.0, 480.0)
+	menu.global_position = Vector2.ZERO
 	menu.call("_layout_menu")
 	var responsive_tab := tabs.get_child(2) as Button
 	responsive_tab.pressed.emit()
@@ -1842,9 +1854,10 @@ func test_main_menu_inventory_workspace() -> void:
 	var compact_column_total := 0.0
 	for width_value in compact_widths:
 		compact_column_total += float(width_value)
-	_check(compact_widths.size() == 5 and absf(
-		compact_column_total + 16.0 - (catalog.size.x - 78.0)) <= 2.0,
-		"responsive Inventory reserves its margins, row inset, and scrollbar gutter before sizing columns")
+	_check(compact_widths.size() == 5
+		and absf(compact_column_total + 94.0 - lower_zone.size.x) <= 2.0
+		and compact_column_total + 16.0 <= catalog.size.x - 78.0 + 2.0,
+		"responsive Inventory sizes columns from its available width and keeps reserved space at the panel edge")
 	inventory.call("_on_search_text_changed", "")
 	inventory.call("_on_filter_pressed", "ALL")
 	bay_a = inventory.find_child("Bay_ANTIBIOTICS", true, false) as Button

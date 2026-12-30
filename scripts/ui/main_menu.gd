@@ -1497,10 +1497,10 @@ func _build_footer() -> void:
 	_key_prompts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_controls_hint.add_child(_key_prompts)
 	var prompts := [
-		["ENTER", "Select"],
-		["Q/E", "Switch Tabs"],
-		["↑/↓", "Navigate"],
-		["ESC", "Exit"],
+		["ENTER", "SELECT"],
+		["Q/E", "SWITCH TABS"],
+		["↑/↓", "NAVIGATE"],
+		["ESC", "EXIT"],
 	]
 	for index in prompts.size():
 		var prompt: Array = prompts[index]
