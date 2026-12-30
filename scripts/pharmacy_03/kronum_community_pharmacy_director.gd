@@ -48,10 +48,10 @@ func _build_fixture_collisions(environment: Node3D) -> void:
 				break
 		if not include:
 			continue
-		var bounds := mesh_node.get_transformed_aabb()
+		var bounds: AABB = mesh_node.get_transformed_aabb()
 		if bounds.size.x < 0.10 or bounds.size.y < 0.10 or bounds.size.z < 0.10:
 			continue
-		var shape_size := bounds.size
+		var shape_size: Vector3 = bounds.size
 		shape_size.y = maxf(shape_size.y, 0.18)
 		_add_box(environment, "Fixture_%s" % mesh_node.name,
 			environment.to_local(bounds.get_center()), shape_size)

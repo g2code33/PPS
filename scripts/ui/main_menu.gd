@@ -25,6 +25,29 @@ const NEW_GAME := "res://scenes/ui/new_game_mode.tscn"
 const TUTORIAL := "res://scenes/ui/help.tscn"
 const PROGRESS := "res://scenes/ui/progress_screen.tscn"
 const SETTINGS := "res://scenes/ui/settings_menu.tscn"
+const HOME_BACKGROUND := preload("res://assets/ui/home_dashboard_background.png")
+const HOME_BRAND_ICON := preload("res://assets/ui/icons/home_mortar_pestle.svg")
+const HOME_REFERENCE_SIZE := Vector2(1672.0, 941.0)
+const HOME_FEATURE_ICON_PATHS := {
+	"progress": "res://assets/ui/icons/home_learning_record.svg",
+	"daily_challenge": "res://assets/ui/icons/home_trophy.svg",
+}
+const TOP_TAB_ICON_PATHS := {
+	"HOME": "res://assets/ui/icons/nav_home.svg",
+	"SHIFTS": "res://assets/ui/icons/nav_calendar.svg",
+	"INVENTORY": "res://assets/ui/icons/nav_inventory.svg",
+	"ANALYTICS": "res://assets/ui/icons/nav_analytics.svg",
+	"FORMULARY": "res://assets/ui/icons/nav_capsule.svg",
+	"SYSTEM": "res://assets/ui/icons/nav_system.svg",
+}
+const ACTION_ICON_PATHS := {
+	"Play": "res://assets/ui/icons/menu_play.svg",
+	"Tutorial": "res://assets/ui/icons/menu_book.svg",
+	"Progress": "res://assets/ui/icons/menu_database.svg",
+	"Settings": "res://assets/ui/icons/nav_system.svg",
+	"Credits": "res://assets/ui/icons/menu_star.svg",
+	"ExitGame": "res://assets/ui/icons/menu_door.svg",
+}
 ## Direct F6-capable 3D shift with the interactive prescription station.
 const SHIFT_SCENE_PATH := "res://scenes/gameplay/pharmacy_play.tscn"
 const CHARACTER_SELECT := "res://scenes/ui/character_select.tscn"
@@ -47,6 +70,19 @@ const NAV_ICONS := {
 	"ExitGame": "res://assets/ui/icons/icon_quit.svg",
 }
 
+
+class HomeTaglineSlashArt extends Control:
+	func _draw() -> void:
+		if size.x <= 0.0 or size.y <= 0.0:
+			return
+		draw_line(Vector2(1.0, size.y - 2.0), Vector2(24.0, 2.0),
+			Color("#FFE128"), 8.0, true)
+		draw_line(Vector2(19.0, size.y - 2.0), Vector2(42.0, 2.0),
+			Color("#21DFA1"), 7.0, true)
+		draw_line(Vector2(39.0, size.y - 2.0), Vector2(61.0, 2.0),
+			Color("#FFE128"), 5.0, true)
+
+
 @onready var _play_button: Button = $MenuColumn/Play
 @onready var _menu_column: VBoxContainer = $MenuColumn
 @onready var _menu_glass: Panel = $MenuGlass
@@ -63,10 +99,16 @@ const NAV_ICONS := {
 
 var _top_bar: Control
 var _ribbon_plate: Panel
+var _header_brand: HBoxContainer
+var _header_brand_name: Label
+var _header_brand_subtitle: Label
+var _header_divider: ColorRect
 var _tabs_row: HBoxContainer
 var _route_tabs_row: HBoxContainer
 var _tabs: Array[Button] = []
 var _route_tabs: Array[Button] = []
+var _tab_visuals: Dictionary = {}
+var _route_tab_visuals: Dictionary = {}
 var _tab_group: ButtonGroup
 var _selected_tab := 0
 var _active_top_route := -1
@@ -103,10 +145,15 @@ var _focus_before_profile: Control
 var _action_visuals: Dictionary = {}
 var _save_manager: Node
 var _audio_manager: Node
-var _bento_row: VBoxContainer
+var _bento_row: Control
 var _secondary_bento_row: HBoxContainer
 var _feature_cards: Dictionary = {}
 var _disclaimer: Label
+var _tagline_panel: PanelContainer
+var _tagline_label: Label
+var _tagline_artwork: Control
+var _home_layout_scale := 1.0
+var _key_prompt_plate: Panel
 var _key_prompts: HBoxContainer
 var _notice_panel: PanelContainer
 var _notice_label: Label
@@ -134,6 +181,16 @@ func _ready() -> void:
 	var backdrop_grade := get_node_or_null("CinematicBackdrop/Grade") as CanvasItem
 	if backdrop_grade != null:
 		backdrop_grade.hide()
+	var home_backdrop := get_node_or_null("CinematicBackdrop") as Control
+	var home_pharmacy_photo := get_node_or_null("CinematicBackdrop/Pharmacy") as TextureRect
+	if home_pharmacy_photo != null:
+		home_pharmacy_photo.texture = HOME_BACKGROUND
+		home_pharmacy_photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		home_pharmacy_photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	if home_backdrop != null and home_backdrop.has_method("set_motion_enabled"):
+		# The supplied home photo is the visual target, so keep its source pixels
+		# steady instead of applying the cinematic lighting cycle.
+		home_backdrop.call("set_motion_enabled", false)
 	_menu_glass.hide()
 
 	_audio_manager = get_node_or_null("/root/PharmacyAudio")
@@ -290,7 +347,6 @@ func _build_arc_backdrop() -> void:
 
 
 func _build_dashboard() -> void:
-	_build_arc_backdrop()
 	_build_action_visuals()
 	_build_top_tabs()
 	_build_profile()
@@ -314,16 +370,15 @@ func _create_difficulty_career_panel() -> void:
 
 
 func _build_action_visuals() -> void:
-	# The Button text keeps its established API/node contract for callers and UI
-	# tests. These child labels provide the revised on-screen copy without
-	# replacing the original controls or their input wiring.
+	# Keep the old Button labels and signals for callers; the controls below form
+	# the two-line, numbered navigation rows shown in the supplied Home reference.
 	var actions := [
-		["Play", "01", "ENTER PHARMACY", "CONTINUE A SAVED SHIFT OR SET UP A NEW ONE"],
-		["Tutorial", "02", "LEARNING MODES", "CHOOSE A CASE AND CHALLENGE INLINE"],
-		["Progress", "03", "FORMULARY & CLINICAL DATA", "MEDICINES • MONOGRAPHS • INTERACTIONS"],
-		["Settings", "04", "SYSTEM SETTINGS", "SOUND • DISPLAY • CAMERA • CONTROLS"],
-		["Credits", "05", "CREDITS", "CONTRIBUTORS & ACKNOWLEDGEMENTS"],
-		["ExitGame", "06", "QUIT", "LEAVE THE PRACTICE"],
+		["Play", "01", "ENTER PHARMACY", "Continue a saved shift or set up a new one"],
+		["Tutorial", "02", "LEARNING MODES", "Choose a case and challenge inline"],
+		["Progress", "03", "FORMULARY & CLINICAL DATA", "Medicines • Monographs • Interactions"],
+		["Settings", "04", "SYSTEM SETTINGS", "Sound • Display • Camera • Controls"],
+		["Credits", "05", "CREDITS", "Contributors & Acknowledgements"],
+		["ExitGame", "06", "QUIT", "Leave the practice"],
 	]
 	for action in actions:
 		var button := get_node("MenuColumn/" + str(action[0])) as Button
@@ -334,13 +389,25 @@ func _build_action_visuals() -> void:
 		button.add_child(selection_frame)
 		button.move_child(selection_frame, 0)
 		selection_frame.call("bind_to", button)
+
+		var number_badge := PanelContainer.new()
+		number_badge.name = "ActionNumberBadge"
+		number_badge.anchor_top = 0.5
+		number_badge.anchor_bottom = 0.5
+		number_badge.offset_left = 10.0
+		number_badge.offset_right = 56.0
+		number_badge.offset_top = -25.0
+		number_badge.offset_bottom = 25.0
+		number_badge.custom_minimum_size = Vector2(46.0, 50.0)
+		number_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.add_child(number_badge)
+		button.move_child(number_badge, 0)
+
 		var content := HBoxContainer.new()
 		content.name = "ActionContent"
 		content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		content.offset_left = 32.0
-		content.offset_right = -8.0
-		content.offset_top = 0.0
-		content.offset_bottom = 0.0
+		content.offset_left = 16.0
+		content.offset_right = -30.0
 		content.add_theme_constant_override("separation", 12)
 		content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		button.add_child(content)
@@ -348,13 +415,23 @@ func _build_action_visuals() -> void:
 		var number := Label.new()
 		number.name = "ActionNumber"
 		number.text = str(action[1])
-		number.custom_minimum_size.x = 24.0
-		number.autowrap_mode = TextServer.AUTOWRAP_OFF
+		number.custom_minimum_size.x = 46.0
+		number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		number.add_theme_font_size_override("font_size", 10)
+		number.autowrap_mode = TextServer.AUTOWRAP_OFF
+		number.add_theme_font_size_override("font_size", 22)
 		number.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD)
 		number.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(number)
+
+		var icon := TextureRect.new()
+		icon.name = "ActionIcon"
+		icon.texture = load(str(ACTION_ICON_PATHS.get(str(action[0]), ""))) as Texture2D
+		icon.custom_minimum_size = Vector2(34.0, 34.0)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(icon)
 
 		var copy := VBoxContainer.new()
 		copy.name = "ActionCopy"
@@ -370,7 +447,7 @@ func _build_action_visuals() -> void:
 		title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		title.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
-		title.add_theme_font_size_override("font_size", 14)
+		title.add_theme_font_size_override("font_size", 18)
 		title.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_PRIMARY)
 		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		copy.add_child(title)
@@ -379,39 +456,38 @@ func _build_action_visuals() -> void:
 		subtitle.name = "ActionSubtitle"
 		subtitle.text = str(action[3])
 		subtitle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		subtitle.custom_minimum_size.x = 160.0
 		subtitle.autowrap_mode = TextServer.AUTOWRAP_OFF
 		subtitle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		subtitle.add_theme_font_size_override("font_size", 8)
+		subtitle.add_theme_font_size_override("font_size", 13)
 		subtitle.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 		subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		copy.add_child(subtitle)
+
 		var context_label: Label
 		if button.name == "Play":
 			context_label = Label.new()
 			_active_context_label = context_label
 			context_label.name = "ActiveCareerContext"
-			context_label.text = "STUDENT · DADMUM PHARMACY"
+			context_label.text = "Student - Dadumw Pharmacy"
 			context_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			context_label.custom_minimum_size.x = 160.0
 			context_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 			context_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-			context_label.add_theme_font_size_override("font_size", 8)
-			context_label.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD)
+			context_label.add_theme_font_size_override("font_size", 13)
+			context_label.add_theme_color_override("font_color", ThemeFactory.COL_GOLD)
 			context_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			copy.add_child(context_label)
 
 		var arrow := Label.new()
 		arrow.name = "ActionArrow"
 		arrow.text = ">"
-		arrow.add_theme_font_size_override("font_size", 24)
+		arrow.add_theme_font_size_override("font_size", 30)
 		arrow.add_theme_color_override("font_color", ThemeFactory.COL_GOLD)
 		arrow.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		content.add_child(arrow)
 
-		# Preserve the legacy text value while letting the custom composition own
-		# the rendered row. The Credits row is intentionally tooltip-free.
+		# Preserve the established Button text/API and action wiring. The child
+		# composition owns the visible copy, icon, number tile, and chevron.
 		var invisible_text := Color(0, 0, 0, 0)
 		for state in ["font_color", "font_hover_color", "font_pressed_color",
 				"font_focus_color", "font_disabled_color"]:
@@ -420,8 +496,11 @@ func _build_action_visuals() -> void:
 		button.tooltip_text = "" if button.name == "Credits" \
 			else "%s — %s" % [str(action[2]), str(action[3])]
 		button.custom_minimum_size.y = 56.0
-		_action_visuals[button.name] = {"title": title, "subtitle": subtitle,
-			"number": number, "context": context_label}
+		_action_visuals[button.name] = {
+			"title": title, "subtitle": subtitle, "number": number,
+			"context": context_label, "icon": icon, "badge": number_badge,
+			"arrow": arrow,
+		}
 
 
 func _build_top_tabs() -> void:
@@ -435,6 +514,50 @@ func _build_top_tabs() -> void:
 	_ribbon_plate.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_ribbon_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_top_bar.add_child(_ribbon_plate)
+
+	_header_brand = HBoxContainer.new()
+	_header_brand.name = "HomeBrandLockup"
+	_header_brand.add_theme_constant_override("separation", 5)
+	_header_brand.alignment = BoxContainer.ALIGNMENT_CENTER
+	_header_brand.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top_bar.add_child(_header_brand)
+	var brand_icon := TextureRect.new()
+	brand_icon.name = "MortarAndPestleMark"
+	brand_icon.texture = HOME_BRAND_ICON
+	brand_icon.custom_minimum_size = Vector2(64.0, 68.0)
+	brand_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	brand_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	brand_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_header_brand.add_child(brand_icon)
+	var brand_copy := VBoxContainer.new()
+	brand_copy.name = "BrandCopy"
+	brand_copy.alignment = BoxContainer.ALIGNMENT_CENTER
+	brand_copy.add_theme_constant_override("separation", 0)
+	brand_copy.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_header_brand.add_child(brand_copy)
+	_header_brand_name = Label.new()
+	_header_brand_name.name = "PPSWordmark"
+	_header_brand_name.text = "PPS"
+	_header_brand_name.add_theme_font_size_override("font_size", 43)
+	_header_brand_name.add_theme_color_override("font_color", Color("#F6F7F5"))
+	_header_brand_name.add_theme_constant_override("outline_size", 1)
+	_header_brand_name.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.82))
+	_header_brand_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brand_copy.add_child(_header_brand_name)
+	_header_brand_subtitle = Label.new()
+	_header_brand_subtitle.name = "BrandSubtitle"
+	_header_brand_subtitle.text = "THE PRACTICE"
+	_header_brand_subtitle.add_theme_font_size_override("font_size", 15)
+	_header_brand_subtitle.add_theme_color_override("font_color", Color("#FFE42A"))
+	_header_brand_subtitle.add_theme_constant_override("font_spacing", 1)
+	_header_brand_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	brand_copy.add_child(_header_brand_subtitle)
+
+	_header_divider = ColorRect.new()
+	_header_divider.name = "BrandDivider"
+	_header_divider.color = Color(0.94, 0.96, 0.92, 0.78)
+	_header_divider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_top_bar.add_child(_header_divider)
 
 	_tabs_row = HBoxContainer.new()
 	_tabs_row.name = "Tabs"
@@ -457,13 +580,14 @@ func _build_top_tabs() -> void:
 		tab.toggle_mode = true
 		tab.button_group = _tab_group
 		tab.button_pressed = index == 0
-		tab.custom_minimum_size = Vector2(70.0, 44.0)
-		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.custom_minimum_size = Vector2(70.0, 80.0)
+		tab.size_flags_horizontal = Control.SIZE_FILL
 		tab.focus_mode = Control.FOCUS_ALL
 		tab.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		tab.add_theme_font_size_override("font_size", 10)
+		tab.add_theme_font_size_override("font_size", 1)
 		tab.tooltip_text = "Select the %s dashboard section." % TAB_NAMES[index].capitalize()
 		_attach_ribbon_underline(tab, index == 0)
+		_tab_visuals[tab.name] = _add_top_tab_visual(tab, TAB_NAMES[index])
 		tab.pressed.connect(_on_tab_pressed.bind(index))
 		tab.focus_entered.connect(_on_menu_control_focus_entered.bind(tab))
 		tab.focus_exited.connect(_animate_control.bind(tab, false))
@@ -475,13 +599,14 @@ func _build_top_tabs() -> void:
 		var route := Button.new()
 		route.name = str(route_spec[0]) + "Tab"
 		route.text = str(route_spec[1])
-		route.custom_minimum_size = Vector2(82.0, 44.0)
-		route.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		route.custom_minimum_size = Vector2(82.0, 80.0)
+		route.size_flags_horizontal = Control.SIZE_FILL
 		route.focus_mode = Control.FOCUS_ALL
 		route.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		route.add_theme_font_size_override("font_size", 10)
+		route.add_theme_font_size_override("font_size", 1)
 		route.tooltip_text = "Open %s." % str(route_spec[1]).capitalize()
 		_attach_ribbon_underline(route, false)
+		_route_tab_visuals[route.name] = _add_top_tab_visual(route, str(route_spec[1]))
 		route.focus_entered.connect(_on_menu_control_focus_entered.bind(route))
 		route.focus_exited.connect(_animate_control.bind(route, false))
 		route.mouse_entered.connect(_on_control_mouse_entered.bind(route))
@@ -491,6 +616,37 @@ func _build_top_tabs() -> void:
 			route.pressed.connect(_on_settings_pressed)
 		_route_tabs_row.add_child(route)
 		_route_tabs.append(route)
+
+
+func _add_top_tab_visual(button: Button, title: String) -> Dictionary:
+	var content := VBoxContainer.new()
+	content.name = "TabVisual"
+	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.offset_top = 7.0
+	content.offset_bottom = -5.0
+	content.add_theme_constant_override("separation", 4)
+	content.alignment = BoxContainer.ALIGNMENT_CENTER
+	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	button.add_child(content)
+	var icon := TextureRect.new()
+	icon.name = "TabIcon"
+	icon.texture = load(str(TOP_TAB_ICON_PATHS.get(title, ""))) as Texture2D
+	icon.custom_minimum_size = Vector2(26.0, 26.0)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(icon)
+	var label := Label.new()
+	label.name = "TabLabel"
+	label.text = title
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", 13)
+	label.add_theme_color_override("font_color", Color("#F8FBF8"))
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	content.add_child(label)
+	return {"icon": icon, "label": label, "content": content}
 
 
 func _attach_ribbon_underline(button: Button, selected: bool) -> void:
@@ -512,20 +668,73 @@ func _on_formulary_tab_pressed() -> void:
 
 
 func _update_top_tab_indicators() -> void:
+	var scale_factor := _home_layout_scale
 	for index in _tabs.size():
+		var tab := _tabs[index]
 		var selected := index == _selected_tab
-		var indicator := _tabs[index].get_node_or_null("FFXVIActiveUnderline")
+		var active := selected or tab.has_focus()
+		var indicator := tab.get_node_or_null("FFXVIActiveUnderline")
 		if indicator != null:
 			indicator.call("set_selected", selected)
-		_tabs[index].add_theme_color_override("font_color",
-			ThemeFactory.COL_GOLD if selected else ThemeFactory.COL_TEXT_MUTED)
+		var visual: Dictionary = _tab_visuals.get(tab.name, {}) as Dictionary
+		_apply_top_tab_visual(tab, visual, active, scale_factor)
 	for index in _route_tabs.size():
+		var route := _route_tabs[index]
 		var selected := _active_top_route == index + 4
-		var indicator := _route_tabs[index].get_node_or_null("FFXVIActiveUnderline")
+		var active := selected or route.has_focus()
+		var indicator := route.get_node_or_null("FFXVIActiveUnderline")
 		if indicator != null:
 			indicator.call("set_selected", selected)
-		_route_tabs[index].add_theme_color_override("font_color",
-			ThemeFactory.COL_GOLD if selected else ThemeFactory.COL_TEXT_MUTED)
+		var visual: Dictionary = _route_tab_visuals.get(route.name, {}) as Dictionary
+		_apply_top_tab_visual(route, visual, active, scale_factor)
+
+
+func _apply_top_tab_visual(button: Button, visual: Dictionary,
+		active: bool, scale_factor: float) -> void:
+	var resting := StyleBoxFlat.new()
+	resting.bg_color = Color(0.0, 0.0, 0.0, 0.0)
+	resting.border_color = Color(0.89, 0.93, 0.90, 0.13)
+	resting.border_width_right = 1
+	resting.set_corner_radius_all(0)
+	resting.content_margin_left = 2.0 * scale_factor
+	resting.content_margin_right = 2.0 * scale_factor
+	resting.content_margin_top = 2.0 * scale_factor
+	resting.content_margin_bottom = 2.0 * scale_factor
+	var highlight := StyleBoxFlat.new()
+	highlight.bg_color = Color(0.015, 0.27, 0.065, 0.94)
+	highlight.border_color = Color("#53FF33")
+	highlight.set_border_width_all(maxi(1, roundi(1.5 * scale_factor)))
+	highlight.border_width_bottom = maxi(2, roundi(3.0 * scale_factor))
+	highlight.set_corner_radius_all(maxi(7, roundi(12.0 * scale_factor)))
+	highlight.content_margin_left = 4.0 * scale_factor
+	highlight.content_margin_right = 4.0 * scale_factor
+	highlight.content_margin_top = 3.0 * scale_factor
+	highlight.content_margin_bottom = 3.0 * scale_factor
+	highlight.shadow_color = Color(0.20, 1.0, 0.10, 0.64)
+	highlight.shadow_size = maxi(3, roundi(11.0 * scale_factor))
+	highlight.shadow_offset = Vector2.ZERO
+	var hover := resting.duplicate(true) as StyleBoxFlat
+	hover.bg_color = Color(0.08, 0.20, 0.09, 0.68)
+	hover.border_color = Color(0.26, 0.89, 0.22, 0.72)
+	hover.border_width_bottom = maxi(1, roundi(2.0 * scale_factor))
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		button.add_theme_stylebox_override(state, resting.duplicate(true))
+	button.add_theme_stylebox_override("hover", hover)
+	button.add_theme_stylebox_override("focus", highlight.duplicate(true))
+	button.add_theme_stylebox_override("pressed", highlight.duplicate(true))
+	if active:
+		button.add_theme_stylebox_override("normal", highlight.duplicate(true))
+		button.add_theme_stylebox_override("disabled", highlight.duplicate(true))
+	button.add_theme_color_override("font_color", Color(0.0, 0.0, 0.0, 0.0))
+	button.add_theme_color_override("font_hover_color", Color(0.0, 0.0, 0.0, 0.0))
+	button.add_theme_color_override("font_pressed_color", Color(0.0, 0.0, 0.0, 0.0))
+	button.add_theme_color_override("font_focus_color", Color(0.0, 0.0, 0.0, 0.0))
+	var label := visual.get("label") as Label
+	if label != null:
+		label.add_theme_color_override("font_color", Color("#F8FBF8"))
+	var icon := visual.get("icon") as TextureRect
+	if icon != null:
+		icon.modulate = Color("#F8FBF8")
 
 
 func _build_profile() -> void:
@@ -638,10 +847,12 @@ func _build_profile() -> void:
 
 
 func _build_bento_cards() -> void:
-	_bento_row = VBoxContainer.new()
+	# This transparent layer keeps the dashboard cards independently placeable so
+	# the hero and lower tiles can follow the reference's offset layout exactly.
+	_bento_row = Control.new()
 	_bento_row.name = "BentoRow"
-	_bento_row.add_theme_constant_override("separation", 8)
-	_bento_row.mouse_filter = Control.MOUSE_FILTER_PASS
+	_bento_row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bento_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_bento_row)
 
 	_secondary_bento_row = HBoxContainer.new()
@@ -987,10 +1198,10 @@ func _refresh_active_career_presentation() -> void:
 			if value is Dictionary and bool(value.get("unlocked", false)):
 				pharmacy_name = str(value.get("name", pharmacy_name))
 				break
-	var active_context := "%s · %s" % [tier_label, pharmacy_name.to_upper()]
+	var active_context := "%s - %s" % [tier_label.capitalize(), pharmacy_name]
 	if is_instance_valid(_active_context_label):
 		_active_context_label.text = active_context
-		_active_context_label.add_theme_color_override("font_color", ThemeFactory.COL_EMERALD)
+		_active_context_label.add_theme_color_override("font_color", Color("#FFE52C"))
 	if is_instance_valid(_career_hero_card):
 		var hero_subtitle := _career_hero_card.find_child(
 			"CareerHeroSubtitle", true, false) as Label
@@ -1186,9 +1397,11 @@ func _build_footer() -> void:
 	_disclaimer = Label.new()
 	_disclaimer.name = "Disclaimer"
 	_disclaimer.text = "Educational simulation only — not a diagnostic service or accredited training."
+	_disclaimer.tooltip_text = _disclaimer.text
 	_disclaimer.add_theme_font_size_override("font_size", 9)
 	_disclaimer.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	_disclaimer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_disclaimer.visible = false
 	_controls_hint.add_child(_disclaimer)
 
 	var spacer := Control.new()
@@ -1199,14 +1412,14 @@ func _build_footer() -> void:
 
 	_key_prompts = HBoxContainer.new()
 	_key_prompts.name = "KeyPrompts"
-	_key_prompts.add_theme_constant_override("separation", 10)
+	_key_prompts.add_theme_constant_override("separation", 15)
 	_key_prompts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_controls_hint.add_child(_key_prompts)
 	var prompts := [
-		["[ENTER]", "SELECT"],
-		["[Q/E]", "SWITCH TABS"],
-		["[↑↓]", "NAVIGATE"],
-		["[ESC]", "EXIT"],
+		["ENTER", "Select"],
+		["Q/E", "Switch Tabs"],
+		["↑/↓", "Navigate"],
+		["ESC", "Exit"],
 	]
 	for index in prompts.size():
 		var prompt: Array = prompts[index]
@@ -1219,32 +1432,81 @@ func _build_footer() -> void:
 			separator.add_theme_font_size_override("font_size", 8)
 			separator.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 			separator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			separator.visible = false
 			prompt_group.add_child(separator)
 			prompt_group.move_child(separator, 0)
 		_key_prompts.add_child(prompt_group)
 
+	_key_prompt_plate = Panel.new()
+	_key_prompt_plate.name = "HomeKeyPromptPlate"
+	_key_prompt_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_key_prompt_plate.z_index = 19
+	add_child(_key_prompt_plate)
+
+	_tagline_panel = PanelContainer.new()
+	_tagline_panel.name = "HomeTagline"
+	_tagline_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tagline_panel.tooltip_text = "Beyond the Classroom. Into Practice. " + _disclaimer.text
+	var tagline_row := HBoxContainer.new()
+	tagline_row.name = "TaglineContent"
+	tagline_row.add_theme_constant_override("separation", 10)
+	tagline_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tagline_panel.add_child(tagline_row)
+	var tagline_accent := ColorRect.new()
+	tagline_accent.name = "TaglineAccent"
+	tagline_accent.custom_minimum_size = Vector2(8.0, 28.0)
+	tagline_accent.color = Color("#FFE128")
+	tagline_accent.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tagline_row.add_child(tagline_accent)
+	_tagline_label = Label.new()
+	_tagline_label.name = "TaglineText"
+	_tagline_label.text = "Beyond the Classroom. Into Practice."
+	_tagline_label.add_theme_font_size_override("font_size", 18)
+	_tagline_label.add_theme_color_override("font_color", Color("#FFE128"))
+	_tagline_label.add_theme_constant_override("outline_size", 1)
+	_tagline_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	_tagline_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_tagline_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tagline_row.add_child(_tagline_label)
+	_tagline_panel.z_index = 20
+	add_child(_tagline_panel)
+	_tagline_artwork = HomeTaglineSlashArt.new()
+	_tagline_artwork.name = "HomeTaglineSlashArt"
+	_tagline_artwork.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tagline_artwork.z_index = 21
+	add_child(_tagline_artwork)
+
 
 func _make_key_prompt(key_text: String, action_text: String) -> HBoxContainer:
 	var prompt := HBoxContainer.new()
-	prompt.add_theme_constant_override("separation", 5)
+	prompt.add_theme_constant_override("separation", 7)
 	prompt.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	var keycap := PanelContainer.new()
-	keycap.name = "Keycap"
-	keycap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var key_label := Label.new()
-	key_label.name = "KeyLabel"
-	key_label.text = key_text
-	key_label.add_theme_font_size_override("font_size", 8)
-	key_label.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_PRIMARY)
-	key_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	keycap.add_child(key_label)
-	prompt.add_child(keycap)
+	var key_parts := key_text.split("/")
+	for index in key_parts.size():
+		var keycap := PanelContainer.new()
+		keycap.name = "Keycap" if index == 0 else "KeycapSecondary"
+		keycap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var key_label := Label.new()
+		key_label.name = "KeyLabel" if index == 0 else "KeyLabelSecondary"
+		key_label.text = str(key_parts[index])
+		key_label.add_theme_font_size_override("font_size", 12)
+		key_label.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_PRIMARY)
+		key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		key_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		key_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		keycap.add_child(key_label)
+		var cap_width := 32.0
+		if key_text == "ENTER":
+			cap_width = 60.0
+		elif key_text == "ESC":
+			cap_width = 48.0
+		keycap.custom_minimum_size = Vector2(cap_width, 31.0)
+		prompt.add_child(keycap)
 
 	var label := Label.new()
 	label.name = "ActionLabel"
 	label.text = action_text
-	label.add_theme_font_size_override("font_size", 8)
+	label.add_theme_font_size_override("font_size", 14)
 	label.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1287,13 +1549,22 @@ func _style_menu() -> void:
 	if is_instance_valid(_learning_record_popover):
 		_learning_record_popover.call("reapply_record_styles")
 
-	# Keep the compatibility node path, but never draw a plate behind navigation.
-	var clear_glass := StyleBoxFlat.new()
-	clear_glass.bg_color = Color(0, 0, 0, 0)
-	clear_glass.set_border_width_all(0)
-	clear_glass.shadow_size = 0
-	clear_glass.shadow_color = Color(0, 0, 0, 0)
-	_menu_glass.add_theme_stylebox_override("panel", clear_glass)
+	# The home reference uses a translucent framed navigation dock over the
+	# pharmacy photo, not the legacy bare-text rail.
+	var home_rail := StyleBoxFlat.new()
+	home_rail.bg_color = Color(0.008, 0.020, 0.014, 0.76)
+	home_rail.border_color = Color("#62E83B")
+	home_rail.set_border_width_all(2)
+	home_rail.set_corner_radius_all(20)
+	home_rail.content_margin_left = 6.0
+	home_rail.content_margin_right = 6.0
+	home_rail.content_margin_top = 7.0
+	home_rail.content_margin_bottom = 7.0
+	home_rail.shadow_color = Color(0.12, 0.90, 0.20, 0.28)
+	home_rail.shadow_size = 10
+	home_rail.shadow_offset = Vector2.ZERO
+	home_rail.anti_aliasing = true
+	_menu_glass.add_theme_stylebox_override("panel", home_rail)
 	_brand_subtitle.add_theme_color_override("font_color", ThemeFactory.FFXVI_GOLD)
 	_brand_subtitle.add_theme_constant_override("font_spacing", 3)
 
@@ -1347,57 +1618,117 @@ func _refresh_action_visuals() -> void:
 		if button == null:
 			continue
 		MenuStyle.refresh_reference_row(button)
-		var active := button.has_focus()
-		var context := visual.get("context") as Label
-		if context != null:
-			context.add_theme_color_override("font_color",
-				ThemeFactory.COL_GOLD if active else ThemeFactory.COL_EMERALD)
+		_apply_action_row_style(button, visual, _home_layout_scale)
+
+
+func _apply_action_row_style(button: Button, visual: Dictionary, scale_factor: float) -> void:
+	var active := button.has_focus() or bool(button.get_meta("pps_reference_row_hovered", false))
+	var normal := _home_action_row_style(false, scale_factor)
+	var highlighted := _home_action_row_style(true, scale_factor)
+	for state in ["normal", "disabled"]:
+		button.add_theme_stylebox_override(state, normal.duplicate(true))
+	button.add_theme_stylebox_override("hover", highlighted.duplicate(true))
+	button.add_theme_stylebox_override("focus", highlighted.duplicate(true))
+	button.add_theme_stylebox_override("pressed", highlighted.duplicate(true))
+	if active:
+		button.add_theme_stylebox_override("normal", highlighted.duplicate(true))
+	var number := visual.get("number") as Label
+	if number != null:
+		number.add_theme_color_override("font_color",
+			Color("#FFE52C") if active else Color("#F8FBF8"))
+	var title := visual.get("title") as Label
+	if title != null:
+		title.add_theme_color_override("font_color", Color("#FFFFFF"))
+	var subtitle := visual.get("subtitle") as Label
+	if subtitle != null:
+		subtitle.add_theme_color_override("font_color", Color("#F0F2ED"))
+	var context := visual.get("context") as Label
+	if context != null:
+		context.add_theme_color_override("font_color", Color("#FFE52C"))
+	var arrow := visual.get("arrow") as Label
+	if arrow != null:
+		arrow.add_theme_color_override("font_color", Color("#FFE52C"))
+	var icon := visual.get("icon") as TextureRect
+	if icon != null:
+		icon.modulate = Color("#FFE52C") if active else Color("#F7FAF8")
+	var badge := visual.get("badge") as PanelContainer
+	if badge != null:
+		badge.add_theme_stylebox_override("panel", _home_action_badge_style(active, scale_factor))
+
+
+func _home_action_row_style(active: bool, scale_factor: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.025, 0.032, 0.024, 0.76) if not active \
+		else Color(0.075, 0.065, 0.012, 0.89)
+	style.border_color = Color(0.26, 0.78, 0.30, 0.44) if not active \
+		else Color("#FFE21F")
+	style.set_border_width_all(maxi(1, roundi((1.0 if not active else 2.0) * scale_factor)))
+	style.set_corner_radius_all(maxi(8, roundi(15.0 * scale_factor)))
+	style.content_margin_left = 0.0
+	style.content_margin_right = 0.0
+	style.content_margin_top = 0.0
+	style.content_margin_bottom = 0.0
+	style.anti_aliasing = true
+	style.shadow_size = maxi(0, roundi((0.0 if not active else 13.0) * scale_factor))
+	style.shadow_color = Color(1.0, 0.82, 0.05, 0.70 if active else 0.0)
+	style.shadow_offset = Vector2.ZERO
+	return style
+
+
+func _home_action_badge_style(active: bool, scale_factor: float) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.05, 0.28, 0.10, 0.82) if not active \
+		else Color(0.44, 0.36, 0.0, 0.92)
+	style.border_color = Color(0.10, 0.85, 0.30, 0.78) if not active \
+		else Color("#FFE21F")
+	style.set_border_width_all(maxi(1, roundi(1.3 * scale_factor)))
+	style.set_corner_radius_all(maxi(5, roundi(9.0 * scale_factor)))
+	style.content_margin_left = 0.0
+	style.content_margin_right = 0.0
+	style.content_margin_top = 0.0
+	style.content_margin_bottom = 0.0
+	return style
+
 
 func _style_top_bar() -> void:
-	# Keep the established ribbon/control paths, but render no plate behind tabs.
-	var clear_panel := StyleBoxFlat.new()
-	clear_panel.bg_color = Color(0.0, 0.0, 0.0, 0.0)
-	clear_panel.set_border_width_all(0)
-	clear_panel.set_corner_radius_all(0)
-	clear_panel.content_margin_left = 0.0
-	clear_panel.content_margin_right = 0.0
-	clear_panel.content_margin_top = 0.0
-	clear_panel.content_margin_bottom = 0.0
-	_ribbon_plate.add_theme_stylebox_override("panel", clear_panel)
-
-	var resting := StyleBoxFlat.new()
-	resting.bg_color = Color(0.0, 0.0, 0.0, 0.0)
-	resting.set_border_width_all(0)
-	resting.set_corner_radius_all(0)
-	resting.content_margin_left = 4.0
-	resting.content_margin_right = 4.0
-	resting.content_margin_top = 3.0
-	resting.content_margin_bottom = 3.0
+	# Dark translucent header with the thin gold-green lower keyline from the
+	# supplied Home screen, while the photographic background stays visible.
+	var header := StyleBoxFlat.new()
+	header.bg_color = Color(0.015, 0.018, 0.014, 0.86)
+	header.border_color = Color(0.84, 0.78, 0.31, 0.62)
+	header.set_border_width_all(0)
+	header.border_width_bottom = 2
+	header.shadow_color = Color(0.0, 0.0, 0.0, 0.44)
+	header.shadow_size = 8
+	header.shadow_offset = Vector2(0.0, 3.0)
+	_ribbon_plate.add_theme_stylebox_override("panel", header)
+	_header_brand_name.add_theme_color_override("font_color", Color("#F6F7F5"))
+	_header_brand_subtitle.add_theme_color_override("font_color", Color("#FFE42A"))
 	for tab in _tabs + _route_tabs:
-		for state in ["normal", "hover", "pressed", "focus", "disabled"]:
-			tab.add_theme_stylebox_override(state, resting.duplicate(true))
-		tab.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
-		tab.add_theme_color_override("font_hover_color", ThemeFactory.FFXVI_IVORY)
-		tab.add_theme_color_override("font_pressed_color", ThemeFactory.FFXVI_IVORY)
-		tab.add_theme_color_override("font_focus_color", ThemeFactory.FFXVI_IVORY)
-		tab.add_theme_font_size_override("font_size", 9)
+		tab.add_theme_color_override("font_color", Color(0.0, 0.0, 0.0, 0.0))
+		tab.add_theme_color_override("font_hover_color", Color(0.0, 0.0, 0.0, 0.0))
+		tab.add_theme_color_override("font_pressed_color", Color(0.0, 0.0, 0.0, 0.0))
+		tab.add_theme_color_override("font_focus_color", Color(0.0, 0.0, 0.0, 0.0))
+		tab.add_theme_font_size_override("font_size", 1)
 	_update_top_tab_indicators()
 
 
 func _style_profile() -> void:
-	var resting := ThemeFactory.create_glass_panel(9)
+	var resting := StyleBoxFlat.new()
+	resting.bg_color = Color(0.006, 0.012, 0.009, 0.91)
+	resting.border_color = Color("#72E946")
+	resting.set_border_width_all(2)
+	resting.set_corner_radius_all(20)
 	resting.content_margin_left = 10.0
 	resting.content_margin_right = 10.0
 	resting.content_margin_top = 6.0
 	resting.content_margin_bottom = 6.0
-	var active := ThemeFactory.create_glass_panel(9, true)
-	active.bg_color = ThemeFactory.COL_BG_HOVER
-	active.border_color = ThemeFactory.COL_GOLD
-	active.set_border_width_all(1)
-	active.content_margin_left = 10.0
-	active.content_margin_right = 10.0
-	active.content_margin_top = 6.0
-	active.content_margin_bottom = 6.0
+	var active := resting.duplicate(true) as StyleBoxFlat
+	active.bg_color = Color(0.012, 0.045, 0.020, 0.97)
+	active.border_color = Color("#FFE52C")
+	active.set_border_width_all(2)
+	active.shadow_color = Color(0.28, 0.91, 0.18, 0.35)
+	active.shadow_size = 8
 	_profile_button.add_theme_stylebox_override("normal", resting)
 	_profile_button.add_theme_stylebox_override("hover", active)
 	_profile_button.add_theme_stylebox_override("pressed", active)
@@ -1407,13 +1738,15 @@ func _style_profile() -> void:
 	_profile_button.add_theme_color_override("font_hover_color", ThemeFactory.COL_TEXT_PRIMARY)
 	_profile_button.add_theme_color_override("font_focus_color", ThemeFactory.COL_TEXT_PRIMARY)
 	_profile_button.add_theme_color_override("font_pressed_color", ThemeFactory.COL_TEXT_PRIMARY)
+	_profile_title.add_theme_color_override("font_color", Color("#FFE52C"))
+	_profile_subtitle.add_theme_color_override("font_color", Color("#F5F7F2"))
+	_profile_metrics.add_theme_color_override("font_color", Color("#E0E6E1"))
 
 	var avatar_style := StyleBoxFlat.new()
 	avatar_style.bg_color = Color(0.10, 0.20, 0.15, 0.96)
-	avatar_style.border_color = Color(ThemeFactory.COL_EMERALD.r,
-		ThemeFactory.COL_EMERALD.g, ThemeFactory.COL_EMERALD.b, 0.72)
-	avatar_style.set_border_width_all(1)
-	avatar_style.set_corner_radius_all(24)
+	avatar_style.border_color = Color("#71EE41")
+	avatar_style.set_border_width_all(2)
+	avatar_style.set_corner_radius_all(18)
 	_profile_avatar.add_theme_stylebox_override("panel", avatar_style)
 
 	var xp_background := StyleBoxFlat.new()
@@ -1430,14 +1763,55 @@ func _style_profile() -> void:
 
 func _style_footer() -> void:
 	_disclaimer.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	var tagline_style := StyleBoxFlat.new()
+	tagline_style.bg_color = Color(0.006, 0.012, 0.009, 0.88)
+	tagline_style.border_color = Color("#FFE128")
+	tagline_style.set_border_width_all(1)
+	tagline_style.border_width_left = 0
+	tagline_style.set_corner_radius_all(12)
+	tagline_style.content_margin_left = 56.0
+	tagline_style.content_margin_right = 14.0
+	tagline_style.content_margin_top = 5.0
+	tagline_style.content_margin_bottom = 5.0
+	tagline_style.shadow_color = Color(0.90, 0.69, 0.0, 0.30)
+	tagline_style.shadow_size = 8
+	tagline_style.shadow_offset = Vector2.ZERO
+	_tagline_panel.add_theme_stylebox_override("panel", tagline_style)
+	_tagline_label.add_theme_color_override("font_color", Color("#FFE128"))
 
+	var prompt_plate_style := StyleBoxFlat.new()
+	prompt_plate_style.bg_color = Color(0.004, 0.010, 0.009, 0.88)
+	prompt_plate_style.border_color = Color(0.10, 0.85, 0.72, 0.55)
+	prompt_plate_style.set_border_width_all(1)
+	prompt_plate_style.set_corner_radius_all(13)
+	prompt_plate_style.content_margin_left = 12.0
+	prompt_plate_style.content_margin_right = 12.0
+	prompt_plate_style.content_margin_top = 7.0
+	prompt_plate_style.content_margin_bottom = 7.0
+	prompt_plate_style.shadow_color = Color(0.0, 0.0, 0.0, 0.45)
+	prompt_plate_style.shadow_size = 8
+	_key_prompt_plate.add_theme_stylebox_override("panel", prompt_plate_style)
 	for prompt in _key_prompts.get_children():
-		var keycap := prompt.get_node("Keycap") as PanelContainer
-		keycap.add_theme_stylebox_override("panel", ThemeFactory.create_keycap_style())
-		(keycap.get_node("KeyLabel") as Label).add_theme_color_override(
-			"font_color", ThemeFactory.COL_TEXT_PRIMARY)
-		(prompt.get_node("ActionLabel") as Label).add_theme_color_override(
-			"font_color", ThemeFactory.COL_TEXT_MUTED)
+		for prompt_child in prompt.get_children():
+			if prompt_child is PanelContainer:
+				var keycap := prompt_child as PanelContainer
+				var key_style := StyleBoxFlat.new()
+				key_style.bg_color = Color(0.004, 0.010, 0.009, 0.91)
+				key_style.border_color = Color("#20D7B4")
+				key_style.set_border_width_all(1)
+				key_style.set_corner_radius_all(6)
+				key_style.content_margin_left = 5.0
+				key_style.content_margin_right = 5.0
+				key_style.content_margin_top = 3.0
+				key_style.content_margin_bottom = 3.0
+				keycap.add_theme_stylebox_override("panel", key_style)
+				for key_label_value in keycap.get_children():
+					if key_label_value is Label:
+						(key_label_value as Label).add_theme_color_override(
+							"font_color", Color("#F6FBF8"))
+			elif prompt_child is Label and prompt_child.name == "ActionLabel":
+				(prompt_child as Label).add_theme_color_override(
+					"font_color", Color("#F6FBF8"))
 
 
 func _style_notice() -> void:
@@ -1589,6 +1963,13 @@ func _layout_menu() -> void:
 			and _difficulty_career_panel.has_method("configure_viewport"):
 		_difficulty_career_panel.call("configure_viewport", screen)
 	var compact_learning_overlay := learning_open and (screen.x < 720.0 or screen.y < 480.0)
+	if is_instance_valid(_key_prompt_plate):
+		_key_prompt_plate.visible = false
+	_tagline_panel.visible = false
+	_tagline_artwork.visible = false
+	if _selected_tab == 0 and not learning_open and screen.x >= 1024.0 and screen.y >= 560.0:
+		_layout_home_dashboard(screen)
+		return
 	var shifts_active := _selected_tab == 1
 	var inventory_active := _selected_tab == 2
 	var analytics_active := _selected_tab == 3
@@ -1752,9 +2133,14 @@ func _layout_menu() -> void:
 		_bento_row.visible = not bool(_learning_panel.call("is_open"))
 		_secondary_bento_row.visible = _bento_row.visible
 		var dashboard_height := 166.0 + card_gap + 120.0
-		_bento_row.position = Vector2(right_edge - row_width, screen.y - 56.0 - dashboard_height)
-		_bento_row.size = Vector2(row_width, dashboard_height)
-		_bento_row.add_theme_constant_override("separation", card_gap)
+		var dashboard_left := right_edge - row_width
+		var dashboard_top := screen.y - 56.0 - dashboard_height
+		_bento_row.position = Vector2.ZERO
+		_bento_row.size = screen
+		_career_hero_card.position = Vector2(dashboard_left, dashboard_top)
+		_career_hero_card.size = Vector2(hero_card_width, 166.0)
+		_secondary_bento_row.position = Vector2(dashboard_left, dashboard_top + 166.0 + card_gap)
+		_secondary_bento_row.size = Vector2(row_width, 120.0)
 		_secondary_bento_row.add_theme_constant_override("separation", card_gap)
 	elif single_card:
 		_set_card_visible("career_shift", true)
@@ -1765,9 +2151,10 @@ func _layout_menu() -> void:
 		_bento_row.visible = not bool(_learning_panel.call("is_open"))
 		_secondary_bento_row.visible = false
 		var hero_x := content_left + maxf(0.0, (content_width - 360.0) * 0.5)
-		_bento_row.position = Vector2(hero_x, screen.y - 216.0)
-		_bento_row.size = Vector2(360.0, 166.0)
-		_bento_row.add_theme_constant_override("separation", 0.0)
+		_bento_row.position = Vector2.ZERO
+		_bento_row.size = screen
+		_career_hero_card.position = Vector2(hero_x, screen.y - 216.0)
+		_career_hero_card.size = Vector2(360.0, 166.0)
 	else:
 		_bento_row.visible = false
 		_secondary_bento_row.visible = false
@@ -1800,6 +2187,8 @@ func _layout_menu() -> void:
 		margin if compact_learning_overlay else content_left, learning_top)
 	_learning_panel.size = Vector2(learning_width, learning_height)
 
+	(_controls_hint.get_node("FooterSpacer") as Control).visible = true
+	_controls_hint.add_theme_constant_override("separation", 6 if compact else 10)
 	_controls_hint.position = Vector2(margin, screen.y - 48.0)
 	_controls_hint.size = Vector2(maxf(0.0, screen.x - margin * 2.0), 44.0)
 	_controls_hint.visible = not compact_learning_overlay \
@@ -1834,6 +2223,472 @@ func _layout_menu() -> void:
 	if is_instance_valid(_credits_overlay):
 		_credits_overlay.call("configure_viewport", screen)
 	_configure_focus()
+
+
+func _layout_home_dashboard(screen: Vector2) -> void:
+	var scale_factor := clampf(minf(
+		screen.x / HOME_REFERENCE_SIZE.x,
+		screen.y / HOME_REFERENCE_SIZE.y), 0.58, 1.35)
+	_home_layout_scale = scale_factor
+	var header_height := 112.0 * scale_factor
+	var is_learning_open := bool(_learning_panel.call("is_open"))
+
+	# Full-width top header, original compact logo, icon tabs, and profile block.
+	_top_bar.visible = true
+	_top_bar.z_index = 20
+	_top_bar.position = Vector2.ZERO
+	_top_bar.size = Vector2(screen.x, header_height)
+	_ribbon_plate.position = Vector2.ZERO
+	_ribbon_plate.size = _top_bar.size
+	_header_brand.visible = true
+	_header_brand.position = Vector2(53.0 * scale_factor, 15.0 * scale_factor)
+	_header_brand.size = Vector2(230.0 * scale_factor, 78.0 * scale_factor)
+	var brand_icon := _header_brand.get_node("MortarAndPestleMark") as TextureRect
+	brand_icon.custom_minimum_size = Vector2(64.0 * scale_factor, 68.0 * scale_factor)
+	_header_brand_name.add_theme_font_size_override("font_size", maxi(22, roundi(43.0 * scale_factor)))
+	_header_brand_subtitle.add_theme_font_size_override("font_size", maxi(9, roundi(15.0 * scale_factor)))
+	_header_divider.position = Vector2(297.0 * scale_factor, 18.0 * scale_factor)
+	_header_divider.size = Vector2(2.0 * scale_factor, 72.0 * scale_factor)
+
+	var profile_width := 338.0 * scale_factor
+	var profile_height := 94.0 * scale_factor
+	_profile_button.visible = true
+	_profile_button.z_index = 21
+	_profile_button.position = Vector2(screen.x - 462.0 * scale_factor,
+		17.0 * scale_factor)
+	_profile_button.size = Vector2(profile_width, profile_height)
+	_profile_button.custom_minimum_size = Vector2(profile_width, profile_height)
+	var profile_row := _profile_button.get_node("ProfileContent") as HBoxContainer
+	profile_row.offset_left = 9.0 * scale_factor
+	profile_row.offset_right = -9.0 * scale_factor
+	profile_row.offset_top = 7.0 * scale_factor
+	profile_row.offset_bottom = -7.0 * scale_factor
+	profile_row.add_theme_constant_override("separation", 9)
+	_profile_avatar.custom_minimum_size = Vector2(72.0 * scale_factor, 76.0 * scale_factor)
+	_profile_title.add_theme_font_size_override("font_size", maxi(10, roundi(18.0 * scale_factor)))
+	_profile_subtitle.add_theme_font_size_override("font_size", maxi(8, roundi(12.0 * scale_factor)))
+	_profile_metrics.add_theme_font_size_override("font_size", maxi(7, roundi(10.0 * scale_factor)))
+	_profile_xp.custom_minimum_size.y = 4.0 * scale_factor
+	var profile_chevron := _profile_button.get_node("ProfileContent/Chevron") as Label
+	profile_chevron.add_theme_font_size_override("font_size", maxi(16, roundi(27.0 * scale_factor)))
+
+	_tabs_row.position = Vector2(333.0 * scale_factor, 14.0 * scale_factor)
+	_tabs_row.size = Vector2(583.0 * scale_factor, 82.0 * scale_factor)
+	_route_tabs_row.position = Vector2(916.0 * scale_factor, 14.0 * scale_factor)
+	_route_tabs_row.size = Vector2(263.0 * scale_factor, 82.0 * scale_factor)
+	var tab_widths := [126.0, 156.0, 150.0, 151.0]
+	for index in _tabs.size():
+		var tab := _tabs[index]
+		tab.custom_minimum_size = Vector2(tab_widths[index] * scale_factor, 82.0 * scale_factor)
+		var visual: Dictionary = _tab_visuals.get(tab.name, {}) as Dictionary
+		var icon := visual.get("icon") as TextureRect
+		var label := visual.get("label") as Label
+		var content := visual.get("content") as VBoxContainer
+		if icon != null:
+			icon.custom_minimum_size = Vector2(27.0 * scale_factor, 27.0 * scale_factor)
+		if label != null:
+			label.add_theme_font_size_override("font_size", maxi(8, roundi(14.0 * scale_factor)))
+		if content != null:
+			content.offset_top = 5.0 * scale_factor
+			content.offset_bottom = -4.0 * scale_factor
+			content.add_theme_constant_override("separation", maxi(2, roundi(4.0 * scale_factor)))
+	var route_widths := [151.0, 112.0]
+	for index in _route_tabs.size():
+		var route := _route_tabs[index]
+		route.custom_minimum_size = Vector2(route_widths[index] * scale_factor, 82.0 * scale_factor)
+		var visual: Dictionary = _route_tab_visuals.get(route.name, {}) as Dictionary
+		var icon := visual.get("icon") as TextureRect
+		var label := visual.get("label") as Label
+		var content := visual.get("content") as VBoxContainer
+		if icon != null:
+			icon.custom_minimum_size = Vector2(27.0 * scale_factor, 27.0 * scale_factor)
+		if label != null:
+			label.add_theme_font_size_override("font_size", maxi(8, roundi(14.0 * scale_factor)))
+		if content != null:
+			content.offset_top = 5.0 * scale_factor
+			content.offset_bottom = -4.0 * scale_factor
+			content.add_theme_constant_override("separation", maxi(2, roundi(4.0 * scale_factor)))
+	_update_top_tab_indicators()
+	if is_instance_valid(_profile_popover):
+		_position_profile_popover()
+
+	# The left navigation is a framed glass panel. Rows keep their current focus,
+	# sound, mouse and keyboard behavior while adopting the reference geometry.
+	var rail_rect := Rect2(Vector2(32.0, 147.0) * scale_factor,
+		Vector2(483.0, 522.0) * scale_factor)
+	_menu_glass.visible = true
+	_menu_glass.z_index = 19
+	_menu_glass.position = rail_rect.position
+	_menu_glass.size = rail_rect.size
+	_brand_logo.visible = false
+	_brand_subtitle.visible = false
+	_menu_column.visible = true
+	_menu_column.z_index = 20
+	_menu_column.position = rail_rect.position + Vector2(6.0, 1.0) * scale_factor
+	_menu_column.size = rail_rect.size - Vector2(12.0, 2.0) * scale_factor
+	_menu_column.add_theme_constant_override("separation", 10.0 * scale_factor)
+	for child in _menu_column.get_children():
+		if not child is Button:
+			continue
+		var button := child as Button
+		var is_primary := button.name == "Play"
+		button.visible = true
+		button.custom_minimum_size = Vector2(_menu_column.size.x,
+			(98.0 if is_primary else 74.0) * scale_factor)
+		button.size_flags_horizontal = Control.SIZE_FILL
+		button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		button.pivot_offset = Vector2(0.0, button.custom_minimum_size.y * 0.5)
+		var visual: Dictionary = _action_visuals.get(button.name, {}) as Dictionary
+		var number := visual.get("number") as Label
+		var icon := visual.get("icon") as TextureRect
+		var badge := visual.get("badge") as PanelContainer
+		var title := visual.get("title") as Label
+		var subtitle := visual.get("subtitle") as Label
+		var context := visual.get("context") as Label
+		var arrow := visual.get("arrow") as Label
+		var content := button.get_node("ActionContent") as HBoxContainer
+		content.offset_left = 10.0 * scale_factor
+		content.offset_right = -24.0 * scale_factor
+		content.add_theme_constant_override("separation", 14.0 * scale_factor)
+		if number != null:
+			number.custom_minimum_size.x = 46.0 * scale_factor
+			number.add_theme_font_size_override("font_size", maxi(12, roundi(24.0 * scale_factor)))
+		if icon != null:
+			icon.custom_minimum_size = Vector2(36.0 * scale_factor, 38.0 * scale_factor)
+		if badge != null:
+			badge.offset_left = 9.0 * scale_factor
+			badge.offset_right = 55.0 * scale_factor
+			badge.offset_top = -25.0 * scale_factor
+			badge.offset_bottom = 25.0 * scale_factor
+			badge.custom_minimum_size = Vector2(46.0 * scale_factor, 50.0 * scale_factor)
+		if title != null:
+			title.add_theme_font_size_override("font_size", maxi(11, roundi(22.0 * scale_factor)))
+		if subtitle != null:
+			subtitle.add_theme_font_size_override("font_size", maxi(8, roundi(16.0 * scale_factor)))
+		if context != null:
+			context.add_theme_font_size_override("font_size", maxi(8, roundi(17.0 * scale_factor)))
+		if arrow != null:
+			arrow.add_theme_font_size_override("font_size", maxi(19, roundi(34.0 * scale_factor)))
+		_apply_action_row_style(button, visual, scale_factor)
+	_menu_column.queue_sort()
+
+	# Position the career hero and lower tiles independently, matching the
+	# reference's slightly right-shifted hero and two balanced footer cards.
+	_bento_row.visible = not is_learning_open
+	_bento_row.z_index = 10
+	_bento_row.position = Vector2.ZERO
+	_bento_row.size = screen
+	_set_card_visible("career_shift", not is_learning_open)
+	_set_card_visible("new_practice", false)
+	_set_card_visible("progress", not is_learning_open)
+	_set_card_visible("daily_challenge", not is_learning_open)
+	_secondary_bento_row.visible = not is_learning_open
+	var lower_width := 987.0 * scale_factor
+	var lower_left := screen.x - (129.0 * scale_factor + lower_width)
+	var lower_top := 678.0 * scale_factor
+	var lower_height := 136.0 * scale_factor
+	var hero_left := lower_left + 82.0 * scale_factor
+	var hero_top := 422.0 * scale_factor
+	var hero_width := 744.0 * scale_factor
+	var hero_height := 245.0 * scale_factor
+	if is_instance_valid(_career_hero_card):
+		_career_hero_card.position = Vector2(hero_left, hero_top)
+		_career_hero_card.size = Vector2(hero_width, hero_height)
+		_layout_home_hero_card(scale_factor)
+	_secondary_bento_row.position = Vector2(lower_left, lower_top)
+	_secondary_bento_row.size = Vector2(lower_width, lower_height)
+	_secondary_bento_row.add_theme_constant_override("separation", 18.0 * scale_factor)
+	_set_card_width("progress", 474.0 * scale_factor)
+	_set_card_width("daily_challenge", 495.0 * scale_factor)
+	for card_id in ["progress", "daily_challenge"]:
+		var card := _feature_cards.get(card_id) as Control
+		if card != null:
+			card.custom_minimum_size.y = lower_height
+			card.size_flags_vertical = Control.SIZE_FILL
+			_layout_home_bento_card(card, card_id, scale_factor)
+
+	# Footer tagline and keyboard prompts align to the two bottom corners.
+	_tagline_panel.visible = true
+	_tagline_panel.z_index = 20
+	_tagline_panel.position = Vector2(13.0, 785.0) * scale_factor
+	_tagline_panel.size = Vector2(394.0, 52.0) * scale_factor
+	_tagline_label.add_theme_font_size_override("font_size", maxi(10, roundi(18.0 * scale_factor)))
+	var tagline_accent := _tagline_panel.get_node("TaglineContent/TaglineAccent") as ColorRect
+	tagline_accent.visible = false
+	_tagline_artwork.visible = true
+	_tagline_artwork.z_index = 21
+	_tagline_artwork.position = Vector2(0.0, 785.0) * scale_factor
+	_tagline_artwork.size = Vector2(68.0, 52.0) * scale_factor
+	_key_prompt_plate.visible = true
+	_key_prompt_plate.z_index = 19
+	_key_prompt_plate.position = Vector2(screen.x - 752.0 * scale_factor,
+		screen.y - 117.0 * scale_factor)
+	_key_prompt_plate.size = Vector2(734.0, 50.0) * scale_factor
+	_controls_hint.visible = true
+	_controls_hint.z_index = 20
+	_controls_hint.position = Vector2(screen.x - 738.0 * scale_factor,
+		screen.y - 112.0 * scale_factor)
+	_controls_hint.size = Vector2(600.0, 40.0) * scale_factor
+	_controls_hint.add_theme_constant_override("separation", 0)
+	(_controls_hint.get_node("FooterSpacer") as Control).visible = false
+	_disclaimer.visible = false
+	_key_prompts.visible = true
+	_key_prompts.add_theme_constant_override("separation", 14.0 * scale_factor)
+	for prompt_value in _key_prompts.get_children():
+		var group := prompt_value as HBoxContainer
+		group.visible = true
+		group.add_theme_constant_override("separation", 7.0 * scale_factor)
+		var action := group.get_node("ActionLabel") as Label
+		action.add_theme_font_size_override("font_size", maxi(8, roundi(14.0 * scale_factor)))
+		for child in group.get_children():
+			if not child is PanelContainer:
+				continue
+			var keycap := child as PanelContainer
+			var key_label := keycap.get_child(0) as Label
+			var cap_width := 32.0
+			if key_label.text == "ENTER":
+				cap_width = 60.0
+			elif key_label.text == "ESC":
+				cap_width = 48.0
+			keycap.custom_minimum_size = Vector2(cap_width * scale_factor,
+				31.0 * scale_factor)
+			key_label.add_theme_font_size_override("font_size",
+				maxi(8, roundi(12.0 * scale_factor)))
+		var separator := group.get_node_or_null("PromptSeparator") as Label
+		if separator != null:
+			separator.visible = false
+	_controls_hint.queue_sort()
+	_notice_panel.visible = false
+	_shift_scene_button.visible = false
+	_formulary_button.visible = false
+	_refresh_daily_goals_popover_layout()
+	_refresh_learning_record_popover_layout()
+	_configure_focus()
+
+
+func _layout_home_hero_card(scale_factor: float) -> void:
+	var card := _career_hero_card as CareerHeroCard
+	if card == null:
+		return
+	var content := card.get_node("CareerHeroContent") as VBoxContainer
+	content.offset_left = 32.0 * scale_factor
+	content.offset_top = 18.0 * scale_factor
+	content.offset_right = -32.0 * scale_factor
+	content.offset_bottom = -18.0 * scale_factor
+	content.add_theme_constant_override("separation", 12.0 * scale_factor)
+	var status_row := card.get_node("CareerHeroContent/CareerHeroStatusRow") as HBoxContainer
+	status_row.custom_minimum_size.y = 38.0 * scale_factor
+	status_row.add_theme_constant_override("separation", 8.0 * scale_factor)
+	var brand_mark := card.find_child("CareerShiftMark", true, false) as TextureRect
+	if brand_mark == null:
+		brand_mark = TextureRect.new()
+		brand_mark.name = "CareerShiftMark"
+		brand_mark.texture = HOME_BRAND_ICON
+		brand_mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		brand_mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		brand_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		status_row.add_child(brand_mark)
+		status_row.move_child(brand_mark, 0)
+	var status_dot := card.find_child("CareerShiftStatusDot", true, false) as Label
+	if status_dot != null:
+		status_dot.visible = false
+	var day_badge := card.find_child("CareerShiftDayBadge", true, false) as PanelContainer
+	if day_badge != null:
+		day_badge.custom_minimum_size = Vector2(230.0 * scale_factor, 44.0 * scale_factor)
+	var day_label := card.find_child("CareerShiftDayLabel", true, false) as Label
+	if day_badge != null and day_label != null \
+			and day_badge.get_node_or_null("CareerShiftDayBadgeContent") == null:
+		day_badge.remove_child(day_label)
+		var badge_content := HBoxContainer.new()
+		badge_content.name = "CareerShiftDayBadgeContent"
+		badge_content.add_theme_constant_override("separation", 8.0 * scale_factor)
+		badge_content.alignment = BoxContainer.ALIGNMENT_CENTER
+		badge_content.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		day_badge.add_child(badge_content)
+		var calendar_icon := TextureRect.new()
+		calendar_icon.name = "CareerShiftCalendarIcon"
+		calendar_icon.texture = load("res://assets/ui/icons/nav_calendar.svg") as Texture2D
+		calendar_icon.custom_minimum_size = Vector2(25.0 * scale_factor, 25.0 * scale_factor)
+		calendar_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		calendar_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		calendar_icon.modulate = Color("#FFE52C")
+		calendar_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge_content.add_child(calendar_icon)
+		badge_content.add_child(day_label)
+	var day_badge_content := day_badge.get_node_or_null(
+		"CareerShiftDayBadgeContent") as HBoxContainer if day_badge != null else null
+	if day_badge_content != null:
+		day_badge_content.add_theme_constant_override("separation", 8.0 * scale_factor)
+	var day_badge_style := day_badge.get_theme_stylebox("panel") as StyleBoxFlat if day_badge != null else null
+	if day_badge_style != null:
+		day_badge_style = day_badge_style.duplicate(true) as StyleBoxFlat
+		day_badge_style.bg_color = Color(0.15, 0.13, 0.015, 0.94)
+		day_badge_style.border_color = Color("#FFE128")
+		day_badge_style.set_border_width_all(maxi(1, roundi(1.5 * scale_factor)))
+		day_badge_style.set_corner_radius_all(maxi(8, roundi(13.0 * scale_factor)))
+		day_badge.add_theme_stylebox_override("panel", day_badge_style)
+	if day_label != null:
+		day_label.add_theme_font_size_override("font_size", maxi(9, roundi(17.0 * scale_factor)))
+	var status_label := card.find_child("CareerShiftStatusLabel", true, false) as Label
+	if status_label != null:
+		status_label.add_theme_font_size_override("font_size", maxi(10, roundi(17.0 * scale_factor)))
+	if brand_mark != null:
+		brand_mark.custom_minimum_size = Vector2(30.0 * scale_factor, 30.0 * scale_factor)
+	var hero_style := card.get_theme_stylebox("normal") as StyleBoxFlat
+	if hero_style != null:
+		hero_style = hero_style.duplicate(true) as StyleBoxFlat
+		hero_style.border_color = Color("#FFE128")
+		hero_style.set_border_width_all(maxi(2, roundi(2.5 * scale_factor)))
+		hero_style.shadow_color = Color(0.88, 0.70, 0.0, 0.48)
+		hero_style.shadow_size = maxi(9, roundi(14.0 * scale_factor))
+		hero_style.shadow_offset = Vector2(0.0, 4.0 * scale_factor)
+		card.add_theme_stylebox_override("normal", hero_style)
+	var hover_style := hero_style.duplicate(true) as StyleBoxFlat if hero_style != null else null
+	if hover_style != null:
+		hover_style.bg_color = Color(0.035, 0.115, 0.065, 0.97)
+		hover_style.shadow_color = Color(0.18, 0.94, 0.22, 0.50)
+		hover_style.shadow_size = maxi(11, roundi(17.0 * scale_factor))
+		for state in ["hover", "focus", "pressed"]:
+			card.add_theme_stylebox_override(state, hover_style.duplicate(true))
+	var title := card.find_child("CareerHeroTitle", true, false) as Label
+	if title != null:
+		title.add_theme_font_size_override("font_size", maxi(17, roundi(34.0 * scale_factor)))
+	var subtitle := card.find_child("CareerHeroSubtitle", true, false) as Label
+	if subtitle != null:
+		subtitle.add_theme_font_size_override("font_size", maxi(10, roundi(19.0 * scale_factor)))
+	var cta := card.find_child("LaunchCTA", true, false) as Button
+	if cta != null:
+		var cta_height := 68.0 * scale_factor
+		cta.custom_minimum_size.y = cta_height
+		cta.size.y = cta_height
+		var cta_plate := cta.find_child("LaunchCTAPlate", true, false) as PanelContainer
+		if cta_plate != null:
+			var cta_style := cta_plate.get_theme_stylebox("panel") as StyleBoxFlat
+			if cta_style != null:
+				cta_style = cta_style.duplicate(true) as StyleBoxFlat
+				cta_style.bg_color = Color(0.025, 0.70, 0.22, 0.99)
+				cta_style.border_color = Color("#43FF39")
+				cta_style.set_border_width_all(maxi(2, roundi(2.0 * scale_factor)))
+				cta_style.set_corner_radius_all(maxi(9, roundi(15.0 * scale_factor)))
+				cta_style.shadow_color = Color(0.10, 0.90, 0.15, 0.42)
+				cta_style.shadow_size = maxi(4, roundi(8.0 * scale_factor))
+				cta_style.shadow_offset = Vector2.ZERO
+				cta_plate.add_theme_stylebox_override("panel", cta_style)
+		var cta_content := cta.get_node("LaunchCTAContent") as HBoxContainer
+		cta_content.offset_left = 20.0 * scale_factor
+		cta_content.offset_right = -20.0 * scale_factor
+		cta_content.add_theme_constant_override("separation", 11.0 * scale_factor)
+		var cta_label := cta.find_child("LaunchLabel", true, false) as Label
+		if cta_label != null:
+			cta_label.add_theme_font_size_override("font_size", maxi(10, roundi(19.0 * scale_factor)))
+		var keycap := cta.find_child("EnterKeycap", true, false) as PanelContainer
+		if keycap != null:
+			keycap.custom_minimum_size = Vector2(62.0 * scale_factor, 34.0 * scale_factor)
+		var key_label := cta.find_child("EnterKeyLabel", true, false) as Label
+		if key_label != null:
+			key_label.text = "ENTER"
+			key_label.add_theme_font_size_override("font_size", maxi(8, roundi(12.0 * scale_factor)))
+		var arrow_dock := cta.find_child("LaunchChevronDock", true, false) as Control
+		if arrow_dock != null:
+			arrow_dock.custom_minimum_size.x = 24.0 * scale_factor
+		var arrow := cta.find_child("LaunchChevron", true, false) as Label
+		if arrow != null:
+			arrow.add_theme_font_size_override("font_size", maxi(14, roundi(27.0 * scale_factor)))
+
+
+func _layout_home_bento_card(card: Control, card_id: String, scale_factor: float) -> void:
+	var body := card.get_node_or_null("Body") as VBoxContainer
+	var tag_row := card.get_node_or_null("Body/TagRow") as HBoxContainer
+	if body == null or tag_row == null:
+		return
+	body.offset_left = 28.0 * scale_factor
+	body.offset_top = 20.0 * scale_factor
+	body.offset_right = -24.0 * scale_factor
+	body.offset_bottom = -10.0 * scale_factor
+	body.add_theme_constant_override("separation", 8.0 * scale_factor)
+	tag_row.add_theme_constant_override("separation", 8.0 * scale_factor)
+	var icon := tag_row.get_node_or_null("HomeFeatureIcon") as TextureRect
+	if icon == null:
+		icon = TextureRect.new()
+		icon.name = "HomeFeatureIcon"
+		icon.texture = load(str(HOME_FEATURE_ICON_PATHS.get(card_id, ""))) as Texture2D
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tag_row.add_child(icon)
+		tag_row.move_child(icon, 0)
+	icon.custom_minimum_size = Vector2(27.0 * scale_factor, 27.0 * scale_factor)
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var tag := card.find_child("Tag", true, false) as Label
+	if tag != null:
+		tag.add_theme_font_size_override("font_size", maxi(8, roundi(15.0 * scale_factor)))
+		tag.add_theme_color_override("font_color", Color("#39F77A"))
+	var title := card.find_child("Title", true, false) as Label
+	if title != null:
+		title.add_theme_font_size_override("font_size", maxi(12, roundi(23.0 * scale_factor)))
+		title.add_theme_color_override("font_color", Color("#F8FBF8"))
+	var subtitle := card.find_child("Subtitle", true, false) as Label
+	if subtitle != null:
+		subtitle.add_theme_font_size_override("font_size", maxi(9, roundi(17.0 * scale_factor)))
+		subtitle.add_theme_color_override("font_color", Color("#E1E8E2"))
+	var shifts_badge := card.find_child("LearningRecordShiftsBadge", true, false) as PanelContainer
+	if shifts_badge != null:
+		shifts_badge.custom_minimum_size = Vector2(104.0 * scale_factor, 29.0 * scale_factor)
+		var shifts_badge_style := StyleBoxFlat.new()
+		shifts_badge_style.bg_color = Color(0.12, 0.105, 0.008, 0.93)
+		shifts_badge_style.border_color = Color("#FFE128")
+		shifts_badge_style.set_border_width_all(maxi(1, roundi(1.2 * scale_factor)))
+		shifts_badge_style.set_corner_radius_all(maxi(6, roundi(10.0 * scale_factor)))
+		shifts_badge_style.content_margin_left = 7.0 * scale_factor
+		shifts_badge_style.content_margin_right = 7.0 * scale_factor
+		shifts_badge_style.content_margin_top = 3.0 * scale_factor
+		shifts_badge_style.content_margin_bottom = 3.0 * scale_factor
+		shifts_badge.add_theme_stylebox_override("panel", shifts_badge_style)
+		var shifts_value := card.find_child("LearningRecordShiftsValue", true, false) as Label
+		if shifts_value != null:
+			shifts_value.add_theme_font_size_override("font_size", maxi(8, roundi(13.0 * scale_factor)))
+			shifts_value.add_theme_color_override("font_color", Color("#FFE128"))
+	var reward_badge := card.find_child("DailyGoalXpPill", true, false) as PanelContainer
+	if reward_badge != null:
+		reward_badge.custom_minimum_size = Vector2(108.0 * scale_factor, 29.0 * scale_factor)
+		var reward_badge_style := StyleBoxFlat.new()
+		reward_badge_style.bg_color = Color(0.12, 0.105, 0.008, 0.93)
+		reward_badge_style.border_color = Color("#FFE128")
+		reward_badge_style.set_border_width_all(maxi(1, roundi(1.2 * scale_factor)))
+		reward_badge_style.set_corner_radius_all(maxi(6, roundi(10.0 * scale_factor)))
+		reward_badge_style.content_margin_left = 7.0 * scale_factor
+		reward_badge_style.content_margin_right = 7.0 * scale_factor
+		reward_badge_style.content_margin_top = 3.0 * scale_factor
+		reward_badge_style.content_margin_bottom = 3.0 * scale_factor
+		reward_badge.add_theme_stylebox_override("panel", reward_badge_style)
+		var reward_label := card.find_child("DailyGoalXpLabel", true, false) as Label
+		if reward_label != null:
+			reward_label.add_theme_font_size_override("font_size", maxi(8, roundi(15.0 * scale_factor)))
+			reward_label.add_theme_color_override("font_color", Color("#FFE128"))
+	var progress := card.find_child("DailyGoalProgress", true, false) as ProgressBar
+	if progress != null:
+		progress.custom_minimum_size.y = 7.0 * scale_factor
+	var resting := StyleBoxFlat.new()
+	resting.bg_color = Color(0.004, 0.016, 0.011, 0.94)
+	resting.border_color = Color("#E6C820")
+	resting.set_border_width_all(maxi(2, roundi(2.0 * scale_factor)))
+	resting.set_corner_radius_all(maxi(10, roundi(17.0 * scale_factor)))
+	resting.content_margin_left = 0.0
+	resting.content_margin_right = 0.0
+	resting.content_margin_top = 0.0
+	resting.content_margin_bottom = 0.0
+	resting.shadow_color = Color(0.0, 0.0, 0.0, 0.40)
+	resting.shadow_size = maxi(5, roundi(9.0 * scale_factor))
+	resting.shadow_offset = Vector2(0.0, 3.0 * scale_factor)
+	var active := resting.duplicate(true) as StyleBoxFlat
+	active.border_color = Color("#FFE128")
+	active.set_border_width_all(maxi(2, roundi(2.5 * scale_factor)))
+	active.shadow_color = Color(0.78, 0.64, 0.0, 0.50)
+	active.shadow_size = maxi(7, roundi(13.0 * scale_factor))
+	for state in ["normal", "disabled"]:
+		card.add_theme_stylebox_override(state, resting.duplicate(true))
+	for state in ["hover", "pressed", "focus"]:
+		card.add_theme_stylebox_override(state, active.duplicate(true))
 
 
 func _set_card_visible(card_id: String, visible: bool) -> void:

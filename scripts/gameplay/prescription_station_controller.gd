@@ -354,6 +354,9 @@ func _inspect_target() -> Node3D:
 func _is_any_modal_open() -> bool:
 	if is_instance_valid(_label_overlay) and _label_overlay.is_open():
 		return true
+	if _hud != null and _hud.has_method("is_prescription_review_open") \
+			and bool(_hud.call("is_prescription_review_open")):
+		return true
 	if get_tree().paused:
 		return true
 	if _hud != null and _hud.has_method("is_formulary_open") \

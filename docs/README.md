@@ -40,8 +40,6 @@ update it in the same change that alters the thing it describes.
 | [`technical/PLAYER_CONTROL.md`](technical/PLAYER_CONTROL.md) | **Player movement, camera rig, input intents, animation sync, settings — and what is not yet verified** |
 | [`technical/INTERACTION_SYSTEM.md`](technical/INTERACTION_SYSTEM.md) | **Interaction framework: detection, verbs, prompts, carrying, input separation, verification status** |
 | [`technical/MEDICINE_DATABASE.md`](technical/MEDICINE_DATABASE.md) | **Medicine records, stock ledger, verification gate, what is and is not validated** |
-| [`technical/MEDICINE_DATABASE_AUDIT.md`](technical/MEDICINE_DATABASE_AUDIT.md) | **Milestone A audit:** current catalogue/schema, stable IDs, runtime and inventory contracts, asset mapping, gaps and next-step boundary |
-| [`technical/FORMULARY_DATABASE_REVIEW.md`](technical/FORMULARY_DATABASE_REVIEW.md) | Review of the main-branch formulary prototype: provenance, Ghana applicability, duplicated IDs/data stores, inventory and runtime integration, and recommendations |
 | [`technical/PERFORMANCE_STRATEGY.md`](technical/PERFORMANCE_STRATEGY.md) | HD 520 budgets: geometry, draw calls, lighting, textures, measurement method |
 
 ## `production/` — how content is made
@@ -61,7 +59,6 @@ update it in the same change that alters the thing it describes.
 | [`production/FURNITURE_PRODUCTION_REPORT.md`](production/FURNITURE_PRODUCTION_REPORT.md) | **The furniture collection: all 27 assets, dimensions, placement, validation, limitations** |
 | [`production/PRODUCT_PRODUCTION_REPORT.md`](production/PRODUCT_PRODUCTION_REPORT.md) | **Medicines, packaging and clinical equipment: all 32 assets, sizing decisions, blank-label policy, validation** |
 | [`production/ENVIRONMENT_PRODUCTION_REPORT.md`](production/ENVIRONMENT_PRODUCTION_REPORT.md) | **The assembled room: completeness, import status, performance findings, navigation readiness, outstanding work** |
-| [`production/FOUR_PHARMACY_PRODUCTION_LINEUP_STANDARDIZATION_2026-12-20.md`](production/FOUR_PHARMACY_PRODUCTION_LINEUP_STANDARDIZATION_2026-12-20.md) | **Shared four-pharmacy entry contract, J & J promoted entry, static anchors/collision changes, licensing and runtime gaps** |
 | [`production/PLAYER_PRODUCTION_REPORT.md`](production/PLAYER_PRODUCTION_REPORT.md) | **PROMPT 10 report: player system, four asset-export defects found and fixed, negative-test evidence, unverified claims** |
 | [`production/INTERACTION_PRODUCTION_REPORT.md`](production/INTERACTION_PRODUCTION_REPORT.md) | **PROMPT 11 report: 26 interactive objects, six negative tests, two real bugs found by validating** |
 | [`production/MEDICINE_PRODUCTION_REPORT.md`](production/MEDICINE_PRODUCTION_REPORT.md) | **PROMPT 12 report: medicine records, ledger-based stock, verification gate, five negative tests** |
@@ -70,7 +67,6 @@ update it in the same change that alters the thing it describes.
 | [`production/DISPENSING_PRODUCTION_REPORT.md`](production/DISPENSING_PRODUCTION_REPORT.md) | **PROMPT 14 report: dispensing workflow, 178 tests, 12 validators, 36/36 lint, no runtime** |
 | [`production/CLINICAL_PRODUCTION_REPORT.md`](production/CLINICAL_PRODUCTION_REPORT.md) | **PROMPT 15 report: clinical practice foundation, 372 tests, 0/0 validator, referral-correct scenarios, no runtime** |
 | [`technical/CLINICAL_PRACTICE_FOUNDATION.md`](technical/CLINICAL_PRACTICE_FOUNDATION.md) | The clinical layer: reasoning model, safety gate, evidence grading, equipment binding, referral discipline |
-| [`technical/CLINICAL_SYSTEMS_INVENTORY.md`](technical/CLINICAL_SYSTEMS_INVENTORY.md) | **Phase 1 audit:** current clinical systems, data counts, integration gaps, clinical-review limitations and tests reproduced on the current checkout |
 | [`production/LEARNING_AND_ASSESSMENT_PRODUCTION_REPORT.md`](production/LEARNING_AND_ASSESSMENT_PRODUCTION_REPORT.md) | **PROMPT 16 report: learning modes, scenario engine, pp_wf_rubric_v1, safety gate, 163 tests, no runtime** |
 | [`production/LEARNING_VALIDATION.json`](production/LEARNING_VALIDATION.json) | Machine-readable validation record for PROMPT 16 |
 | [`production/UI_AUDIO_PRODUCTION_REPORT.md`](production/UI_AUDIO_PRODUCTION_REPORT.md) | **PROMPT 17 report: professional UI, audio kit, overlay layer, 0 validator errors, no engine run — not render/device verified** |
@@ -91,8 +87,7 @@ update it in the same change that alters the thing it describes.
 | --- | --- |
 | `tools/ui/validate_ui.py` | P17: scene structure, resource refs, connection targets, audio-register bytes/duration, disclaimers, 44 px button floor |
 | `tools/audio/generate_audio.py` | P17: synthesises the 26 original WAVs; writes `AUDIO_REGISTER.json` |
-| `tools/validate_assets.py` | Enforces `ASSET_STANDARD.md` §8.1 on every `.glb`; cross-checks the register. Accepts `.` as an optional project-root argument |
-| `tools/environment/validate_pharmacy_contract.py` | Static text-level checks for the four pharmacy entry IDs, resource paths, spawn markers and preserved J & J candidate compatibility; not a Godot parser |
+| `tools/validate_assets.py` | Enforces `ASSET_STANDARD.md` §8.1 on every `.glb`; cross-checks the register |
 | `tools/floorplan/generate_floorplan.py` | Generates the floor-plan SVGs and **validates** zone/furniture/corridor geometry |
 | `tools/floorplan/plan_data.py` | Single source of truth for every coordinate in the design docs |
 | `tools/assets/asset_inventory_data.py` | Single source of truth for the 106-asset inventory |

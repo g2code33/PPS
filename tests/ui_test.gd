@@ -820,10 +820,13 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 		and brand_subtitle.get_theme_color("font_color") == ThemeFactory.FFXVI_GOLD,
 		"duty desk uses a wide-tracked ivory PPS wordmark and gold THE PRACTICE header")
 	var left_rail := menu.get_node("MenuGlass") as Control
-	_check(is_equal_approx(left_rail.size.x, 390.0)
+	var home_reference_scale := float(menu.get("_home_layout_scale"))
+	_check(left_rail.visible
+		and left_rail.position.is_equal_approx(Vector2(32.0, 147.0) * home_reference_scale)
+		and left_rail.size.is_equal_approx(Vector2(483.0, 522.0) * home_reference_scale)
 		and menu.find_child("ContextHelper", true, false) == null
 		and menu.find_child("ContextTitle", true, false) == null,
-		"390 px left rail leaves the 3D pharmacy center completely unobstructed")
+		"the six-action glass rail follows the supplied reference and keeps the pharmacy center clear")
 	var backdrop := menu.get_node("CinematicBackdrop/Pharmacy") as TextureRect
 	var backdrop_scene := FileAccess.get_file_as_string("res://scenes/ui/cinematic_backdrop.tscn")
 	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop_cinematic.jpg")
@@ -834,9 +837,12 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 	var menu_glass := menu.get_node("MenuGlass") as Panel
 	var glass_style := menu_glass.get_theme_stylebox("panel") as StyleBoxFlat
 	_check(backdrop_grade != null and not backdrop_grade.visible
-		and menu_glass != null and not menu_glass.visible
-		and glass_style != null and is_zero_approx(glass_style.bg_color.a),
-		"left navigation leaves the wooden door and glass window natural, with no vignette or panel")
+		and backdrop != null and backdrop.texture.resource_path.ends_with("home_dashboard_background.png")
+		and menu_glass != null and menu_glass.visible
+		and glass_style != null and is_equal_approx(glass_style.bg_color.a, 0.76)
+		and glass_style.border_width_left == 2
+		and glass_style.border_color == Color("#62E83B"),
+		"the clean pharmacy photo sits behind the reference's translucent emerald-framed rail")
 
 	var play_button := menu.get_node("MenuColumn/Play") as Button
 	var rest := play_button.get_theme_stylebox("normal") as StyleBoxFlat
@@ -846,25 +852,22 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 	var frame := play_button.get_node("FFXVISelectionFrame") as Control
 	_check(play_button.custom_minimum_size.y >= 44.0
 		and rest != null and hover != null and selected != null
-		and is_zero_approx(rest.bg_color.a) and is_zero_approx(hover.bg_color.a)
-		and is_zero_approx(selected.bg_color.a)
-		and rest.border_width_left == 0 and rest.border_width_top == 0
-		and rest.border_width_right == 0 and rest.border_width_bottom == 0
-		and hover.border_width_left == 0 and hover.border_width_top == 0
-		and hover.border_width_right == 0 and hover.border_width_bottom == 0
-		and selected.border_width_left == 0 and selected.border_width_top == 0
-		and selected.border_width_right == 0 and selected.border_width_bottom == 0
+		and rest.bg_color.a > 0.7 and hover.bg_color.a > 0.8
+		and selected.bg_color.a > 0.8
+		and rest.border_width_left == 2 and rest.border_color == Color("#FFE21F")
+		and hover.border_width_left == 2 and hover.border_color == Color("#FFE21F")
+		and selected.border_width_left == 2 and selected.border_color == Color("#FFE21F")
 		and frame != null and bool(frame.get("frame_only"))
-		and bool(frame.get("cursor_visible")) and pill != null
+		and not bool(frame.get("cursor_visible")) and pill != null
 		and is_zero_approx(pill.self_modulate.a),
-		"focused navigation uses a clear button surface with only a gold hairline frame and diamond cursor")
+		"the focused numbered row uses the reference's dark glass, yellow keyline and no extra cursor glyph")
 	var nav_specs := [
-		["Play", "01", "ENTER PHARMACY", "CONTINUE A SAVED SHIFT OR SET UP A NEW ONE"],
-		["Tutorial", "02", "LEARNING MODES", "CHOOSE A CASE AND CHALLENGE INLINE"],
-		["Progress", "03", "FORMULARY & CLINICAL DATA", "MEDICINES • MONOGRAPHS • INTERACTIONS"],
-		["Settings", "04", "SYSTEM SETTINGS", "SOUND • DISPLAY • CAMERA • CONTROLS"],
-		["Credits", "05", "CREDITS", "CONTRIBUTORS & ACKNOWLEDGEMENTS"],
-		["ExitGame", "06", "QUIT", "LEAVE THE PRACTICE"],
+		["Play", "01", "ENTER PHARMACY", "Continue a saved shift or set up a new one"],
+		["Tutorial", "02", "LEARNING MODES", "Choose a case and challenge inline"],
+		["Progress", "03", "FORMULARY & CLINICAL DATA", "Medicines • Monographs • Interactions"],
+		["Settings", "04", "SYSTEM SETTINGS", "Sound • Display • Camera • Controls"],
+		["Credits", "05", "CREDITS", "Contributors & Acknowledgements"],
+		["ExitGame", "06", "QUIT", "Leave the practice"],
 	]
 	var nav_rows_valid := true
 	for spec in nav_specs:
@@ -891,23 +894,21 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 			and row_frame != null and bool(row_frame.get("frame_only")) \
 			and chevron.text == ">" \
 			and (row_button.tooltip_text == "" if row_button.name == "Credits" else true) \
-			and number.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD \
-				if row_button.has_focus() else MenuStyle.NAV_EMERALD) \
-			and title.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD \
-				if row_button.has_focus() else MenuStyle.NAV_PAPER) \
-			and subtitle.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_MUTED) \
-			and chevron.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD \
-				if row_button.has_focus() else MenuStyle.NAV_MUTED) \
-			and normal_style != null and is_zero_approx(normal_style.bg_color.a) \
+			and number.get_theme_color("font_color").is_equal_approx(Color("#FFE52C") \
+				if row_button.has_focus() else Color("#F8FBF8")) \
+			and title.get_theme_color("font_color").is_equal_approx(Color("#FFFFFF")) \
+			and subtitle.get_theme_color("font_color").is_equal_approx(Color("#F0F2ED")) \
+			and chevron.get_theme_color("font_color").is_equal_approx(Color("#FFE52C")) \
+			and normal_style != null and normal_style.bg_color.a > 0.7 \
 			and hover_style != null and focus_style != null \
-			and hover_style.border_width_bottom == 0 and focus_style.border_width_bottom == 0 \
+			and hover_style.border_width_bottom >= 2 and focus_style.border_width_bottom >= 2 \
 			and row_pill_style != null and row_pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD) \
 			and labels_shadowed
 	_check(nav_rows_valid,
-		"all six complete titles remain untrimmed in transparent rows with active-only gold frame and diamond")
-	_check(rest != null and selected != null and is_zero_approx(rest.bg_color.a)
-		and is_zero_approx(selected.bg_color.a),
-		"navigation rows never draw a filled button background")
+		"all six numbered rows preserve their reference copy, readable contrast, and gold focus border")
+	_check(rest != null and selected != null and rest.bg_color.a > 0.7
+		and selected.bg_color.a > 0.8,
+		"navigation rows retain the screenshot's dark glass surface in resting and focused states")
 	var tutorial := menu.get_node("MenuColumn/Tutorial") as Button
 	tutorial.grab_focus()
 	await create_timer(0.22).timeout
@@ -920,16 +921,16 @@ func test_game_first_menu_copy_and_backdrop_asset() -> void:
 	var tutorial_frame := tutorial.get_node("FFXVISelectionFrame") as Control
 	var arrow_base_right := float(tutorial_arrow.get_meta("pps_reference_arrow_base_right"))
 	_check(root.gui_get_focus_owner() == tutorial
-		and tutorial_number.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD)
-		and tutorial_title.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD)
-		and tutorial_arrow.get_theme_color("font_color").is_equal_approx(MenuStyle.NAV_GOLD)
+		and tutorial_number.get_theme_color("font_color").is_equal_approx(Color("#FFE52C"))
+		and tutorial_title.get_theme_color("font_color").is_equal_approx(Color("#FFFFFF"))
+		and tutorial_arrow.get_theme_color("font_color").is_equal_approx(Color("#FFE52C"))
 		and is_equal_approx(tutorial_arrow.offset_right, arrow_base_right + 4.0)
 		and is_equal_approx(tutorial_pill.modulate.a, 1.0)
 		and is_zero_approx(pill.modulate.a)
 		and tutorial_pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD)
 		and tutorial_frame != null and bool(tutorial_frame.get("frame_only"))
-		and tutorial_focus.border_width_bottom == 0,
-		"hover/focus moves the gold title and chevron while the active row gets a hairline frame and diamond")
+		and tutorial_focus.border_width_bottom >= 2,
+		"hover/focus highlights the numbered row and chevron while keeping its hit target and selection frame")
 	var expected := ["PLAY", "TUTORIAL", "PROGRESS", "SETTINGS", "CREDITS", "QUIT"]
 	var actual: Array[String] = []
 	for child in menu.get_node("MenuColumn").get_children():
@@ -978,14 +979,14 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 	var home_normal := home_tab.get_theme_stylebox("normal") as StyleBoxFlat
 	var home_hover := home_tab.get_theme_stylebox("hover") as StyleBoxFlat
 	var home_underline := home_tab.get_node("FFXVIActiveUnderline") as Control
-	_check(ribbon_style != null and is_zero_approx(ribbon_style.bg_color.a)
-		and ribbon_style.border_width_left == 0
+	_check(ribbon_style != null and is_equal_approx(ribbon_style.bg_color.a, 0.86)
+		and ribbon_style.border_width_left == 0 and ribbon_style.border_width_bottom == 2
 		and home_normal != null and home_hover != null
-		and is_zero_approx(home_normal.bg_color.a) and is_zero_approx(home_hover.bg_color.a)
-		and home_normal.border_width_left == 0 and home_hover.border_width_left == 0
+		and home_normal.bg_color.a > 0.9 and home_hover.bg_color.a > 0.0
+		and home_normal.border_width_bottom >= 2
 		and home_underline != null and bool(home_underline.get("underline_only"))
 		and bool(home_underline.get("selected")),
-		"top tabs have no ribbon/button fill or border; only the active 1 px underline remains")
+		"the dark full-width ribbon and luminous HOME tab match the supplied navigation header")
 	_check(menu.get_node("ProfileButton") is Button
 		and menu.get_node("ControlsHint/Disclaimer") is Label
 		and menu.get_node("ControlsHint/KeyPrompts") is HBoxContainer,
@@ -1070,13 +1071,18 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		if key_label != null and action_label != null:
 			prompt_copy_parts.append("%s %s" % [key_label.text, action_label.text])
 	var prompt_copy := " • ".join(prompt_copy_parts)
-	_check(prompt_copy == "[ENTER] SELECT • [Q/E] SWITCH TABS • [↑↓] NAVIGATE • [ESC] EXIT",
-		"the aligned footer exposes the exact requested keyboard prompt copy")
+	_check(prompt_copy == "ENTER SELECT • Q SWITCH TABS • ↑ NAVIGATE • ESC EXIT",
+		"the aligned footer exposes the same split keycaps and actions as the supplied Home screen")
+	var switch_keys := key_prompts.get_child(1).get_node_or_null("KeycapSecondary/KeyLabelSecondary") as Label
+	var navigate_keys := key_prompts.get_child(2).get_node_or_null("KeycapSecondary/KeyLabelSecondary") as Label
+	_check(switch_keys != null and switch_keys.text == "E"
+		and navigate_keys != null and navigate_keys.text == "↓",
+		"switch-tab and navigation hints render their two separate keycaps")
 
 	menu.size = Vector2(1280.0, 720.0)
 	menu.call("_layout_menu")
 	await process_frame
-	var bento := menu.get_node("BentoRow") as VBoxContainer
+	var bento := menu.get_node("BentoRow") as Control
 	var lower_bento := bento.get_node("SecondaryBentoRow") as HBoxContainer
 	var card_names := ["Card_NewPractice", "Card_Progress", "Card_DailyChallenge"]
 	var cards_interactive := true
@@ -1112,10 +1118,13 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 	var menu_save_manager := root.get_node_or_null("SaveManager")
 	var menu_profile: Dictionary = menu_save_manager.call("get_profile") \
 		if menu_save_manager != null else {}
+	var home_scale := float(menu.get("_home_layout_scale"))
 	var hero_content := career_bento_card.get_node("CareerHeroContent") as VBoxContainer
 	var hero_style := career_bento_card.get_theme_stylebox("normal") as StyleBoxFlat
 	var hero_status := career_bento_card.find_child("CareerShiftStatusLabel", true, false) as Label
 	var hero_dot := career_bento_card.find_child("CareerShiftStatusDot", true, false) as Label
+	var hero_mark := career_bento_card.find_child("CareerShiftMark", true, false) as TextureRect
+	var hero_calendar := career_bento_card.find_child("CareerShiftCalendarIcon", true, false) as TextureRect
 	var hero_day := career_bento_card.find_child("CareerShiftDayLabel", true, false) as Label
 	var hero_day_badge := career_bento_card.find_child("CareerShiftDayBadge", true, false) as PanelContainer
 	var hero_title := career_bento_card.find_child("CareerHeroTitle", true, false) as Label
@@ -1136,9 +1145,11 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		and career_bento_card.custom_minimum_size == Vector2(360.0, 166.0)
 		and career_bento_card.tooltip_text.is_empty()
 		and career_bento_card.clip_contents and hero_content != null
-		and hero_content.clip_contents and hero_content.get_theme_constant("separation") == 8
+		and hero_content.clip_contents and is_equal_approx(
+			float(hero_content.get_theme_constant("separation")), roundi(12.0 * home_scale))
 		and hero_style != null and hero_style.bg_color == Color(0.04, 0.09, 0.07, 0.94)
-		and hero_style.border_width_left == 2 and hero_style.border_color == Color(0.88, 0.73, 0.26, 0.75)
+		and hero_style.border_width_left == maxi(2, roundi(2.5 * home_scale))
+		and hero_style.border_color == Color("#FFE128")
 		and hero_style.corner_radius_top_left == 12
 		and hero_art != null and hero_art.mouse_filter == Control.MOUSE_FILTER_IGNORE
 		and hero_day_badge != null
@@ -1146,37 +1157,41 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		and career_bento_card.get_global_rect().end.y <= lower_bento.get_global_rect().position.y,
 		"CareerHeroCard is a clipped 360×166 gold-emerald panel above the lower Bento row")
 	_check(start_shift_copy_ok and hero_status != null and hero_status.text == "CAREER SHIFT"
-		and hero_status.get_theme_font_size("font_size") == 11
+		and hero_status.get_theme_font_size("font_size") == maxi(10, roundi(17.0 * home_scale))
 		and hero_status.get_theme_color("font_color") == Color("#21B873")
 		and hero_status.get_theme_constant("font_spacing") == 1
 		and hero_status.get_theme_font("font") is FontVariation
-		and hero_dot != null and hero_dot.text == "●"
+		and hero_dot != null and hero_dot.text == "●" and not hero_dot.visible
+		and hero_mark != null and hero_mark.texture != null
+		and hero_calendar != null and hero_calendar.texture != null
 		and hero_day != null and hero_day.text == "DAY %02d • %d SHIFTS" % [
 			maxi(1, int(menu_profile.get("shift_day", 1))),
 			maxi(0, int(menu_profile.get("shifts_completed", 0)))
 		]
-		and hero_day.get_theme_font_size("font_size") == 10
+		and hero_day.get_theme_font_size("font_size") == maxi(9, roundi(17.0 * home_scale))
 		and hero_day.get_theme_color("font_color") == Color("#E0BA42")
 		and hero_title != null and hero_title.text in ["Continue Practice", "Start Shift Rotation"]
-		and hero_title.get_theme_font_size("font_size") == 21
+		and hero_title.get_theme_font_size("font_size") == maxi(17, roundi(34.0 * home_scale))
 		and hero_title.get_theme_color("font_color") == Color("#F3F6F1")
 		and hero_subtitle != null and hero_subtitle.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART
-		and hero_subtitle.get_theme_font_size("font_size") == 12
+		and hero_subtitle.get_theme_font_size("font_size") == maxi(10, roundi(19.0 * home_scale))
 		and hero_subtitle.get_theme_color("font_color") == Color("#A9B8AF"),
 		"the hero header, live day-shift pill, progress title and wrapping subtitle are bound")
-	_check(hero_cta != null and hero_cta.custom_minimum_size.y == 38.0
-		and hero_cta.size.y == 38.0
+	_check(hero_cta != null and is_equal_approx(
+		hero_cta.custom_minimum_size.y, 68.0 * home_scale)
+		and is_equal_approx(hero_cta.size.y, 68.0 * home_scale)
 		and career_bento_card.get_global_rect().encloses(hero_cta.get_global_rect())
 		and hero_cta.tooltip_text.is_empty() and hero_cta_plate != null
-		and normal_style != null and normal_style.bg_color == Color(0.11, 0.58, 0.37, 0.95)
-		and normal_style.border_width_left == 1 and normal_style.corner_radius_top_left == 8
+		and normal_style != null and normal_style.bg_color == Color(0.025, 0.70, 0.22, 0.99)
+		and normal_style.border_width_left == maxi(2, roundi(2.0 * home_scale))
+		and normal_style.corner_radius_top_left == maxi(9, roundi(15.0 * home_scale))
 		and hero_cta_label != null and hero_cta_label.text == "ENTER PHARMACY FLOOR"
-		and hero_cta_label.get_theme_font_size("font_size") == 12
+		and hero_cta_label.get_theme_font_size("font_size") == maxi(10, roundi(19.0 * home_scale))
 		and hero_cta_label.get_theme_color("font_color") == Color("#F3F6F1")
-		and hero_key_label != null and hero_key_label.text == "[ENTER]"
+		and hero_key_label != null and hero_key_label.text == "ENTER"
 		and hero_chevron != null and hero_chevron.text == ">"
 		and career_bento_card.find_child("LaunchPlayIcon", true, false) is Control,
-		"the embedded 38 px CTA keeps its play icon, ENTER keycap and animated chevron")
+		"the reference-size CTA keeps its play icon, compact ENTER keycap and chevron")
 	var hero_script_text := FileAccess.get_file_as_string("res://scripts/ui/career_hero_card.gd")
 	var hero_audio_manager := root.get_node_or_null("AudioManager")
 	_check(hero_audio_manager != null and hero_audio_manager.has_method("play_ui")
@@ -1238,9 +1253,9 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		and goal_heading.get_theme_color("font_color") == ThemeFactory.COL_EMERALD
 		and goal_xp.get_theme_font_size("font_size") == 11
 		and goal_xp.get_theme_color("font_color") == ThemeFactory.COL_GOLD
-		and goal_progress.custom_minimum_size.y == 6.0
+		and is_equal_approx(goal_progress.custom_minimum_size.y, 7.0 * home_scale)
 		and goal_progress_fill != null and goal_progress_fill.bg_color == ThemeFactory.COL_GOLD,
-		"Today's Goal uses the 11 px emerald heading, gold XP pill and 6 px gold progress bar")
+		"Today's Goal uses the emerald heading, gold XP pill and scaled progress bar")
 	var goals_popover := menu.get_node("DailyGoalsPopover") as DailyGoalsPopover
 	_check(goals_popover.custom_minimum_size == Vector2(370.0, 350.0)
 		and goals_popover.find_child("StartShiftForGoal", true, false) is Button
@@ -1521,6 +1536,39 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		and career_card.custom_minimum_size == Vector2(360.0, 166.0)
 		and career_card.get_global_rect().end.y <= footer.get_global_rect().position.y,
 		"the medium layout keeps the standalone hero above the footer and hides lower cards")
+	var learning_panel := menu.get_node("LearningPanel") as Control
+	if bool(learning_panel.call("is_open")):
+		learning_panel.call("close_panel")
+	menu.size = Vector2(1672.0, 941.0)
+	menu.call("_layout_menu")
+	await process_frame
+	var reference_rail := menu.get_node("MenuGlass") as Control
+	var reference_top_bar := menu.get_node("TopBar") as Control
+	var reference_profile := menu.get_node("ProfileButton") as Control
+	var reference_hero := menu.get_node("BentoRow/CareerHeroCard") as Control
+	var reference_lower := menu.get_node("BentoRow/SecondaryBentoRow") as Control
+	var reference_hint := menu.get_node("ControlsHint") as Control
+	var reference_prompt_plate := menu.get_node("HomeKeyPromptPlate") as Control
+	var reference_geometry := reference_rail.position.is_equal_approx(Vector2(32.0, 147.0)) \
+		and reference_rail.size.is_equal_approx(Vector2(483.0, 522.0)) \
+		and reference_top_bar.size.is_equal_approx(Vector2(1672.0, 112.0)) \
+		and reference_profile.position.is_equal_approx(Vector2(1210.0, 17.0)) \
+		and reference_profile.size.is_equal_approx(Vector2(338.0, 94.0)) \
+		and reference_hero.position.is_equal_approx(Vector2(638.0, 422.0)) \
+		and reference_hero.size.is_equal_approx(Vector2(744.0, 245.0)) \
+		and reference_lower.position.is_equal_approx(Vector2(556.0, 678.0)) \
+		and reference_lower.size.is_equal_approx(Vector2(987.0, 136.0)) \
+		and (menu.get_node("HomeTagline") as Control).position.is_equal_approx(Vector2(13.0, 785.0)) \
+		and (menu.get_node("HomeTagline") as Control).size.is_equal_approx(Vector2(394.0, 52.0)) \
+		and reference_hint.position.is_equal_approx(Vector2(934.0, 829.0)) \
+		and reference_prompt_plate.position.is_equal_approx(Vector2(920.0, 824.0))
+	_check(reference_geometry,
+		"the 1672×941 Home layout follows image-31's header, rail, hero, tiles and footer geometry")
+	var learning_icon := menu.find_child("HomeFeatureIcon", true, false) as TextureRect
+	var tagline_art := menu.get_node("HomeTaglineSlashArt") as Control
+	_check(learning_icon != null and learning_icon.texture != null
+		and tagline_art != null and tagline_art.size.is_equal_approx(Vector2(68.0, 52.0)),
+		"the reference-only pharmacy marks and lower-card icons are present")
 	menu.free()
 
 
@@ -1773,7 +1821,7 @@ func test_main_menu_inventory_workspace() -> void:
 	inventory.call("configure_career_progression", career)
 	_check(inventory.get_script() == InventoryCommandCenterScript
 		and not inventory.visible and navigation.visible and bento.visible and lower_bento.visible,
-		"HOME starts with transparent navigation and the full Bento dashboard beside the hidden Inventory view")
+		"HOME starts with the framed navigation and full Bento dashboard beside the hidden Inventory view")
 
 	var inventory_tab := tabs.get_child(2) as Button
 	inventory_tab.pressed.emit()
@@ -1982,8 +2030,8 @@ func test_main_menu_inventory_workspace() -> void:
 	var play_style := (menu.get_node("MenuColumn/Play") as Button).get_theme_stylebox("normal") as StyleBoxFlat
 	_check(menu.get("_selected_tab") == 0 and not inventory.visible
 		and navigation.visible and bento.visible and lower_bento.visible
-		and play_style != null and is_zero_approx(play_style.bg_color.a),
-		"returning HOME restores the transparent left navigation and Bento cards")
+		and play_style != null and play_style.bg_color.a > 0.7,
+		"returning HOME restores the framed navigation rail and Bento cards")
 	var e_key := InputEventKey.new()
 	e_key.keycode = KEY_E
 	e_key.physical_keycode = KEY_E
@@ -2001,8 +2049,8 @@ func test_main_menu_inventory_workspace() -> void:
 	menu.call("_unhandled_input", q_key)
 	await create_timer(0.22).timeout
 	_check(menu.get("_selected_tab") == 0 and not inventory.visible and navigation.visible
-		and play_style != null and is_zero_approx(play_style.bg_color.a),
-		"Q/E navigation back to HOME removes the scrim without shading its nav rail")
+		and play_style != null and play_style.bg_color.a > 0.7,
+		"Q/E navigation back to HOME restores the framed rail without leaving the workspace scrim")
 
 	menu.size = Vector2(854.0, 480.0)
 	menu.call("_layout_menu")
@@ -2118,8 +2166,8 @@ func test_main_menu_analytics_workspace() -> void:
 	var home_style := (menu.get_node("MenuColumn/Play") as Button).get_theme_stylebox("normal") as StyleBoxFlat
 	_check(menu.get("_selected_tab") == 0 and not analytics.visible
 		and navigation.visible and bento.visible and lower_bento.visible
-		and home_style != null and is_zero_approx(home_style.bg_color.a),
-		"Q/E tab cycling back to HOME restores its transparent navigation and Bento cards")
+		and home_style != null and home_style.bg_color.a > 0.7,
+		"Q/E tab cycling back to HOME restores its framed navigation and Bento cards")
 
 	menu.size = Vector2(854.0, 480.0)
 	menu.call("_layout_menu")
@@ -3411,19 +3459,49 @@ func test_hud_contract() -> void:
 
 
 func test_shift_hud_contract() -> void:
+	var previous_size := root.size
+	var previous_scale_factor := root.content_scale_factor
+	root.size = Vector2i(1280, 720)
+	root.content_scale_factor = 1.0
 	var packed := load("res://scenes/ui/shift_hud.tscn") as PackedScene
 	var hud := packed.instantiate() as CanvasLayer
 	root.add_child(hud)
 	await process_frame
+	await process_frame
 	var card := hud.get_node("Root/PrescriptionCard") as Control
 	var rx_number := card.get_node("CardLayout/RxHeader/RxNumber") as Label
-	var patient_name := card.get_node(
-		"CardLayout/DetailsScroll/Details/PatientSection/Content/PatientName") as Label
-	var drug := card.get_node(
-		"CardLayout/DetailsScroll/Details/MedicationSection/Content/DrugAndStrength") as Label
+	var patient_name := card.find_child("PatientName", true, false) as Label
+	var drug := card.find_child("DrugAndStrength", true, false) as Label
 	_check(rx_number.text == "RX #4092" and patient_name.text == "Ama Serwaa"
 		and drug.text == "Amoxicillin 500 mg",
 		"standalone shift HUD loads the fictional sample prescription")
+	var review_scrim := hud.get_node("Root/PrescriptionReviewScrim") as ColorRect
+	var review_rect := card.get_global_rect()
+	var review_grid := card.find_child("Details", true, false) as GridContainer
+	var medication_section := card.find_child("MedicationSection", true, false) as PanelContainer
+	var medication_sheet: StyleBoxFlat
+	if medication_section != null:
+		medication_sheet = medication_section.get_theme_stylebox("panel") as StyleBoxFlat
+	var drug_label := card.find_child("DrugAndStrength", true, false) as Label
+	var focus_controls: Array[Control] = card.call("get_review_focus_controls")
+	var focus_loop_valid := focus_controls.size() == 5
+	var initial_focus_valid := not focus_controls.is_empty()
+	if initial_focus_valid:
+		initial_focus_valid = root.gui_get_focus_owner() == focus_controls[0]
+	for index in focus_controls.size():
+		var current_focus := focus_controls[index]
+		var expected_next := focus_controls[(index + 1) % focus_controls.size()]
+		if current_focus.get_node_or_null(current_focus.focus_next) != expected_next:
+			focus_loop_valid = false
+	await process_frame
+	_check(review_scrim.visible and card.visible and review_scrim.z_index > 40
+		and card.z_index > review_scrim.z_index and review_grid != null
+		and medication_sheet != null and medication_sheet.bg_color.r >= 0.9
+		and drug_label != null and drug_label.get_theme_color("font_color").r < 0.1
+		and review_grid.columns == 2 and review_rect.position.x >= 0.0
+		and review_rect.position.y >= 0.0 and review_rect.end.x <= root.size.x
+		and review_rect.end.y <= root.size.y and initial_focus_valid and focus_loop_valid,
+		"review centers responsively, traps focus and keeps the paper order legible")
 	_check(hud.has_method("load_prescription") and hud.has_method("update_shift_stats")
 		and hud.has_method("update_patient_queue") and hud.has_method("set_context_hint")
 		and hud.has_method("show_feedback_toast"),
@@ -3437,8 +3515,8 @@ func test_shift_hud_contract() -> void:
 		captured["rx_id"] = rx_id
 		captured["checklist"] = state
 	hud.connect("dispense_submitted", submitted_callback)
-	var checks := card.get_node(
-		"CardLayout/DetailsScroll/Details/ChecklistSection/Content") as VBoxContainer
+	var checklist := card.find_child("ChecklistSection", true, false) as PanelContainer
+	var checks := checklist.get_node("Content") as VBoxContainer
 	for child in checks.get_children():
 		if child is CheckBox:
 			(child as CheckBox).button_pressed = true
@@ -3449,6 +3527,44 @@ func test_shift_hud_contract() -> void:
 	_check(captured["rx_id"] == "4092"
 		and (captured["checklist"] as Dictionary).size() == 3,
 		"verified prescription submits its id and complete checklist")
+	hud.call("load_prescription", {"rx_id": "RX-UNKNOWN"})
+	var allergy_value := card.find_child("AllergyValue", true, false) as Label
+	var quantity_value := card.find_child("Quantity", true, false) as Label
+	var sig_value := card.find_child("SigInstructions", true, false) as Label
+	_check(patient_name.text == "Not recorded" and allergy_value.text == "Not recorded"
+		and drug.text == "Medicine not stated" and quantity_value.text == "QUANTITY  Not stated"
+		and sig_value.text == "Directions not stated",
+		"missing patient, allergy, medicine, quantity and directions stay unrecorded")
+	hud.call("load_prescription", {
+		"patient": {"name": "Ama Serwaa", "allergies": null},
+	})
+	_check(patient_name.text == "Ama Serwaa" and allergy_value.text == "Not recorded",
+		"a null allergy field stays unknown rather than becoming a positive alert")
+	var close_button := card.get_node("CardLayout/RxHeader/CloseReview") as Button
+	var close_only_focus: Array[Control] = card.call("get_review_focus_controls")
+	var no_order_check := card.find_child("patient_allergy_check", true, false) as CheckBox
+	var flag_issue := card.get_node("CardLayout/ActionRow/FlagIssue") as Button
+	var flagged := {"rx_id": "", "emitted": false}
+	var flag_callback: Callable = func(rx_id: String) -> void:
+		flagged["rx_id"] = rx_id
+		flagged["emitted"] = true
+	hud.connect("issue_flagged", flag_callback)
+	_check(close_only_focus.size() == 1 and close_only_focus[0] == close_button
+		and close_button.get_node_or_null(close_button.focus_next) == close_button
+		and close_button.get_node_or_null(close_button.focus_previous) == close_button
+		and no_order_check != null and no_order_check.disabled and flag_issue.disabled
+		and rx_number.text == "RX —",
+		"an unlinked prescription exposes only Close and cannot be flagged or verified")
+	var no_order_checklist: Dictionary = card.call("get_checklist_state")
+	for check_id in no_order_checklist:
+		var unchecked := card.find_child(str(check_id), true, false) as CheckBox
+		unchecked.button_pressed = true
+	card.call("_refresh_dispense_state")
+	card.call("_on_flag_issue_pressed")
+	card.call("_on_dispense_pressed")
+	_check(not flagged["emitted"] and captured["rx_id"] == "4092",
+		"even forced button signals cannot submit an order without its Rx identifier")
+	hud.call("load_prescription", {})
 
 	hud.call("update_shift_stats", 0.875, 420, 4, 15)
 	_check((hud.get_node("Root/TopRightStats/XpPill/Value") as Label).text == "XP: +420"
@@ -3466,9 +3582,6 @@ func test_shift_hud_contract() -> void:
 	hud.call("set_context_hint", "Inspecting the selected medicine")
 	_check((hud.get_node("Root/BottomActionBar/FooterContent/ContextPrompt/ContextHint") as Label).text
 		== "Inspecting the selected medicine", "context hint updates from gameplay")
-	var flagged := {"rx_id": ""}
-	var flag_callback: Callable = func(rx_id: String) -> void: flagged["rx_id"] = rx_id
-	hud.connect("issue_flagged", flag_callback)
 	(card.get_node("CardLayout/ActionRow/FlagIssue") as Button).emit_signal("pressed")
 	_check(flagged["rx_id"] == "4092", "flag issue emits the current prescription id")
 
@@ -3477,22 +3590,58 @@ func test_shift_hud_contract() -> void:
 	tab_event.physical_keycode = KEY_TAB
 	tab_event.pressed = true
 	hud.call("_input", tab_event)
-	_check((hud.get_node("Root/ToggleRx") as Button).text.contains("TOGGLE RX"),
-		"Tab collapses the prescription clipboard")
-	var pause_requested := {"value": false}
-	var pause_callback: Callable = func() -> void: pause_requested["value"] = true
-	hud.connect("pause_requested", pause_callback)
+	_check(card.visible and review_scrim.visible
+		and not (hud.get_node("Root/ToggleRx") as Button).visible,
+		"Tab remains inside the open review instead of dismissing a focused checklist")
 	var escape_event := InputEventKey.new()
 	escape_event.keycode = KEY_ESCAPE
 	escape_event.physical_keycode = KEY_ESCAPE
 	escape_event.pressed = true
 	hud.call("_input", escape_event)
+	await process_frame
+	var toggle_rx := hud.get_node("Root/ToggleRx") as Button
+	_check(not card.visible and not review_scrim.visible and toggle_rx.visible
+		and root.gui_get_focus_owner() == toggle_rx and not root.get_tree().paused,
+		"Escape closes review, returns focus to its opener and preserves the shift state")
+	hud.call("_input", tab_event)
+	await process_frame
+	_check(card.visible and root.gui_get_focus_owner() != toggle_rx,
+		"Tab opens the review from its visible toggle and moves focus into the modal")
+	var close_review := card.find_child("CloseReview", true, false) as Button
+	close_review.emit_signal("pressed")
+	await process_frame
+	_check(not card.visible and toggle_rx.visible and root.gui_get_focus_owner() == toggle_rx,
+		"the explicit Close Review action returns focus to the prescription toggle")
+	root.size = Vector2i(640, 480)
+	await process_frame
+	hud.call("_layout_for_viewport")
+	await process_frame
+	hud.call("set_prescription_open", true, false)
+	await process_frame
+	var compact_rect := card.get_global_rect()
+	_check(review_grid.columns == 1 and compact_rect.position.x >= 0.0
+		and compact_rect.position.y >= 0.0 and compact_rect.end.x <= root.size.x
+		and compact_rect.end.y <= root.size.y,
+		"compact 640×480 review stacks its columns and stays inside the safe viewport")
+	hud.call("_input", escape_event)
+	await process_frame
+	root.size = Vector2i(1280, 720)
+	await process_frame
+	hud.call("_layout_for_viewport")
+	await process_frame
+
+	var pause_requested := {"value": false}
+	var pause_callback: Callable = func() -> void: pause_requested["value"] = true
+	hud.connect("pause_requested", pause_callback)
+	hud.call("_input", escape_event)
 	_check(root.get_tree().paused and pause_requested["value"]
 		and bool(hud.get_node("Root/PauseModal").visible),
-		"Escape opens and pauses the shift modal")
+		"Escape opens and pauses the shift modal when prescription review is closed")
 	(hud.get_node("Root/PauseModal/PausePanel/PauseContent/ResumeShift") as Button).emit_signal("pressed")
 	_check(not root.get_tree().paused, "Resume Shift unpauses gameplay")
 	hud.free()
+	root.content_scale_factor = previous_scale_factor
+	root.size = previous_size
 
 
 func test_formulary_database() -> void:

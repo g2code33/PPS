@@ -29,12 +29,14 @@ const MAIN_MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 @export var external_pause_owner := false
 
 const EDGE_MARGIN := 16.0
-const RX_CARD_WIDTH := 340.0
-const RX_TOP := 154.0
+const RX_MODAL_MAX_WIDTH := 944.0
+const RX_MODAL_MAX_HEIGHT := 480.0
+const RX_MODAL_CENTER_Y := 0.53
 const FOOTER_HEIGHT := 54.0
 const CORAL := Color(0.96, 0.34, 0.29, 1.0)
 
 var _root: Control
+var _rx_scrim: ColorRect
 var _status_panel: PanelContainer
 var _shift_badge: Label
 var _career_profile_label: Label
@@ -55,8 +57,14 @@ var _perspective_button: Button
 var _patient_prompt_button: Button
 var _rx_card: Control
 var _rx_toggle: Button
-var _rx_open := true
-var _rx_tween: Tween
+var _rx_open := false
+var _focus_before_review: Control
+var _review_tree_was_paused := false
+var _review_mouse_mode_before_open := Input.MOUSE_MODE_VISIBLE
+var _review_input_router: Node
+var _review_move_was_enabled := true
+var _review_look_was_enabled := true
+var _review_gameplay_actions_were_enabled := true
 var _bottom_panel: PanelContainer
 var _context_label: Label
 var _context_hint_text := ""
@@ -100,6 +108,7 @@ func _ready() -> void:
 	_career_progression = CareerProgressionScript.new()
 	FormularyOverlayScript.ensure_toggle_action()
 	_build_root()
+	_build_review_scrim()
 	_build_top_clusters()
 	_build_prescription_dock()
 	_build_footer()
@@ -120,13 +129,14 @@ func _ready() -> void:
 		_total_orders = 0
 		_refresh_stats_labels()
 		update_patient_queue([])
+	set_prescription_open(standalone_preview, false)
 	set_context_hint("Ready — Inspect prescription or select medication from shelf")
 	_layout_for_viewport()
 	call_deferred("_layout_for_viewport")
 
 
 func _process(delta: float) -> void:
-	if _pause_open:
+	if _pause_open or get_tree().paused:
 		return
 	_elapsed_seconds += delta
 	var elapsed_whole := floori(_elapsed_seconds)
@@ -140,6 +150,24 @@ func _input(event: InputEvent) -> void:
 	# otherwise the HUD would open a second modal with the current-Rx seed.
 	if not get_tree().get_nodes_in_group("bottle_label_inspector_open").is_empty():
 		return
+
+	if _rx_open:
+		if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pause"):
+			set_prescription_open(false)
+			get_viewport().set_input_as_handled()
+			return
+		if _is_formulary_toggle(event):
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventKey and event.pressed and not event.echo \
+				and event.keycode == KEY_TAB:
+			var focus_owner := get_viewport().gui_get_focus_owner()
+			if is_instance_valid(focus_owner) and _rx_card.is_ancestor_of(focus_owner):
+				return
+			_focus_review_control((event as InputEventKey).shift_pressed)
+			get_viewport().set_input_as_handled()
+		return
+
 	if _is_formulary_overlay_open():
 		if _is_formulary_toggle(event):
 			_formulary_overlay.call("close_formulary")
@@ -153,11 +181,8 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_TAB:
-		var focus_owner := get_viewport().gui_get_focus_owner()
-		if _rx_open and is_instance_valid(focus_owner) and _rx_card.is_ancestor_of(focus_owner):
-			return
 		if not _pause_open:
-			set_prescription_open(not _rx_open)
+			set_prescription_open(true)
 			get_viewport().set_input_as_handled()
 		return
 
@@ -338,6 +363,20 @@ func _build_root() -> void:
 	add_child(_root)
 
 
+func _build_review_scrim() -> void:
+	_rx_scrim = ColorRect.new()
+	_rx_scrim.name = "PrescriptionReviewScrim"
+	_rx_scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_rx_scrim.color = Color(0.008, 0.018, 0.015, 0.48)
+	_rx_scrim.mouse_filter = Control.MOUSE_FILTER_STOP
+	_rx_scrim.focus_mode = Control.FOCUS_NONE
+	_rx_scrim.visible = false
+	# Keep the patient dialogue bubble (z=40) below the review scrim.
+	_rx_scrim.z_index = 50
+	_rx_scrim.gui_input.connect(_on_review_scrim_gui_input)
+	_root.add_child(_rx_scrim)
+
+
 func _build_top_clusters() -> void:
 	_status_panel = PanelContainer.new()
 	_status_panel.name = "ShiftStatus"
@@ -464,26 +503,29 @@ func _make_stat_pill(node_name: String, value: String, accent: Color) -> PanelCo
 func _build_prescription_dock() -> void:
 	_rx_card = PrescriptionCardScript.new() as Control
 	_rx_card.name = "PrescriptionCard"
-	_rx_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rx_card.z_index = 3
+	_rx_card.z_index = 51
 	_root.add_child(_rx_card)
+	_rx_card.mouse_filter = Control.MOUSE_FILTER_STOP
+	_rx_card.visible = false
 	if _rx_card.has_signal("dispense_requested"):
 		_rx_card.connect("dispense_requested", Callable(self, "_on_dispense_requested"))
 	if _rx_card.has_signal("issue_flag_requested"):
 		_rx_card.connect("issue_flag_requested", Callable(self, "_on_issue_flag_requested"))
+	if _rx_card.has_signal("close_requested"):
+		_rx_card.connect("close_requested", Callable(self, "_on_review_close_requested"))
 
 	_rx_toggle = Button.new()
 	_rx_toggle.name = "ToggleRx"
 	_rx_toggle.text = "[TAB]  TOGGLE RX"
-	_rx_toggle.tooltip_text = "Show or hide the prescription verification clipboard."
-	_rx_toggle.custom_minimum_size = Vector2(142.0, 44.0)
+	_rx_toggle.tooltip_text = "Open the prescription review. The physical clipboard also opens it."
+	_rx_toggle.custom_minimum_size = Vector2(160.0, 48.0)
 	_rx_toggle.focus_mode = Control.FOCUS_ALL
 	_rx_toggle.mouse_filter = Control.MOUSE_FILTER_STOP
 	_rx_toggle.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_rx_toggle.add_theme_font_size_override("font_size", 9)
+	_rx_toggle.add_theme_font_size_override("font_size", 10)
 	_style_button(_rx_toggle, ThemeFactory.COL_EMERALD, false)
 	_rx_toggle.pressed.connect(func() -> void: set_prescription_open(not _rx_open))
-	_rx_toggle.z_index = 6
+	_rx_toggle.z_index = 49
 	_root.add_child(_rx_toggle)
 
 
@@ -794,19 +836,19 @@ func _layout_for_viewport() -> void:
 		_queue_limit = 1
 	_render_patient_queue(queue_width)
 
-	var rx_top := minf(RX_TOP, maxf(122.0, height * 0.22))
-	var rx_bottom := maxf(FOOTER_HEIGHT + margin + 8.0, 68.0)
-	var card_height := maxf(220.0, height - rx_top - rx_bottom)
-	var card_width := minf(RX_CARD_WIDTH, maxf(286.0, width * 0.36))
+	var card_width := minf(RX_MODAL_MAX_WIDTH, maxf(1.0, width - margin * 2.0))
+	var card_height := minf(RX_MODAL_MAX_HEIGHT, maxf(1.0, height - 24.0))
+	var card_top := clampf(height * RX_MODAL_CENTER_Y - card_height * 0.5,
+		12.0, maxf(12.0, height - card_height - 12.0))
+	_rx_card.position = Vector2((width - card_width) * 0.5, card_top)
 	_rx_card.size = Vector2(card_width, card_height)
-	_rx_card.custom_minimum_size = Vector2(card_width, 0.0)
-	var open_x := width - margin - card_width
-	var hidden_x := width - 24.0
-	if _rx_tween == null or not _rx_tween.is_running():
-		_rx_card.position = Vector2(open_x if _rx_open else hidden_x, rx_top)
-	_rx_toggle.position = Vector2(width - margin - 148.0, maxf(104.0, rx_top - 48.0))
-	_rx_toggle.size = Vector2(142.0, 42.0)
-	_rx_toggle.visible = width >= 520.0
+	_rx_card.custom_minimum_size = Vector2(minf(320.0, card_width), 0.0)
+	var toggle_width := minf(160.0, maxf(1.0, width - margin * 2.0))
+	_rx_toggle.position = Vector2(width - margin - toggle_width,
+		maxf(margin, height - FOOTER_HEIGHT - margin - 54.0))
+	_rx_toggle.size = Vector2(toggle_width, 48.0)
+	_rx_toggle.custom_minimum_size = Vector2(toggle_width, 48.0)
+	_rx_toggle.visible = width >= 320.0 and not _rx_open
 
 	_bottom_panel.position = Vector2(margin, height - FOOTER_HEIGHT - margin)
 	_bottom_panel.size = Vector2(width - margin * 2.0, FOOTER_HEIGHT)
@@ -974,13 +1016,13 @@ func _format_elapsed(seconds: int) -> String:
 	return "%02d:%02d" % [minutes, remaining]
 
 
-## Load a station-owned prescription; an empty dictionary restores the fictional
-## preview card so a standalone run is useful without a gameplay backend.
+## Load a station-owned prescription; an empty record clears production data and
+## restores fictional sample content only in an explicit standalone preview.
 func load_prescription(rx_data: Dictionary) -> void:
 	_active_prescription_data = rx_data.duplicate(true)
 	if _rx_card == null or not is_instance_valid(_rx_card):
 		return
-	_rx_card.call("populate", rx_data)
+	_rx_card.call("populate", rx_data, standalone_preview and rx_data.is_empty())
 
 
 func clear_prescription() -> void:
@@ -1106,7 +1148,8 @@ func set_patient_prompt(available: bool, patient_name: String = "") -> void:
 
 func set_perspective(first_person: bool) -> void:
 	_perspective_button.text = "1P" if first_person else "3P"
-	_perspective_button.tooltip_text = "Switch to %s person view (V)." % ("third" if first_person else "first")
+	var view_name := "third" if first_person else "first"
+	_perspective_button.tooltip_text = "Switch to %s person view (V)." % view_name
 
 
 func _play_ui_sound(cue_id: String, pitch_variance: float = 0.0) -> void:
@@ -1147,31 +1190,110 @@ func show_feedback_toast(title: String, detail: String, is_success: bool) -> voi
 	_toast_tween.tween_callback(func() -> void: _toast_panel.visible = false)
 
 
-## Open/close the clipboard with a short edge-following slide.
-func set_prescription_open(open: bool, animate: bool = true) -> void:
+## Open or close the prescription review. Production locks player input while
+## keeping live patient dialogue responsive; preview runs need no gameplay owner.
+func set_prescription_open(open: bool, _animate: bool = true) -> void:
+	if not is_instance_valid(_rx_card) or not is_instance_valid(_rx_scrim) \
+			or not is_instance_valid(_rx_toggle):
+		_rx_open = open
+		return
 	var state_changed := _rx_open != open
+	if state_changed and open:
+		_focus_before_review = get_viewport().gui_get_focus_owner()
+		_review_tree_was_paused = get_tree().paused
+		_review_mouse_mode_before_open = Input.mouse_mode
+		_lock_review_player_input()
 	_rx_open = open
-	if state_changed:
-		_play_ui_sound("ui_tab")
 	_rx_toggle.text = "[TAB]  HIDE RX" if open else "[TAB]  TOGGLE RX"
-	if not is_instance_valid(_rx_card):
+	_rx_scrim.visible = open
+	_rx_card.visible = open
+	_rx_toggle.visible = not open
+	if state_changed:
+		_play_ui_sound("ui_open" if open else "ui_close")
+		if not open:
+			_restore_review_player_input()
+	if open:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_layout_for_viewport()
+		if state_changed:
+			call_deferred("_focus_review_control", false)
+	else:
+		if state_changed and not _review_tree_was_paused:
+			Input.mouse_mode = _review_mouse_mode_before_open
+		_layout_for_viewport()
+		if state_changed:
+			call_deferred("_restore_review_focus")
+
+
+func is_prescription_review_open() -> bool:
+	return _rx_open
+
+
+func _lock_review_player_input() -> void:
+	var parent := get_parent()
+	if parent == null:
 		return
-	var width := get_viewport().get_visible_rect().size.x
-	var margin := clampf(width * 0.018, 12.0, EDGE_MARGIN)
-	var card_width := _rx_card.size.x if _rx_card.size.x > 0.0 else RX_CARD_WIDTH
-	var target_x := width - margin - card_width if open else width - 24.0
-	if _rx_tween != null and _rx_tween.is_running():
-		_rx_tween.kill()
-	if not animate:
-		_rx_card.position.x = target_x
+	var player := parent.get_node_or_null("Player")
+	if player == null:
 		return
-	_rx_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	_rx_tween.tween_property(_rx_card, "position:x", target_x, 0.28)
+	var router := player.get_node_or_null("Body/InputRouter")
+	if router == null or not router.has_method("set_gameplay_actions_enabled"):
+		return
+	_review_input_router = router
+	_review_move_was_enabled = bool(router.get("move_enabled"))
+	_review_look_was_enabled = bool(router.get("look_enabled"))
+	_review_gameplay_actions_were_enabled = bool(router.get("gameplay_actions_enabled"))
+	router.set("move_enabled", false)
+	router.set("look_enabled", false)
+	router.call("set_gameplay_actions_enabled", false)
+
+
+func _restore_review_player_input() -> void:
+	if not is_instance_valid(_review_input_router):
+		_review_input_router = null
+		return
+	_review_input_router.set("move_enabled", _review_move_was_enabled)
+	_review_input_router.set("look_enabled", _review_look_was_enabled)
+	_review_input_router.call(
+		"set_gameplay_actions_enabled", _review_gameplay_actions_were_enabled)
+	_review_input_router = null
+
+
+func _focus_review_control(reverse: bool = false) -> void:
+	if is_instance_valid(_rx_card) and _rx_card.has_method("focus_review_control"):
+		_rx_card.call("focus_review_control", reverse)
+
+
+func _restore_review_focus() -> void:
+	if is_instance_valid(_focus_before_review) \
+			and _focus_before_review.is_visible_in_tree() \
+			and not _rx_card.is_ancestor_of(_focus_before_review) \
+			and _focus_before_review.focus_mode != Control.FOCUS_NONE:
+		_focus_before_review.grab_focus()
+	elif is_instance_valid(_rx_toggle) and _rx_toggle.is_visible_in_tree():
+		_rx_toggle.grab_focus()
+	_focus_before_review = null
+
+
+func _on_review_close_requested() -> void:
+	set_prescription_open(false)
+
+
+func _on_review_scrim_gui_input(event: InputEvent) -> void:
+	var outside_click := event is InputEventMouseButton \
+		and (event as InputEventMouseButton).pressed \
+		and (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	var outside_touch := event is InputEventScreenTouch \
+		and (event as InputEventScreenTouch).pressed
+	if outside_click or outside_touch:
+		set_prescription_open(false)
+		get_viewport().set_input_as_handled()
 
 
 func _on_dispense_requested(rx_id: String, checklist_state: Dictionary) -> void:
 	dispense_submitted.emit(rx_id, checklist_state.duplicate(true))
-	show_feedback_toast("VERIFICATION SUBMITTED", "Checklist complete · awaiting shift validation", true)
+	show_feedback_toast(
+		"VERIFICATION SUBMITTED", "Checklist complete · awaiting shift validation", true)
 
 
 func _on_issue_flag_requested(rx_id: String) -> void:
