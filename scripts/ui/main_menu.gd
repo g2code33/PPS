@@ -2444,7 +2444,11 @@ func _layout_home_dashboard(screen: Vector2) -> void:
 			if not child is PanelContainer:
 				continue
 			var keycap := child as PanelContainer
-			var key_label := keycap.get_child(0) as Label
+			var key_label := keycap.get_node_or_null("KeyLabel") as Label
+			if key_label == null:
+				key_label = keycap.get_node_or_null("KeyLabelSecondary") as Label
+			if key_label == null:
+				continue
 			var cap_width := 32.0
 			if key_label.text == "ENTER":
 				cap_width = 60.0
