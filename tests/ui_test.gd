@@ -15,6 +15,7 @@ const SCENES := [
 	LIVE_TITLE_SCENE,
 	SPLASH_SCENE,
 	"res://scenes/ui/main_menu.tscn",
+	"res://scenes/ui/pharmacy_career_hub.tscn",
 	"res://scenes/ui/play_menu.tscn",
 		"res://scenes/ui/new_game_mode.tscn",
 		"res://scenes/ui/save_slot_create.tscn",
@@ -36,6 +37,7 @@ const SCENES := [
 ]
 const UiSettings := preload("res://scripts/ui/ui_settings.gd")
 const MenuStyle := preload("res://scripts/ui/cinematic_menu_style.gd")
+const PharmacyCareerHubScript := preload("res://scripts/ui/pharmacy_career_hub.gd")
 const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 const LearningRecordPopoverScript := preload("res://scripts/ui/learning_record_popover.gd")
 const CareerHeroCardScript := preload("res://scripts/ui/career_hero_card.gd")
@@ -191,6 +193,10 @@ var _analytics_launch_count := 0
 
 
 func _initialize() -> void:
+	# `--headless --script` creates a 64×64 Window even though the project
+	# viewport is 1280×720. Match the actual default game viewport so global
+	# control bounds in the smoke suite represent the shipped launch layout.
+	root.size = Vector2i(1280, 720)
 	call_deferred("_run_tests")
 
 
@@ -205,7 +211,7 @@ func _run_tests() -> void:
 	await test_stable_backdrop_and_reference_rows()
 	await test_splash_transition_guard_and_reduced_motion()
 	await test_splash_data_backed_menu_panels()
-	await test_game_first_menu_copy_and_backdrop_asset()
+	await test_game_first_menu_stages_3d_career_hub()
 	await test_main_menu_dashboard_and_tab_controls()
 	await test_main_menu_shifts_workspace()
 	await test_main_menu_inventory_workspace()
@@ -338,6 +344,7 @@ func test_luminous_ui_theme_and_price_contracts() -> void:
 
 
 func test_every_ui_scene_instantiates() -> void:
+	var previous_mouse_mode := Input.mouse_mode
 	for path in SCENES:
 		var packed := load(path) as PackedScene
 		if packed == null:
@@ -350,6 +357,7 @@ func test_every_ui_scene_instantiates() -> void:
 		root.add_child(instance)
 		_check(is_instance_valid(instance), "scene instantiates: %s" % path)
 		instance.free()
+	Input.mouse_mode = previous_mouse_mode
 
 
 func test_boot_splash_contract() -> void:
@@ -802,169 +810,192 @@ func test_splash_data_backed_menu_panels() -> void:
 	await process_frame
 
 
-func test_game_first_menu_copy_and_backdrop_asset() -> void:
+func test_game_first_menu_stages_3d_career_hub() -> void:
+	var previous_mouse_mode := Input.mouse_mode
 	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(menu)
-	menu.size = Vector2(1280.0, 720.0)
 	await process_frame
+	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	menu.global_position = Vector2.ZERO
+	menu.size = Vector2(1280.0, 720.0)
 	menu.call("_layout_menu")
-	var logo := menu.get_node("BrandLogo") as Control
-	var main_menu_source := FileAccess.get_file_as_string("res://scenes/ui/main_menu.tscn")
-	var brand_subtitle := menu.get_node("BrandSubtitle") as Label
-	var wordmark_source := FileAccess.get_file_as_string("res://scripts/ui/pps_title_mark.gd")
-	_check(logo != null and logo.get_script() == TitleMarkScript
-		and "pps_title_mark.gd" in main_menu_source
-		and not ("PPS_OFFICIAL_LOGO_PRIMARY.png" in main_menu_source)
-		and "WORDMARK := \"P   P   S\"" in wordmark_source
-		and brand_subtitle != null and brand_subtitle.text == "THE PRACTICE"
-		and brand_subtitle.get_theme_color("font_color") == ThemeFactory.FFXVI_GOLD,
-		"duty desk uses a wide-tracked ivory PPS wordmark and gold THE PRACTICE header")
-	var left_rail := menu.get_node("MenuGlass") as Control
-	var home_reference_scale := float(menu.get("_home_layout_scale"))
-	_check(left_rail.visible
-		and left_rail.position.is_equal_approx(Vector2(32.0, 147.0) * home_reference_scale)
-		and left_rail.size.is_equal_approx(Vector2(483.0, 522.0) * home_reference_scale)
-		and menu.find_child("ContextHelper", true, false) == null
-		and menu.find_child("ContextTitle", true, false) == null,
-		"the six-action glass rail follows the supplied reference and keeps the pharmacy center clear")
-	var backdrop := menu.get_node("CinematicBackdrop/Pharmacy") as TextureRect
-	var backdrop_scene := FileAccess.get_file_as_string("res://scenes/ui/cinematic_backdrop.tscn")
-	_check(FileAccess.file_exists("res://assets/ui/pps_menu_backdrop_cinematic.jpg")
-		and "pps_menu_backdrop_cinematic.jpg" in backdrop_scene,
-		"cinematic backdrop references the checked-in pharmacy artwork")
-	_check(backdrop != null, "main menu contains the cinematic pharmacy image layer")
-	var backdrop_grade := menu.get_node("CinematicBackdrop/Grade") as ColorRect
-	var menu_glass := menu.get_node("MenuGlass") as Panel
-	var glass_style := menu_glass.get_theme_stylebox("panel") as StyleBoxFlat
-	_check(backdrop_grade != null and not backdrop_grade.visible
-		and backdrop != null and backdrop.texture.resource_path.ends_with("home_dashboard_background.png")
-		and menu_glass != null and menu_glass.visible
-		and glass_style != null and is_equal_approx(glass_style.bg_color.a, 0.76)
-		and glass_style.border_width_left == 2
-		and glass_style.border_color == Color("#62E83B"),
-		"the clean pharmacy photo sits behind the reference's translucent emerald-framed rail")
+	await process_frame
 
-	var play_button := menu.get_node("MenuColumn/Play") as Button
-	var rest := play_button.get_theme_stylebox("normal") as StyleBoxFlat
-	var hover := play_button.get_theme_stylebox("hover") as StyleBoxFlat
-	var selected := play_button.get_theme_stylebox("focus") as StyleBoxFlat
-	var pill := play_button.get_node("PPSNavigationPill") as Panel
-	var frame := play_button.get_node("FFXVISelectionFrame") as Control
-	_check(play_button.custom_minimum_size.y >= 44.0
-		and rest != null and hover != null and selected != null
-		and rest.bg_color.a > 0.7 and hover.bg_color.a > 0.8
-		and selected.bg_color.a > 0.8
-		and rest.border_width_left == 2 and rest.border_color == Color("#FFE21F")
-		and hover.border_width_left == 2 and hover.border_color == Color("#FFE21F")
-		and selected.border_width_left == 2 and selected.border_color == Color("#FFE21F")
-		and frame != null and bool(frame.get("frame_only"))
-		and not bool(frame.get("cursor_visible")) and pill != null
-		and is_zero_approx(pill.self_modulate.a),
-		"the focused numbered row uses the reference's dark glass, yellow keyline and no extra cursor glyph")
-	var nav_specs := [
-		["Play", "01", "ENTER PHARMACY", "Continue a saved shift or set up a new one"],
-		["Tutorial", "02", "LEARNING MODES", "Choose a case and challenge inline"],
-		["Progress", "03", "FORMULARY & CLINICAL DATA", "Medicines • Monographs • Interactions"],
-		["Settings", "04", "SYSTEM SETTINGS", "Sound • Display • Camera • Controls"],
-		["Credits", "05", "CREDITS", "Contributors & Acknowledgements"],
-		["ExitGame", "06", "QUIT", "Leave the practice"],
+	var hub := menu.get_node("CareerHubViewport") as Control
+	var viewport := hub.get_node("SubViewportContainer/SubViewport") as SubViewport
+	var world := viewport.get_node("World") as Node3D
+	var environment := world.get_node("Environment") as Node3D
+	var camera := world.get_node("HubCameraRig/Camera3D") as Camera3D
+	var pharmacist := world.get_node("Pharmacist/Visual") as Node3D
+	var patient := world.get_node("WaitingPatient") as Node3D
+	_check(hub.get_script() == PharmacyCareerHubScript
+		and viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS
+		and viewport.gui_disable_input and camera.current
+		and environment.get_node_or_null("WorldEnvironment") is WorldEnvironment
+		and pharmacist.get_child_count() > 0
+		and patient.has_method("walk_path")
+		and menu.find_children("InputRouter", "Node", true, false).is_empty(),
+		"Home runs the authored pharmacy, pharmacist and staged patient in a gameplay-input-free SubViewport")
+	var hub_scene_text := FileAccess.get_file_as_string(
+		"res://scenes/ui/pharmacy_career_hub.tscn")
+	var hub_script_text := FileAccess.get_file_as_string(
+		"res://scripts/ui/pharmacy_career_hub.gd")
+	_check(hub_scene_text.contains("pharmacy_environment.tscn")
+		and hub_scene_text.contains("PPS_CHAR_PHARMACIST.glb")
+		and hub_scene_text.contains("PPS_CUSTOMER_IVAN_1304.glb")
+		and hub_script_text.contains("Input.MOUSE_MODE_VISIBLE")
+		and hub_script_text.contains("MOUSE_BUTTON_WHEEL_UP"),
+		"the career hub uses shipped environment and character assets with visible-cursor orbit controls")
+	_check(Input.mouse_mode == Input.MOUSE_MODE_VISIBLE
+		and (menu.get_node("CinematicBackdrop") as Control).visible == false,
+		"the live 3D room replaces the static home backdrop without capturing the pointer")
+
+	var rail := menu.get_node("MenuGlass") as Panel
+	var rail_style := rail.get_theme_stylebox("panel") as StyleBoxFlat
+	var rail_title := menu.get_node("CareerHubRailTitle") as Label
+	var rail_caption := menu.get_node("CareerHubRailCaption") as Label
+	_check(rail.visible and rail_style != null
+		and rail_style.bg_color.a > 0.8 and rail_style.border_width_left == 1
+		and rail_title.visible and rail_title.text == "DUTY DESK"
+		and rail_caption.visible and rail_caption.text == "COMMUNITY PHARMACY  /  CAREER"
+		and not (menu.get_node("BentoRow") as Control).visible
+		and (menu.get_node("CareerHubDutyBoard") as Control).visible,
+		"Home presents a compact career rail and daily brief instead of the retired Bento dashboard")
+	var expected_actions := [
+		["Play", "01", "ENTER PHARMACY"],
+		["NewCareer", "02", "NEW CAREER"],
+		["Tutorial", "03", "LEARNING MODES"],
+		["Progress", "04", "FORMULARY & CLINICAL DATA"],
+		["Settings", "05", "SYSTEM SETTINGS"],
+		["Credits", "06", "CREDITS"],
+		["ExitGame", "07", "QUIT"],
 	]
-	var nav_rows_valid := true
-	for spec in nav_specs:
-		var row_button := menu.get_node("MenuColumn/" + str(spec[0])) as Button
-		var number := row_button.get_node("ActionContent/ActionNumber") as Label
-		var title := row_button.get_node("ActionContent/ActionCopy/ActionTitle") as Label
-		var subtitle := row_button.get_node("ActionContent/ActionCopy/ActionSubtitle") as Label
-		var chevron := row_button.find_child("ActionArrow", true, false) as Label
-		var normal_style := row_button.get_theme_stylebox("normal") as StyleBoxFlat
-		var hover_style := row_button.get_theme_stylebox("hover") as StyleBoxFlat
-		var focus_style := row_button.get_theme_stylebox("focus") as StyleBoxFlat
-		var row_pill := row_button.get_node("PPSNavigationPill") as Panel
-		var row_pill_style := row_pill.get_theme_stylebox("panel") as StyleBoxFlat
-		var row_frame := row_button.get_node("FFXVISelectionFrame") as Control
-		var labels_shadowed := true
-		for label in [number, title, subtitle, chevron]:
-			if not label.get_theme_color("font_shadow_color").is_equal_approx(
-					MenuStyle.NAV_TEXT_SHADOW):
-				labels_shadowed = false
-		nav_rows_valid = nav_rows_valid and number.text == str(spec[1]) \
-			and title.text == str(spec[2]) and subtitle.text == str(spec[3]) \
-			and title.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART \
-			and title.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING \
-			and row_frame != null and bool(row_frame.get("frame_only")) \
-			and chevron.text == ">" \
-			and (row_button.tooltip_text == "" if row_button.name == "Credits" else true) \
-			and number.get_theme_color("font_color").is_equal_approx(Color("#FFE52C") \
-				if row_button.has_focus() else Color("#F8FBF8")) \
-			and title.get_theme_color("font_color").is_equal_approx(Color("#FFFFFF")) \
-			and subtitle.get_theme_color("font_color").is_equal_approx(Color("#F0F2ED")) \
-			and chevron.get_theme_color("font_color").is_equal_approx(Color("#FFE52C")) \
-			and normal_style != null and normal_style.bg_color.a > 0.7 \
-			and hover_style != null and focus_style != null \
-			and hover_style.border_width_bottom >= 2 and focus_style.border_width_bottom >= 2 \
-			and row_pill_style != null and row_pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD) \
-			and labels_shadowed
-	_check(nav_rows_valid,
-		"all six numbered rows preserve their reference copy, readable contrast, and gold focus border")
-	_check(rest != null and selected != null and rest.bg_color.a > 0.7
-		and selected.bg_color.a > 0.8,
-		"navigation rows retain the screenshot's dark glass surface in resting and focused states")
-	var tutorial := menu.get_node("MenuColumn/Tutorial") as Button
-	tutorial.grab_focus()
-	await create_timer(0.22).timeout
-	var tutorial_number := tutorial.get_node("ActionContent/ActionNumber") as Label
-	var tutorial_title := tutorial.get_node("ActionContent/ActionCopy/ActionTitle") as Label
-	var tutorial_arrow := tutorial.find_child("ActionArrow", true, false) as Label
-	var tutorial_focus := tutorial.get_theme_stylebox("focus") as StyleBoxFlat
-	var tutorial_pill := tutorial.get_node("PPSNavigationPill") as Panel
-	var tutorial_pill_style := tutorial_pill.get_theme_stylebox("panel") as StyleBoxFlat
-	var tutorial_frame := tutorial.get_node("FFXVISelectionFrame") as Control
-	var arrow_base_right := float(tutorial_arrow.get_meta("pps_reference_arrow_base_right"))
-	_check(root.gui_get_focus_owner() == tutorial
-		and tutorial_number.get_theme_color("font_color").is_equal_approx(Color("#FFE52C"))
-		and tutorial_title.get_theme_color("font_color").is_equal_approx(Color("#FFFFFF"))
-		and tutorial_arrow.get_theme_color("font_color").is_equal_approx(Color("#FFE52C"))
-		and is_equal_approx(tutorial_arrow.offset_right, arrow_base_right + 4.0)
-		and is_equal_approx(tutorial_pill.modulate.a, 1.0)
-		and is_zero_approx(pill.modulate.a)
-		and tutorial_pill_style.bg_color.is_equal_approx(MenuStyle.NAV_GOLD)
-		and tutorial_frame != null and bool(tutorial_frame.get("frame_only"))
-		and tutorial_focus.border_width_bottom >= 2,
-		"hover/focus highlights the numbered row and chevron while keeping its hit target and selection frame")
-	var expected := ["PLAY", "TUTORIAL", "PROGRESS", "SETTINGS", "CREDITS", "QUIT"]
-	var actual: Array[String] = []
-	for child in menu.get_node("MenuColumn").get_children():
-		if child is Button:
-			actual.append((child as Button).text)
-	_check(actual == expected, "main menu exposes the exact six navigation options")
-	var formulary_button := menu.get_node("FormularyButton") as Button
-	_check(formulary_button.text == "FORMULARY"
-		and formulary_button.custom_minimum_size.y >= 44.0
-		and not formulary_button.get_signal_connection_list("pressed").is_empty(),
-		"main menu exposes a focused, keyboard-accessible FORMULARY action")
-	var shift_button := menu.get_node("ShiftSceneButton") as Button
+	var action_rows_valid := menu.get_node("MenuColumn").get_child_count() == expected_actions.size()
+	for action_spec in expected_actions:
+		var row := menu.get_node("MenuColumn/" + str(action_spec[0])) as Button
+		var number := row.get_node("ActionContent/ActionNumber") as Label
+		var title := row.get_node("ActionContent/ActionCopy/ActionTitle") as Label
+		var frame := row.get_node("FFXVISelectionFrame") as Control
+		action_rows_valid = action_rows_valid and row.visible and row.custom_minimum_size.y >= 44.0 \
+			and row.focus_mode == Control.FOCUS_ALL \
+			and not row.get_signal_connection_list("pressed").is_empty() \
+			and number.text == str(action_spec[1]) and title.text == str(action_spec[2]) \
+			and frame != null and bool(frame.get("frame_only"))
+	_check(action_rows_valid,
+		"seven numbered, keyboard-focusable routes preserve continue, career, learning and system actions")
+	var new_career := menu.get_node("MenuColumn/NewCareer") as Button
+	var new_career_routed := false
+	for connection_value in new_career.get_signal_connection_list("pressed"):
+		var connection: Dictionary = connection_value
+		var callback: Callable = connection.get("callable", Callable())
+		if callback.get_object() == menu and callback.get_method() == "_on_new_career_pressed":
+			new_career_routed = true
+	var play_button := menu.get_node("MenuColumn/Play") as Button
+	var play_routed := false
+	for connection_value in play_button.get_signal_connection_list("pressed"):
+		var connection: Dictionary = connection_value
+		var callback: Callable = connection.get("callable", Callable())
+		if callback.get_object() == menu and callback.get_method() == "_on_play_pressed":
+			play_routed = true
 	var menu_script := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
-	_check(shift_button.text == "START SHIFT"
-		and shift_button.custom_minimum_size.y >= 44.0
-		and not shift_button.get_signal_connection_list("pressed").is_empty()
+	_check(new_career_routed and play_routed and "_go(NEW_GAME)" in menu_script
+		and 'const NEW_GAME := "res://scenes/ui/new_game_mode.tscn"' in menu_script
 		and 'const SHIFT_SCENE_PATH := "res://scenes/gameplay/pharmacy_play.tscn"' in menu_script
+		and 'const TOP_LEVEL_MENU := "res://scenes/ui/splash.tscn"' in menu_script
+		and "func _on_play_pressed() -> void:" in menu_script
+		and "_pending_route_to_selected_pharmacy = true" in menu_script
+		and "_go(SHIFT_SCENE_PATH)" in menu_script
+		and ResourceLoader.exists("res://scenes/ui/new_game_mode.tscn")
 		and ResourceLoader.exists("res://scenes/gameplay/pharmacy_play.tscn"),
-		"the root-level START SHIFT action targets the production 3D pharmacy scene")
-	var enter_pharmacy_title := menu.get_node(
-		"MenuColumn/Play/ActionContent/ActionCopy/ActionTitle") as Label
-	_check(enter_pharmacy_title != null and enter_pharmacy_title.text == "ENTER PHARMACY"
-		and "func _on_play_pressed() -> void:\n\t_clear_rotation_launch_configuration()\n\t_pending_launch_sandbox_override = false\n\t_pending_route_to_selected_pharmacy = true\n\t_go(SHIFT_SCENE_PATH)" in menu_script,
-		"the duty desk ENTER PHARMACY action launches the saved pharmacy without stale career or rotation setup")
-	_check('const TOP_LEVEL_MENU := "res://scenes/ui/splash.tscn"' in menu_script,
-		"the duty desk defines the top-level menu as its Escape return destination")
+		"New Career and Enter Pharmacy keep distinct setup/shift routes and Escape returns to the title")
+	var tabs := menu.get_node("TopBar/Tabs") as HBoxContainer
+	var routes := menu.get_node("TopBar/RouteTabs") as HBoxContainer
+	_check(tabs.get_child_count() == 4 and routes.get_child_count() == 2
+		and (tabs.get_child(0) as Button).text == "HOME"
+		and (tabs.get_child(3) as Button).text == "ANALYTICS"
+		and (routes.get_child(0) as Button).text == "FORMULARY"
+		and (routes.get_child(1) as Button).text == "SYSTEM"
+		and menu.get_node("ProfileButton") is Button,
+		"the profile, Shifts/Inventory/Analytics workspaces, Formulary and Settings stay reachable")
+
+	var start_yaw := float(hub.call("camera_yaw"))
+	var left_down := InputEventMouseButton.new()
+	left_down.button_index = MOUSE_BUTTON_LEFT
+	left_down.pressed = true
+	hub.call("_unhandled_input", left_down)
+	var drag := InputEventMouseMotion.new()
+	drag.relative = Vector2(86.0, -12.0)
+	hub.call("_unhandled_input", drag)
+	var left_up := InputEventMouseButton.new()
+	left_up.button_index = MOUSE_BUTTON_LEFT
+	left_up.pressed = false
+	hub.call("_unhandled_input", left_up)
+	var start_distance := float(hub.call("camera_distance"))
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+	wheel.pressed = true
+	hub.call("_unhandled_input", wheel)
+	_check(absf(float(hub.call("camera_yaw")) - start_yaw) > 0.05
+		and not bool(hub.call("is_dragging_view"))
+		and float(hub.call("camera_distance")) < start_distance
+		and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE,
+		"drag orbits the pharmacy and wheel input zooms without capturing the cursor")
+
+	var board := menu.get_node("CareerHubDutyBoard") as Control
+	var mission_links := board.get_node("DutyBriefContent/DutyBriefLinks") as HBoxContainer
+	var goals_button := mission_links.get_node("OpenDailyGoals") as Button
+	var career_log_button := mission_links.get_node("OpenCareerLog") as Button
+	goals_button.pressed.emit()
+	await create_timer(0.19).timeout
+	var goals_popover := menu.get_node("DailyGoalsPopover") as DailyGoalsPopover
+	_check(goals_popover.is_open(),
+		"the in-room daily brief opens the existing saved-goal panel")
+	career_log_button.pressed.emit()
+	await create_timer(0.19).timeout
+	var record_popover := menu.get_node("LearningRecordPopover") as PanelContainer
+	_check(record_popover.visible and not goals_popover.is_open(),
+		"the in-room career-log route opens the existing learning-record panel and dismisses goals")
+
+	menu.call("_select_tab", 1)
+	await create_timer(0.22).timeout
+	_check(menu.get("_selected_tab") == 1
+		and (menu.get_node("TabShiftsView") as Control).visible
+		and not board.visible and not hub.visible
+		and viewport.render_target_update_mode == SubViewport.UPDATE_DISABLED
+		and viewport.process_mode == Node.PROCESS_MODE_DISABLED,
+		"the dedicated Shifts workspace suspends the separate Home scene")
+	var suspended_yaw := float(hub.call("camera_yaw"))
+	var hidden_press := InputEventMouseButton.new()
+	hidden_press.button_index = MOUSE_BUTTON_LEFT
+	hidden_press.pressed = true
+	hub.call("_unhandled_input", hidden_press)
+	var hidden_drag := InputEventMouseMotion.new()
+	hidden_drag.relative = Vector2(120.0, 0.0)
+	hub.call("_unhandled_input", hidden_drag)
+	_check(not bool(hub.call("is_dragging_view"))
+		and is_equal_approx(float(hub.call("camera_yaw")), suspended_yaw),
+		"the hidden career hub ignores orbit input while a workspace is active")
+	menu.call("_select_tab", 0)
+	await create_timer(0.22).timeout
+	_check(menu.get("_selected_tab") == 0 and board.visible and hub.visible
+		and viewport.render_target_update_mode == SubViewport.UPDATE_ALWAYS
+		and viewport.process_mode == Node.PROCESS_MODE_INHERIT,
+		"returning Home restores the 3D pharmacy hub and duty brief")
+
 	menu.free()
+	Input.mouse_mode = previous_mouse_mode
+	await process_frame
 
 
 func test_main_menu_dashboard_and_tab_controls() -> void:
+	var previous_mouse_mode := Input.mouse_mode
+	root.size = Vector2i(1280, 720)
 	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
 	root.add_child(menu)
-	menu.size = Vector2(1280.0, 720.0)
 	await process_frame
+	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	menu.global_position = Vector2.ZERO
+	menu.size = Vector2(1280.0, 720.0)
 	menu.call("_layout_menu")
 	await process_frame
 
@@ -972,33 +1003,23 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 	_check(tabs.get_child_count() == 4
 		and (tabs.get_child(0) as Button).text == "HOME"
 		and (tabs.get_child(3) as Button).text == "ANALYTICS",
-		"the main-menu dashboard exposes its four named section tabs")
-	var ribbon_plate := menu.get_node("TopBar/RibbonPlate") as Panel
-	var ribbon_style := ribbon_plate.get_theme_stylebox("panel") as StyleBoxFlat
+		"the Home header retains its four workspace tabs")
+	var ribbon := menu.get_node("TopBar/RibbonPlate") as Panel
+	var ribbon_style := ribbon.get_theme_stylebox("panel") as StyleBoxFlat
 	var home_tab := tabs.get_child(0) as Button
-	var home_normal := home_tab.get_theme_stylebox("normal") as StyleBoxFlat
-	var home_hover := home_tab.get_theme_stylebox("hover") as StyleBoxFlat
 	var home_underline := home_tab.get_node("FFXVIActiveUnderline") as Control
-	_check(ribbon_style != null and is_equal_approx(ribbon_style.bg_color.a, 0.86)
-		and ribbon_style.border_width_left == 0 and ribbon_style.border_width_bottom == 2
-		and home_normal != null and home_hover != null
-		and home_normal.bg_color.a > 0.9 and home_hover.bg_color.a > 0.0
-		and home_normal.border_width_bottom >= 2
-		and home_underline != null and bool(home_underline.get("underline_only"))
+	_check(ribbon_style != null and ribbon.size.x == menu.size.x
+		and ribbon.size.y >= 62.0 and home_underline != null
+		and bool(home_underline.get("underline_only"))
 		and bool(home_underline.get("selected")),
-		"the dark full-width ribbon and luminous HOME tab match the supplied navigation header")
-	_check(menu.get_node("ProfileButton") is Button
-		and menu.get_node("ControlsHint/Disclaimer") is Label
-		and menu.get_node("ControlsHint/KeyPrompts") is HBoxContainer,
-		"the dashboard provides a profile action, disclaimer and key prompts")
+		"the slim branded header keeps an active Home indicator above the 3D room")
 	var profile_button := menu.get_node("ProfileButton") as Button
 	var profile_title := menu.get_node("ProfileButton/ProfileContent/Identity/ProfileTitle") as Label
 	var profile_portrait := menu.get_node("ProfileButton/ProfileContent/Avatar/Portrait") as TextureRect
 	var profile_popover := menu.get_node("ProfilePopover") as ProfilePopover
-	_check(profile_title != null and profile_title.text.begins_with("DR. ")
-		and profile_portrait != null and profile_portrait.texture != null
-		and profile_popover != null and profile_popover.custom_minimum_size.x == 340.0,
-		"profile card binds the saved identity, Ghanaian pharmacist portrait and 340 px editor")
+	_check(profile_button.visible and profile_title.text.begins_with("DR. ")
+		and profile_portrait.texture != null and profile_popover.custom_minimum_size.x == 340.0,
+		"the career identity pill binds the saved pharmacist and Ghanaian portrait")
 	var avatar_choices := profile_popover.find_child("AvatarChoices", true, false) as HBoxContainer
 	var first_avatar := avatar_choices.get_child(0).get_child(0) as Button \
 		if avatar_choices != null and not avatar_choices.get_children().is_empty() else null
@@ -1007,27 +1028,26 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		and first_avatar != null and first_avatar.custom_minimum_size == Vector2(64, 64)
 		and first_avatar.get_signal_connection_list("pressed").size() > 0
 		and profile_popover.find_child("ViewCompetencies", true, false) is Button,
-		"profile popover exposes identity editing, clickable 64 px portrait choices and competency navigation")
+		"the profile popover preserves name/avatar editing and career-competency navigation")
 	profile_button.pressed.emit()
 	await process_frame
 	_check(profile_popover.visible and profile_popover.modulate.a > 0.0,
-		"profile card opens its animated profile popover")
+		"the career identity pill opens its profile popover")
 	var name_edit := profile_popover.find_child("PharmacistNameEdit", true, false) as LineEdit
 	var save_manager := root.get_node_or_null("SaveManager")
 	var saved_profile_before: Dictionary = save_manager.call("get_profile") if save_manager != null else {}
 	var saved_name_before := str(saved_profile_before.get("pharmacist_name", "Pharmacist"))
-	var saved_character_before := str(saved_profile_before.get("selected_character_id",
-		"PPS_CHAR_PHARMACIST"))
+	var saved_character_before := str(saved_profile_before.get("selected_character_id", "PPS_CHAR_PHARMACIST"))
 	if name_edit != null and save_manager != null:
 		name_edit.text = "Dr. Ama Serwaa"
 		profile_popover.call("_on_name_text_changed", name_edit.text)
 		_check(profile_title.text == "DR. AMA SERWAA",
-			"editing the pharmacist name updates the profile card immediately")
+			"editing the career identity updates the header immediately")
 		await create_timer(0.55).timeout
 		var saved_identity: Dictionary = save_manager.call("get_profile")
 		_check(str(saved_identity.get("pharmacist_name", "")) == "Ama Serwaa"
 			and str(saved_identity.get("selected_character_id", "")) == saved_character_before,
-			"debounced identity editing persists the normalized name and avatar")
+			"debounced career identity editing persists the normalized name and selected portrait")
 		save_manager.call("update_profile_identity", saved_name_before, saved_character_before)
 		await process_frame
 	profile_popover.call("close_popover")
@@ -1037,31 +1057,26 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 	profile_button.pressed.emit()
 	await create_timer(0.2).timeout
 	_check(not profile_popover.visible,
-		"clicking the profile card again toggles the popover closed")
+		"clicking the career identity pill again toggles its popover closed")
 	profile_button.pressed.emit()
 	await create_timer(0.2).timeout
-	var escape_event := InputEventAction.new()
-	escape_event.action = "ui_cancel"
-	escape_event.pressed = true
-	menu.call("_unhandled_input", escape_event)
+	var profile_escape := InputEventAction.new()
+	profile_escape.action = "ui_cancel"
+	profile_escape.pressed = true
+	menu.call("_unhandled_input", profile_escape)
 	await create_timer(0.2).timeout
-	_check(not profile_popover.visible,
-		"Escape dismisses the open profile popover")
+	_check(not profile_popover.visible, "Escape dismisses the profile popover")
 	profile_button.pressed.emit()
 	await create_timer(0.2).timeout
-	var outside_click := InputEventMouseButton.new()
-	outside_click.button_index = MOUSE_BUTTON_LEFT
-	outside_click.pressed = true
-	outside_click.position = Vector2(50.0, 650.0)
-	menu.call("_input", outside_click)
+	var profile_outside_click := InputEventMouseButton.new()
+	profile_outside_click.button_index = MOUSE_BUTTON_LEFT
+	profile_outside_click.pressed = true
+	profile_outside_click.position = Vector2(50.0, 650.0)
+	menu.call("_input", profile_outside_click)
 	await create_timer(0.2).timeout
-	_check(not profile_popover.visible,
-		"an outside click dismisses the profile popover")
+	_check(not profile_popover.visible, "an outside click dismisses the profile popover")
+
 	var footer_disclaimer := menu.get_node("ControlsHint/Disclaimer") as Label
-	var credits_link := menu.get_node_or_null("ControlsHint/CreditsLink") as Button
-	_check(footer_disclaimer != null and credits_link == null
-		and not footer_disclaimer.text.contains("CREDITS"),
-		"the overlapping footer Credits link is removed while the disclaimer remains")
 	var key_prompts := menu.get_node("ControlsHint/KeyPrompts") as HBoxContainer
 	var prompt_copy_parts: Array[String] = []
 	var keycaps_have_named_labels := true
@@ -1075,231 +1090,69 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 			if not keycap_value is PanelContainer:
 				continue
 			var keycap := keycap_value as PanelContainer
-			var named_key_label := keycap.get_node_or_null("KeyLabel") as Label
-			if named_key_label == null:
-				named_key_label = keycap.get_node_or_null("KeyLabelSecondary") as Label
-			if named_key_label == null:
+			if keycap.get_node_or_null("KeyLabel") == null \
+					and keycap.get_node_or_null("KeyLabelSecondary") == null:
 				keycaps_have_named_labels = false
-	var prompt_copy := " • ".join(prompt_copy_parts)
-	_check(prompt_copy == "ENTER SELECT • Q SWITCH TABS • ↑ NAVIGATE • ESC EXIT"
+	_check(footer_disclaimer != null and not footer_disclaimer.text.contains("CREDITS")
+		and " • ".join(prompt_copy_parts) == "ENTER SELECT • Q SWITCH TABS • ↑ NAVIGATE • ESC EXIT"
 		and keycaps_have_named_labels,
-		"footer keycaps keep named labels for responsive layout while exposing the reference actions")
-	var switch_keys := key_prompts.get_child(1).get_node_or_null("KeycapSecondary/KeyLabelSecondary") as Label
-	var navigate_keys := key_prompts.get_child(2).get_node_or_null("KeycapSecondary/KeyLabelSecondary") as Label
-	_check(switch_keys != null and switch_keys.text == "E"
-		and navigate_keys != null and navigate_keys.text == "↓",
-		"switch-tab and navigation hints render their two separate keycaps")
+		"footer keycaps retain the select, workspace, navigate and exit controls without a Credits collision")
 
-	menu.size = Vector2(1280.0, 720.0)
-	menu.call("_layout_menu")
-	await process_frame
 	var bento := menu.get_node("BentoRow") as Control
 	var lower_bento := bento.get_node("SecondaryBentoRow") as HBoxContainer
-	var card_names := ["Card_NewPractice", "Card_Progress", "Card_DailyChallenge"]
-	var cards_interactive := true
-	for card_name in card_names:
-		var card := lower_bento.get_node(card_name) as Button
-		if card == null or card.focus_mode == Control.FOCUS_NONE \
-				or card.custom_minimum_size.y < 44.0 \
-				or card.get_signal_connection_list("pressed").is_empty() \
-				or card.get_signal_connection_list("card_clicked").is_empty():
-			cards_interactive = false
-	_check(cards_interactive,
-		"the Learning Record and Today's Goal Bento buttons retain keyboard actions")
-	var career_bento_card := bento.get_node("CareerHeroCard") as Button
+	var career_board := menu.get_node("CareerHubDutyBoard") as PanelContainer
+	var career_log_button := career_board.get_node(
+		"DutyBriefContent/DutyBriefLinks/OpenCareerLog") as Button
+	var goals_button := career_board.get_node(
+		"DutyBriefContent/DutyBriefLinks/OpenDailyGoals") as Button
+	var mission_status := career_board.find_child("DutyBriefMessage", true, false) as Label
+	_check(not bento.visible and not lower_bento.visible and career_board.visible
+		and mission_status != null and not mission_status.text.strip_edges().is_empty()
+		and career_log_button.custom_minimum_size.y >= 44.0
+		and goals_button.custom_minimum_size.y >= 44.0,
+		"Home replaces the dashboard cards with a live daily objective and accessible Career Log/Goals links")
 	var learning_card := lower_bento.get_node("Card_Progress") as Button
 	var goal_card := lower_bento.get_node("Card_DailyChallenge") as Button
-	var hero_rect := career_bento_card.get_global_rect()
-	var lower_row_rect := lower_bento.get_global_rect()
-	var learning_rect := learning_card.get_global_rect()
-	var goal_rect := goal_card.get_global_rect()
-	var footer_rect := (menu.get_node("ControlsHint") as Control).get_global_rect()
-	_check(career_bento_card.visible and learning_card.visible and goal_card.visible
-		and not hero_rect.intersects(lower_row_rect)
-		and not learning_rect.intersects(goal_rect)
-		and lower_row_rect.end.y <= footer_rect.position.y,
-		"the three dashboard cards occupy distinct bottom lanes with clearance above the footer")
-	var learning_description := learning_card.get_node("Body/Subtitle") as Label
 	var learning_title := learning_card.get_node("Body/Title") as Label
-	var learning_heading := learning_card.get_node("Body/TagRow/Tag") as Label
+	var learning_description := learning_card.get_node("Body/Subtitle") as Label
 	var learning_shifts := learning_card.find_child("LearningRecordShiftsValue", true, false) as Label
-	var goal_heading := goal_card.get_node("Body/TagRow/Tag") as Label
-	var goal_xp := goal_card.find_child("DailyGoalXpLabel", true, false) as Label
 	var goal_progress := goal_card.find_child("DailyGoalProgress", true, false) as ProgressBar
 	var menu_save_manager := root.get_node_or_null("SaveManager")
 	var menu_profile: Dictionary = menu_save_manager.call("get_profile") \
 		if menu_save_manager != null else {}
-	var home_scale := float(menu.get("_home_layout_scale"))
-	var hero_content := career_bento_card.get_node("CareerHeroContent") as VBoxContainer
-	var hero_style := career_bento_card.get_theme_stylebox("normal") as StyleBoxFlat
-	var hero_status := career_bento_card.find_child("CareerShiftStatusLabel", true, false) as Label
-	var hero_dot := career_bento_card.find_child("CareerShiftStatusDot", true, false) as Label
-	var hero_mark := career_bento_card.find_child("CareerShiftMark", true, false) as TextureRect
-	var hero_calendar := career_bento_card.find_child("CareerShiftCalendarIcon", true, false) as TextureRect
-	var hero_day := career_bento_card.find_child("CareerShiftDayLabel", true, false) as Label
-	var hero_day_badge := career_bento_card.find_child("CareerShiftDayBadge", true, false) as PanelContainer
-	var hero_title := career_bento_card.find_child("CareerHeroTitle", true, false) as Label
-	var hero_subtitle := career_bento_card.find_child("CareerHeroSubtitle", true, false) as Label
-	var hero_cta := career_bento_card.find_child("LaunchCTA", true, false) as Button
-	var hero_cta_plate := career_bento_card.find_child("LaunchCTAPlate", true, false) as PanelContainer
-	var hero_cta_label := career_bento_card.find_child("LaunchLabel", true, false) as Label
-	var hero_key_label := career_bento_card.find_child("EnterKeyLabel", true, false) as Label
-	var hero_chevron := career_bento_card.find_child("LaunchChevron", true, false) as Label
-	var hero_art := career_bento_card.find_child("HeroArtworkLayer", true, false) as Control
-	var normal_style := hero_cta_plate.get_theme_stylebox("panel") as StyleBoxFlat \
-		if hero_cta_plate != null else null
-	career_bento_card.call("update_career_progress", 1, 0, false)
-	var start_shift_copy_ok := hero_title.text == "Start Shift Rotation" \
-		and hero_day.text == "DAY 01 • 0 SHIFTS"
 	menu.call("_on_profile_updated", menu_profile)
-	_check(career_bento_card.get_script() == CareerHeroCardScript
-		and career_bento_card.custom_minimum_size == Vector2(360.0, 166.0)
-		and career_bento_card.tooltip_text.is_empty()
-		and career_bento_card.clip_contents and hero_content != null
-		and hero_content.clip_contents and is_equal_approx(
-			float(hero_content.get_theme_constant("separation")), roundi(12.0 * home_scale))
-		and hero_style != null and hero_style.bg_color == Color(0.04, 0.09, 0.07, 0.94)
-		and hero_style.border_width_left == maxi(2, roundi(2.5 * home_scale))
-		and hero_style.border_color == Color("#FFE128")
-		and hero_style.corner_radius_top_left == 12
-		and hero_art != null and hero_art.mouse_filter == Control.MOUSE_FILTER_IGNORE
-		and hero_day_badge != null
-		and career_bento_card.get_global_rect().encloses(hero_day_badge.get_global_rect())
-		and career_bento_card.get_global_rect().end.y <= lower_bento.get_global_rect().position.y,
-		"CareerHeroCard is a clipped 360×166 gold-emerald panel above the lower Bento row")
-	_check(start_shift_copy_ok and hero_status != null and hero_status.text == "CAREER SHIFT"
-		and hero_status.get_theme_font_size("font_size") == maxi(10, roundi(17.0 * home_scale))
-		and hero_status.get_theme_color("font_color") == Color("#21B873")
-		and hero_status.get_theme_constant("font_spacing") == 1
-		and hero_status.get_theme_font("font") is FontVariation
-		and hero_dot != null and hero_dot.text == "●" and not hero_dot.visible
-		and hero_mark != null and hero_mark.texture != null
-		and hero_calendar != null and hero_calendar.texture != null
-		and hero_day != null and hero_day.text == "DAY %02d • %d SHIFTS" % [
-			maxi(1, int(menu_profile.get("shift_day", 1))),
-			maxi(0, int(menu_profile.get("shifts_completed", 0)))
-		]
-		and hero_day.get_theme_font_size("font_size") == maxi(9, roundi(17.0 * home_scale))
-		and hero_day.get_theme_color("font_color") == Color("#E0BA42")
-		and hero_title != null and hero_title.text in ["Continue Practice", "Start Shift Rotation"]
-		and hero_title.get_theme_font_size("font_size") == maxi(17, roundi(34.0 * home_scale))
-		and hero_title.get_theme_color("font_color") == Color("#F3F6F1")
-		and hero_subtitle != null and hero_subtitle.autowrap_mode == TextServer.AUTOWRAP_WORD_SMART
-		and hero_subtitle.get_theme_font_size("font_size") == maxi(10, roundi(19.0 * home_scale))
-		and hero_subtitle.get_theme_color("font_color") == Color("#A9B8AF"),
-		"the hero header, live day-shift pill, progress title and wrapping subtitle are bound")
-	_check(hero_cta != null and is_equal_approx(
-		hero_cta.custom_minimum_size.y, 68.0 * home_scale)
-		and is_equal_approx(hero_cta.size.y, 68.0 * home_scale)
-		and career_bento_card.get_global_rect().encloses(hero_cta.get_global_rect())
-		and hero_cta.tooltip_text.is_empty() and hero_cta_plate != null
-		and normal_style != null and normal_style.bg_color == Color(0.025, 0.70, 0.22, 0.99)
-		and normal_style.border_width_left == maxi(2, roundi(2.0 * home_scale))
-		and normal_style.corner_radius_top_left == maxi(9, roundi(15.0 * home_scale))
-		and hero_cta_label != null and hero_cta_label.text == "ENTER PHARMACY FLOOR"
-		and hero_cta_label.get_theme_font_size("font_size") == maxi(10, roundi(19.0 * home_scale))
-		and hero_cta_label.get_theme_color("font_color") == Color("#F3F6F1")
-		and hero_key_label != null and hero_key_label.text == "ENTER"
-		and hero_chevron != null and hero_chevron.text == ">"
-		and career_bento_card.find_child("LaunchPlayIcon", true, false) is Control,
-		"the reference-size CTA keeps its play icon, compact ENTER keycap and chevron")
-	var hero_script_text := FileAccess.get_file_as_string("res://scripts/ui/career_hero_card.gd")
-	var hero_audio_manager := root.get_node_or_null("AudioManager")
-	_check(hero_audio_manager != null and hero_audio_manager.has_method("play_ui")
-		and hero_script_text.contains("/root/AudioManager")
-		and hero_script_text.contains("audio_manager.call(\"play_ui\", cue)")
-		and hero_script_text.contains("_play_ui(\"ui_hover\")")
-		and hero_script_text.contains("_play_ui(\"ui_click\")")
-		and hero_script_text.contains("Vector2.ONE * (1.028 if active else 1.0), 0.15")
-		and hero_script_text.contains("Color(0.13, 0.72, 0.45, 0.08)")
-		and hero_script_text.contains("HERO_EMERALD.lerp(HERO_GOLD")
-		and hero_script_text.contains("position:x")
-		and hero_script_text.contains("set_loops()")
-		and hero_script_text.contains("GradientTexture2D.new()"),
-		"hover/focus uses the requested tween and audio while lightweight vector artwork stays available")
-	var previous_hero_motion := UiSettings.reduced_motion()
-	UiSettings.set_reduced_motion(false)
-	career_bento_card.call("_set_active", false)
-	career_bento_card.call("_set_active", true)
-	await create_timer(0.17).timeout
-	var active_hero_style := career_bento_card.get_theme_stylebox("normal") as StyleBoxFlat
-	var active_cta_style := hero_cta_plate.get_theme_stylebox("panel") as StyleBoxFlat
-	_check(career_bento_card.scale.is_equal_approx(Vector2(1.028, 1.028))
-		and active_hero_style != null and is_equal_approx(active_hero_style.border_color.a, 1.0)
-		and active_cta_style != null and normal_style != null
-		and active_cta_style.border_color != normal_style.border_color,
-		"hover/focus scales the hero to 1.028 and brightens the gold-emerald frame")
-	career_bento_card.call("_set_active", false)
-	await create_timer(0.17).timeout
-	UiSettings.set_reduced_motion(previous_hero_motion)
-	var shift_scene_path := "res://scenes/gameplay/pharmacy_play.tscn"
-	_hero_launch_ids.clear()
-	career_bento_card.connect("card_clicked", _record_hero_launch)
-	menu.set("_transitioning", true)
-	hero_cta.pressed.emit()
-	career_bento_card.pressed.emit()
-	menu.set("_transitioning", false)
-	career_bento_card.disconnect("card_clicked", _record_hero_launch)
-	var hero_menu_script := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
-	_check(_hero_launch_ids == ["career_shift", "career_shift"]
-		and ResourceLoader.exists(shift_scene_path)
-		and 'const SHIFT_SCENE_PATH := "res://scenes/gameplay/pharmacy_play.tscn"' in hero_menu_script
-		and "_go(SHIFT_SCENE_PATH, false)" in hero_menu_script,
-		"CTA and card activation both route through the canonical pharmacy shift scene")
-	_check(career_bento_card.tooltip_text.is_empty() and learning_card.tooltip_text.is_empty()
-		and goal_card.tooltip_text.is_empty()
-		and learning_title.text == "Practice & Shift History"
+	_check(learning_title.text == "Practice & Shift History"
 		and learning_description.text == "%d cases reviewed • Audit past prescriptions" \
 			% int(menu_profile.get("total_prescriptions_verified", 0))
-		and not learning_description.text.contains("Educational simulation only"),
-		"the career, Learning Record and Today's Goal cards suppress native tooltips while telemetry stays live")
-	_check(learning_heading.text == "LEARNING RECORD"
-		and learning_heading.get_theme_font_size("font_size") == 11
-		and learning_heading.get_theme_color("font_color") == ThemeFactory.COL_EMERALD
-		and learning_title.get_theme_font_size("font_size") == 18
-		and learning_shifts.text == "%d SHIFTS" % int(menu_profile.get("shifts_completed", 0)),
-		"Learning Record has its tracked emerald header, crisp title and live metallic shift badge")
-	var goal_progress_fill := goal_progress.get_theme_stylebox("fill") as StyleBoxFlat
-	_check(goal_heading.get_theme_font_size("font_size") == 11
-		and goal_heading.get_theme_color("font_color") == ThemeFactory.COL_EMERALD
-		and goal_xp.get_theme_font_size("font_size") == 11
-		and goal_xp.get_theme_color("font_color") == ThemeFactory.COL_GOLD
-		and is_equal_approx(goal_progress.custom_minimum_size.y, 7.0 * home_scale)
-		and goal_progress_fill != null and goal_progress_fill.bg_color == ThemeFactory.COL_GOLD,
-		"Today's Goal uses the emerald heading, gold XP pill and scaled progress bar")
+		and learning_shifts.text == "%d SHIFTS" % int(menu_profile.get("shifts_completed", 0))
+		and goal_progress != null and goal_progress.max_value >= goal_progress.value,
+		"the hidden legacy widgets keep their save-backed career telemetry for the existing record panels")
+
 	var goals_popover := menu.get_node("DailyGoalsPopover") as DailyGoalsPopover
 	_check(goals_popover.custom_minimum_size == Vector2(370.0, 350.0)
 		and goals_popover.find_child("StartShiftForGoal", true, false) is Button
 		and (goals_popover.find_child("StartShiftForGoal", true, false) as Button).text
 			== "START SHIFT FOR GOAL  >"
 		and goals_popover.find_child("GoalIcon", true, false) != null
-		and str(goals_popover.find_child("GoalIcon", true, false).get("icon_type")) == "rx_check",
-		"daily goals popover has the requested width, vector rows and shift CTA")
-	var menu_script := FileAccess.get_file_as_string("res://scripts/ui/main_menu.gd")
-	_check('const SHIFT_SCENE_PATH := "res://scenes/gameplay/pharmacy_play.tscn"' in menu_script
-		and "_go(SHIFT_SCENE_PATH)" in menu_script
 		and goals_popover.get_signal_connection_list("start_shift_requested").size() == 1,
-		"the daily-goal CTA is wired to the production pharmacy shift scene")
-	menu.size = Vector2(1280.0, 720.0)
-	menu.call("_layout_menu")
-	await process_frame
-	var goal_card_rest_y := goal_card.position.y
-	goal_card.pressed.emit()
+		"daily goals remain data-backed and keep the production-shift CTA")
+	goals_button.pressed.emit()
 	await create_timer(0.19).timeout
-	var goal_card_style := goal_card.get_theme_stylebox("normal") as StyleBoxFlat
 	_check(goals_popover.is_open()
-		and goals_popover.get_global_rect().end.y <= goal_card.get_global_rect().position.y
-		and goal_card_style != null and goal_card_style.border_width_left == 2
-		and goal_card_style.shadow_size >= 1
-		and goal_card.position.y <= goal_card_rest_y - 2.5,
-		"Today's Goal opens above its card with a luminous 2 px border and a 3 px lift")
+		and goals_popover.get_global_rect().end.y <= goals_button.get_global_rect().position.y + 1.0,
+		"the in-world Today's Goals link opens its anchored panel above the brief")
+	goals_button.pressed.emit()
+	await create_timer(0.19).timeout
+	_check(not goals_popover.is_open(), "the Today's Goals link toggles the goals panel closed")
+	goals_button.pressed.emit()
+	await create_timer(0.19).timeout
 	var goal_escape := InputEventAction.new()
 	goal_escape.action = "ui_cancel"
 	goal_escape.pressed = true
 	menu.call("_unhandled_input", goal_escape)
 	await create_timer(0.19).timeout
-	_check(not goals_popover.is_open(), "Escape dismisses the daily goals popover")
-	goal_card.pressed.emit()
+	_check(not goals_popover.is_open(), "Escape dismisses the daily-goals panel")
+	goals_button.pressed.emit()
 	await create_timer(0.19).timeout
 	var goal_outside_click := InputEventMouseButton.new()
 	goal_outside_click.button_index = MOUSE_BUTTON_LEFT
@@ -1307,50 +1160,30 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 	goal_outside_click.position = Vector2(50.0, 650.0)
 	menu.call("_input", goal_outside_click)
 	await create_timer(0.19).timeout
-	_check(not goals_popover.is_open(), "an outside click dismisses the daily goals popover")
+	_check(not goals_popover.is_open(), "outside click dismisses the daily-goals panel")
 
-	var learning_popover := menu.get_node("LearningRecordPopover") as PanelContainer
-	var learning_telemetry := learning_popover.find_child("LearningRecordTelemetry", true, false) as HBoxContainer
-	var cases_caption := learning_telemetry.find_child("MetricCaption", true, false) as Label
-	var catches_tile := learning_popover.find_child("CatchesMetricTile", true, false) as PanelContainer
-	var catches_caption := catches_tile.find_child("MetricCaption", true, false) as Label \
-		if catches_tile != null else null
-	var grade_tile := learning_popover.find_child("BestGradeMetricTile", true, false) as PanelContainer
-	var grade_caption := grade_tile.find_child("MetricCaption", true, false) as Label \
-		if grade_tile != null else null
-	var full_analytics_button := learning_popover.find_child("OpenFullAnalytics", true, false) as Button
+	var record_popover := menu.get_node("LearningRecordPopover") as LearningRecordPopover
+	var record_metrics := record_popover.find_child(
+		"LearningRecordTelemetry", true, false) as HBoxContainer
+	var full_analytics_button := record_popover.find_child("OpenFullAnalytics", true, false) as Button
 	var stored_shift_history: Array = menu_save_manager.call("get_shift_history") \
 		if menu_save_manager != null else []
-	_check(learning_popover is PanelContainer
-		and learning_popover.custom_minimum_size.x == 380.0
-		and learning_popover.find_child("ClipboardHeaderIcon", true, false) != null
-		and (learning_popover.find_child("LearningRecordPopoverTitle", true, false) as Label).text
+	career_log_button.pressed.emit()
+	await create_timer(0.19).timeout
+	_check(record_popover.is_open() and record_popover.custom_minimum_size.x == 380.0
+		and (record_popover.find_child("LearningRecordPopoverTitle", true, false) as Label).text
 			== "PRACTICE & SHIFT LOG"
-		and learning_popover.find_child("RecentRotationsLabel", true, false) is Label,
-		"Learning Record opens a 380 px PanelContainer with vector clipboard and rotation header")
-	_check(learning_telemetry != null and learning_telemetry.get_child_count() == 3
-		and cases_caption != null and cases_caption.text == "CASES"
-		and catches_caption != null and catches_caption.text == "CATCHES"
-		and grade_caption != null and grade_caption.text == "BEST GRADE"
-		and full_analytics_button != null
-		and full_analytics_button.text == "OPEN FULL ANALYTICS  >"
-		and full_analytics_button.custom_minimum_size.y >= 44.0,
-		"performance tiles show CASES, CATCHES, BEST GRADE and the full analytics action")
+		and record_popover.find_child("ClipboardHeaderIcon", true, false) != null
+		and record_metrics != null and record_metrics.get_child_count() == 3
+		and full_analytics_button != null and full_analytics_button.custom_minimum_size.y >= 44.0,
+		"Career Log opens the existing 380 px, data-backed practice and shift record")
 	if stored_shift_history.is_empty():
-		_check(learning_popover.find_child("LearningRecordEmptyState", true, false) is PanelContainer
-			and learning_popover.find_child("EmptyStateClipboardEmblem", true, false) != null
-			and (learning_popover.find_child("EmptyStateTitle", true, false) as Label).text
-				== "No Shifts Logged Yet"
-			and (learning_popover.find_child("EmptyStateGuidance", true, false) as Label).autowrap_mode
-				== TextServer.AUTOWRAP_WORD_SMART,
-			"empty shift history renders the vector clipboard emblem and centered guidance")
+		_check(record_popover.find_child("LearningRecordEmptyState", true, false) is PanelContainer,
+			"Career Log gives first-time players a structured empty state")
 	else:
-		var shift_rows := learning_popover.find_child("RecentShiftRows", true, false) as VBoxContainer
-		_check(shift_rows != null and shift_rows.get_child_count() <= 3
-			and shift_rows.get_child(0).find_child("ClinicalGradeBadge", true, false) is PanelContainer
-			and shift_rows.get_child(0).find_child("ShiftSubDetail", true, false) is Label
-			and shift_rows.get_child(0).find_child("ShiftXPPill", true, false) is PanelContainer,
-			"recent shift history renders up to three compact graded rotation rows")
+		var recent_rows := record_popover.find_child("RecentShiftRows", true, false) as VBoxContainer
+		_check(recent_rows != null and recent_rows.get_child_count() <= 3,
+			"Career Log summarizes the latest completed shifts")
 
 	var learning_fixture := LearningRecordFixture.new()
 	learning_fixture.profile = {
@@ -1359,7 +1192,7 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		"total_prescriptions_verified": 26,
 		"total_clinical_catches": 7,
 	}
-	var fixture_history: Array[Dictionary] = [
+	learning_fixture.shift_history = [
 		{"shift_day": 1, "shift_title": "SHIFT COMPLETE • OSU", "accuracy": 88.0,
 			"completed": 4, "total": 5, "safety_percent": 75.0, "xp_earned": 100, "case_log": []},
 		{"shift_day": 2, "shift_title": "SHIFT COMPLETE • KUMASI", "accuracy": 91.0,
@@ -1369,120 +1202,55 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		{"shift_day": 4, "shift_title": "SHIFT COMPLETE • CAPE COAST", "accuracy": 99.0,
 			"completed": 5, "total": 5, "safety_percent": 98.6, "xp_earned": 350, "case_log": []},
 	]
-	learning_fixture.shift_history = fixture_history
-	learning_popover.configure(learning_fixture)
-	learning_popover.refresh_record()
-	menu.call("_on_profile_updated", learning_fixture.profile)
-	_check(hero_day.text == "DAY 05 • 4 SHIFTS"
-		and hero_title.text == "Continue Practice",
-		"profile updates immediately refresh the hero pill and saved-career action copy")
-	var fixture_cases := learning_popover.find_child("CasesMetricTile", true, false) \
-		.find_child("MetricValue", true, false) as Label
-	var fixture_catches := learning_popover.find_child("CatchesMetricTile", true, false) \
-		.find_child("MetricValue", true, false) as Label
-	var fixture_grade := learning_popover.find_child("BestGradeMetricTile", true, false) \
-		.find_child("MetricValue", true, false) as Label
-	var fixture_rows := learning_popover.find_child("RecentShiftRows", true, false) as VBoxContainer
-	var newest_fixture_row := fixture_rows.get_child(0) as Control if fixture_rows != null \
-		and fixture_rows.get_child_count() == 3 else null
-	var newest_fixture_title := newest_fixture_row.find_child("ShiftTitle", true, false) as Label \
-		if newest_fixture_row != null else null
-	var newest_fixture_detail := newest_fixture_row.find_child("ShiftSubDetail", true, false) as Label \
-		if newest_fixture_row != null else null
-	var newest_fixture_xp := newest_fixture_row.find_child("ShiftXP", true, false) as Label \
-		if newest_fixture_row != null else null
-	_check(learning_shifts.text == "4 SHIFTS"
-		and learning_description.text == "26 cases reviewed • Audit past prescriptions"
-		and fixture_cases != null and fixture_cases.text == "26"
-		and fixture_catches != null and fixture_catches.text == "7"
-		and fixture_grade != null and fixture_grade.text == "S"
-		and fixture_rows != null and fixture_rows.get_child_count() == 3
-		and newest_fixture_title != null and newest_fixture_title.text.begins_with("Shift 04")
-		and newest_fixture_detail != null and newest_fixture_detail.text == "5/5 Verified • 99% Safety"
-		and newest_fixture_xp != null and newest_fixture_xp.text == "+350 XP",
-		"Learning Record refreshes verified-case, catch, best-grade and newest-shift telemetry")
-	learning_card.pressed.emit()
-	await create_timer(0.19).timeout
-	var history_popover_rect := learning_popover.get_global_rect()
-	var history_rows_rect := fixture_rows.get_global_rect()
-	var analytics_rect := full_analytics_button.get_global_rect()
-	var history_rows_fit := fixture_rows.get_child_count() == 3
-	for row_value in fixture_rows.get_children():
-		var row_rect := (row_value as Control).get_global_rect()
-		if row_rect.size.y < 50.0 or row_rect.position.y < history_rows_rect.position.y \
-				or row_rect.end.y > analytics_rect.position.y:
-			history_rows_fit = false
-	_check(learning_popover.is_open()
-		and is_equal_approx(history_popover_rect.size.x, 380.0)
-		and is_equal_approx(history_popover_rect.size.y, 360.0)
-		and history_rows_rect.position.y >= history_popover_rect.position.y
-		and history_rows_fit and history_rows_rect.end.y <= analytics_rect.position.y,
-		"recent-history rows fit between the telemetry and Analytics action inside the anchored panel")
+	record_popover.configure(learning_fixture)
+	record_popover.refresh_record()
+	var cases_tile := record_popover.find_child("CasesMetricTile", true, false)
+	var catches_tile := record_popover.find_child("CatchesMetricTile", true, false)
+	var grade_tile := record_popover.find_child("BestGradeMetricTile", true, false)
+	var recent_rows := record_popover.find_child("RecentShiftRows", true, false) as VBoxContainer
+	var newest_row := recent_rows.get_child(0) as Control if recent_rows != null \
+		and recent_rows.get_child_count() == 3 else null
+	_check((cases_tile.find_child("MetricValue", true, false) as Label).text == "26"
+		and (catches_tile.find_child("MetricValue", true, false) as Label).text == "7"
+		and (grade_tile.find_child("MetricValue", true, false) as Label).text == "S"
+		and recent_rows != null and recent_rows.get_child_count() == 3
+		and (newest_row.find_child("ShiftTitle", true, false) as Label).text.begins_with("Shift 04"),
+		"Career Log refreshes verified-case, clinical-catch, grade and recent-shift telemetry")
 	menu.call("_close_learning_record_popover", true)
-	learning_popover.configure(menu_save_manager)
-	learning_popover.refresh_record()
-	menu.call("_on_profile_updated", menu_profile)
+	career_log_button.pressed.emit()
+	await create_timer(0.19).timeout
+	var record_rect := record_popover.get_global_rect()
+	var record_anchor_rect := career_log_button.get_global_rect()
+	var record_pointer_x := float(record_popover.get("_pointer_x"))
+	var record_scale := float(record_popover.scale.x)
+	var pointer_expected := (record_anchor_rect.get_center().x - record_popover.position.x) / record_scale
+	_check(record_popover.is_open() and not goals_popover.is_open()
+		and absf(record_rect.end.y - record_anchor_rect.position.y) <= 4.0
+		and is_equal_approx(record_pointer_x, pointer_expected),
+		"Career Log anchors to its new in-world link with a centered pointer")
+	menu.call("_close_learning_record_popover", true)
+	record_popover.configure(menu_save_manager)
+	record_popover.refresh_record()
 	learning_fixture.free()
 
-	goal_card.pressed.emit()
-	await create_timer(0.19).timeout
-	var learning_card_rest_y := learning_card.position.y
-	learning_card.pressed.emit()
-	await create_timer(0.19).timeout
-	var learning_card_style := learning_card.get_theme_stylebox("normal") as StyleBoxFlat
-	var pointer_x := float(learning_popover.get("_pointer_x"))
-	var pointer_expected := learning_card.get_global_rect().get_center().x \
-		- learning_popover.position.x
-	_check(learning_popover.is_open() and not goals_popover.is_open()
-		and not profile_popover.is_open()
-		and absf(learning_popover.get_global_rect().end.y
-			- learning_card.get_global_rect().position.y) <= 4.0
-		and is_equal_approx(pointer_x, pointer_expected)
-		and learning_card_style != null and learning_card_style.border_width_left == 2
-		and learning_card_style.shadow_size >= 1
-		and learning_card.position.y <= learning_card_rest_y - 2.5,
-		"Learning Record anchors above its card with a centered pointer, luminous border and lift")
-	learning_card.call("_refresh_motion", true)
-	await create_timer(0.17).timeout
-	_check(learning_card.scale.is_equal_approx(Vector2(1.02, 1.02)),
-		"Learning Record hover motion reaches 1.02 with its 0.14-second Tween")
-	var learning_escape := InputEventAction.new()
-	learning_escape.action = "ui_cancel"
-	learning_escape.pressed = true
-	menu.call("_unhandled_input", learning_escape)
-	await create_timer(0.19).timeout
-	_check(not learning_popover.is_open(), "Escape dismisses the Learning Record popover")
-	learning_card.pressed.emit()
-	await create_timer(0.19).timeout
-	var learning_outside_click := InputEventMouseButton.new()
-	learning_outside_click.button_index = MOUSE_BUTTON_LEFT
-	learning_outside_click.pressed = true
-	learning_outside_click.position = Vector2(50.0, 650.0)
-	menu.call("_input", learning_outside_click)
-	await create_timer(0.19).timeout
-	_check(not learning_popover.is_open(), "outside click dismisses the Learning Record popover")
-	learning_card.pressed.emit()
+	career_log_button.pressed.emit()
 	await create_timer(0.19).timeout
 	full_analytics_button.pressed.emit()
 	await create_timer(0.19).timeout
-	_check(not learning_popover.is_open() and menu.get("_selected_tab") == 3
+	_check(not record_popover.is_open() and menu.get("_selected_tab") == 3
 		and (tabs.get_child(3) as Button).button_pressed,
-		"OPEN FULL ANALYTICS closes the popover and selects the ANALYTICS tab")
+		"OPEN FULL ANALYTICS closes the Career Log and selects the Analytics workspace")
 	menu.call("_select_tab", 0)
 	await create_timer(0.19).timeout
 	profile_button.pressed.emit()
 	await create_timer(0.19).timeout
-	learning_card.pressed.emit()
+	career_log_button.pressed.emit()
 	await create_timer(0.19).timeout
-	_check(learning_popover.is_open() and not profile_popover.is_open()
-		and not goals_popover.is_open(),
-		"opening Learning Record immediately dismisses the ProfilePopover")
-	learning_card.pressed.emit()
+	_check(record_popover.is_open() and not profile_popover.is_open(),
+		"opening Career Log immediately dismisses the profile editor")
+	career_log_button.pressed.emit()
 	await create_timer(0.19).timeout
-	_check(not learning_popover.is_open() and not profile_popover.is_open()
-		and not goals_popover.is_open(),
-		"clicking Learning Record again toggles its popover closed")
-	menu.call("_select_tab", 0)
+	_check(not record_popover.is_open(), "clicking Career Log again toggles its panel closed")
 
 	var has_q := false
 	var has_e := false
@@ -1503,84 +1271,78 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 				and (event as InputEventJoypadButton).button_index == JOY_BUTTON_RIGHT_SHOULDER:
 			has_right_shoulder = true
 	_check(has_q and has_e and has_left_shoulder and has_right_shoulder,
-		"Q/E and gamepad shoulders are bound to previous/next tab actions")
+		"Q/E and gamepad shoulders remain bound to workspace tab navigation")
 	var e_key := InputEventKey.new()
 	e_key.keycode = KEY_E
 	e_key.physical_keycode = KEY_E
 	e_key.pressed = true
 	menu.call("_unhandled_input", e_key)
-	_check(menu.get("_selected_tab") == 1,
-		"the E key moves the active tab forward through the menu input handler")
+	_check(menu.get("_selected_tab") == 1 and (menu.get_node("TabShiftsView") as Control).visible
+		and not career_board.visible and not (menu.get_node("CareerHubViewport") as Control).visible,
+		"E enters the dedicated Shifts workspace and suspends the Home scene")
 	var left_shoulder := InputEventJoypadButton.new()
 	left_shoulder.button_index = JOY_BUTTON_LEFT_SHOULDER
 	left_shoulder.pressed = true
 	menu.call("_unhandled_input", left_shoulder)
-	_check(menu.get("_selected_tab") == 0,
-		"the previous-tab gamepad shoulder cycles back through the menu handler")
-
+	_check(menu.get("_selected_tab") == 0 and career_board.visible
+		and (menu.get_node("CareerHubViewport") as Control).visible,
+		"the previous-tab shoulder returns to the live Home hub")
 	menu.call("_cycle_tab", 1)
-	_check(menu.get("_selected_tab") == 1
-		and (tabs.get_child(1) as Button).button_pressed
-		and root.gui_get_focus_owner() == tabs.get_child(1),
-		"cycling tabs updates the active tab and moves keyboard focus")
+	_check(menu.get("_selected_tab") == 1 and root.gui_get_focus_owner() == tabs.get_child(1),
+		"tab cycling updates selection and keyboard focus")
 	menu.call("_cycle_tab", -1)
 	_check(menu.get("_selected_tab") == 0
 		and not (menu.get_node("SectionNotice") as Control).visible,
-		"cycling back to Home clears the contextual tab notice")
+		"cycling back to Home clears the contextual workspace notice")
 	menu.call("_select_tab", 2)
-	var inventory_view := menu.get_node("TabInventoryView") as Control
-	_check(menu.get("_selected_tab") == 2 and inventory_view.visible
-		and not (menu.get_node("SectionNotice") as Control).visible
-		and not (menu.get_node("MenuColumn") as Control).visible
-		and not (menu.get_node("BentoRow") as Control).visible,
-		"the Inventory tab opens its dedicated full-page workspace")
+	var inventory := menu.get_node("TabInventoryView") as Control
+	_check(inventory.visible and not (menu.get_node("MenuColumn") as Control).visible
+		and not career_board.visible and not bento.visible,
+		"Inventory remains a dedicated full-page workspace, separate from the hub")
 	menu.call("_select_tab", 0)
+	await create_timer(0.22).timeout
 
-	menu.size = Vector2(960.0, 540.0)
-	menu.call("_layout_menu")
-	await process_frame
-	var medium_card := menu.get_node("BentoRow") as Control
-	var footer := menu.get_node("ControlsHint") as Control
-	var career_card := menu.get_node("BentoRow/CareerHeroCard") as Control
-	var medium_secondary := menu.get_node("BentoRow/SecondaryBentoRow") as Control
-	_check(medium_card.visible and not medium_secondary.visible
-		and career_card.custom_minimum_size == Vector2(360.0, 166.0)
-		and career_card.get_global_rect().end.y <= footer.get_global_rect().position.y,
-		"the medium layout keeps the standalone hero above the footer and hides lower cards")
-	var learning_panel := menu.get_node("LearningPanel") as Control
-	if bool(learning_panel.call("is_open")):
-		learning_panel.call("close_panel")
+	for viewport_size in [Vector2(960.0, 540.0), Vector2(854.0, 480.0),
+			Vector2(640.0, 360.0), Vector2(480.0, 360.0)]:
+		menu.size = viewport_size
+		menu.global_position = Vector2.ZERO
+		menu.call("_layout_menu")
+		await process_frame
+		var viewport_rect := Rect2(Vector2.ZERO, viewport_size)
+		var menu_column := menu.get_node("MenuColumn") as Control
+		var rows_fit := menu_column.visible
+		for child in menu_column.get_children():
+			if not child is Button:
+				continue
+			var button := child as Button
+			rows_fit = rows_fit and button.visible and button.custom_minimum_size.y >= 44.0 \
+				and viewport_rect.encloses(button.get_global_rect())
+		var board_rect := career_board.get_global_rect()
+		_check(rows_fit and career_board.visible and viewport_rect.encloses(board_rect)
+			and not board_rect.intersects(menu_column.get_global_rect())
+			and (menu.get_node("CareerHubViewport") as Control).visible,
+			"the live hub, full menu and daily brief fit the %d×%d viewport" % [
+				int(viewport_size.x), int(viewport_size.y)])
+
 	menu.size = Vector2(1672.0, 941.0)
+	menu.global_position = Vector2.ZERO
 	menu.call("_layout_menu")
 	await process_frame
-	var reference_rail := menu.get_node("MenuGlass") as Control
-	var reference_top_bar := menu.get_node("TopBar") as Control
-	var reference_profile := menu.get_node("ProfileButton") as Control
-	var reference_hero := menu.get_node("BentoRow/CareerHeroCard") as Control
-	var reference_lower := menu.get_node("BentoRow/SecondaryBentoRow") as Control
-	var reference_hint := menu.get_node("ControlsHint") as Control
-	var reference_prompt_plate := menu.get_node("HomeKeyPromptPlate") as Control
-	var reference_geometry := reference_rail.position.is_equal_approx(Vector2(32.0, 147.0)) \
-		and reference_rail.size.is_equal_approx(Vector2(483.0, 522.0)) \
-		and reference_top_bar.size.is_equal_approx(Vector2(1672.0, 112.0)) \
-		and reference_profile.position.is_equal_approx(Vector2(1210.0, 17.0)) \
-		and reference_profile.size.is_equal_approx(Vector2(338.0, 94.0)) \
-		and reference_hero.position.is_equal_approx(Vector2(638.0, 422.0)) \
-		and reference_hero.size.is_equal_approx(Vector2(744.0, 245.0)) \
-		and reference_lower.position.is_equal_approx(Vector2(556.0, 678.0)) \
-		and reference_lower.size.is_equal_approx(Vector2(987.0, 136.0)) \
-		and (menu.get_node("HomeTagline") as Control).position.is_equal_approx(Vector2(13.0, 785.0)) \
-		and (menu.get_node("HomeTagline") as Control).size.is_equal_approx(Vector2(394.0, 52.0)) \
-		and reference_hint.position.is_equal_approx(Vector2(934.0, 829.0)) \
-		and reference_prompt_plate.position.is_equal_approx(Vector2(920.0, 824.0))
-	_check(reference_geometry,
-		"the 1672×941 Home layout follows image-31's header, rail, hero, tiles and footer geometry")
-	var learning_icon := menu.find_child("HomeFeatureIcon", true, false) as TextureRect
-	var tagline_art := menu.get_node("HomeTaglineSlashArt") as Control
-	_check(learning_icon != null and learning_icon.texture != null
-		and tagline_art != null and tagline_art.size.is_equal_approx(Vector2(68.0, 52.0)),
-		"the reference-only pharmacy marks and lower-card icons are present")
+	var screen_rect := Rect2(Vector2.ZERO, menu.size)
+	var rail := menu.get_node("MenuGlass") as Control
+	var board_rect := career_board.get_global_rect()
+	var top_bar := menu.get_node("TopBar") as Control
+	var hub := menu.get_node("CareerHubViewport") as Control
+	_check(hub.get_global_rect().is_equal_approx(screen_rect)
+		and rail.visible and screen_rect.encloses(rail.get_global_rect())
+		and board_rect.size.x > 0.0 and screen_rect.encloses(board_rect)
+		and top_bar.size.x == menu.size.x and top_bar.size.y >= 62.0
+		and not (menu.get_node("BentoRow") as Control).visible,
+		"the large Home layout keeps the 3D room full-bleed with a fitted rail and brief")
+
 	menu.free()
+	Input.mouse_mode = previous_mouse_mode
+	await process_frame
 
 
 func _visible_inventory_ids(view: Control) -> Array[String]:
@@ -1642,8 +1404,10 @@ func test_main_menu_shifts_workspace() -> void:
 	shifts_tab.pressed.emit()
 	_check(menu.get("_selected_tab") == 1 and shifts.visible
 		and shifts.modulate.a <= 0.01 and not home_navigation.visible
-		and not bento.visible and not (menu.get_node("SectionNotice") as Control).visible,
-		"clicking SHIFTS hides HOME navigation and Bento cards as its workspace fades in")
+		and not bento.visible and not (menu.get_node("SectionNotice") as Control).visible
+		and not (menu.get_node("CareerHubViewport") as Control).visible
+		and not (menu.get_node("CareerHubDutyBoard") as Control).visible,
+		"clicking SHIFTS hides the Home scene and duty brief as its workspace fades in")
 	await create_timer(0.24).timeout
 	var scrim := shifts.get_node("ShiftsScrim") as ColorRect
 	var ribbon := shifts.get_node("DispatchRibbon") as Control
@@ -1787,8 +1551,10 @@ func test_main_menu_shifts_workspace() -> void:
 	menu.call("_unhandled_input", next_tab)
 	await create_timer(0.24).timeout
 	_check(menu.get("_selected_tab") == 1 and shifts.visible
-		and not home_navigation.visible and not bento.visible,
-		"Q/E tab cycling also opens the full-page SHIFTS workspace")
+		and not home_navigation.visible and not bento.visible
+		and not (menu.get_node("CareerHubViewport") as Control).visible
+		and not (menu.get_node("CareerHubDutyBoard") as Control).visible,
+		"Q/E tab cycling opens SHIFTS and suspends the Home hub")
 	menu.size = Vector2(854.0, 480.0)
 	menu.call("_layout_menu")
 	await process_frame
@@ -1816,10 +1582,11 @@ func test_main_menu_inventory_workspace() -> void:
 	var previous_motion := UiSettings.reduced_motion()
 	UiSettings.set_reduced_motion(false)
 	var menu := (load("res://scenes/ui/main_menu.tscn") as PackedScene).instantiate()
-	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	menu.size = Vector2(1280.0, 720.0)
 	root.add_child(menu)
 	await process_frame
+	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	menu.global_position = Vector2.ZERO
+	menu.size = Vector2(1280.0, 720.0)
 	menu.call("_layout_menu")
 	await process_frame
 
@@ -1830,16 +1597,20 @@ func test_main_menu_inventory_workspace() -> void:
 	var tabs := menu.get_node("TopBar/Tabs") as HBoxContainer
 	var career := InventoryCareerFixture.new()
 	inventory.call("configure_career_progression", career)
+	var home_hub := menu.get_node("CareerHubViewport") as Control
+	var duty_board := menu.get_node("CareerHubDutyBoard") as Control
 	_check(inventory.get_script() == InventoryCommandCenterScript
-		and not inventory.visible and navigation.visible and bento.visible and lower_bento.visible,
-		"HOME starts with the framed navigation and full Bento dashboard beside the hidden Inventory view")
+		and not inventory.visible and navigation.visible and home_hub.visible
+		and duty_board.visible and not bento.visible and not lower_bento.visible,
+		"HOME starts on the live pharmacy hub beside the hidden Inventory workspace")
 
 	var inventory_tab := tabs.get_child(2) as Button
 	inventory_tab.pressed.emit()
 	_check(menu.get("_selected_tab") == 2 and inventory.visible
 		and inventory.modulate.a <= 0.01 and not navigation.visible
+		and not home_hub.visible and not duty_board.visible
 		and not bento.visible and not lower_bento.visible,
-		"clicking INVENTORY hides HOME surfaces and begins the 0.18-second workspace fade")
+		"clicking INVENTORY suspends Home and begins the 0.18-second workspace fade")
 	await create_timer(0.22).timeout
 	var scrim := inventory.get_node("InventoryScrim") as ColorRect
 	var telemetry := inventory.find_child("TelemetryGrid", true, false) as GridContainer
@@ -2040,9 +1811,10 @@ func test_main_menu_inventory_workspace() -> void:
 	await create_timer(0.22).timeout
 	var play_style := (menu.get_node("MenuColumn/Play") as Button).get_theme_stylebox("normal") as StyleBoxFlat
 	_check(menu.get("_selected_tab") == 0 and not inventory.visible
-		and navigation.visible and bento.visible and lower_bento.visible
+		and navigation.visible and home_hub.visible and duty_board.visible
+		and not bento.visible and not lower_bento.visible
 		and play_style != null and play_style.bg_color.a > 0.7,
-		"returning HOME restores the framed navigation rail and Bento cards")
+		"returning HOME restores the 3D career hub and its navigation rail")
 	var e_key := InputEventKey.new()
 	e_key.keycode = KEY_E
 	e_key.physical_keycode = KEY_E
@@ -2064,6 +1836,7 @@ func test_main_menu_inventory_workspace() -> void:
 		"Q/E navigation back to HOME restores the framed rail without leaving the workspace scrim")
 
 	menu.size = Vector2(854.0, 480.0)
+	menu.global_position = Vector2.ZERO
 	menu.call("_layout_menu")
 	var responsive_tab := tabs.get_child(2) as Button
 	responsive_tab.pressed.emit()
@@ -2081,9 +1854,10 @@ func test_main_menu_inventory_workspace() -> void:
 	var compact_column_total := 0.0
 	for width_value in compact_widths:
 		compact_column_total += float(width_value)
-	_check(compact_widths.size() == 5 and absf(
-		compact_column_total + 16.0 - (catalog.size.x - 78.0)) <= 2.0,
-		"responsive Inventory reserves its margins, row inset, and scrollbar gutter before sizing columns")
+	_check(compact_widths.size() == 5
+		and absf(compact_column_total + 94.0 - lower_zone.size.x) <= 2.0
+		and compact_column_total + 16.0 <= catalog.size.x - 78.0 + 2.0,
+		"responsive Inventory sizes columns from its available width and keeps reserved space at the panel edge")
 	inventory.call("_on_search_text_changed", "")
 	inventory.call("_on_filter_pressed", "ALL")
 	bay_a = inventory.find_child("Bay_ANTIBIOTICS", true, false) as Button
@@ -2116,9 +1890,12 @@ func test_main_menu_analytics_workspace() -> void:
 	var bento := menu.get_node("BentoRow") as Control
 	var lower_bento := menu.get_node("BentoRow/SecondaryBentoRow") as Control
 	var tabs := menu.get_node("TopBar/Tabs") as HBoxContainer
+	var home_hub := menu.get_node("CareerHubViewport") as Control
+	var duty_board := menu.get_node("CareerHubDutyBoard") as Control
 	_check(menu.get("_selected_tab") == 0 and not analytics.visible
-		and navigation.visible and bento.visible and lower_bento.visible,
-		"HOME starts with the left navigation and Bento dashboard visible")
+		and navigation.visible and home_hub.visible and duty_board.visible
+		and not bento.visible and not lower_bento.visible,
+		"HOME starts with the live career hub and no legacy dashboard overlay")
 
 	var analytics_tab := tabs.get_child(3) as Button
 	analytics_tab.pressed.emit()
@@ -2130,7 +1907,8 @@ func test_main_menu_analytics_workspace() -> void:
 	var rank_ribbon := analytics.get_node("RankRibbon") as Control
 	var kpi_row := analytics.get_node("KpiRow") as HBoxContainer
 	var lower_zone := analytics.get_node("LowerZone") as HBoxContainer
-	_check(not navigation.visible and not bento.visible and not lower_bento.visible
+	_check(not navigation.visible and not home_hub.visible and not duty_board.visible
+		and not bento.visible and not lower_bento.visible
 		and is_equal_approx(analytics.modulate.a, 1.0)
 		and scrim.color.is_equal_approx(Color(0.02, 0.04, 0.03, 0.88))
 		and scrim.get_global_rect().size.is_equal_approx(menu.size),
@@ -2176,9 +1954,10 @@ func test_main_menu_analytics_workspace() -> void:
 	await create_timer(0.22).timeout
 	var home_style := (menu.get_node("MenuColumn/Play") as Button).get_theme_stylebox("normal") as StyleBoxFlat
 	_check(menu.get("_selected_tab") == 0 and not analytics.visible
-		and navigation.visible and bento.visible and lower_bento.visible
+		and navigation.visible and home_hub.visible and duty_board.visible
+		and not bento.visible and not lower_bento.visible
 		and home_style != null and home_style.bg_color.a > 0.7,
-		"Q/E tab cycling back to HOME restores its framed navigation and Bento cards")
+		"Q/E tab cycling back to HOME restores the 3D hub and duty brief")
 
 	menu.size = Vector2(854.0, 480.0)
 	menu.call("_layout_menu")
@@ -2419,6 +2198,7 @@ func test_main_menu_learning_panel_responsive_layout() -> void:
 	await process_frame
 	menu.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	var panel := menu.get_node("LearningPanel") as Control
+	var duty_board := menu.get_node("CareerHubDutyBoard") as Control
 	var viewport_sizes := [
 		Vector2(1920.0, 1080.0),
 		Vector2(1280.0, 720.0),
@@ -2457,6 +2237,9 @@ func test_main_menu_learning_panel_responsive_layout() -> void:
 		var panel_rect := panel.get_global_rect()
 		_check(view.encloses(panel_rect),
 			"learning selector fits the %d×%d menu viewport" % [
+				int(viewport_size.x), int(viewport_size.y)])
+		_check(not duty_board.visible,
+			"the Home duty brief clears the learning selector at %d×%d" % [
 				int(viewport_size.x), int(viewport_size.y)])
 		var hint := menu.get_node("ControlsHint") as Control
 		_check(not hint.is_visible_in_tree()
@@ -4696,10 +4479,11 @@ func test_live_ui_scale_layout() -> void:
 		await process_frame
 		var menu_view := Rect2(Vector2.ZERO, menu.size)
 		var menu_inside := true
-		for path in ["MenuGlass", "BrandLogo", "MenuColumn", "ControlsHint",
-				"TopBar", "ProfileButton", "BentoRow", "BentoRow/CareerHeroCard",
-				"BentoRow/SecondaryBentoRow", "ShiftSceneButton", "FormularyButton",
-				"ControlsHint/KeyPrompts"]:
+		for path in ["CareerHubViewport", "MenuGlass", "CareerHubRailTitle",
+				"CareerHubRailCaption", "CareerHubDutyBoard", "BrandLogo", "MenuColumn",
+				"ControlsHint", "TopBar", "ProfileButton", "BentoRow",
+				"BentoRow/CareerHeroCard", "BentoRow/SecondaryBentoRow",
+				"ShiftSceneButton", "FormularyButton", "ControlsHint/KeyPrompts"]:
 			var control := menu.get_node(path) as Control
 			if control.is_visible_in_tree() and not menu_view.encloses(control.get_global_rect()):
 				menu_inside = false
@@ -4708,7 +4492,8 @@ func test_live_ui_scale_layout() -> void:
 		for child in menu.get_node("MenuColumn").get_children():
 			if child is Control and not menu_view.encloses((child as Control).get_global_rect()):
 				rows_inside = false
-		_check(rows_inside, "all six main-menu actions remain visible at %s%%" % (scale * 100.0))
+		_check(rows_inside and menu.get_node("MenuColumn").get_child_count() == 7,
+			"all seven career-hub actions remain visible at %s%%" % (scale * 100.0))
 		menu.free()
 		await process_frame
 

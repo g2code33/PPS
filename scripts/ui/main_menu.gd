@@ -1,6 +1,6 @@
 extends Control
-## Main PPS menu: shared cinematic pharmacy backdrop, accessible navigation,
-## responsive dashboard cards, and safe links into the existing game flows.
+## Main PPS menu: an interactive 3D career hub, accessible navigation,
+## workspace views, and safe links into the existing game flows.
 
 const ThemeFactory := preload("res://scripts/ui/pps_ui_theme.gd")
 const BentoCardScript := preload("res://scripts/ui/bento_card.gd")
@@ -27,7 +27,7 @@ const PROGRESS := "res://scenes/ui/progress_screen.tscn"
 const SETTINGS := "res://scenes/ui/settings_menu.tscn"
 const HOME_BACKGROUND := preload("res://assets/ui/home_dashboard_background.png")
 const HOME_BRAND_ICON := preload("res://assets/ui/icons/home_mortar_pestle.svg")
-const HOME_REFERENCE_SIZE := Vector2(1672.0, 941.0)
+const HOME_REFERENCE_SIZE := Vector2(1440.0, 810.0)
 const HOME_FEATURE_ICON_PATHS := {
 	"progress": "res://assets/ui/icons/home_learning_record.svg",
 	"daily_challenge": "res://assets/ui/icons/home_trophy.svg",
@@ -42,6 +42,7 @@ const TOP_TAB_ICON_PATHS := {
 }
 const ACTION_ICON_PATHS := {
 	"Play": "res://assets/ui/icons/menu_play.svg",
+	"NewCareer": "res://assets/ui/icons/nav_calendar.svg",
 	"Tutorial": "res://assets/ui/icons/menu_book.svg",
 	"Progress": "res://assets/ui/icons/menu_database.svg",
 	"Settings": "res://assets/ui/icons/nav_system.svg",
@@ -93,6 +94,7 @@ class HomeTaglineSlashArt extends Control:
 @onready var _audio_kit: Node = $AudioKit
 @onready var _formulary_button: Button = $FormularyButton
 @onready var _shift_scene_button: Button = $ShiftSceneButton
+@onready var _career_hub: Control = $CareerHubViewport
 @onready var _analytics_view: Control = $TabAnalyticsView
 @onready var _shifts_view: Control = $TabShiftsView
 @onready var _inventory_view: Control = $TabInventoryView
@@ -157,6 +159,10 @@ var _key_prompt_plate: Panel
 var _key_prompts: HBoxContainer
 var _notice_panel: PanelContainer
 var _notice_label: Label
+var _hub_mission_board: PanelContainer
+var _hub_mission_status: Label
+var _hub_rail_title: Label
+var _hub_rail_caption: Label
 var _notice_tween: Tween
 var _analytics_tween: Tween
 var _shifts_tween: Tween
@@ -175,9 +181,11 @@ var _confirmation: Control
 
 
 func _ready() -> void:
-	# Keep the duty-desk navigation directly over the natural pharmacy photo.
-	# The shared backdrop grade is still available to other screens, but is not
-	# rendered behind this left-side menu.
+	# The career hub keeps a visible cursor; mouse look belongs to its orbit camera,
+	# never to the gameplay InputRouter.
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	# The shared static/cinematic backdrop belongs to the title screen; Home uses
+	# the live SubViewport pharmacy below instead.
 	var backdrop_grade := get_node_or_null("CinematicBackdrop/Grade") as CanvasItem
 	if backdrop_grade != null:
 		backdrop_grade.hide()
@@ -187,10 +195,8 @@ func _ready() -> void:
 		home_pharmacy_photo.texture = HOME_BACKGROUND
 		home_pharmacy_photo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		home_pharmacy_photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	if home_backdrop != null and home_backdrop.has_method("set_motion_enabled"):
-		# The supplied home photo is the visual target, so keep its source pixels
-		# steady instead of applying the cinematic lighting cycle.
-		home_backdrop.call("set_motion_enabled", false)
+	if home_backdrop != null:
+		home_backdrop.hide()
 	_menu_glass.hide()
 
 	_audio_manager = get_node_or_null("/root/PharmacyAudio")
@@ -243,15 +249,19 @@ func _input(event: InputEvent) -> void:
 		if not inside_profile:
 			_profile_popover.close_popover()
 	if is_instance_valid(_daily_goals_popover) and _daily_goals_popover.is_open():
+		var daily_anchor := _hub_link_anchor("OpenDailyGoals")
 		var inside_daily_goals := _daily_goals_popover.get_global_rect().has_point(click_position) \
 			or (is_instance_valid(_daily_goal_card) \
-				and _daily_goal_card.get_global_rect().has_point(click_position))
+				and _daily_goal_card.get_global_rect().has_point(click_position)) \
+			or (daily_anchor != null and daily_anchor.get_global_rect().has_point(click_position))
 		if not inside_daily_goals:
 			_close_daily_goals_popover()
 	if is_instance_valid(_learning_record_popover) and _learning_record_popover.is_open():
+		var learning_anchor := _hub_link_anchor("OpenCareerLog")
 		var inside_learning_record: bool = _learning_record_popover.get_global_rect().has_point(click_position) \
 			or (is_instance_valid(_learning_record_card) \
-				and _learning_record_card.get_global_rect().has_point(click_position))
+				and _learning_record_card.get_global_rect().has_point(click_position)) \
+			or (learning_anchor != null and learning_anchor.get_global_rect().has_point(click_position))
 		if not inside_learning_record:
 			_close_learning_record_popover()
 
@@ -276,16 +286,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and is_instance_valid(_learning_record_popover) \
 			and _learning_record_popover.is_open():
 		_close_learning_record_popover()
-		if is_instance_valid(_learning_record_card):
-			_learning_record_card.call_deferred("grab_focus")
+		var record_anchor := _hub_link_anchor("OpenCareerLog")
+		if record_anchor != null:
+			record_anchor.call_deferred("grab_focus")
 		get_viewport().set_input_as_handled()
 		_play_ui_sound("ui_back")
 		return
 	if event.is_action_pressed("ui_cancel") and is_instance_valid(_daily_goals_popover) \
 			and _daily_goals_popover.is_open():
 		_close_daily_goals_popover()
-		if is_instance_valid(_daily_goal_card):
-			_daily_goal_card.call_deferred("grab_focus")
+		var daily_anchor := _hub_link_anchor("OpenDailyGoals")
+		if daily_anchor != null:
+			daily_anchor.call_deferred("grab_focus")
 		get_viewport().set_input_as_handled()
 		_play_ui_sound("ui_back")
 		return
@@ -353,6 +365,25 @@ func _build_dashboard() -> void:
 	_build_bento_cards()
 	_build_footer()
 	_build_notice()
+	_build_hub_rail_heading()
+	_build_hub_mission_board()
+
+
+func _build_hub_rail_heading() -> void:
+	_hub_rail_title = Label.new()
+	_hub_rail_title.name = "CareerHubRailTitle"
+	_hub_rail_title.text = "DUTY DESK"
+	_hub_rail_title.add_theme_font_size_override("font_size", 12)
+	_hub_rail_title.add_theme_color_override("font_color", ThemeFactory.COL_GOLD)
+	_hub_rail_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hub_rail_title)
+	_hub_rail_caption = Label.new()
+	_hub_rail_caption.name = "CareerHubRailCaption"
+	_hub_rail_caption.text = "COMMUNITY PHARMACY  /  CAREER"
+	_hub_rail_caption.add_theme_font_size_override("font_size", 8)
+	_hub_rail_caption.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	_hub_rail_caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hub_rail_caption)
 
 
 func _create_difficulty_career_panel() -> void:
@@ -370,15 +401,16 @@ func _create_difficulty_career_panel() -> void:
 
 
 func _build_action_visuals() -> void:
-	# Keep the old Button labels and signals for callers; the controls below form
-	# the two-line, numbered navigation rows shown in the supplied Home reference.
+	# Keep the established scene buttons and signals while making the rail a small
+	# set of useful destinations around the live pharmacy floor.
 	var actions := [
-		["Play", "01", "ENTER PHARMACY", "Continue a saved shift or set up a new one"],
-		["Tutorial", "02", "LEARNING MODES", "Choose a case and challenge inline"],
-		["Progress", "03", "FORMULARY & CLINICAL DATA", "Medicines • Monographs • Interactions"],
-		["Settings", "04", "SYSTEM SETTINGS", "Sound • Display • Camera • Controls"],
-		["Credits", "05", "CREDITS", "Contributors & Acknowledgements"],
-		["ExitGame", "06", "QUIT", "Leave the practice"],
+		["Play", "01", "ENTER PHARMACY", "Continue into today's shift"],
+		["NewCareer", "02", "NEW CAREER", "Create a career and save slot"],
+		["Tutorial", "03", "LEARNING MODES", "Choose a guided case or challenge"],
+		["Progress", "04", "FORMULARY & CLINICAL DATA", "Medicines • Monographs • Interactions"],
+		["Settings", "05", "SYSTEM SETTINGS", "Sound • Display • Camera • Controls"],
+		["Credits", "06", "CREDITS", "Contributors & acknowledgements"],
+		["ExitGame", "07", "QUIT", "Leave the practice"],
 	]
 	for action in actions:
 		var button := get_node("MenuColumn/" + str(action[0])) as Button
@@ -1059,6 +1091,9 @@ func _refresh_daily_goal_card(goals: Array[Dictionary]) -> void:
 		_daily_goal_xp_label.text = "+%d XP" % maxi(0, int(active_goal.get("reward_xp", 0)))
 	_daily_goal_xp_label.add_theme_font_size_override("font_size", 11)
 	_daily_goal_xp_label.add_theme_color_override("font_color", ThemeFactory.COL_GOLD)
+	if is_instance_valid(_hub_mission_status):
+		_hub_mission_status.text = "%s\n%s" % [
+			_daily_goal_title.text, _daily_goal_subtitle.text]
 	if is_instance_valid(_daily_goals_popover):
 		_daily_goals_popover.refresh_goals()
 
@@ -1261,44 +1296,80 @@ func _close_other_dashboard_popovers(active: String) -> void:
 
 
 func _toggle_daily_goals_popover() -> void:
-	if not is_instance_valid(_daily_goals_popover) or not is_instance_valid(_daily_goal_card):
+	if not is_instance_valid(_daily_goals_popover):
 		return
 	_play_ui_sound("ui_click")
 	if _daily_goals_popover.is_open():
 		_close_daily_goals_popover()
 		return
 	_close_other_dashboard_popovers("daily")
-	if not _daily_goal_card.visible:
+	var anchor := _hub_link_anchor("OpenDailyGoals")
+	if anchor == null:
 		return
-	_position_daily_goals_popover()
-	_daily_goal_card.set_goal_popover_open(true)
+	_position_daily_goals_popover(anchor)
+	if is_instance_valid(_daily_goal_card):
+		_daily_goal_card.set_goal_popover_open(true)
 	_daily_goals_popover.open_popover()
 	_play_ui_sound("ui_open")
 
 
-func _position_daily_goals_popover() -> void:
-	if not is_instance_valid(_daily_goals_popover) or not is_instance_valid(_daily_goal_card):
+func _position_daily_goals_popover(anchor: Control = null) -> void:
+	if not is_instance_valid(_daily_goals_popover):
 		return
-	var card_rect := _daily_goal_card.get_global_rect()
+	if anchor == null:
+		anchor = _hub_link_anchor("OpenDailyGoals")
+	if anchor == null:
+		return
+	var card_rect := anchor.get_global_rect()
 	var viewport_size := get_viewport_rect().size
-	var popover_size := DailyGoalsPopover.POPOVER_SIZE
+	var full_size := Vector2(DailyGoalsPopover.POPOVER_SIZE.x,
+		DailyGoalsPopover.POPOVER_SIZE.y + DailyGoalsPopover.POINTER_HEIGHT)
+	var available_height := minf(viewport_size.y - 20.0,
+		maxf(1.0, card_rect.position.y - 10.0))
+	var scale_factor := _popover_fit_scale(viewport_size, full_size, available_height)
+	_daily_goals_popover.scale = Vector2.ONE * scale_factor
+	var popover_size := DailyGoalsPopover.POPOVER_SIZE * scale_factor
 	var left_edge := clampf(card_rect.get_center().x - popover_size.x * 0.5,
 		10.0, maxf(10.0, viewport_size.x - popover_size.x - 10.0))
 	var top_edge := maxf(10.0, card_rect.position.y - popover_size.y \
-		- DailyGoalsPopover.POINTER_HEIGHT)
+		- DailyGoalsPopover.POINTER_HEIGHT * scale_factor)
 	var global_position := Vector2(left_edge, top_edge)
 	_daily_goals_popover.set_open_position(global_position)
-	_daily_goals_popover.set_pointer_x(card_rect.get_center().x - left_edge)
+	_daily_goals_popover.set_pointer_x((card_rect.get_center().x - left_edge) / scale_factor)
+
+
+func _popover_fit_scale(viewport_size: Vector2, popover_size: Vector2,
+		available_height: float = -1.0) -> float:
+	var width_scale := maxf(1.0, viewport_size.x - 20.0) / maxf(1.0, popover_size.x)
+	var height_limit := viewport_size.y - 20.0
+	if available_height >= 0.0:
+		height_limit = minf(height_limit, available_height)
+	var height_scale := maxf(1.0, height_limit) / maxf(1.0, popover_size.y)
+	return clampf(minf(1.0, minf(width_scale, height_scale)), 0.55, 1.0)
 
 
 func _refresh_daily_goals_popover_layout() -> void:
 	if not is_instance_valid(_daily_goals_popover) or not _daily_goals_popover.is_open():
 		return
-	if not is_instance_valid(_daily_goal_card) or not _daily_goal_card.visible \
-			or not _bento_row.visible:
+	var anchor := _hub_link_anchor("OpenDailyGoals")
+	if anchor == null:
 		_close_daily_goals_popover()
 		return
-	_position_daily_goals_popover()
+	_position_daily_goals_popover(anchor)
+
+
+func _hub_link_anchor(node_name: String) -> Control:
+	if is_instance_valid(_hub_mission_board) and _hub_mission_board.visible:
+		var hub_button := _hub_mission_board.get_node_or_null(
+			"DutyBriefContent/DutyBriefLinks/" + node_name) as Control
+		if hub_button != null and hub_button.is_visible_in_tree():
+			return hub_button
+	if is_instance_valid(_bento_row) and _bento_row.visible:
+		var fallback: Control = _daily_goal_card if node_name == "OpenDailyGoals" \
+			else _learning_record_card
+		if is_instance_valid(fallback) and fallback.visible:
+			return fallback
+	return null
 
 
 func _close_daily_goals_popover(immediate: bool = false) -> void:
@@ -1309,43 +1380,53 @@ func _close_daily_goals_popover(immediate: bool = false) -> void:
 
 
 func _toggle_learning_record_popover() -> void:
-	if not is_instance_valid(_learning_record_popover) or not is_instance_valid(_learning_record_card):
+	if not is_instance_valid(_learning_record_popover):
 		return
 	_play_ui_sound("ui_click")
 	if _learning_record_popover.is_open():
 		_close_learning_record_popover()
 		return
 	_close_other_dashboard_popovers("learning")
-	if not _learning_record_card.visible or not _bento_row.visible:
+	var anchor := _hub_link_anchor("OpenCareerLog")
+	if anchor == null:
 		return
-	_learning_record_card.set_learning_record_popover_open(true)
-	_position_learning_record_popover()
+	if is_instance_valid(_learning_record_card):
+		_learning_record_card.set_learning_record_popover_open(true)
+	_position_learning_record_popover(anchor)
 	_learning_record_popover.open_popover()
 	_play_ui_sound("ui_open")
 
 
-func _position_learning_record_popover() -> void:
-	if not is_instance_valid(_learning_record_popover) or not is_instance_valid(_learning_record_card):
+func _position_learning_record_popover(anchor: Control = null) -> void:
+	if not is_instance_valid(_learning_record_popover):
 		return
-	var card_rect := _learning_record_card.get_global_rect()
+	if anchor == null:
+		anchor = _hub_link_anchor("OpenCareerLog")
+	if anchor == null:
+		return
+	var card_rect := anchor.get_global_rect()
 	var viewport_size := get_viewport_rect().size
 	var popover_size: Vector2 = LearningRecordPopoverScript.POPOVER_SIZE
-	var left_edge := clampf(card_rect.get_center().x - popover_size.x * 0.5,
-		10.0, maxf(10.0, viewport_size.x - popover_size.x - 10.0))
-	var top_edge := maxf(10.0, card_rect.position.y - popover_size.y)
+	var scale_factor := _popover_fit_scale(viewport_size, popover_size,
+		minf(viewport_size.y - 20.0, card_rect.position.y - 10.0))
+	_learning_record_popover.scale = Vector2.ONE * scale_factor
+	var scaled_size := popover_size * scale_factor
+	var left_edge := clampf(card_rect.get_center().x - scaled_size.x * 0.5,
+		10.0, maxf(10.0, viewport_size.x - scaled_size.x - 10.0))
+	var top_edge := maxf(10.0, card_rect.position.y - scaled_size.y)
 	var global_position := Vector2(left_edge, top_edge)
 	_learning_record_popover.set_open_position(global_position)
-	_learning_record_popover.set_pointer_x(card_rect.get_center().x - left_edge)
+	_learning_record_popover.set_pointer_x((card_rect.get_center().x - left_edge) / scale_factor)
 
 
 func _refresh_learning_record_popover_layout() -> void:
 	if not is_instance_valid(_learning_record_popover) or not _learning_record_popover.is_open():
 		return
-	if not is_instance_valid(_learning_record_card) or not _learning_record_card.visible \
-			or not _bento_row.visible:
+	var anchor := _hub_link_anchor("OpenCareerLog")
+	if anchor == null:
 		_close_learning_record_popover()
 		return
-	_position_learning_record_popover()
+	_position_learning_record_popover(anchor)
 
 
 func _close_learning_record_popover(immediate: bool = false) -> void:
@@ -1416,10 +1497,10 @@ func _build_footer() -> void:
 	_key_prompts.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_controls_hint.add_child(_key_prompts)
 	var prompts := [
-		["ENTER", "Select"],
-		["Q/E", "Switch Tabs"],
-		["↑/↓", "Navigate"],
-		["ESC", "Exit"],
+		["ENTER", "SELECT"],
+		["Q/E", "SWITCH TABS"],
+		["↑/↓", "NAVIGATE"],
+		["ESC", "EXIT"],
 	]
 	for index in prompts.size():
 		var prompt: Array = prompts[index]
@@ -1531,6 +1612,112 @@ func _build_notice() -> void:
 	add_child(_notice_panel)
 
 
+func _build_hub_mission_board() -> void:
+	_hub_mission_board = PanelContainer.new()
+	_hub_mission_board.name = "CareerHubDutyBoard"
+	_hub_mission_board.mouse_filter = Control.MOUSE_FILTER_STOP
+	_hub_mission_board.z_index = 18
+	_hub_mission_board.visible = false
+	var stack := VBoxContainer.new()
+	stack.name = "DutyBriefContent"
+	stack.add_theme_constant_override("separation", 4)
+	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hub_mission_board.add_child(stack)
+
+	var eyebrow := Label.new()
+	eyebrow.name = "DutyBriefEyebrow"
+	eyebrow.text = "TODAY AT THE COUNTER"
+	eyebrow.add_theme_font_size_override("font_size", 8)
+	eyebrow.add_theme_color_override("font_color", ThemeFactory.COL_GOLD)
+	eyebrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_child(eyebrow)
+
+	_hub_mission_status = Label.new()
+	_hub_mission_status.name = "DutyBriefMessage"
+	_hub_mission_status.text = "CHECK WITH CARE. COUNSEL CLEARLY."
+	_hub_mission_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_hub_mission_status.add_theme_font_size_override("font_size", 12)
+	_hub_mission_status.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_PRIMARY)
+	_hub_mission_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	stack.add_child(_hub_mission_status)
+
+	var links := HBoxContainer.new()
+	links.name = "DutyBriefLinks"
+	links.add_theme_constant_override("separation", 6)
+	links.mouse_filter = Control.MOUSE_FILTER_PASS
+	stack.add_child(links)
+
+	var goals_button := _create_hub_link_button("OpenDailyGoals", "TODAY'S GOALS")
+	goals_button.pressed.connect(_toggle_daily_goals_popover)
+	links.add_child(goals_button)
+	var record_button := _create_hub_link_button("OpenCareerLog", "CAREER LOG")
+	record_button.pressed.connect(_toggle_learning_record_popover)
+	links.add_child(record_button)
+
+	add_child(_hub_mission_board)
+	for button in [goals_button, record_button]:
+		button.focus_entered.connect(_on_menu_control_focus_entered.bind(button))
+		button.focus_exited.connect(_animate_control.bind(button, false))
+		button.mouse_entered.connect(_on_control_mouse_entered.bind(button))
+
+
+func _create_hub_link_button(node_name: String, label_text: String) -> Button:
+	var button := Button.new()
+	button.name = node_name
+	button.text = label_text
+	_apply_hub_link_button_style(button)
+	button.tooltip_text = "Open %s." % label_text.to_lower()
+	return button
+
+
+func _apply_hub_link_button_style(button: Button) -> void:
+	button.custom_minimum_size = Vector2(0.0, 44.0)
+	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	button.focus_mode = Control.FOCUS_ALL
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_size_override("font_size", 8)
+	for state in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(0.025, 0.067, 0.050, 0.90)
+		style.border_color = Color(ThemeFactory.COL_EMERALD.r,
+			ThemeFactory.COL_EMERALD.g, ThemeFactory.COL_EMERALD.b, 0.44)
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(4)
+		style.content_margin_left = 8.0
+		style.content_margin_right = 8.0
+		style.content_margin_top = 5.0
+		style.content_margin_bottom = 5.0
+		button.add_theme_stylebox_override(state, style)
+	button.add_theme_stylebox_override("hover", ThemeFactory.create_keycap_style())
+	button.add_theme_stylebox_override("focus", ThemeFactory.create_keycap_style())
+	button.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_PRIMARY)
+	button.add_theme_color_override("font_hover_color", ThemeFactory.COL_GOLD)
+	button.add_theme_color_override("font_focus_color", ThemeFactory.COL_GOLD)
+
+
+func _style_hub_mission_board() -> void:
+	if not is_instance_valid(_hub_mission_board):
+		return
+	var board_style := StyleBoxFlat.new()
+	board_style.bg_color = Color(0.012, 0.025, 0.021, 0.91)
+	board_style.border_color = Color(ThemeFactory.COL_GOLD.r,
+		ThemeFactory.COL_GOLD.g, ThemeFactory.COL_GOLD.b, 0.54)
+	board_style.set_border_width_all(1)
+	board_style.set_corner_radius_all(7)
+	board_style.content_margin_left = 13.0
+	board_style.content_margin_right = 13.0
+	board_style.content_margin_top = 9.0
+	board_style.content_margin_bottom = 9.0
+	_hub_mission_board.add_theme_stylebox_override("panel", board_style)
+	var eyebrow := _hub_mission_board.find_child("DutyBriefEyebrow", true, false) as Label
+	if eyebrow != null:
+		eyebrow.add_theme_color_override("font_color", ThemeFactory.COL_GOLD)
+	if is_instance_valid(_hub_mission_status):
+		_hub_mission_status.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_PRIMARY)
+	for button in _hub_mission_board.find_children("Open*", "Button", true, false):
+		_apply_hub_link_button_style(button as Button)
+
+
 func _style_menu() -> void:
 	if is_instance_valid(_career_hero_card):
 		# CareerHeroCard owns its exact colors, motion, and AudioManager cues;
@@ -1540,6 +1727,11 @@ func _style_menu() -> void:
 		if hero_cta != null:
 			hero_cta.set_meta("pps_menu_feedback_wired", true)
 	MenuStyle.apply(self)
+	if is_instance_valid(_hub_rail_title):
+		_hub_rail_title.add_theme_color_override("font_color", ThemeFactory.COL_GOLD)
+	if is_instance_valid(_hub_rail_caption):
+		_hub_rail_caption.add_theme_color_override("font_color", ThemeFactory.COL_TEXT_MUTED)
+	_style_hub_mission_board()
 	if is_instance_valid(_shifts_view) and _shifts_view.has_method("reapply_styles"):
 		_shifts_view.call("reapply_styles")
 	if is_instance_valid(_career_hero_card):
@@ -1549,20 +1741,19 @@ func _style_menu() -> void:
 	if is_instance_valid(_learning_record_popover):
 		_learning_record_popover.call("reapply_record_styles")
 
-	# The home reference uses a translucent framed navigation dock over the
-	# pharmacy photo, not the legacy bare-text rail.
+	# A restrained dark duty rail lets the actual pharmacy floor stay dominant.
 	var home_rail := StyleBoxFlat.new()
-	home_rail.bg_color = Color(0.008, 0.020, 0.014, 0.76)
-	home_rail.border_color = Color("#62E83B")
-	home_rail.set_border_width_all(2)
-	home_rail.set_corner_radius_all(20)
+	home_rail.bg_color = Color(0.010, 0.023, 0.019, 0.88)
+	home_rail.border_color = Color(0.82, 0.73, 0.47, 0.46)
+	home_rail.set_border_width_all(1)
+	home_rail.set_corner_radius_all(8)
 	home_rail.content_margin_left = 6.0
 	home_rail.content_margin_right = 6.0
 	home_rail.content_margin_top = 7.0
 	home_rail.content_margin_bottom = 7.0
-	home_rail.shadow_color = Color(0.12, 0.90, 0.20, 0.28)
-	home_rail.shadow_size = 10
-	home_rail.shadow_offset = Vector2.ZERO
+	home_rail.shadow_color = Color(0.0, 0.0, 0.0, 0.42)
+	home_rail.shadow_size = 14
+	home_rail.shadow_offset = Vector2(0.0, 4.0)
 	home_rail.anti_aliasing = true
 	_menu_glass.add_theme_stylebox_override("panel", home_rail)
 	_brand_subtitle.add_theme_color_override("font_color", ThemeFactory.FFXVI_GOLD)
@@ -1658,19 +1849,19 @@ func _apply_action_row_style(button: Button, visual: Dictionary, scale_factor: f
 
 func _home_action_row_style(active: bool, scale_factor: float) -> StyleBoxFlat:
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.025, 0.032, 0.024, 0.76) if not active \
-		else Color(0.075, 0.065, 0.012, 0.89)
-	style.border_color = Color(0.26, 0.78, 0.30, 0.44) if not active \
-		else Color("#FFE21F")
+	style.bg_color = Color(0.018, 0.034, 0.028, 0.80) if not active \
+		else Color(0.065, 0.073, 0.040, 0.96)
+	style.border_color = Color(0.78, 0.82, 0.74, 0.22) if not active \
+		else Color(0.88, 0.74, 0.34, 0.94)
 	style.set_border_width_all(maxi(1, roundi((1.0 if not active else 2.0) * scale_factor)))
-	style.set_corner_radius_all(maxi(8, roundi(15.0 * scale_factor)))
+	style.set_corner_radius_all(maxi(4, roundi(7.0 * scale_factor)))
 	style.content_margin_left = 0.0
 	style.content_margin_right = 0.0
 	style.content_margin_top = 0.0
 	style.content_margin_bottom = 0.0
 	style.anti_aliasing = true
-	style.shadow_size = maxi(0, roundi((0.0 if not active else 13.0) * scale_factor))
-	style.shadow_color = Color(1.0, 0.82, 0.05, 0.70 if active else 0.0)
+	style.shadow_size = maxi(0, roundi((0.0 if not active else 6.0) * scale_factor))
+	style.shadow_color = Color(0.55, 0.40, 0.10, 0.30 if active else 0.0)
 	style.shadow_offset = Vector2.ZERO
 	return style
 
@@ -1825,9 +2016,10 @@ func _style_notice() -> void:
 
 func _connect_menu_actions() -> void:
 	_play_button.pressed.connect(_on_play_pressed)
+	($MenuColumn/NewCareer as Button).pressed.connect(_on_new_career_pressed)
 	($MenuColumn/Tutorial as Button).pressed.connect(_on_tutorial_pressed)
-	# The visible third action is the clinical formulary. Progress remains
-	# available from the profile pill and the learning-record bento card.
+	# The visible fourth action is the formulary. Career history stays on the
+	# in-world duty brief and the analytics workspace.
 	($MenuColumn/Progress as Button).pressed.connect(_on_formulary_pressed)
 	_formulary_button.pressed.connect(_on_formulary_pressed)
 	if _learning_panel.has_signal("learning_started"):
@@ -1950,12 +2142,48 @@ func _configure_focus() -> void:
 		first_card if first_card != null and first_card.visible else _play_button)
 	if _profile_button.visible:
 		_profile_button.focus_neighbor_bottom = _profile_button.get_path_to(_shift_scene_button)
+	if is_instance_valid(_hub_mission_board) and _hub_mission_board.visible:
+		var goals_link := _hub_mission_board.get_node(
+			"DutyBriefContent/DutyBriefLinks/OpenDailyGoals") as Button
+		var record_link := _hub_mission_board.get_node(
+			"DutyBriefContent/DutyBriefLinks/OpenCareerLog") as Button
+		if not rows.is_empty():
+			rows.back().focus_neighbor_bottom = rows.back().get_path_to(goals_link)
+			goals_link.focus_neighbor_top = goals_link.get_path_to(rows.back())
+			goals_link.focus_neighbor_bottom = goals_link.get_path_to(record_link)
+			record_link.focus_neighbor_top = record_link.get_path_to(goals_link)
+			record_link.focus_neighbor_bottom = record_link.get_path_to(rows[0])
+		goals_link.focus_neighbor_left = goals_link.get_path_to(record_link)
+		goals_link.focus_neighbor_right = goals_link.get_path_to(record_link)
+		record_link.focus_neighbor_left = record_link.get_path_to(goals_link)
+		record_link.focus_neighbor_right = record_link.get_path_to(goals_link)
+
+
+func _set_career_hub_active(active: bool) -> void:
+	if not is_instance_valid(_career_hub):
+		return
+	_career_hub.visible = active
+	_career_hub.set_process(active)
+	var hub_viewport := _career_hub.get_node_or_null(
+		"SubViewportContainer/SubViewport") as SubViewport
+	if hub_viewport != null:
+		hub_viewport.render_target_update_mode = \
+			SubViewport.UPDATE_ALWAYS if active else SubViewport.UPDATE_DISABLED
+		hub_viewport.process_mode = \
+			Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 
 
 func _layout_menu() -> void:
 	if not is_inside_tree() or size.x <= 0.0 or size.y <= 0.0:
 		return
 	var screen := size
+	_set_career_hub_active(_selected_tab == 0)
+	if is_instance_valid(_hub_mission_board):
+		_hub_mission_board.visible = false
+	if is_instance_valid(_hub_rail_title):
+		_hub_rail_title.visible = false
+	if is_instance_valid(_hub_rail_caption):
+		_hub_rail_caption.visible = false
 	var learning_open := bool(_learning_panel.call("is_open"))
 	if _learning_panel.has_method("configure_viewport"):
 		_learning_panel.call("configure_viewport", screen)
@@ -1984,6 +2212,8 @@ func _layout_menu() -> void:
 	_profile_button.z_index = 20
 	_controls_hint.z_index = 20
 	_menu_column.z_index = 20
+	_header_brand.visible = false
+	_header_divider.visible = false
 	var margin := clampf(minf(screen.x * 0.035, screen.y * 0.055), 18.0, 46.0)
 	var left_width := minf(390.0, maxf(244.0, screen.x * 0.315))
 	left_width = minf(left_width, maxf(220.0, screen.x - margin * 2.0))
@@ -2100,6 +2330,16 @@ func _layout_menu() -> void:
 			for tab in _tabs + _route_tabs:
 				tab.custom_minimum_size = Vector2(tab_width, 44.0)
 				tab.add_theme_font_size_override("font_size", 8 if compact else 9)
+	var hub_header_bottom := 0.0
+	if _top_bar.visible:
+		hub_header_bottom = maxf(hub_header_bottom,
+			_top_bar.position.y + _top_bar.size.y)
+	if _profile_button.visible:
+		hub_header_bottom = maxf(hub_header_bottom,
+			_profile_button.position.y + _profile_button.size.y)
+	if is_instance_valid(_career_hub):
+		_career_hub.call("configure_viewport", screen, hub_header_bottom, margin)
+
 	# Keep the old root-level quick actions connected for scene/API compatibility;
 	# the left rail and inline learning panel are the visible routes now.
 	_shift_scene_button.visible = false
@@ -2107,61 +2347,29 @@ func _layout_menu() -> void:
 	_shift_scene_button.custom_minimum_size = Vector2(180.0, 44.0)
 	_formulary_button.custom_minimum_size = Vector2(180.0, 44.0)
 
-	var wide_cards := screen.x >= 1120.0 and screen.y >= 620.0 and content_width >= 640.0
-	var single_card := not wide_cards and screen.x >= 900.0 and screen.y >= 540.0 \
-		and content_width >= 260.0
-	if wide_cards:
-		_set_card_visible("career_shift", true)
-		_set_card_visible("new_practice", false)
-		_set_card_visible("progress", true)
-		_set_card_visible("daily_challenge", true)
-		var hero_card_width := 360.0
-		var secondary_min_width := 180.0
-		var card_gap := 8.0
-		var row_width := minf(content_width, 1024.0)
-		var lower_row_width := row_width - card_gap
-		var progress_width := clampf(lower_row_width * 0.46,
-			secondary_min_width, 480.0)
-		var goal_width := lower_row_width - progress_width
-		if goal_width < secondary_min_width:
-			progress_width = maxf(secondary_min_width,
-				lower_row_width - secondary_min_width)
-			goal_width = lower_row_width - progress_width
-		_set_card_width("career_shift", hero_card_width)
-		_set_card_width("progress", progress_width)
-		_set_card_width("daily_challenge", goal_width)
-		_bento_row.visible = not bool(_learning_panel.call("is_open"))
-		_secondary_bento_row.visible = _bento_row.visible
-		var dashboard_height := 166.0 + card_gap + 120.0
-		var dashboard_left := right_edge - row_width
-		var dashboard_top := screen.y - 56.0 - dashboard_height
-		_bento_row.position = Vector2.ZERO
-		_bento_row.size = screen
-		_career_hero_card.position = Vector2(dashboard_left, dashboard_top)
-		_career_hero_card.size = Vector2(hero_card_width, 166.0)
-		_secondary_bento_row.position = Vector2(dashboard_left, dashboard_top + 166.0 + card_gap)
-		_secondary_bento_row.size = Vector2(row_width, 120.0)
-		_secondary_bento_row.add_theme_constant_override("separation", card_gap)
-	elif single_card:
-		_set_card_visible("career_shift", true)
-		_set_card_visible("new_practice", false)
-		_set_card_visible("progress", false)
-		_set_card_visible("daily_challenge", false)
-		_set_card_width("career_shift", 360.0)
-		_bento_row.visible = not bool(_learning_panel.call("is_open"))
-		_secondary_bento_row.visible = false
-		var hero_x := content_left + maxf(0.0, (content_width - 360.0) * 0.5)
-		_bento_row.position = Vector2.ZERO
-		_bento_row.size = screen
-		_career_hero_card.position = Vector2(hero_x, screen.y - 216.0)
-		_career_hero_card.size = Vector2(360.0, 166.0)
-	else:
-		_bento_row.visible = false
-		_secondary_bento_row.visible = false
-	if full_workspace_active:
-		_bento_row.visible = false
-		_secondary_bento_row.visible = false
+	# The 3D pharmacy is the Home surface; keep legacy cards instantiated for
+	# data hooks, but do not present them as a second dashboard.
+	_bento_row.visible = false
+	_secondary_bento_row.visible = false
+	for card_value in _feature_cards.values():
+		var card := card_value as Control
+		if card != null:
+			card.visible = false
+	if is_instance_valid(_career_hero_card):
+		_career_hero_card.visible = false
+	if full_workspace_active or learning_open:
 		_notice_panel.visible = false
+	elif screen.x >= 460.0 and screen.y >= 340.0:
+		var board_left_limit := _menu_column.position.x + _menu_column.size.x
+		var board_available_width := screen.x - board_left_limit - margin * 2.0
+		var board_width := minf(320.0, board_available_width)
+		if board_width >= 188.0:
+			var board_height := minf(132.0, maxf(108.0, screen.y * 0.30))
+			_hub_mission_board.visible = true
+			_hub_mission_board.position = Vector2(
+				screen.x - margin - board_width, screen.y - board_height - 48.0)
+			_hub_mission_board.size = Vector2(board_width, board_height)
+			_hub_mission_board.z_index = 18
 	_refresh_daily_goals_popover_layout()
 	_refresh_learning_record_popover_layout()
 
@@ -2192,7 +2400,8 @@ func _layout_menu() -> void:
 	_controls_hint.position = Vector2(margin, screen.y - 48.0)
 	_controls_hint.size = Vector2(maxf(0.0, screen.x - margin * 2.0), 44.0)
 	_controls_hint.visible = not compact_learning_overlay \
-		and not (learning_open and screen.y < 600.0)
+		and not (learning_open and screen.y < 600.0) \
+		and not (screen.y < 420.0 and not full_workspace_active)
 	_disclaimer.visible = screen.x >= 1060.0 and screen.y >= 620.0
 	_key_prompts.visible = screen.x >= 820.0
 	_key_prompts.add_theme_constant_override("separation", 6 if compact else 10)
@@ -2226,14 +2435,16 @@ func _layout_menu() -> void:
 
 
 func _layout_home_dashboard(screen: Vector2) -> void:
-	var scale_factor := clampf(minf(
-		screen.x / HOME_REFERENCE_SIZE.x,
-		screen.y / HOME_REFERENCE_SIZE.y), 0.58, 1.35)
+	_set_career_hub_active(true)
+	var scale_factor := clampf(minf(screen.x / HOME_REFERENCE_SIZE.x,
+		screen.y / HOME_REFERENCE_SIZE.y), 0.70, 1.15)
 	_home_layout_scale = scale_factor
-	var header_height := 112.0 * scale_factor
-	var is_learning_open := bool(_learning_panel.call("is_open"))
+	var learning_open := bool(_learning_panel.call("is_open"))
+	var margin := clampf(screen.x * 0.022, 18.0, 34.0)
+	var header_height := maxf(62.0, 88.0 * scale_factor)
 
-	# Full-width top header, original compact logo, icon tabs, and profile block.
+	# The pharmacy is the landing screen. Keep navigation as a thin desk header,
+	# not a wall of dashboard tiles.
 	_top_bar.visible = true
 	_top_bar.z_index = 20
 	_top_bar.position = Vector2.ZERO
@@ -2241,103 +2452,108 @@ func _layout_home_dashboard(screen: Vector2) -> void:
 	_ribbon_plate.position = Vector2.ZERO
 	_ribbon_plate.size = _top_bar.size
 	_header_brand.visible = true
-	_header_brand.position = Vector2(53.0 * scale_factor, 15.0 * scale_factor)
-	_header_brand.size = Vector2(230.0 * scale_factor, 78.0 * scale_factor)
+	_header_divider.visible = true
+	_header_brand.position = Vector2(18.0 * scale_factor, 5.0 * scale_factor)
+	_header_brand.size = Vector2(208.0 * scale_factor, header_height - 10.0 * scale_factor)
 	var brand_icon := _header_brand.get_node("MortarAndPestleMark") as TextureRect
-	brand_icon.custom_minimum_size = Vector2(64.0 * scale_factor, 68.0 * scale_factor)
-	_header_brand_name.add_theme_font_size_override("font_size", maxi(22, roundi(43.0 * scale_factor)))
-	_header_brand_subtitle.add_theme_font_size_override("font_size", maxi(9, roundi(15.0 * scale_factor)))
-	_header_divider.position = Vector2(297.0 * scale_factor, 18.0 * scale_factor)
-	_header_divider.size = Vector2(2.0 * scale_factor, 72.0 * scale_factor)
+	brand_icon.custom_minimum_size = Vector2(48.0 * scale_factor, 50.0 * scale_factor)
+	_header_brand_name.add_theme_font_size_override("font_size", maxi(22, roundi(34.0 * scale_factor)))
+	_header_brand_subtitle.add_theme_font_size_override("font_size", maxi(8, roundi(10.0 * scale_factor)))
+	_header_divider.position = Vector2(232.0 * scale_factor, 15.0 * scale_factor)
+	_header_divider.size = Vector2(1.0, header_height - 30.0 * scale_factor)
 
-	var profile_width := 338.0 * scale_factor
-	var profile_height := 94.0 * scale_factor
+	var profile_width := maxf(190.0, minf(260.0 * scale_factor, screen.x * 0.23))
+	var profile_height := maxf(56.0, header_height - 16.0 * scale_factor)
 	_profile_button.visible = true
 	_profile_button.z_index = 21
-	_profile_button.position = Vector2(screen.x - 462.0 * scale_factor,
-		17.0 * scale_factor)
+	_profile_button.position = Vector2(screen.x - margin - profile_width,
+		8.0 * scale_factor)
 	_profile_button.size = Vector2(profile_width, profile_height)
 	_profile_button.custom_minimum_size = Vector2(profile_width, profile_height)
 	var profile_row := _profile_button.get_node("ProfileContent") as HBoxContainer
-	profile_row.offset_left = 9.0 * scale_factor
-	profile_row.offset_right = -9.0 * scale_factor
-	profile_row.offset_top = 7.0 * scale_factor
-	profile_row.offset_bottom = -7.0 * scale_factor
-	profile_row.add_theme_constant_override("separation", 9)
-	_profile_avatar.custom_minimum_size = Vector2(72.0 * scale_factor, 76.0 * scale_factor)
-	_profile_title.add_theme_font_size_override("font_size", maxi(10, roundi(18.0 * scale_factor)))
-	_profile_subtitle.add_theme_font_size_override("font_size", maxi(8, roundi(12.0 * scale_factor)))
-	_profile_metrics.add_theme_font_size_override("font_size", maxi(7, roundi(10.0 * scale_factor)))
+	profile_row.offset_left = 7.0 * scale_factor
+	profile_row.offset_right = -7.0 * scale_factor
+	profile_row.offset_top = 5.0 * scale_factor
+	profile_row.offset_bottom = -5.0 * scale_factor
+	profile_row.add_theme_constant_override("separation", 6)
+	_profile_avatar.custom_minimum_size = Vector2(43.0 * scale_factor, 43.0 * scale_factor)
+	_profile_title.add_theme_font_size_override("font_size", maxi(9, roundi(12.0 * scale_factor)))
+	_profile_subtitle.add_theme_font_size_override("font_size", maxi(8, roundi(9.0 * scale_factor)))
+	_profile_metrics.add_theme_font_size_override("font_size", maxi(7, roundi(8.0 * scale_factor)))
 	_profile_xp.custom_minimum_size.y = 4.0 * scale_factor
 	var profile_chevron := _profile_button.get_node("ProfileContent/Chevron") as Label
-	profile_chevron.add_theme_font_size_override("font_size", maxi(16, roundi(27.0 * scale_factor)))
+	profile_chevron.add_theme_font_size_override("font_size", maxi(15, roundi(22.0 * scale_factor)))
+	_career_hub.call("configure_viewport", screen, header_height, margin)
 
-	_tabs_row.position = Vector2(333.0 * scale_factor, 14.0 * scale_factor)
-	_tabs_row.size = Vector2(583.0 * scale_factor, 82.0 * scale_factor)
-	_route_tabs_row.position = Vector2(916.0 * scale_factor, 14.0 * scale_factor)
-	_route_tabs_row.size = Vector2(263.0 * scale_factor, 82.0 * scale_factor)
-	var tab_widths := [126.0, 156.0, 150.0, 151.0]
-	for index in _tabs.size():
-		var tab := _tabs[index]
-		tab.custom_minimum_size = Vector2(tab_widths[index] * scale_factor, 82.0 * scale_factor)
+	var tab_area_left := 250.0 * scale_factor
+	var tab_area_right := _profile_button.position.x - 12.0 * scale_factor
+	var tab_area_width := maxf(0.0, tab_area_right - tab_area_left)
+	var tab_group_width := minf(624.0 * scale_factor, tab_area_width)
+	var tab_left := tab_area_left + maxf(0.0, (tab_area_width - tab_group_width) * 0.5)
+	var tab_width := tab_group_width / 6.0
+	var tab_height := header_height - 12.0 * scale_factor
+	_tabs_row.position = Vector2(tab_left, 6.0 * scale_factor)
+	_tabs_row.size = Vector2(tab_width * 4.0, tab_height)
+	_route_tabs_row.position = Vector2(tab_left + tab_width * 4.0, 6.0 * scale_factor)
+	_route_tabs_row.size = Vector2(tab_width * 2.0, tab_height)
+	for tab in _tabs + _route_tabs:
+		tab.custom_minimum_size = Vector2(tab_width, tab_height)
 		var visual: Dictionary = _tab_visuals.get(tab.name, {}) as Dictionary
 		var icon := visual.get("icon") as TextureRect
 		var label := visual.get("label") as Label
-		var content := visual.get("content") as VBoxContainer
 		if icon != null:
-			icon.custom_minimum_size = Vector2(27.0 * scale_factor, 27.0 * scale_factor)
+			icon.custom_minimum_size = Vector2(21.0 * scale_factor, 21.0 * scale_factor)
 		if label != null:
-			label.add_theme_font_size_override("font_size", maxi(8, roundi(14.0 * scale_factor)))
-		if content != null:
-			content.offset_top = 5.0 * scale_factor
-			content.offset_bottom = -4.0 * scale_factor
-			content.add_theme_constant_override("separation", maxi(2, roundi(4.0 * scale_factor)))
-	var route_widths := [151.0, 112.0]
-	for index in _route_tabs.size():
-		var route := _route_tabs[index]
-		route.custom_minimum_size = Vector2(route_widths[index] * scale_factor, 82.0 * scale_factor)
-		var visual: Dictionary = _route_tab_visuals.get(route.name, {}) as Dictionary
-		var icon := visual.get("icon") as TextureRect
-		var label := visual.get("label") as Label
-		var content := visual.get("content") as VBoxContainer
-		if icon != null:
-			icon.custom_minimum_size = Vector2(27.0 * scale_factor, 27.0 * scale_factor)
-		if label != null:
-			label.add_theme_font_size_override("font_size", maxi(8, roundi(14.0 * scale_factor)))
-		if content != null:
-			content.offset_top = 5.0 * scale_factor
-			content.offset_bottom = -4.0 * scale_factor
-			content.add_theme_constant_override("separation", maxi(2, roundi(4.0 * scale_factor)))
+			label.add_theme_font_size_override("font_size", maxi(8, roundi(10.0 * scale_factor)))
 	_update_top_tab_indicators()
 	if is_instance_valid(_profile_popover):
 		_position_profile_popover()
 
-	# The left navigation is a framed glass panel. Rows keep their current focus,
-	# sound, mouse and keyboard behavior while adopting the reference geometry.
-	var rail_rect := Rect2(Vector2(32.0, 147.0) * scale_factor,
-		Vector2(483.0, 522.0) * scale_factor)
+	# The left side is a compact career/duty rail; most of the image remains an
+	# unobstructed view into the pharmacy.
+	var rail_top := header_height + 12.0 * scale_factor
+	var rail_width := minf(420.0 * scale_factor, screen.x * 0.32)
+	var rail_bottom := screen.y - 59.0 * scale_factor
+	var rail_height := maxf(0.0, rail_bottom - rail_top)
+	var rail_rect := Rect2(Vector2(margin, rail_top), Vector2(rail_width, rail_height))
 	_menu_glass.visible = true
-	_menu_glass.z_index = 19
+	_menu_glass.z_index = 18
 	_menu_glass.position = rail_rect.position
 	_menu_glass.size = rail_rect.size
 	_brand_logo.visible = false
 	_brand_subtitle.visible = false
+	_hub_rail_title.visible = true
+	_hub_rail_caption.visible = true
+	_hub_rail_title.z_index = 20
+	_hub_rail_caption.z_index = 20
+	_hub_rail_title.position = rail_rect.position + Vector2(17.0, 11.0) * scale_factor
+	_hub_rail_title.size = Vector2(rail_width - 34.0 * scale_factor, 20.0 * scale_factor)
+	_hub_rail_caption.position = rail_rect.position + Vector2(17.0, 31.0) * scale_factor
+	_hub_rail_caption.size = Vector2(rail_width - 34.0 * scale_factor, 15.0 * scale_factor)
 	_menu_column.visible = true
 	_menu_column.z_index = 20
-	_menu_column.position = rail_rect.position + Vector2(6.0, 1.0) * scale_factor
-	_menu_column.size = rail_rect.size - Vector2(12.0, 2.0) * scale_factor
-	_menu_column.add_theme_constant_override("separation", 10.0 * scale_factor)
+	_menu_column.position = rail_rect.position + Vector2(10.0, 54.0) * scale_factor
+	_menu_column.size = Vector2(rail_width - 20.0 * scale_factor,
+		maxf(0.0, rail_height - 63.0 * scale_factor))
+	var action_count := 0
+	for child in _menu_column.get_children():
+		if child is Button:
+			action_count += 1
+	var row_gap := 5.0 * scale_factor
+	var row_height := minf(58.0 * scale_factor,
+		(_menu_column.size.y - row_gap * float(maxi(0, action_count - 1)))
+		/ maxf(1.0, float(action_count)))
+	row_height = maxf(44.0, row_height)
+	_menu_column.add_theme_constant_override("separation", roundi(row_gap))
 	for child in _menu_column.get_children():
 		if not child is Button:
 			continue
 		var button := child as Button
-		var is_primary := button.name == "Play"
 		button.visible = true
-		button.custom_minimum_size = Vector2(_menu_column.size.x,
-			(98.0 if is_primary else 74.0) * scale_factor)
+		button.custom_minimum_size = Vector2(_menu_column.size.x, row_height)
 		button.size_flags_horizontal = Control.SIZE_FILL
 		button.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		button.pivot_offset = Vector2(0.0, button.custom_minimum_size.y * 0.5)
+		button.pivot_offset = Vector2(0.0, row_height * 0.5)
 		var visual: Dictionary = _action_visuals.get(button.name, {}) as Dictionary
 		var number := visual.get("number") as Label
 		var icon := visual.get("icon") as TextureRect
@@ -2347,122 +2563,93 @@ func _layout_home_dashboard(screen: Vector2) -> void:
 		var context := visual.get("context") as Label
 		var arrow := visual.get("arrow") as Label
 		var content := button.get_node("ActionContent") as HBoxContainer
-		content.offset_left = 10.0 * scale_factor
-		content.offset_right = -24.0 * scale_factor
-		content.add_theme_constant_override("separation", 14.0 * scale_factor)
+		content.offset_left = 8.0 * scale_factor
+		content.offset_right = -18.0 * scale_factor
+		content.add_theme_constant_override("separation", 9.0 * scale_factor)
 		if number != null:
-			number.custom_minimum_size.x = 46.0 * scale_factor
-			number.add_theme_font_size_override("font_size", maxi(12, roundi(24.0 * scale_factor)))
+			number.custom_minimum_size.x = 32.0 * scale_factor
+			number.add_theme_font_size_override("font_size", maxi(11, roundi(17.0 * scale_factor)))
 		if icon != null:
-			icon.custom_minimum_size = Vector2(36.0 * scale_factor, 38.0 * scale_factor)
+			icon.custom_minimum_size = Vector2(25.0 * scale_factor, 25.0 * scale_factor)
 		if badge != null:
-			badge.offset_left = 9.0 * scale_factor
-			badge.offset_right = 55.0 * scale_factor
-			badge.offset_top = -25.0 * scale_factor
-			badge.offset_bottom = 25.0 * scale_factor
-			badge.custom_minimum_size = Vector2(46.0 * scale_factor, 50.0 * scale_factor)
+			badge.offset_left = 6.0 * scale_factor
+			badge.offset_right = 38.0 * scale_factor
+			badge.offset_top = -18.0 * scale_factor
+			badge.offset_bottom = 18.0 * scale_factor
+			badge.custom_minimum_size = Vector2(32.0 * scale_factor, 36.0 * scale_factor)
 		if title != null:
-			title.add_theme_font_size_override("font_size", maxi(11, roundi(22.0 * scale_factor)))
+			title.add_theme_font_size_override("font_size", maxi(10, roundi(14.0 * scale_factor)))
 		if subtitle != null:
-			subtitle.add_theme_font_size_override("font_size", maxi(8, roundi(16.0 * scale_factor)))
+			subtitle.visible = screen.x >= 1080.0 and screen.y >= 620.0
+			subtitle.add_theme_font_size_override("font_size", maxi(8, roundi(9.0 * scale_factor)))
 		if context != null:
-			context.add_theme_font_size_override("font_size", maxi(8, roundi(17.0 * scale_factor)))
+			context.visible = button.name == "Play" and screen.x >= 1160.0 and screen.y >= 680.0
+			context.add_theme_font_size_override("font_size", maxi(7, roundi(8.0 * scale_factor)))
 		if arrow != null:
-			arrow.add_theme_font_size_override("font_size", maxi(19, roundi(34.0 * scale_factor)))
+			arrow.add_theme_font_size_override("font_size", maxi(17, roundi(23.0 * scale_factor)))
 		_apply_action_row_style(button, visual, scale_factor)
 	_menu_column.queue_sort()
 
-	# Position the career hero and lower tiles independently, matching the
-	# reference's slightly right-shifted hero and two balanced footer cards.
-	_bento_row.visible = not is_learning_open
-	_bento_row.z_index = 10
-	_bento_row.position = Vector2.ZERO
-	_bento_row.size = screen
-	_set_card_visible("career_shift", not is_learning_open)
-	_set_card_visible("new_practice", false)
-	_set_card_visible("progress", not is_learning_open)
-	_set_card_visible("daily_challenge", not is_learning_open)
-	_secondary_bento_row.visible = not is_learning_open
-	var lower_width := 987.0 * scale_factor
-	var lower_left := screen.x - (129.0 * scale_factor + lower_width)
-	var lower_top := 678.0 * scale_factor
-	var lower_height := 136.0 * scale_factor
-	var hero_left := lower_left + 82.0 * scale_factor
-	var hero_top := 422.0 * scale_factor
-	var hero_width := 744.0 * scale_factor
-	var hero_height := 245.0 * scale_factor
-	if is_instance_valid(_career_hero_card):
-		_career_hero_card.position = Vector2(hero_left, hero_top)
-		_career_hero_card.size = Vector2(hero_width, hero_height)
-		_layout_home_hero_card(scale_factor)
-	_secondary_bento_row.position = Vector2(lower_left, lower_top)
-	_secondary_bento_row.size = Vector2(lower_width, lower_height)
-	_secondary_bento_row.add_theme_constant_override("separation", 18.0 * scale_factor)
-	_set_card_width("progress", 474.0 * scale_factor)
-	_set_card_width("daily_challenge", 495.0 * scale_factor)
-	for card_id in ["progress", "daily_challenge"]:
-		var card := _feature_cards.get(card_id) as Control
+	# Retain the records and goal widgets for their existing data-backed behavior,
+	# but do not layer another dashboard over the 3D room.
+	_bento_row.visible = false
+	_secondary_bento_row.visible = false
+	for card_value in _feature_cards.values():
+		var card := card_value as Control
 		if card != null:
-			card.custom_minimum_size.y = lower_height
-			card.size_flags_vertical = Control.SIZE_FILL
-			_layout_home_bento_card(card, card_id, scale_factor)
+			card.visible = false
+	if is_instance_valid(_career_hero_card):
+		_career_hero_card.visible = false
+	if is_instance_valid(_hub_mission_board):
+		_hub_mission_board.visible = not learning_open
+		_hub_mission_board.position = Vector2(
+			screen.x - margin - minf(380.0 * scale_factor, screen.x * 0.30),
+			screen.y - maxf(128.0, 132.0 * scale_factor) - 58.0 * scale_factor)
+		_hub_mission_board.size = Vector2(minf(380.0 * scale_factor, screen.x * 0.30),
+			maxf(128.0, 132.0 * scale_factor))
+		_hub_mission_board.z_index = 18
 
-	# Footer tagline and keyboard prompts align to the two bottom corners.
-	_tagline_panel.visible = true
-	_tagline_panel.z_index = 20
-	_tagline_panel.position = Vector2(13.0, 785.0) * scale_factor
-	_tagline_panel.size = Vector2(394.0, 52.0) * scale_factor
-	_tagline_label.add_theme_font_size_override("font_size", maxi(10, roundi(18.0 * scale_factor)))
-	var tagline_accent := _tagline_panel.get_node("TaglineContent/TaglineAccent") as ColorRect
-	tagline_accent.visible = false
-	_tagline_artwork.visible = true
-	_tagline_artwork.z_index = 21
-	_tagline_artwork.position = Vector2(0.0, 785.0) * scale_factor
-	_tagline_artwork.size = Vector2(68.0, 52.0) * scale_factor
-	_key_prompt_plate.visible = true
-	_key_prompt_plate.z_index = 19
-	_key_prompt_plate.position = Vector2(screen.x - 752.0 * scale_factor,
-		screen.y - 117.0 * scale_factor)
-	_key_prompt_plate.size = Vector2(734.0, 50.0) * scale_factor
-	_controls_hint.visible = true
+	# Keep compact camera and education hints out of the 3D focal area.
+	_tagline_panel.visible = false
+	_tagline_artwork.visible = false
+	_key_prompt_plate.visible = false
+	_controls_hint.visible = not (learning_open and screen.y < 600.0)
 	_controls_hint.z_index = 20
-	_controls_hint.position = Vector2(screen.x - 738.0 * scale_factor,
-		screen.y - 112.0 * scale_factor)
-	_controls_hint.size = Vector2(600.0, 40.0) * scale_factor
-	_controls_hint.add_theme_constant_override("separation", 0)
-	(_controls_hint.get_node("FooterSpacer") as Control).visible = false
-	_disclaimer.visible = false
-	_key_prompts.visible = true
-	_key_prompts.add_theme_constant_override("separation", 14.0 * scale_factor)
+	_controls_hint.position = Vector2(margin, screen.y - 48.0 * scale_factor)
+	_controls_hint.size = Vector2(screen.x - margin * 2.0, 40.0 * scale_factor)
+	_controls_hint.add_theme_constant_override("separation", 8)
+	(_controls_hint.get_node("FooterSpacer") as Control).visible = true
+	_disclaimer.visible = screen.x >= 1100.0 and screen.y >= 640.0
+	_key_prompts.visible = screen.x >= 760.0
 	for prompt_value in _key_prompts.get_children():
-		var group := prompt_value as HBoxContainer
-		group.visible = true
-		group.add_theme_constant_override("separation", 7.0 * scale_factor)
-		var action := group.get_node("ActionLabel") as Label
-		action.add_theme_font_size_override("font_size", maxi(8, roundi(14.0 * scale_factor)))
-		for child in group.get_children():
-			if not child is PanelContainer:
-				continue
-			var keycap := child as PanelContainer
-			var key_label := keycap.get_node_or_null("KeyLabel") as Label
-			if key_label == null:
-				key_label = keycap.get_node_or_null("KeyLabelSecondary") as Label
-			if key_label == null:
-				continue
-			var cap_width := 32.0
-			if key_label.text == "ENTER":
-				cap_width = 60.0
-			elif key_label.text == "ESC":
-				cap_width = 48.0
-			keycap.custom_minimum_size = Vector2(cap_width * scale_factor,
-				31.0 * scale_factor)
-			key_label.add_theme_font_size_override("font_size",
-				maxi(8, roundi(12.0 * scale_factor)))
-		var separator := group.get_node_or_null("PromptSeparator") as Label
-		if separator != null:
-			separator.visible = false
-	_controls_hint.queue_sort()
-	_notice_panel.visible = false
+		var prompt_group := prompt_value as HBoxContainer
+		var key_label := prompt_group.get_node("Keycap/KeyLabel") as Label
+		var action_label := prompt_group.get_node("ActionLabel") as Label
+		if key_label != null:
+			key_label.add_theme_font_size_override("font_size", maxi(7, roundi(8.0 * scale_factor)))
+		if action_label != null:
+			action_label.add_theme_font_size_override("font_size", maxi(7, roundi(8.0 * scale_factor)))
+		if key_label != null and key_label.text in ["ENTER", "ESC"]:
+			prompt_group.visible = true
+		elif screen.x < 1100.0:
+			prompt_group.visible = false
+
+	var learning_width := minf(440.0 * scale_factor, maxf(320.0, screen.x * 0.34))
+	var learning_height := minf(500.0 * scale_factor,
+		maxf(300.0, screen.y - header_height - 86.0 * scale_factor))
+	_learning_panel.position = Vector2(screen.x - learning_width - margin,
+		header_height + 14.0 * scale_factor)
+	_learning_panel.size = Vector2(learning_width, learning_height)
+	_learning_panel.z_index = 30 if learning_open else 0
+	if is_instance_valid(_difficulty_career_panel):
+		_difficulty_career_panel.z_index = 70
+	if is_instance_valid(_notice_panel):
+		_notice_panel.visible = _notice_panel.visible and not learning_open
+		_notice_panel.z_index = 50
+		_notice_panel.position = Vector2(screen.x - margin - 390.0 * scale_factor,
+			header_height + 18.0 * scale_factor)
+		_notice_panel.size = Vector2(390.0 * scale_factor, 48.0 * scale_factor)
+
 	_shift_scene_button.visible = false
 	_formulary_button.visible = false
 	_refresh_daily_goals_popover_layout()
@@ -2748,6 +2935,15 @@ func _on_play_pressed() -> void:
 	_pending_launch_sandbox_override = false
 	_pending_route_to_selected_pharmacy = true
 	_go(SHIFT_SCENE_PATH)
+
+
+func _on_new_career_pressed() -> void:
+	if _transitioning:
+		return
+	_clear_rotation_launch_configuration()
+	_pending_launch_sandbox_override = false
+	_pending_route_to_selected_pharmacy = false
+	_go(NEW_GAME)
 
 
 func _on_tutorial_pressed() -> void:

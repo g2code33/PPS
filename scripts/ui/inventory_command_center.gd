@@ -452,7 +452,9 @@ func _build_catalog_panel() -> void:
 	_catalog_panel.name = "CatalogPanel"
 	_catalog_panel.add_theme_stylebox_override("panel",
 		ThemeFactory.create_luminous_panel("emerald", 10))
-	_catalog_panel.resized.connect(_on_catalog_panel_resized)
+	# `configure_layout()` is the single source of responsive column widths. Do not
+	# derive them from the panel's resized signal: its child minimums feed back into
+	# the PanelContainer width and can create an unbounded layout loop.
 	ThemeFactory.add_luminous_sheen(_catalog_panel, COLOR_EMERALD, 22.0)
 	var margin := _make_margin(10.0, 8.0, 10.0, 8.0)
 	_catalog_panel.add_child(margin)
@@ -1382,13 +1384,6 @@ func _calculate_column_widths(panel_width: float) -> Array[float]:
 	]
 	widths[4] = maxf(0.0, usable - widths[0] - widths[1] - widths[2] - widths[3])
 	return widths
-
-
-func _on_catalog_panel_resized() -> void:
-	if not is_instance_valid(_catalog_panel) or not is_instance_valid(_catalog_header):
-		return
-	_column_widths = _calculate_column_widths(_catalog_panel.size.x)
-	_layout_catalog_columns()
 
 
 func _layout_catalog_columns() -> void:
