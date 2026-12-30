@@ -1064,15 +1064,26 @@ func test_main_menu_dashboard_and_tab_controls() -> void:
 		"the overlapping footer Credits link is removed while the disclaimer remains")
 	var key_prompts := menu.get_node("ControlsHint/KeyPrompts") as HBoxContainer
 	var prompt_copy_parts: Array[String] = []
+	var keycaps_have_named_labels := true
 	for prompt_value in key_prompts.get_children():
 		var prompt_group := prompt_value as Control
 		var key_label := prompt_group.get_node_or_null("Keycap/KeyLabel") as Label
 		var action_label := prompt_group.get_node_or_null("ActionLabel") as Label
 		if key_label != null and action_label != null:
 			prompt_copy_parts.append("%s %s" % [key_label.text, action_label.text])
+		for keycap_value in prompt_group.get_children():
+			if not keycap_value is PanelContainer:
+				continue
+			var keycap := keycap_value as PanelContainer
+			var named_key_label := keycap.get_node_or_null("KeyLabel") as Label
+			if named_key_label == null:
+				named_key_label = keycap.get_node_or_null("KeyLabelSecondary") as Label
+			if named_key_label == null:
+				keycaps_have_named_labels = false
 	var prompt_copy := " • ".join(prompt_copy_parts)
-	_check(prompt_copy == "ENTER SELECT • Q SWITCH TABS • ↑ NAVIGATE • ESC EXIT",
-		"the aligned footer exposes the same split keycaps and actions as the supplied Home screen")
+	_check(prompt_copy == "ENTER SELECT • Q SWITCH TABS • ↑ NAVIGATE • ESC EXIT"
+		and keycaps_have_named_labels,
+		"footer keycaps keep named labels for responsive layout while exposing the reference actions")
 	var switch_keys := key_prompts.get_child(1).get_node_or_null("KeycapSecondary/KeyLabelSecondary") as Label
 	var navigate_keys := key_prompts.get_child(2).get_node_or_null("KeycapSecondary/KeyLabelSecondary") as Label
 	_check(switch_keys != null and switch_keys.text == "E"

@@ -85,7 +85,7 @@ func _build_card() -> void:
 	_priority_label = _make_label("PriorityTag", "NOT RECORDED", 9, ThemeFactory.COL_GOLD, true)
 	_priority_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_priority_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_priority_pill.add_child(_priority_label)
+	priority_pill.add_child(_priority_label)
 	header.add_child(priority_pill)
 
 	_close_button = Button.new()
@@ -683,7 +683,7 @@ func focus_review_control(reverse: bool = false) -> bool:
 	var controls := get_review_focus_controls()
 	if controls.is_empty():
 		return false
-	var target := controls.back() if reverse else controls.front()
+	var target: Control = controls.back() if reverse else controls.front()
 	target.grab_focus()
 	return true
 
