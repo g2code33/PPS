@@ -1,0 +1,77 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/pharmacy_career_hub.gd" id="1_hub"]
+[ext_resource type="PackedScene" path="res://scenes/environment/pharmacy_environment.tscn" id="2_environment"]
+[ext_resource type="PackedScene" path="res://production_assets/exports/characters/PPS_CHAR_PHARMACIST.glb" id="3_pharmacist"]
+[ext_resource type="Script" path="res://scripts/player/character_visual.gd" id="4_visual"]
+[ext_resource type="PackedScene" path="res://scenes/characters/pharmacy_patient.tscn" id="5_patient"]
+[ext_resource type="PackedScene" path="res://production_assets/exports/characters/PPS_CUSTOMER_IVAN_1304.glb" id="6_ivan"]
+
+[node name="PharmacyCareerHub" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_hub")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="SubViewportContainer"]
+size = Vector2i(1280, 720)
+render_target_update_mode = 3
+gui_disable_input = true
+
+[node name="World" type="Node3D" parent="SubViewportContainer/SubViewport"]
+
+[node name="Environment" parent="SubViewportContainer/SubViewport/World" instance=ExtResource("2_environment")]
+
+[node name="HubCameraRig" type="Node3D" parent="SubViewportContainer/SubViewport/World"]
+
+[node name="Camera3D" type="Camera3D" parent="SubViewportContainer/SubViewport/World/HubCameraRig"]
+current = true
+fov = 62.0
+near = 0.08
+far = 80.0
+
+[node name="Pharmacist" type="Node3D" parent="SubViewportContainer/SubViewport/World"]
+position = Vector3(0.35, 0, -1.05)
+
+[node name="Visual" type="Node3D" parent="SubViewportContainer/SubViewport/World/Pharmacist"]
+script = ExtResource("4_visual")
+
+[node name="Model" parent="SubViewportContainer/SubViewport/World/Pharmacist/Visual" instance=ExtResource("3_pharmacist")]
+rotation = Vector3(0, 3.1416, 0)
+scale = Vector3(0.2, 0.2, 0.2)
+
+[node name="WaitingPatient" parent="SubViewportContainer/SubViewport/World" instance=ExtResource("5_patient")]
+position = Vector3(0.3, 0, 0.65)
+visual_scene = ExtResource("6_ivan")
+visual_yaw_degrees = 180.0
+
+[node name="CameraHint" type="PanelContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 110.0
+offset_top = -44.0
+offset_right = 400.0
+offset_bottom = -12.0
+mouse_filter = 2
+
+[node name="HintLabel" type="Label" parent="CameraHint"]
+layout_mode = 2
+text = "DRAG TO LOOK  ·  WHEEL TO ZOOM"
+horizontal_alignment = 1
+vertical_alignment = 1
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.88, 0.92, 0.89, 0.88)
+theme_override_font_sizes/font_size = 9
